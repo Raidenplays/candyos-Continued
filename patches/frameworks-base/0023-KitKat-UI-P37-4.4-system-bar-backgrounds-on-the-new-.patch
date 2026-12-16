@@ -1,0 +1,165 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Raiden Brundin <bre866536@gmail.com>
+Date: Wed, 16 Dec 2026 08:51:04 -0400
+Subject: [PATCH 23/24] KitKat UI P37: 4.4 system bar backgrounds on the new
+ base
+
+Replaces the hand-written status bar scrim patch, which git could not
+parse and which targeted a constructor that no longer exists.
+
+The window manager on this base no longer reads FLAG_TRANSLUCENT_STATUS
+or FLAG_TRANSLUCENT_NAVIGATION, so forcing them on the home window never
+moved the bars out of their default mode, and nothing kept the nav bar
+black in edge-to-edge apps. Restore the 4.4 rules in DisplayPolicy:
+
+* home screen, and windows that set FLAG_TRANSLUCENT_*: semi-transparent
+  appearance, which SystemUI draws as the shadow gradient;
+* any other app, or the keyboard: solid black nav bar. Button modes
+  only, gesture navigation keeps the stock behavior.
+
+Enable the gradient for the status bar using the original 4.4
+status_background asset, which is still in the tree.
+
+Status bar scrim idea and first version by UndefinedYouTube (PR #6).
+---
+ .../phone/PhoneStatusBarTransitions.java      |  4 ++
+ .../com/android/server/wm/DisplayPolicy.java  | 47 +++++++++++++++----
+ 2 files changed, 43 insertions(+), 8 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarTransitions.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarTransitions.java
+index da75464b7..b62732d74 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarTransitions.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarTransitions.java
+@@ -45,6 +45,10 @@ public final class PhoneStatusBarTransitions extends BarTransitions {
+      */
+     public PhoneStatusBarTransitions(PhoneStatusBarView statusBarView, View backgroundView) {
+         super(backgroundView, R.drawable.status_background);
++        // KitKat UI Project (P37): draw the 4.4 shadow gradient (the donor
++        // status_background asset) in the semi-transparent modes instead of the
++        // flat translucent overlay. The opaque black default is unaffected.
++        setGradientScrimEnabled(true);
+         final Resources res = statusBarView.getContext().getResources();
+         mIconAlphaWhenOpaque = res.getFraction(R.dimen.status_bar_icon_drawing_alpha, 1, 1);
+         mStartSide = statusBarView.findViewById(R.id.status_bar_start_side_except_heads_up);
+diff --git a/services/core/java/com/android/server/wm/DisplayPolicy.java b/services/core/java/com/android/server/wm/DisplayPolicy.java
+index b753d57f9..4d11dc9dd 100644
+--- a/services/core/java/com/android/server/wm/DisplayPolicy.java
++++ b/services/core/java/com/android/server/wm/DisplayPolicy.java
+@@ -16,7 +16,6 @@
+ 
+ package com.android.server.wm;
+ 
+-import static android.app.WindowConfiguration.ACTIVITY_TYPE_HOME;
+ import static android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM;
+ import static android.internal.perfetto.protos.Windowmanagerservice.DecorInsetsInfoProto.OVERRIDE_CONFIG_FRAME;
+ import static android.internal.perfetto.protos.Windowmanagerservice.DecorInsetsInfoProto.OVERRIDE_CONFIG_INSETS;
+@@ -61,6 +60,8 @@ import static android.view.WindowManager.LayoutParams.FIRST_SYSTEM_WINDOW;
+ import static android.view.WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON;
+ import static android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS;
+ import static android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
++import static android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION;
++import static android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS;
+ import static android.view.WindowManager.LayoutParams.INVALID_WINDOW_TYPE;
+ import static android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+ import static android.view.WindowManager.LayoutParams.PRIVATE_FLAG_CONSUME_IME_INSETS;
+@@ -89,6 +90,7 @@ import static android.view.WindowManagerGlobal.ADD_MULTIPLE_SINGLETON;
+ import static android.view.WindowManagerGlobal.ADD_OKAY;
+ import static android.view.WindowManagerPolicyConstants.ACTION_HDMI_PLUGGED;
+ import static android.view.WindowManagerPolicyConstants.EXTRA_HDMI_PLUGGED_STATE;
++import static android.view.WindowManagerPolicyConstants.NAV_BAR_MODE_GESTURAL;
+ import static android.window.DisplayAreaOrganizer.FEATURE_UNDEFINED;
+ 
+ import static com.android.internal.protolog.WmProtoLogGroups.WM_DEBUG_ANIM;
+@@ -399,6 +401,9 @@ public class DisplayPolicy {
+     private WindowState mTopFullscreenOpaqueWindowState;
+     private int mNavBarOpacityMode = NAV_BAR_OPAQUE_WHEN_FREEFORM_OR_DOCKED;
+ 
++    /** KitKat UI Project (P37): whether the nav bar has buttons, as opposed to gestures. */
++    private boolean mNavBarHasButtons;
++
+     /**
+      * Windows that provides gesture insets. If multiple windows provide gesture insets at the same
+      * side, the window with the highest z-order wins.
+@@ -1022,13 +1027,6 @@ public class DisplayPolicy {
+      * are modified in-place.
+      */
+     public void adjustWindowParamsLw(WindowState win, WindowManager.LayoutParams attrs) {
+-        // KitKat UI Project (P37): force translucent navigation on the home
+-        // window so the launcher draws behind the nav bar and the bar renders
+-        // the 4.4 shadow gradient scrim (nav_bar_kitkat_scrim.xml) over the
+-        // wallpaper instead of an opaque bar.
+-        if (win.getActivityType() == ACTIVITY_TYPE_HOME) {
+-            attrs.flags |= WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION;
+-        }
+         switch (attrs.type) {
+             case TYPE_SYSTEM_OVERLAY:
+             case TYPE_SECURE_SYSTEM_OVERLAY:
+@@ -1917,6 +1915,8 @@ public class DisplayPolicy {
+     public void onConfigurationChanged() {
+         final Resources res = getCurrentUserResources();
+         mNavBarOpacityMode = res.getInteger(R.integer.config_navBarOpacityMode);
++        mNavBarHasButtons =
++                res.getInteger(R.integer.config_navBarInteractionMode) != NAV_BAR_MODE_GESTURAL;
+         mLeftGestureInset = mGestureNavigationSettingsObserver.getLeftSensitivity(res);
+         mRightGestureInset = mGestureNavigationSettingsObserver.getRightSensitivity(res);
+         mNavigationBarAlwaysShowOnSideGesture =
+@@ -3003,8 +3003,10 @@ public class DisplayPolicy {
+     private int configureStatusBarOpacity(int appearance) {
+         boolean drawBackground = true;
+         boolean isFullyTransparentAllowed = true;
++        boolean translucentBar = !mStatusBarBackgroundWindows.isEmpty();
+         for (int i = mStatusBarBackgroundWindows.size() - 1; i >= 0; i--) {
+             final WindowState window = mStatusBarBackgroundWindows.get(i);
++            translucentBar &= wantsTranslucentBar(window, FLAG_TRANSLUCENT_STATUS);
+             drawBackground &= drawsBarBackground(window, Type.statusBars());
+             isFullyTransparentAllowed &= isFullyTransparentAllowed(window, Type.statusBars());
+         }
+@@ -3017,6 +3019,13 @@ public class DisplayPolicy {
+             appearance |= APPEARANCE_SEMI_TRANSPARENT_STATUS_BARS;
+         }
+ 
++        // KitKat UI Project (P37): SystemUI draws the 4.4 shadow gradient in the
++        // semi-transparent mode (BarTransitions gradient scrim).
++        if (translucentBar) {
++            appearance &= ~APPEARANCE_OPAQUE_STATUS_BARS;
++            appearance |= APPEARANCE_SEMI_TRANSPARENT_STATUS_BARS;
++        }
++
+         return appearance;
+     }
+ 
+@@ -3059,9 +3068,31 @@ public class DisplayPolicy {
+             appearance |= APPEARANCE_SEMI_TRANSPARENT_NAVIGATION_BARS;
+         }
+ 
++        // KitKat UI Project (P37): 4.4 nav bar background, for the button modes
++        // only. Shadow gradient over home and windows asking for a translucent
++        // bar, solid black over everything else (apps and the keyboard). With no
++        // app window behind the bar (e.g. lock screen) the stock result stands.
++        if (mNavBarHasButtons && mNavBarBackgroundWindowCandidate != null) {
++            if (navBackgroundWin == mNavBarBackgroundWindowCandidate
++                    && wantsTranslucentBar(navBackgroundWin, FLAG_TRANSLUCENT_NAVIGATION)) {
++                appearance = clearNavBarOpaqueFlag(appearance);
++                appearance |= APPEARANCE_SEMI_TRANSPARENT_NAVIGATION_BARS;
++            } else {
++                appearance |= APPEARANCE_OPAQUE_NAVIGATION_BARS;
++            }
++        }
++
+         return appearance;
+     }
+ 
++    /**
++     * KitKat UI Project (P37): the 4.4 rule for showing content under a system bar. The home
++     * screen always does; other windows ask for it with the given FLAG_TRANSLUCENT_* flag.
++     */
++    private static boolean wantsTranslucentBar(WindowState win, int translucentFlag) {
++        return win.isActivityTypeHome() || (win.mAttrs.flags & translucentFlag) != 0;
++    }
++
+     private int clearNavBarOpaqueFlag(int appearance) {
+         return appearance & ~APPEARANCE_OPAQUE_NAVIGATION_BARS;
+     }
+-- 
+2.43.0
+
