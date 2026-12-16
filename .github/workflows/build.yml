@@ -1,0 +1,46 @@
+name: Build CandyOS
+
+# Full emulator build. GitHub's own runners are far too small for Android, so
+# this runs on a server prepared with scripts/candyos-server-setup.sh.
+# Manual start only: never add a pull_request trigger here, it would let a
+# stranger's PR run code on that server.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: candyos-build
+
+jobs:
+  emulator:
+    runs-on: [self-hosted, candyos]
+    timeout-minutes: 1440
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          clean: false
+      - name: Build
+        run: scripts/candyos-server-build.sh /srv/candyos/lineage results
+      - name: Show errors
+        if: failure()
+        run: |
+          {
+            echo '## Build errors'
+            echo '```'
+            head -n 200 results/errors.txt | cut -c 1-500
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload error log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-errors
+          path: results/
+      - name: Upload emulator image
+        uses: actions/upload-artifact@v4
+        with:
+          name: CandyOS-emulator
+          path: results/*.zip
+          compression-level: 0
+          retention-days: 14

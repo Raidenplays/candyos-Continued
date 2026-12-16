@@ -1,5 +1,7 @@
 # Getting started with CandyOS
 
+No machine big enough? See [Building from GitHub](github-build.md).
+
 ## Prerequisites
 
 * A Linux machine (Ubuntu 20.04+ recommended) with **~200 GB free disk** and
