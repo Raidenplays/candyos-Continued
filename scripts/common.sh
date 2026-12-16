@@ -98,12 +98,25 @@ reset_project() {
     git -C "$path" clean -fd >/dev/null 2>&1
 }
 
+# A 3-way merge needs the files the series was written against. A shallow tree
+# lacks them, so fetch the recorded BASE. Best effort: git am copes without it
+# whenever the patches still apply directly.
+fetch_series_base() {
+    local path="$1" series="$2" path_in_tree base
+    path_in_tree="${path#"$TREE"/}"
+    base="$(tr -d '[:space:]' < "$CANDYOS_ROOT/patches/$series/BASE")"
+    git -C "$path" cat-file -e "$base^{commit}" 2>/dev/null && return 0
+    git -C "$path" fetch -q --depth 1 \
+        "https://github.com/LineageOS/android_${path_in_tree//\//_}" "$base" || true
+}
+
 # Apply a patch series with git am: 3-way first (handles upstream drift),
 # then a plain retry, then a loud failure.
 apply_series() {
     local path="$1" series="$2" n
     n=$(patch_count "$CANDYOS_ROOT/patches/$series")
     [ "$n" -gt 0 ] || die "no patches found in patches/$series"
+    fetch_series_base "$path" "$series"
     echo "candyos: $path: applying $n patch(es)"
     if git -C "$path" am -3 "$CANDYOS_ROOT/patches/$series"/*.patch; then
         return 0

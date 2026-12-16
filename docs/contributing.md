@@ -63,7 +63,10 @@ canonical generated state.
 
 ## Patch hygiene
 
-* Never edit `.patch` files by hand — regenerate with `candyos-save.sh`.
+* Never write or edit `.patch` files by hand — regenerate with `candyos-save.sh`.
+* Before a PR, run `scripts/candyos-check-patches.sh`. It replays every series
+  on current LineageOS without a synced tree (about 100 MB of downloads). CI
+  runs the same check.
 * Never delete commits from the middle of a series you didn't author;
   regenerate from the tree instead.
 * Keep series linear: `git am` replays them one-by-one onto moving upstream.

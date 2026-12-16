@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Raiden Brundin <bre866536@gmail.com>
+Date: Wed, 16 Dec 2026 08:51:04 -0400
+Subject: [PATCH 24/24] KitKat UI P9 followup: apply the 4.4 nav bar geometry
+ on sw372dp phones
+
+values-sw372dp overrides config_navBarLayout, so the 80dp KitKat button
+cells set in values/config.xml were never used on phones 372dp or wider.
+That includes the 1080px 440dpi QA AVD (392dp) and the Fairphone 4.
+---
+ packages/SystemUI/res/values-sw372dp/config.xml | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/packages/SystemUI/res/values-sw372dp/config.xml b/packages/SystemUI/res/values-sw372dp/config.xml
+index 07b797a32..c769be2f8 100644
+--- a/packages/SystemUI/res/values-sw372dp/config.xml
++++ b/packages/SystemUI/res/values-sw372dp/config.xml
+@@ -21,5 +21,7 @@
+      for different hardware and product builds. -->
+ <resources>
+     <!-- Nav bar button default ordering/layout -->
+-    <string name="config_navBarLayout" translatable="false">left[.25W],back[.5WC];home;recent[.5WC],right[.25W]</string>
++    <!-- KitKat UI Project (P9): same 80dp 4.4 geometry as values/config.xml.
++         Most phones are at least 372dp wide, so this copy is the one they use. -->
++    <string name="config_navBarLayout" translatable="false">left[.5W],back[80AC];home[80AC];recent[80AC],right[.5W]</string>
+ </resources>
+-- 
+2.43.0
+
