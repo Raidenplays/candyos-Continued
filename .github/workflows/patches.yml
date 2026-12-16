@@ -1,0 +1,22 @@
+name: Patch series
+
+# Replays every patch series on current LineageOS. Catches hand-edited
+# patches in a PR, and upstream drift on the weekly run.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/candyos-check-patches.sh

@@ -115,6 +115,22 @@ The migration (2026-11-06 → 11-09):
   type drift), 0022 (SystemUI R imports, ThumbnailData getter,
   TaskInfo).
 
+2026-12-16 check against that day's upstream (no full build; static
+checks only):
+
+* All 15 series apply to current lineage-24.0
+  (scripts/candyos-check-patches.sh, which also runs in CI).
+* The 2026-11-09 status bar scrim patch was a hand-written file that git
+  could not parse, so candyos-sync.sh failed for everyone from that
+  commit on. Replaced by frameworks-base 0023, see 37.3.
+* framework-res compiles and links with aapt2. Resources of the other
+  patched projects and all source-built apps compile. All changed Java
+  parses, with no resource reference lost compared to stock.
+* Calculator, SoundRecorder, Music, DeskClock, Calendar, Notes and
+  Reminders compile against the public SDK. CandyExperience needs
+  platform APIs, so it still waits for the 39.0 build.
+* NOT covered: compiling SystemUI, services and Settings. 39.0 stays open.
+
 What that means: everything above is REBASED and nothing is VERIFIED
 on the new base. There is no green full build, no emulator battery,
 and no user hands-on pass on LOS 24 yet. The 2026-10-28 verification
@@ -399,7 +415,18 @@ it. Re-landed for real in frameworks-base (0018 in the LOS-24 series):
       pinned black) was already the tree state
       (system_bar_background_opaque = #ff000000) — a no-op, not
       carried.
-- [ ] 37.2 On-device QA (rides the 39.0 build): scrim over the
+      SUPERSEDED by 37.3: nothing on lineage-24.0 reads that flag.
+- [X] 37.3 4.4 bar backgrounds for real (frameworks-base 0023,
+      2026-12-16, code only). DisplayPolicy now sets the bar appearance
+      itself: shadow gradient on home and for windows that set
+      FLAG_TRANSLUCENT_*, solid black nav bar in other apps and behind
+      the keyboard. Gesture navigation and the lock screen keep stock
+      behavior. The status bar uses the original 4.4 status_background
+      asset, which is still in the tree.
+- [X] 37.4 values-sw372dp overrode the P9 80dp button geometry on every
+      phone 372dp or wider, the QA AVD (392dp) included. Fixed in
+      frameworks-base 0024.
+- [ ] 37.2 On-device QA (rides the 39.0 build): scrim on both bars over the
       CandyLauncher wallpaper, launcher lays out correctly edge-to-edge
       (CandyLauncher is presigned/unpatchable), no regressions on the
       opaque-black bar in apps.
