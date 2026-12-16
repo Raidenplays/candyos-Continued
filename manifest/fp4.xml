@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Fairphone 4 device trees for a CandyOS device build.
+
+  Installed into .repo/local_manifests/fp4.xml by
+  scripts/candyos-server-build.sh when the target is FP4 (the default),
+  before the sync, so one sync pulls everything the build needs:
+
+    * device/fairphone/FP4     LineageOS device tree (lineage-24.0)
+    * kernel/fairphone/sm7225  LineageOS kernel (the device tree's only
+                               lineage.dependencies entry)
+    * vendor/fairphone/FP4     proprietary blobs from TheMuppets, so the
+                               build server never needs blobs extracted
+                               from a phone
+
+  All three are shallow (clone-depth 1), matching the server tree.
+-->
+<manifest>
+  <remote name="candyos-github"
+          fetch="https://github.com/" />
+
+  <project path="device/fairphone/FP4"
+           name="LineageOS/android_device_fairphone_FP4"
+           remote="candyos-github"
+           revision="lineage-24.0"
+           clone-depth="1" />
+  <project path="kernel/fairphone/sm7225"
+           name="LineageOS/android_kernel_fairphone_sm7225"
+           remote="candyos-github"
+           revision="lineage-24.0"
+           clone-depth="1" />
+  <project path="vendor/fairphone/FP4"
+           name="TheMuppets/proprietary_vendor_fairphone_FP4"
+           remote="candyos-github"
+           revision="lineage-24.0"
+           clone-depth="1" />
+</manifest>

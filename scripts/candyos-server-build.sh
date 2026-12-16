@@ -1,23 +1,34 @@
 #!/usr/bin/env bash
-# CandyOS server build: sync a shallow tree, build the emulator image and
-# package it for Android Studio. Run by .github/workflows/build.yml, and
-# usable by hand on any machine prepared by candyos-server-setup.sh.
+# CandyOS server build: sync a shallow tree and build CandyOS.
+# Run by .github/workflows/build.yml, and usable by hand on any machine
+# prepared by candyos-server-setup.sh.
 #
-# Usage: candyos-server-build.sh <lineage-tree> [results-dir]
+# Usage: candyos-server-build.sh <lineage-tree> [results-dir] [target]
+#   target is FP4 (Fairphone 4 flashable package, the default) or
+#   emulator (x86_64 image packaged for Android Studio).
 #
 # Re-running reuses the tree and earlier output. The build keeps going past
 # failures, so one run reports as many errors as it can. On failure,
 # results-dir gets errors.txt (error lines only) and error.log (full).
+# On success, results-dir gets the flashable zip plus the boot/recovery
+# images the FP4 install guide calls for (or the emulator zip), with a
+# sha256sums.txt. The same files stay in the tree's out/ directory, so
+# they can be copied straight off the server if the Actions artifact
+# upload is refused (storage quota) - do that before deleting the server.
 
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 
-[ -n "${1:-}" ] || die "usage: $0 <lineage-tree> [results-dir]"
+[ -n "${1:-}" ] || die "usage: $0 <lineage-tree> [results-dir] [FP4|emulator]"
 mkdir -p "$1" "${2:-$CANDYOS_ROOT/results}"
 tree="$(cd "$1" && pwd)"
 results="$(cd "${2:-$CANDYOS_ROOT/results}" && pwd)"
+target="${3:-FP4}"
+case "$target" in
+    FP4|emulator) ;;
+    *) die "unknown target '$target' (expected FP4 or emulator)" ;;
+esac
 rm -f "${results:?}"/*
-target=lineage_sdk_phone_x86_64-aosp_current-userdebug
 
 export HOME="${HOME:-/root}"
 git config --global user.name  >/dev/null || git config --global user.name CandyOS
@@ -37,6 +48,17 @@ if [ ! -d "$tree/.repo" ]; then
         -u "$LINEAGE_MANIFEST_URL" -b "$LINEAGE_BRANCH" </dev/null)
 fi
 "$CANDYOS_ROOT/scripts/candyos-init.sh" "$tree"
+
+# FP4 device/kernel/vendor trees come from manifest/fp4.xml, installed
+# before the sync so one sync pulls them. An emulator build does not
+# need them, so the manifest comes back out.
+if [ "$target" = FP4 ]; then
+    cp "$CANDYOS_ROOT/manifest/fp4.xml" "$tree/.repo/local_manifests/fp4.xml"
+    echo "candyos: installed manifest/fp4.xml -> $tree/.repo/local_manifests/fp4.xml"
+else
+    rm -f "$tree/.repo/local_manifests/fp4.xml"
+fi
+
 "$CANDYOS_ROOT/scripts/candyos-sync.sh" "$tree" -j8 --no-tags --force-sync
 
 echo "candyos: building $target with -j$jobs"
@@ -46,8 +68,17 @@ status=0
     set +eu
     cd "$tree" || exit 1
     source build/envsetup.sh >/dev/null
-    lunch "$target" || exit 1
-    m -k -j"$jobs"
+    if [ "$target" = FP4 ]; then
+        # breakfast fetches anything still missing and lunches the
+        # device; bacon is the flashable OTA package. Plain m with
+        # our job count, not mka/brunch, so a 32 GB server is not
+        # handed one job per core.
+        breakfast FP4 || exit 1
+        m -k -j"$jobs" bacon
+    else
+        lunch lineage_sdk_phone_x86_64-aosp_current-userdebug || exit 1
+        m -k -j"$jobs"
+    fi
 ) 2>&1 | tee "$results/build.log" || status=$?
 
 if [ "$status" -ne 0 ]; then
@@ -64,6 +95,22 @@ if [ "$status" -ne 0 ]; then
 fi
 rm -f "$results/build.log"
 
-"$CANDYOS_ROOT/scripts/candyos-build-avd-zip.sh" --skip-build "$tree"
-mv "$CANDYOS_ROOT/CandyOS-AndroidStudio-x86_64.zip" "$results/"
-echo "candyos: build passed: $results/CandyOS-AndroidStudio-x86_64.zip"
+if [ "$target" = FP4 ]; then
+    out="$tree/out/target/product/FP4"
+    # Newest flashable package, plus whichever install images this
+    # device produces (A/B: boot carries recovery; super_empty only
+    # on retrofitted dynamic-partition devices).
+    zip="$(ls -t "$out"/lineage-*.zip 2>/dev/null | head -1)"
+    [ -n "$zip" ] || die "build passed but no lineage-*.zip in $out"
+    cp "$zip" "$results/"
+    for img in boot.img recovery.img super_empty.img dtbo.img vbmeta.img; do
+        [ -f "$out/$img" ] && cp "$out/$img" "$results/"
+    done
+    (cd "$results" && sha256sum -- * > sha256sums.txt)
+    echo "candyos: build passed: $results/$(basename "$zip")"
+    ls -lh "$results"
+else
+    "$CANDYOS_ROOT/scripts/candyos-build-avd-zip.sh" --skip-build "$tree"
+    mv "$CANDYOS_ROOT/CandyOS-AndroidStudio-x86_64.zip" "$results/"
+    echo "candyos: build passed: $results/CandyOS-AndroidStudio-x86_64.zip"
+fi
