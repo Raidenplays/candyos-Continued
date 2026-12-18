@@ -30,7 +30,7 @@ import android.net.Uri;
 import android.os.Binder;
 import android.os.IBinder;
 import android.os.SystemClock;
-import android.support.v4.app.NotificationCompat;
+import androidx.core.app.NotificationCompat;
 import android.util.SparseBooleanArray;
 import android.widget.Adapter;
 
@@ -39,6 +39,7 @@ import com.android.gallery3d.app.NotificationIds;
 import com.android.gallery3d.data.MtpClient;
 import com.android.gallery3d.util.BucketNames;
 import com.android.gallery3d.util.UsageStatistics;
+import com.android.gallery3d.util.NotificationChannels;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -78,9 +79,11 @@ public class IngestService extends Service implements ImportTask.Listener,
         super.onCreate();
         mScannerClient = new ScannerClient(this);
         mNotificationManager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        mNotificationBuilder = new NotificationCompat.Builder(this);
+        NotificationChannels.create(this);
+        mNotificationBuilder = new NotificationCompat.Builder(this, NotificationChannels.PROGRESS);
         mNotificationBuilder.setSmallIcon(android.R.drawable.stat_notify_sync) // TODO drawable
-                .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, IngestActivity.class), 0));
+                .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, IngestActivity.class),
+                        PendingIntent.FLAG_IMMUTABLE));
         mIndex = MtpDeviceIndex.getInstance();
         mIndex.setProgressListener(this);
 

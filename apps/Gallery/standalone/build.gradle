@@ -1,0 +1,44 @@
+// Builds the gallery as an ordinary APK, to try it on a phone without a ROM
+// build: gradle -p apps/Gallery/standalone assembleRelease
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+def app = file('..')
+
+android {
+    namespace 'com.android.gallery3d'
+    compileSdk 29
+    ndkVersion '28.0.13004108'
+
+    defaultConfig {
+        applicationId 'com.android.gallery3d'
+        minSdk 21
+        targetSdk 29
+        versionCode 40031
+        versionName '1.1.40030-candyos'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+    }
+    sourceSets.main {
+        manifest.srcFile "$app/AndroidManifest.xml"
+        java.srcDirs = ["$app/src", "$app/src_pd", "$app/gallerycommon/src",
+                "$app/third_party/xmp_toolkit/src", "$app/third_party/mp4parser/src"]
+        resources.srcDirs = ["$app/third_party/mp4parser/resources"]
+        res.srcDirs = ["$app/res"]
+    }
+    externalNativeBuild.cmake {
+        path "$app/jni/CMakeLists.txt"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes.release { signingConfig signingConfigs.debug }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+
+dependencies {
+    implementation 'androidx.legacy:legacy-support-v13:1.0.0'
+    implementation 'androidx.fragment:fragment:1.2.5'
+    implementation 'androidx.print:print:1.0.0'
+}

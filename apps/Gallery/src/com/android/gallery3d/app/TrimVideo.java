@@ -36,6 +36,7 @@ import android.widget.VideoView;
 import com.android.gallery3d.R;
 import com.android.gallery3d.util.SaveVideoFileInfo;
 import com.android.gallery3d.util.SaveVideoFileUtils;
+import com.android.gallery3d.util.StoragePermission;
 
 import java.io.File;
 import java.io.IOException;
@@ -68,9 +69,17 @@ public class TrimVideo extends Activity implements
     private SaveVideoFileInfo mDstFileInfo = null;
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (StoragePermission.onResult(this, requestCode)) recreate();
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         mContext = getApplicationContext();
         super.onCreate(savedInstanceState);
+        StoragePermission.request(this);
 
         requestWindowFeature(Window.FEATURE_ACTION_BAR);
         requestWindowFeature(Window.FEATURE_ACTION_BAR_OVERLAY);
@@ -241,8 +250,7 @@ public class TrimVideo extends Activity implements
                     VideoUtils.startTrim(mSrcFile, mDstFileInfo.mFile,
                             mTrimStartTime, mTrimEndTime);
                     // Update the database for adding a new video file.
-                    SaveVideoFileUtils.insertContent(mDstFileInfo,
-                            getContentResolver(), mUri);
+                    SaveVideoFileUtils.insertContent(mDstFileInfo, TrimVideo.this);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -261,6 +269,7 @@ public class TrimVideo extends Activity implements
                             mProgress = null;
                             // Show the result only when the activity not stopped.
                             Intent intent = new Intent(android.content.Intent.ACTION_VIEW);
+                            intent.setClass(TrimVideo.this, MovieActivity.class);
                             intent.setDataAndType(Uri.fromFile(mDstFileInfo.mFile), "video/*");
                             intent.putExtra(MediaStore.EXTRA_FINISH_ON_COMPLETION, false);
                             startActivity(intent);

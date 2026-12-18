@@ -1029,6 +1029,10 @@ public class ExifInterface {
             is.close();
             is = null;
 
+            // No exif header to modify in place. 4.4 failed here, which went unnoticed
+            // while MediaProvider kept the rotation of such images in its database.
+            if (exifSize <= 0) return false;
+
             // Open file for memory mapping.
             file = new RandomAccessFile(temp, "rw");
             long fileLength = file.length();

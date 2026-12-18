@@ -41,16 +41,21 @@ import com.android.gallery3d.filtershow.imageshow.MasterImage;
 import com.android.gallery3d.filtershow.pipeline.CachingPipeline;
 import com.android.gallery3d.filtershow.pipeline.ImagePreset;
 import com.android.gallery3d.filtershow.pipeline.ProcessingService;
+import com.android.gallery3d.util.MediaStoreUtils;
 import com.android.gallery3d.util.XmpUtilHelper;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.FilenameFilter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.TimeZone;
 
 /**
@@ -83,6 +88,10 @@ public class SaveImage {
     private final File mDestinationFile;
     private final Uri mSelectedImageUri;
     private final Bitmap mPreviewImage;
+    private final String mMimeType;
+    // Files the saved image replaces. They are only deleted once it is complete.
+    private final List<File> mReplacedFiles = new ArrayList<File>();
+    private boolean mOriginalIsBackedUp = false;
 
     private int mCurrentProcessingStep = 1;
 
@@ -142,6 +151,8 @@ public class SaveImage {
         }
 
         mSelectedImageUri = selectedImageUri;
+        String mimeType = context.getContentResolver().getType(selectedImageUri);
+        mMimeType = mimeType != null ? mimeType : ImageLoader.getMimeType(selectedImageUri);
     }
 
     public static File getFinalSaveDirectory(Context context, Uri sourceUri) {
@@ -243,11 +254,7 @@ public class SaveImage {
 
     public ExifInterface getExifData(Uri source) {
         ExifInterface exif = new ExifInterface();
-        String mimeType = mContext.getContentResolver().getType(mSelectedImageUri);
-        if (mimeType == null) {
-            mimeType = ImageLoader.getMimeType(mSelectedImageUri);
-        }
-        if (mimeType.equals(ImageLoader.JPEG_MIME_TYPE)) {
+        if (ImageLoader.JPEG_MIME_TYPE.equals(mMimeType)) {
             InputStream inStream = null;
             try {
                 inStream = mContext.getContentResolver().openInputStream(source);
@@ -297,9 +304,13 @@ public class SaveImage {
             // If the source is not a local file, then skip this renaming and
             // create a local copy as usual.
             if (srcFile != null) {
-                srcFile.renameTo(mDestinationFile);
-                uri = SaveImage.linkNewFileToUri(mContext, mSelectedImageUri,
-                        mDestinationFile, System.currentTimeMillis(), doAuxBackup);
+                if (srcFile.renameTo(mDestinationFile)) {
+                    uri = MediaStoreUtils.scan(mContext, mDestinationFile,
+                            ImageLoader.JPEG_MIME_TYPE);
+                }
+                if (uri != null && doAuxBackup) {
+                    replaceSelectedImage();
+                }
             }
         }
         return uri;
@@ -333,7 +344,7 @@ public class SaveImage {
             uri = resetToOriginalImageIfNeeded(preset, !flatten);
         }
         if (uri != null) {
-            return null;
+            return uri;
         }
 
         resetProgress();
@@ -342,12 +353,12 @@ public class SaveImage {
         int num_tries = 0;
         int sampleSize = 1;
 
-        // If necessary, move the source file into the auxiliary directory,
+        // If necessary, copy the source file into the auxiliary directory,
         // newSourceUri is then pointing to the new location.
-        // If no file is moved, newSourceUri will be the same as mSourceUri.
+        // If no file is copied, newSourceUri will be the same as mSourceUri.
         Uri newSourceUri = mSourceUri;
         if (!flatten) {
-            newSourceUri = moveSrcToAuxIfNeeded(mSourceUri, mDestinationFile);
+            newSourceUri = copySrcToAuxIfNeeded(mSourceUri, mDestinationFile);
         }
 
         Uri savedUri = mSelectedImageUri;
@@ -359,10 +370,8 @@ public class SaveImage {
                 updateExifData(exif, time);
                 if (putExifData(mDestinationFile, exif, mPreviewImage, quality)) {
                     putPanoramaXMPData(mDestinationFile, xmp);
-                    ContentValues values = getContentValues(mContext, mSelectedImageUri, mDestinationFile, time);
-                    Object result = mContext.getContentResolver().insert(
-                            Images.Media.EXTERNAL_CONTENT_URI, values);
-
+                    MediaStoreUtils.scan(mContext, mDestinationFile,
+                            ImageLoader.JPEG_MIME_TYPE);
                 }
             } else {
                 Object xmp = getPanoramaXMPData(newSourceUri, preset);
@@ -377,10 +386,9 @@ public class SaveImage {
                         XmpPresets.writeFilterXMP(mContext, newSourceUri,
                                 mDestinationFile, preset);
                     }
-                    // After this call, mSelectedImageUri will be actually
-                    // pointing at the new file mDestinationFile.
-                    savedUri = SaveImage.linkNewFileToUri(mContext, mSelectedImageUri,
-                            mDestinationFile, time, !flatten);
+                    Uri previewUri = MediaStoreUtils.scan(mContext, mDestinationFile,
+                            ImageLoader.JPEG_MIME_TYPE);
+                    if (previewUri != null) savedUri = previewUri;
                 }
             }
             if (mCallback != null) {
@@ -430,13 +438,11 @@ public class SaveImage {
                     if (!flatten) {
                         XmpPresets.writeFilterXMP(mContext, newSourceUri,
                                 mDestinationFile, preset);
-                        uri = updateFile(mContext, savedUri, mDestinationFile, time);
-
-                    } else {
-
-                        ContentValues values = getContentValues(mContext, mSelectedImageUri, mDestinationFile, time);
-                        Object result = mContext.getContentResolver().insert(
-                                Images.Media.EXTERNAL_CONTENT_URI, values);
+                    }
+                    uri = MediaStoreUtils.scan(mContext, mDestinationFile,
+                            ImageLoader.JPEG_MIME_TYPE);
+                    if (uri != null && mOriginalIsBackedUp) {
+                        replaceSelectedImage();
                     }
                 }
                 updateProgress();
@@ -456,15 +462,20 @@ public class SaveImage {
     }
 
     /**
-     *  Move the source file to auxiliary directory if needed and return the Uri
+     *  Copy the source file to auxiliary directory if needed and return the Uri
      *  pointing to this new source file. If any file error happens, then just
-     *  don't move into the auxiliary directory.
+     *  don't use the auxiliary directory.
+     *
+     *  4.4 moved the file. MediaProvider now drops the library entry of a file that
+     *  is moved to a hidden directory, and a save that failed after that took the
+     *  picture out of the user's sight. So the original stays until
+     *  replaceSelectedImage().
      * @param srcUri Uri to the source image.
      * @param dstFile Providing the destination file info to help to build the
      *  auxiliary directory and new source file's name.
      * @return the newSourceUri pointing to the new source image.
      */
-    private Uri moveSrcToAuxIfNeeded(Uri srcUri, File dstFile) {
+    private Uri copySrcToAuxIfNeeded(Uri srcUri, File dstFile) {
         File srcFile = getLocalFileFromUri(mContext, srcUri);
         if (srcFile == null) {
             Log.d(LOGTAG, "Source file is not a local file, no update.");
@@ -508,14 +519,58 @@ public class SaveImage {
         }
 
         if (!newSrcFile.exists()) {
-            boolean success = srcFile.renameTo(newSrcFile);
-            if (!success) {
+            if (!copyFile(srcFile, newSrcFile)) {
+                newSrcFile.delete();
                 return srcUri;
             }
+        }
+        mOriginalIsBackedUp = true;
+        if (!srcFile.equals(newSrcFile)) {
+            mReplacedFiles.add(srcFile);
         }
 
         return Uri.fromFile(newSrcFile);
 
+    }
+
+    private static boolean copyFile(File from, File to) {
+        InputStream in = null;
+        FileOutputStream out = null;
+        try {
+            in = new FileInputStream(from);
+            out = new FileOutputStream(to);
+            byte[] buffer = new byte[64 * 1024];
+            int count;
+            while ((count = in.read(buffer)) > 0) {
+                out.write(buffer, 0, count);
+            }
+            out.getFD().sync();
+            return to.length() == from.length();
+        } catch (IOException e) {
+            Log.e(LOGTAG, "Can't copy " + from + " to " + to, e);
+            return false;
+        } finally {
+            Utils.closeSilently(in);
+            Utils.closeSilently(out);
+        }
+    }
+
+    /**
+     * Removes the image that the saved one replaces: the file itself, its library entry,
+     * and the auxiliary copy that belonged to it.
+     */
+    private void replaceSelectedImage() {
+        File selectedFile = getLocalFileFromUri(mContext, mSelectedImageUri);
+        if (selectedFile != null) mReplacedFiles.add(selectedFile);
+        for (File file : mReplacedFiles) {
+            if (file.equals(mDestinationFile)) continue;
+            // The path is gone from the library before the file is, or the other
+            // way around on some versions. Both calls are fine with that.
+            mContext.getContentResolver().delete(Images.Media.EXTERNAL_CONTENT_URI,
+                    Images.Media.DATA + "=?", new String[] {file.getAbsolutePath()});
+            file.delete();
+        }
+        mReplacedFiles.clear();
     }
 
     private static File getLocalAuxDirectory(File dstFile) {
@@ -529,7 +584,8 @@ public class SaveImage {
         String filename = new SimpleDateFormat(TIME_STAMP_NAME).format(new Date(time));
         File saveDirectory = getFinalSaveDirectory(context, sourceUri);
         File file = new File(saveDirectory, filename  + ".JPG");
-        return linkNewFileToUri(context, sourceUri, file, time, false);
+        return context.getContentResolver().insert(Images.Media.EXTERNAL_CONTENT_URI,
+                getContentValues(context, sourceUri, file, time));
     }
 
     public static void saveImage(ImagePreset preset, final FilterShowActivity filterShowActivity,
@@ -654,61 +710,20 @@ public class SaveImage {
         return name != null && name.startsWith(PREFIX_PANO);
     }
 
-    /**
-     * If the <code>sourceUri</code> is a local content Uri, update the
-     * <code>sourceUri</code> to point to the <code>file</code>.
-     * At the same time, the old file <code>sourceUri</code> used to point to
-     * will be removed if it is local.
-     * If the <code>sourceUri</code> is not a local content Uri, then the
-     * <code>file</code> will be inserted as a new content Uri.
-     * @return the final Uri referring to the <code>file</code>.
-     */
-    public static Uri linkNewFileToUri(Context context, Uri sourceUri,
-            File file, long time, boolean deleteOriginal) {
-        File oldSelectedFile = getLocalFileFromUri(context, sourceUri);
-        final ContentValues values = getContentValues(context, sourceUri, file, time);
-
-        Uri result = sourceUri;
-
-        // In the case of incoming Uri is just a local file Uri (like a cached
-        // file), we can't just update the Uri. We have to create a new Uri.
-        boolean fileUri = isFileUri(sourceUri);
-
-        if (fileUri || oldSelectedFile == null || !deleteOriginal) {
-            result = context.getContentResolver().insert(
-                    Images.Media.EXTERNAL_CONTENT_URI, values);
-        } else {
-            context.getContentResolver().update(sourceUri, values, null, null);
-            if (oldSelectedFile.exists()) {
-                oldSelectedFile.delete();
-            }
-        }
-        return result;
-    }
-
-    public static Uri updateFile(Context context, Uri sourceUri, File file, long time) {
-        final ContentValues values = getContentValues(context, sourceUri, file, time);
-        context.getContentResolver().update(sourceUri, values, null, null);
-        return sourceUri;
-    }
-
     private static ContentValues getContentValues(Context context, Uri sourceUri,
                                                   File file, long time) {
         final ContentValues values = new ContentValues();
 
-        time /= 1000;
+        final long timeInSec = time / 1000;
         values.put(Images.Media.TITLE, file.getName());
         values.put(Images.Media.DISPLAY_NAME, file.getName());
         values.put(Images.Media.MIME_TYPE, "image/jpeg");
         values.put(Images.Media.DATE_TAKEN, time);
-        values.put(Images.Media.DATE_MODIFIED, time);
-        values.put(Images.Media.DATE_ADDED, time);
+        values.put(Images.Media.DATE_MODIFIED, timeInSec);
+        values.put(Images.Media.DATE_ADDED, timeInSec);
         values.put(Images.Media.ORIENTATION, 0);
         values.put(Images.Media.DATA, file.getAbsolutePath());
         values.put(Images.Media.SIZE, file.length());
-        // This is a workaround to trigger the MediaProvider to re-generate the
-        // thumbnail.
-        values.put(Images.Media.MINI_THUMB_MAGIC, 0);
 
         final String[] projection = new String[] {
                 ImageColumns.DATE_TAKEN,
@@ -720,7 +735,9 @@ public class SaveImage {
 
                     @Override
                     public void onCursorResult(Cursor cursor) {
-                        values.put(Images.Media.DATE_TAKEN, cursor.getLong(0));
+                        if (cursor.getLong(0) != 0) {
+                            values.put(Images.Media.DATE_TAKEN, cursor.getLong(0));
+                        }
 
                         double latitude = cursor.getDouble(1);
                         double longitude = cursor.getDouble(2);
@@ -734,17 +751,4 @@ public class SaveImage {
                 });
         return values;
     }
-
-    /**
-     * @param sourceUri
-     * @return true if the sourceUri is a local file Uri.
-     */
-    private static boolean isFileUri(Uri sourceUri) {
-        String scheme = sourceUri.getScheme();
-        if (scheme != null && scheme.equals(ContentResolver.SCHEME_FILE)) {
-            return true;
-        }
-        return false;
-    }
-
 }

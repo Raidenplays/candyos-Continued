@@ -60,8 +60,7 @@ public class MuteVideo {
             public void run() {
                 try {
                     VideoUtils.startMute(mFilePath, mDstFileInfo);
-                    SaveVideoFileUtils.insertContent(
-                            mDstFileInfo, mActivity.getContentResolver(), mUri);
+                    SaveVideoFileUtils.insertContent(mDstFileInfo, mActivity);
                 } catch (IOException e) {
                     Toast.makeText(mActivity, mActivity.getString(R.string.video_mute_err),
                             Toast.LENGTH_SHORT).show();
@@ -83,6 +82,7 @@ public class MuteVideo {
                             // Show the result only when the activity not
                             // stopped.
                             Intent intent = new Intent(android.content.Intent.ACTION_VIEW);
+                            intent.setClass(mActivity, MovieActivity.class);
                             intent.setDataAndType(Uri.fromFile(mDstFileInfo.mFile), "video/*");
                             intent.putExtra(MediaStore.EXTRA_FINISH_ON_COMPLETION, false);
                             mActivity.startActivity(intent);

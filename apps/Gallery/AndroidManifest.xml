@@ -7,29 +7,28 @@
 
     <original-package android:name="com.android.gallery3d" />
 
-    <uses-sdk android:minSdkVersion="14" android:targetSdkVersion="17" />
+    <!-- Target 29 on purpose, as in the Music port: the legacy storage model
+         keeps the 4.4 MediaStore and file handling working, with runtime
+         storage permissions requested in AbstractGalleryActivity. -->
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="29" />
 
     <permission android:name="com.android.gallery3d.permission.GALLERY_PROVIDER"
             android:protectionLevel="signatureOrSystem" />
 
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.GET_ACCOUNTS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.MANAGE_ACCOUNTS" />
-    <uses-permission android:name="android.permission.NFC" />
-    <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
-    <uses-permission android:name="android.permission.USE_CREDENTIALS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <permission android:name="com.android.gallery3d.filtershow.permission.READ"
+            android:protectionLevel="signature" />
+    <permission android:name="com.android.gallery3d.filtershow.permission.WRITE"
+            android:protectionLevel="signature" />
+
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
-    <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
     <uses-permission android:name="com.android.gallery3d.permission.GALLERY_PROVIDER" />
 
     <supports-screens android:smallScreens="false"
@@ -41,11 +40,13 @@
             android:theme="@style/Theme.Gallery"
             android:logo="@mipmap/ic_launcher_gallery"
             android:hardwareAccelerated="true"
+            android:requestLegacyExternalStorage="true"
+            android:usesCleartextTraffic="true"
             android:largeHeap="true"
             android:restoreAnyVersion="true"
             android:supportsRtl="true">
         <uses-library android:name="com.google.android.media.effects" android:required="false" />
-        <activity android:name="com.android.gallery3d.app.MovieActivity"
+        <activity android:exported="true" android:name="com.android.gallery3d.app.MovieActivity"
                 android:label="@string/movie_view_label"
                 android:configChanges="orientation|keyboardHidden|screenSize">
             <intent-filter>
@@ -85,7 +86,7 @@
              </intent-filter>
         </activity>
 
-        <activity android:name="com.android.gallery3d.app.GalleryActivity" android:label="@string/app_name"
+        <activity android:exported="true" android:name="com.android.gallery3d.app.GalleryActivity" android:label="@string/app_name"
                 android:configChanges="keyboardHidden|orientation|screenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -163,7 +164,7 @@
 
         <!-- This activity acts as a trampoline to the new Gallery activity,
              so that existing shortcuts are preserved. -->
-        <activity android:name="com.android.gallery3d.app.Gallery"
+        <activity android:exported="true" android:name="com.android.gallery3d.app.Gallery"
             android:theme="@style/android:Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -173,7 +174,7 @@
 
         <!-- we add this activity-alias for shortcut backward compatibility -->
         <!-- Note: The alias must put after the target activity -->
-        <activity-alias android:name="com.cooliris.media.Gallery"
+        <activity-alias android:exported="true" android:name="com.cooliris.media.Gallery"
                 android:targetActivity="com.android.gallery3d.app.GalleryActivity"
                 android:configChanges="keyboardHidden|orientation|screenSize"
                 android:label="@string/app_name">
@@ -182,26 +183,9 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- This activity acts as a trampoline to the new Camera activity
-             in com.android.camera2 package, so that existing shortcuts
-             are preserved. -->
-        <activity android:name="com.android.camera.CameraActivity"
-            android:icon="@mipmap/ic_launcher_camera"
-            android:label="@string/camera_label"
-            android:taskAffinity="com.android.camera.CameraActivity"
-            android:theme="@style/android:Theme.NoDisplay" />
-        <activity-alias android:name="com.android.camera.CameraLauncher"
-            android:label="@string/camera_label"
-            android:targetActivity="com.android.camera.CameraActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
          <!-- This activity receives USB_DEVICE_ATTACHED intents and allows importing
          media from attached MTP devices, like cameras and camera phones -->
-        <activity android:launchMode="singleInstance"
+        <activity android:exported="true" android:launchMode="singleInstance"
             android:taskAffinity="" android:name="com.android.gallery3d.ingest.IngestActivity"
             android:configChanges="orientation|screenSize"
             android:label="@string/app_name">
@@ -213,7 +197,7 @@
         </activity>
         <service android:name="com.android.gallery3d.ingest.IngestService" />
 
-        <activity android:name="com.android.gallery3d.app.Wallpaper"
+        <activity android:exported="true" android:name="com.android.gallery3d.app.Wallpaper"
                 android:configChanges="keyboardHidden|orientation|screenSize"
                 android:theme="@style/android:Theme.Translucent.NoTitleBar">
             <intent-filter android:label="@string/camera_setas_wallpaper">
@@ -228,7 +212,7 @@
             <meta-data android:name="android.wallpaper.preview"
                     android:resource="@xml/wallpaper_picker_preview" />
         </activity>
-        <activity android:name="com.android.gallery3d.app.TrimVideo"
+        <activity android:exported="true" android:name="com.android.gallery3d.app.TrimVideo"
                 android:label="@string/trim_label">
             <intent-filter android:label="@string/crop_label">
                 <action android:name="com.android.camera.action.TRIM" />
@@ -238,12 +222,6 @@
                 <data android:mimeType="video/*" />
             </intent-filter>
         </activity>
-
-        <permission android:name="com.android.gallery3d.filtershow.permission.READ"
-                    android:protectionLevel="signature" />
-
-        <permission android:name="com.android.gallery3d.filtershow.permission.WRITE"
-                    android:protectionLevel="signature" />
 
         <provider
             android:name="com.android.gallery3d.filtershow.provider.SharedImageProvider"
@@ -256,7 +234,7 @@
                 android:name=".filtershow.pipeline.ProcessingService"
                 android:exported="false" />
 
-        <activity
+        <activity android:exported="true"
             android:name="com.android.gallery3d.filtershow.FilterShowActivity"
             android:label="@string/title_activity_filter_show"
             android:theme="@style/Theme.FilterShow"
@@ -273,7 +251,7 @@
             </intent-filter>
         </activity>
 
-        <activity
+        <activity android:exported="true"
             android:name="com.android.gallery3d.filtershow.crop.CropActivity"
             android:label="@string/crop"
             android:theme="@style/Theme.Crop"
@@ -292,9 +270,6 @@
             </intent-filter>
         </activity>
 
-        <uses-library android:name="com.google.android.media.effects"
-                android:required="false" />
-
         <activity android:name="com.android.gallery3d.settings.GallerySettings"
                 android:theme="@style/Theme.Gallery"
                 android:configChanges="orientation|keyboardHidden|screenSize" />
@@ -305,11 +280,6 @@
                 android:exported="true"
                 android:permission="com.android.gallery3d.permission.GALLERY_PROVIDER"
                 android:authorities="com.android.gallery3d.provider" />
-        <provider
-                android:name="com.android.photos.data.PhotoProvider"
-                android:authorities="com.android.gallery3d.photoprovider"
-                android:syncable="false"
-                android:exported="false"/>
         <activity android:name="com.android.gallery3d.gadget.WidgetClickHandler" />
         <activity android:name="com.android.gallery3d.app.DialogPicker"
                 android:configChanges="keyboardHidden|orientation|screenSize"
@@ -321,7 +291,7 @@
                 android:configChanges="keyboardHidden|orientation|screenSize"
                 android:theme="@style/Theme.Gallery.Dialog"/>
 
-        <receiver android:name="com.android.gallery3d.gadget.PhotoAppWidgetProvider"
+        <receiver android:exported="true" android:name="com.android.gallery3d.gadget.PhotoAppWidgetProvider"
                 android:label="@string/appwidget_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -329,18 +299,9 @@
             <meta-data android:name="android.appwidget.provider"
                     android:resource="@xml/widget_info" />
         </receiver>
-        <receiver android:name="com.android.gallery3d.app.PackagesMonitor">
-            <intent-filter>
-                <action android:name="android.intent.action.PACKAGE_ADDED"/>
-                <action android:name="android.intent.action.PACKAGE_REMOVED"/>
-                <action android:name="android.intent.action.PACKAGE_CHANGED"/>
-                <data android:scheme="package"/>
-            </intent-filter>
-        </receiver>
-        <service android:name="com.android.gallery3d.app.PackagesMonitor$AsyncService"/>
         <service android:name="com.android.gallery3d.gadget.WidgetService"
                 android:permission="android.permission.BIND_REMOTEVIEWS"/>
-        <activity android:name="com.android.gallery3d.gadget.WidgetConfigure"
+        <activity android:exported="true" android:name="com.android.gallery3d.gadget.WidgetConfigure"
                 android:configChanges="keyboardHidden|orientation|screenSize"
                 android:theme="@style/android:Theme.Translucent.NoTitleBar">
             <intent-filter>
@@ -348,13 +309,5 @@
             </intent-filter>
         </activity>
         <service android:name="com.android.gallery3d.app.BatchService" />
-
-        <receiver android:name="com.android.camera.DisableCameraReceiver">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-            </intent-filter>
-        </receiver>
-
-        <service android:name="com.android.camera.MediaSaveService" />
     </application>
 </manifest>

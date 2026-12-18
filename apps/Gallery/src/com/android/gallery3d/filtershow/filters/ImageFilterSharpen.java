@@ -17,6 +17,8 @@
 package com.android.gallery3d.filtershow.filters;
 
 import com.android.gallery3d.R;
+import com.android.gallery3d.filtershow.editors.BasicEditor;
+import com.android.gallery3d.filtershow.rs.ScriptC_convolve3x3;
 
 public class ImageFilterSharpen extends ImageFilterRS {
     private static final String SERIALIZATION_NAME = "SHARPEN";
@@ -36,7 +38,8 @@ public class ImageFilterSharpen extends ImageFilterRS {
         representation.setFilterClass(ImageFilterSharpen.class);
         representation.setTextId(R.string.sharpness);
         representation.setOverlayId(R.drawable.filtershow_button_colors_sharpen);
-        representation.setEditorId(R.id.imageShow);
+        // 4.4 named a view here that is not an editor, so opening this effect crashed.
+        representation.setEditorId(BasicEditor.ID);
         representation.setSupportsPartialRendering(true);
         return representation;
     }
@@ -63,7 +66,7 @@ public class ImageFilterSharpen extends ImageFilterRS {
     protected void createFilter(android.content.res.Resources res, float scaleFactor,
             int quality) {
         if (mScript == null) {
-            mScript = new ScriptC_convolve3x3(getRenderScriptContext(), res, R.raw.convolve3x3);
+            mScript = new ScriptC_convolve3x3(getRenderScriptContext());
         }
     }
 
@@ -86,12 +89,7 @@ public class ImageFilterSharpen extends ImageFilterRS {
     }
 
     @Override
-    protected void bindScriptValues() {
-        int w = getInPixelsAllocation().getType().getX();
-        int h = getInPixelsAllocation().getType().getY();
-        mScript.set_gWidth(w);
-        mScript.set_gHeight(h);
-    }
+    protected void bindScriptValues() {}
 
     @Override
     protected void runFilter() {
@@ -99,8 +97,6 @@ public class ImageFilterSharpen extends ImageFilterRS {
             return;
         }
         computeKernel();
-        mScript.set_gIn(getInPixelsAllocation());
-        mScript.bind_gPixels(getInPixelsAllocation());
         mScript.forEach_root(getInPixelsAllocation(), getOutPixelsAllocation());
     }
 

@@ -37,7 +37,9 @@ import com.android.gallery3d.data.MediaItem;
 import com.android.gallery3d.data.MediaSet;
 import com.android.gallery3d.data.Path;
 import com.android.gallery3d.picasasource.PicasaSource;
+import com.android.gallery3d.ui.GLRoot;
 import com.android.gallery3d.util.GalleryUtils;
+import com.android.gallery3d.util.StoragePermission;
 
 public final class GalleryActivity extends AbstractGalleryActivity implements OnCancelListener {
     public static final String EXTRA_SLIDESHOW = "slideshow";
@@ -67,10 +69,29 @@ public final class GalleryActivity extends AbstractGalleryActivity implements On
 
         setContentView(R.layout.main);
 
+        if (!StoragePermission.request(this)) return;
         if (savedInstanceState != null) {
             getStateManager().restoreFromState(savedInstanceState);
-        } else {
+        }
+        // Nothing was saved if the process died behind the permission dialog.
+        if (getStateManager().getStateCount() == 0) {
             initializeByIntent();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (StoragePermission.onResult(this, requestCode)
+                && getStateManager().getStateCount() == 0) {
+            GLRoot root = getGLRoot();
+            root.lockRenderThread();
+            try {
+                initializeByIntent();
+            } finally {
+                root.unlockRenderThread();
+            }
         }
     }
 
@@ -230,7 +251,8 @@ public final class GalleryActivity extends AbstractGalleryActivity implements On
 
     @Override
     protected void onResume() {
-        Utils.assertTrue(getStateManager().getStateCount() > 0);
+        Utils.assertTrue(getStateManager().getStateCount() > 0
+                || !StoragePermission.isGranted(this));
         super.onResume();
         if (mVersionCheckDialog != null) {
             mVersionCheckDialog.show();

@@ -106,4 +106,10 @@ public abstract class LocalMediaItem extends MediaItem {
     public long getSize() {
         return fileSize;
     }
+
+    /** DATE_TAKEN, or the file date for files that carry no capture date. */
+    protected static long getDateTaken(Cursor cursor, int takenIndex, int modifiedIndex) {
+        long taken = cursor.getLong(takenIndex);
+        return taken != 0 ? taken : cursor.getLong(modifiedIndex) * 1000;
+    }
 }

@@ -18,8 +18,8 @@ package com.android.gallery3d.filtershow.pipeline;
 
 import android.content.res.Resources;
 import android.graphics.Bitmap;
-import android.support.v8.renderscript.Allocation;
-import android.support.v8.renderscript.RenderScript;
+import com.android.gallery3d.filtershow.rs.Allocation;
+import com.android.gallery3d.filtershow.rs.RenderScript;
 
 public interface PipelineInterface {
     public String getName();
