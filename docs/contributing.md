@@ -8,7 +8,7 @@ permissions or special branches to worry about.
 ## Which flow?
 
 * App under `apps/` (Launcher, Calculator, SoundRecorder, Music, DeskClock,
-  Calendar) → **Flow A**
+  Calendar, Gallery) → **Flow A**
 * `frameworks/base`, `packages/apps/Settings`, `packages/inputmethods/LatinIME`
   → **Flow B** (patch series)
 

@@ -23,7 +23,6 @@ With a LineageOS tree argument the in-tree copies are ALSO refreshed:
   packages/apps/Dialer          reference Phone.png
   packages/apps/Messaging       reference Messaging.png
   packages/apps/Jelly           reference Browser.png
-  packages/apps/Glimpse         reference Gallery.png
   packages/apps/DocumentsUI     reference Downloads.png
   packages/apps/Aperture        reference Camera.png
   packages/apps/AudioFX         synthesized EQ tile
@@ -72,7 +71,6 @@ TREE_APPS = [
     ("dialer",      "packages/apps/Dialer",           "java/com/android/dialer/app/res", "mipmap", "ic_launcher.png",  "ref:Phone.png"),
     ("messaging",   "packages/apps/Messaging",        "res",                  "mipmap",   "ic_launcher.png",        "ref:Messaging.png"),
     ("jelly",       "packages/apps/Jelly",            "app/src/main/res",     "mipmap",   "ic_launcher.png",        "ref:Browser.png"),
-    ("glimpse",     "packages/apps/Glimpse",           "app/src/main/res",     "mipmap",   "ic_launcher.png",        "ref:Gallery.png"),
     ("documentsui", "packages/apps/DocumentsUI",      "res",                  "mipmap",   "ic_launcher.png",        "ref:Downloads.png"),
     ("aperture",    "packages/apps/Aperture",         "app/src/main/res",     "mipmap",   "ic_launcher.png",        "ref:Camera.png"),
     ("audiofx",     "packages/apps/AudioFX",           "res",                  "mipmap",   "ic_launcher.png",        "synth:audiofx"),
@@ -90,8 +88,6 @@ TREE_REMOVE = {
     "messaging":   ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",
                     "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
     "jelly":       ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",
-                    "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
-    "glimpse":     ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",
                     "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
     "documentsui": ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",
                     "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],

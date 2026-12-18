@@ -1,5 +1,5 @@
 // KitKat UI P16 Tier 3: the Android 4.4 Gallery (com.android.gallery3d),
-// ported from android-4.4.4_r1 packages/apps/Gallery2. Donor UI and code,
+// ported from CyanogenMod 11 (cm-11.0) packages/apps/Gallery2. Donor UI and code,
 // modernized only where the platform requires. See README.md for the list.
 //
 // Module keeps the name Glimpse (the gallery los-24 ships, whose project is
