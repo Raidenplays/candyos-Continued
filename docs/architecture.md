@@ -4,8 +4,8 @@
 
 **1. Patch series** — for repos upstream actively develops (frameworks/base,
 Settings, LatinIME, vendor/lineage, lineage-sdk, packages/modules/Permission,
-plus the nine P33 launcher-icon apps: Contacts, Dialer, Messaging, Jelly,
-Glimpse, DocumentsUI, Aperture, AudioFX, Stk). The repos stay as *stock*
+plus the eight P33 launcher-icon apps: Contacts, Dialer, Messaging, Jelly,
+DocumentsUI, Aperture, AudioFX, Stk). The repos stay as *stock*
 LineageOS checkouts in the manifest; after every sync, `candyos-sync.sh`
 resets each one to the plain upstream revision and replays an ordered
 `git format-patch` series with `git am -3`. Patches are plain files in this
@@ -56,7 +56,6 @@ its test bench moved into the CandyOS Experience app's Testing menu; see
 | `patches/dialer/` | `packages/apps/Dialer` | 1-patch series | P33: KitKat launcher icon (reference `Phone.png`), legacy full-bleed PNGs, adaptive icon removed. |
 | `patches/messaging/` | `packages/apps/Messaging` | 1-patch series | P33: KitKat launcher icon (reference `Messaging.png`), legacy full-bleed PNGs, adaptive icon removed. |
 | `patches/jelly/` | `packages/apps/Jelly` | 1-patch series | P33: KitKat launcher icon (reference `Browser.png`), legacy full-bleed PNGs, adaptive icon removed. |
-| `patches/glimpse/` | `packages/apps/Glimpse` | 1-patch series | P33: KitKat launcher icon (reference `Gallery.png`), legacy full-bleed PNGs, adaptive icon removed. |
 | `patches/documentsui/` | `packages/apps/DocumentsUI` | 1-patch series | P33: KitKat launcher icon (reference `Downloads.png` — Files' 4.4 drawer ancestor), legacy full-bleed PNGs, adaptive icon removed. |
 | `patches/aperture/` | `packages/apps/Aperture` | 1-patch series | P33: KitKat launcher icon (reference `Camera.png`), legacy full-bleed PNGs, adaptive icon removed. |
 | `patches/audiofx/` | `packages/apps/AudioFX` | 1-patch series | P33: no 4.4 counterpart (CM11 shipped DSPManager) — synthesized KitKat-family EQ tile, legacy full-bleed PNGs, adaptive icon removed. |
@@ -67,6 +66,7 @@ its test bench moved into the CandyOS Experience app's Testing menu; see
 | `apps/Music/` | `packages/apps/Twelve` | vendored | 4.4.4 Music (`com.android.music`), module name `Twelve` (los-24: upstream replaced Eleven with the media3 Twelve player, which this repo removes from the manifest). |
 | `apps/DeskClock/` | `packages/apps/DeskClock` | vendored | 4.4.4 DeskClock, datetimepicker vendored in-tree, module name kept. |
 | `apps/Calendar/` | `packages/apps/Etar` | vendored | 4.4.4 Calendar with picker libs vendored in-tree, module name kept. |
+| `apps/Gallery/` | `packages/apps/Glimpse` | vendored | 4.4.4 Gallery2 (`com.android.gallery3d`) with its photo editor, module name `Glimpse` kept. Package name is the platform's default `config_systemGallery`. Every change from the donor is listed in `apps/Gallery/README.md`; `standalone/` builds it as an ordinary APK. |
 | `apps/CandyExperience/` | `packages/apps/SetupWizard` | vendored | CandyOS Experience (Kotlin): the first-run onboarding (Wi-Fi, optional default apps, navigation style) and the menu app that stays in the drawer — About the system, plus the Testing bench (ported from the sunset `vendor/testing` overlay): 4.4 ticker posts, Holo widget gallery, Roboto 2013 + hybrid-emoji samples, Holo dialog/toast, volume panel, immersive, rotation, second activity for the 4.4 transitions and KitKatRecentsActivity; plus the **Wallpapers** screen (P28): every image in `assets/wallpapers/` (generated res via `scripts/candyos-gen-wallpapers.py`) in a Holo grid, applied as the system + lock wallpaper (platform-signed, SET_WALLPAPER_HINTS signature-granted). Privileged system_ext app on the platform certificate (WRITE_SECURE_SETTINGS, CHANGE_COMPONENT_ENABLED_STATE) with its own privapp whitelist and default-permissions pre-grant; module name `LineageSetupWizard` kept so `vendor/lineage` product config resolves unchanged. P34 adds the **Google services** management surfaces: the OTE wizard's dedicated play step (SetupActivity) and the Experience-menu `PlayServicesActivity`, both built on `PlayConfig` (Configs.kt) — they enable/disable the preloaded microG Services/Companion + Aurora Store packages per user, instantly, at first run and anytime after (the wizard also pins the preloads disabled on first boot so nothing Google-ish runs before the user opts in). P39.1 adds the **Navigation** surfaces: the OTE wizard's nav-style step and the Experience-menu `NavigationActivity`, both on `NavConfig` (Configs.kt) — they pick the system navigation mode by enabling the `com.android.internal.systemui.navbar.*` mode overlays (`IOverlayManager.setEnabledExclusiveInCategory`, what Settings does; 3-button is the default via the `vendor/candyos` overlay pin). Also the bundled-app GitHub release updater (updates/): a daily persisted JobScheduler pass that polls `releases/latest` per tracked app (ETag-cached, Wi-Fi only) and silently installs newer `.apk` assets through PackageInstaller (INSTALL_PACKAGES in the whitelist, sha256-checked against the API digest); since P34 it tracks the two microG packages from the shared `microg/GmsCore` release repo (per-entry asset filters, per-package ETag keys) — see [updater.md](updater.md). |
 | `vendor/partner_gms/` | `vendor/partner_gms` | vendor overlay | microG Services + Companion (product **priv**-apps with the tightly-scoped P34 spoofing whitelist), Aurora Store + Organic Maps (regular product apps), all PRESIGNED, universal APKs, picked up by the stock `WITH_GMS` hook (P22). Preloaded disabled; enabled per user by the CandyOS Experience OTE step + menu. Pinned downloads fetched by `candyos-fetch-apps.sh` (see its README). |
 | `vendor/candyos/` | `vendor/candyos` | vendor overlay (generated + hand-maintained) | The CandyOS framework overlay, registered as the last `PRODUCT_PACKAGE_OVERLAYS` by `patches/vendor-lineage/0005`. Ships the **default wallpaper** (`default_wallpaper` in all three density buckets, from `assets/wallpapers/default.<ext>` — generated by `scripts/candyos-gen-wallpapers.py`, which regenerates only its own drawable buckets) and, hand-maintained (P39.1), `values/candyos_defaults.xml`: `config_navBarInteractionMode = 0` — **3-button KitKat navigation as the system default**, a default, not a lock (the CandyOS Experience wizard/menu switch modes via the navbar RROs). See `vendor/candyos/README.md`. |
@@ -97,16 +97,16 @@ with zero product-config changes.
 Every built-in app's drawer icon is KitKat-styled. Sources, by app:
 
 * **Already authentic** (no change): the vendored 4.4 ports — Calculator,
-  Calendar, DeskClock, Music, Sound Recorder — carry their donor
+  Calendar, DeskClock, Gallery, Music, Sound Recorder — carry their donor
   `ic_launcher_*` PNGs, which match the reference set. CandyOS Experience
   keeps its candy mark by design (already period-styled; user direction).
 * **4.4 donor assets, byte-identical** (Settings, LatinIME keyboard): the
   `settings-4.4` / `latinime-4.4` donor mipmap sets, vendored under
   `reference/donor-icons/` (the donor tree itself is local-only, per the
   rules).
-* **Reference set** (Contacts, Dialer, Messaging, Jelly, Glimpse,
+* **Reference set** (Contacts, Dialer, Messaging, Jelly,
   DocumentsUI, Aperture, Notes): `reference/icons/*.png` — People, Phone,
-  Messaging, Browser, Gallery, Downloads, Camera, and the user-supplied
+  Messaging, Browser, Downloads, Camera, and the user-supplied
   Notes.png (non-square reference art is auto-cropped to its content and
   square-padded by the generator).
 * **Re-tiled CandyOS originals** (Reminders): the existing brand art
