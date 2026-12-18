@@ -594,10 +594,11 @@ mark (already period-styled; user direction).
 
 ## Backlog — deferred by ruling, not scheduled
 
-* Gallery (P16 Tier 3): the 4.4 Gallery2 donor == the app the modern
-  tree already ships, so the port is a git-history replacement + JNI
-  modernization — a focused batch bigger than Music + DeskClock +
-  Calendar combined. Modern Gallery2 rides the cascade until then.
+* Gallery (P16 Tier 3): PORTED 2026-12-18 - the 4.4.4_r1 Gallery2 is
+  vendored as apps/Gallery in the Glimpse slot; patches/glimpse (33.2)
+  is retired with it, so there are 14 patch series from here on. Still
+  open: the first Soong build of it, and on-device QA. What was tested
+  and what was not is in apps/Gallery/README.md.
 * Camera (P16 Tier 3): camera1 legacy-mode spike; needs a working
   capture HAL (the emulator camera HAL is unreliable for capture) —
   real hardware or a dedicated AVD. Modern Aperture rides the cascade.

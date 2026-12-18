@@ -20,7 +20,6 @@ CANDYOS_PATCHED=(
     "dialer             packages/apps/Dialer"
     "messaging          packages/apps/Messaging"
     "jelly              packages/apps/Jelly"
-    "glimpse            packages/apps/Glimpse"
     "documentsui        packages/apps/DocumentsUI"
     "aperture           packages/apps/Aperture"
     "audiofx            packages/apps/AudioFX"
@@ -37,6 +36,7 @@ CANDYOS_VENDORED=(
     "Music             packages/apps/Twelve"
     "DeskClock         packages/apps/DeskClock"
     "Calendar          packages/apps/Etar"
+    "Gallery           packages/apps/Glimpse"
     "CandyExperience   packages/apps/SetupWizard"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
