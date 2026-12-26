@@ -31,6 +31,7 @@ import android.util.AttributeSet;
 import android.util.Log;
 import android.util.Xml;
 
+import com.android.contacts.common.util.ContactsDataKindAttrs;
 import com.android.contacts.common.model.dataitem.DataKind;
 import com.google.common.annotations.VisibleForTesting;
 
@@ -367,20 +368,20 @@ public class ExternalAccountType extends BaseAccountType {
                     parseEditSchema(context, parser, attrs);
                 } else if (TAG_CONTACTS_DATA_KIND.equals(tag)) {
                     final TypedArray a = context.obtainStyledAttributes(attrs,
-                            android.R.styleable.ContactsDataKind);
+                            ContactsDataKindAttrs.ATTRS);
                     final DataKind kind = new DataKind();
 
                     kind.mimeType = a
-                            .getString(android.R.styleable.ContactsDataKind_mimeType);
+                            .getString(ContactsDataKindAttrs.index(android.R.attr.mimeType));
                     final String summaryColumn = a.getString(
-                            android.R.styleable.ContactsDataKind_summaryColumn);
+                            ContactsDataKindAttrs.index(android.R.attr.summaryColumn));
                     if (summaryColumn != null) {
                         // Inflate a specific column as summary when requested
                         kind.actionHeader = new SimpleInflater(summaryColumn);
                     }
 
                     final String detailColumn = a.getString(
-                            android.R.styleable.ContactsDataKind_detailColumn);
+                            ContactsDataKindAttrs.index(android.R.attr.detailColumn));
 
                     if (detailColumn != null) {
                         // Inflate specific column as summary

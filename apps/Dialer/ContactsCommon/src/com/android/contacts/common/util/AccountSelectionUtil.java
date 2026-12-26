@@ -18,6 +18,8 @@
 
 package com.android.contacts.common.util;
 
+import com.android.contacts.common.compat.MSimConstants;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -25,7 +27,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.util.Log;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
@@ -40,7 +42,7 @@ import com.android.contacts.common.model.AccountTypeManager;
 import com.android.contacts.common.model.account.AccountType;
 import com.android.contacts.common.model.account.AccountWithDataSet;
 import com.android.contacts.common.vcard.ImportVCardActivity;
-import static com.android.internal.telephony.MSimConstants.SUBSCRIPTION_KEY;
+import static com.android.contacts.common.compat.MSimConstants.SUBSCRIPTION_KEY;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -201,15 +203,10 @@ public class AccountSelectionUtil {
     }
 
     public static void doImport(Activity activity, int resId, AccountWithDataSet account) {
-        switch (resId) {
-            case R.string.import_from_sim: {
-                    doImportFromSim(activity, account);
-                break;
-            }
-            case R.string.import_from_sdcard: {
-                doImportFromSdCard(activity, account);
-                break;
-            }
+        if (resId == R.string.import_from_sim) {
+                doImportFromSim(activity, account);
+        } else if (resId == R.string.import_from_sdcard) {
+            doImportFromSdCard(activity, account);
         }
     }
 
@@ -237,8 +234,14 @@ public class AccountSelectionUtil {
             importIntent.putExtra("account_type", account.type);
             importIntent.putExtra("data_set", account.dataSet);
         }
-        importIntent.setClassName("com.android.phone", "com.android.phone.MSimContacts");
+        // CandyOS: CodeAurora's MSimContacts is gone; the phone app's SimContacts imports
+        // from the SIM it is given by subscription id.
+        importIntent.setClassName("com.android.phone", "com.android.phone.SimContacts");
         importIntent.putExtra(SIM_INDEX, selectedSim);
+        int subId = com.android.contacts.common.compat.MSimTelephonyManager.getDefault()
+                .subIdForSlot(selectedSim);
+        importIntent.putExtra("subscription_id", subId);
+        importIntent.putExtra("android.telephony.extra.SUBSCRIPTION_INDEX", subId);
         context.startActivity(importIntent);
     }
 

@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Local tablet account</string>
-  <string name="local_storage_account" product="default">Local phone account</string>
+  <string name="local_storage_account">Local phone account</string>
   <string name="export_to_sim">Export to SIM card</string>
   <string name="select_sim">Select SIM</string>
   <string name="account_sim">SIM card</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> does not have a phone number or email address</string>
   <string name="import_from_sim_select">Choose card to import</string>
-  <string name="no_sdcard_title" product="nosdcard">Storage unavailable</string>
-  <string name="no_sdcard_title" product="default">No SD card</string>
+  <string name="no_sdcard_title">No SD card</string>
   <string name="deleteConfirmation_title">Delete contact?</string>
   <string name="deleteConfirmation">This contact will be deleted.</string>
   <string name="readOnlyContactDeleteConfirmation">This contact contains information from multiple accounts. Information from read-only accounts will be hidden in your contacts lists, not deleted.</string>

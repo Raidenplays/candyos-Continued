@@ -14,7 +14,12 @@
 
 package com.android.dialer.calllog;
 
+import com.android.contacts.common.compat.PhoneNumberCompat;
+
+import com.android.contacts.common.compat.CMSettings;
+
 import android.content.ContentValues;
+import com.android.contacts.common.CallUtil;
 import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
@@ -36,8 +41,8 @@ import com.android.dialer.lookup.LookupCache;
 import com.android.dialer.service.CachedNumberLookupService;
 import com.android.dialer.service.CachedNumberLookupService.CachedContactInfo;
 import com.android.dialerbind.ObjectFactory;
-import com.android.i18n.phonenumbers.PhoneNumberUtil;
-import com.android.internal.telephony.util.BlacklistUtils;
+import com.google.i18n.phonenumbers.PhoneNumberUtil;
+import com.android.contacts.common.compat.BlacklistUtils;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -74,13 +79,13 @@ public class ContactInfoHelper {
         final ContactInfo info;
 
         // Determine the contact info.
-        if (PhoneNumberUtils.isUriNumber(number)) {
+        if (CallUtil.isUriNumber(number)) {
             // This "number" is really a SIP address.
             ContactInfo sipInfo = queryContactInfoForSipAddress(number);
             if (sipInfo == null || sipInfo == ContactInfo.EMPTY) {
                 // Check whether the "username" part of the SIP address is
                 // actually the phone number of a contact.
-                String username = PhoneNumberUtils.getUsernameFromUriNumber(number);
+                String username = CallUtil.getUsernameFromUriNumber(number);
                 if (PhoneNumberUtils.isGlobalPhoneNumber(username)) {
                     sipInfo = queryContactInfoForPhoneNumber(username, countryIso);
                 }
@@ -258,7 +263,7 @@ public class ContactInfoHelper {
             return "";
         }
         // If "number" is really a SIP address, don't try to do any formatting at all.
-        if (PhoneNumberUtils.isUriNumber(number)) {
+        if (CallUtil.isUriNumber(number)) {
             return number;
         }
         if (TextUtils.isEmpty(countryIso)) {
@@ -272,8 +277,8 @@ public class ContactInfoHelper {
      * phone blacklist is enabled
      */
     public boolean canBlacklistCalls() {
-        return Settings.System.getInt(mContext.getContentResolver(),
-                Settings.System.PHONE_BLACKLIST_ENABLED, 1) != 0;
+        return CMSettings.System.getInt(mContext.getContentResolver(),
+                CMSettings.System.PHONE_BLACKLIST_ENABLED, 1) != 0;
     }
 
     /**
@@ -282,7 +287,7 @@ public class ContactInfoHelper {
      * @param number the number to be blacklisted
      */
     public void addNumberToBlacklist(String number) {
-        number = PhoneNumberUtil.getInstance().stripExtension(number);
+        number = PhoneNumberCompat.stripExtension(number);
         if (BlacklistUtils.addOrUpdate(mContext, number,
                 BlacklistUtils.BLOCK_CALLS, BlacklistUtils.BLOCK_CALLS)) {
             // Give the user some feedback
@@ -297,7 +302,7 @@ public class ContactInfoHelper {
      * @param number the number to be blacklisted
      */
     public void removeNumberFromBlacklist(String number) {
-        number = PhoneNumberUtil.getInstance().stripExtension(number);
+        number = PhoneNumberCompat.stripExtension(number);
         if (BlacklistUtils.addOrUpdate(mContext, number,
                 BlacklistUtils.MATCH_NONE, BlacklistUtils.BLOCK_CALLS)) {
             // Give the user some feedback

@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Lokalni račun tablice</string>
-  <string name="local_storage_account" product="default">Lokalni račun telefona</string>
+  <string name="local_storage_account">Lokalni račun telefona</string>
   <string name="export_to_sim">Izvozi na kartico SIM</string>
   <string name="select_sim">Izberite SIM</string>
   <string name="account_sim">Kartica SIM</string>
@@ -39,8 +38,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> nima telefonske številke ali e-poštnega naslova</string>
   <string name="import_from_sim_select">Izberite kartico za uvoz</string>
-  <string name="no_sdcard_title" product="nosdcard">Pomnilniška naprava ni na voljo</string>
-  <string name="no_sdcard_title" product="default">Ni kartice SD</string>
+  <string name="no_sdcard_title">Ni kartice SD</string>
   <string name="deleteConfirmation_title">Izbriši stik?</string>
   <string name="deleteConfirmation">Ta stik bo izbrisan.</string>
   <string name="readOnlyContactDeleteConfirmation">Ta stik vsebuje podatke iz več računov. Podatki iz računov samo za branje bodo skriti na vaših seznamih stikov in ne izbrisani.</string>

@@ -30,7 +30,7 @@ package com.android.incallui;
 
 import android.content.Context;
 import android.graphics.SurfaceTexture;
-import android.os.AsyncResult;
+import com.android.contacts.common.compat.AsyncResult;
 import android.os.Handler;
 import android.os.Message;
 import android.util.Log;

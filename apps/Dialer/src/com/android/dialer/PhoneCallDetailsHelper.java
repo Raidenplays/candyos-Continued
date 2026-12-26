@@ -17,11 +17,12 @@
 package com.android.dialer;
 
 import android.content.Context;
+import com.android.contacts.common.CallUtil;
 import android.content.res.Resources;
 import android.graphics.Typeface;
 import android.provider.ContactsContract;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.telephony.PhoneNumberUtils;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -167,7 +168,7 @@ public class PhoneCallDetailsHelper {
         CharSequence numberFormattedLabel = null;
         // Only show a label if the number is shown and it is not a SIP address.
         if (!TextUtils.isEmpty(details.number)
-                && !PhoneNumberUtils.isUriNumber(details.number.toString())) {
+                && !CallUtil.isUriNumber(details.number.toString())) {
             if (details.numberLabel == ContactInfo.GEOCODE_AS_LABEL) {
                 numberFormattedLabel = details.geocode;
             } else {

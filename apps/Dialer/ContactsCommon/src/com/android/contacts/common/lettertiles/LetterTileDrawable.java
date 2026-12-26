@@ -33,7 +33,7 @@ import android.util.Log;
 import com.android.contacts.common.R;
 import com.android.contacts.common.util.BitmapUtil;
 
-import junit.framework.Assert;
+import com.google.common.base.Preconditions;
 
 /**
  * A drawable that encapsulates all the functionality needed to display a letter tile to
@@ -232,7 +232,7 @@ public class LetterTileDrawable extends Drawable {
      * The default is 0.0f.
      */
     public void setOffset(float offset) {
-        Assert.assertTrue(offset >= -0.5f && offset <= 0.5f);
+        Preconditions.checkArgument(offset >= -0.5f && offset <= 0.5f);
         mOffset = offset;
     }
 

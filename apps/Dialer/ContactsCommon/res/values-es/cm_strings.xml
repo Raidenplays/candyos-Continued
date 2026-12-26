@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Cuenta local del tablet</string>
-  <string name="local_storage_account" product="default">Cuenta local del teléfono</string>
+  <string name="local_storage_account">Cuenta local del teléfono</string>
   <string name="export_to_sim">Exportar a la tarjeta SIM</string>
   <string name="select_sim">Seleccionar SIM</string>
   <string name="account_sim">Tarjeta SIM</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> no tiene un número de teléfono o dirección de correo</string>
   <string name="import_from_sim_select">Elige una tarjeta para importar</string>
-  <string name="no_sdcard_title" product="nosdcard">Almacenamiento no disponible</string>
-  <string name="no_sdcard_title" product="default">No hay tarjeta SD</string>
+  <string name="no_sdcard_title">No hay tarjeta SD</string>
   <string name="deleteConfirmation_title">¿Eliminar contacto?</string>
   <string name="deleteConfirmation">Este contacto será eliminado.</string>
   <string name="readOnlyContactDeleteConfirmation">Este contacto contiene información de múltiples cuentas. La información de las cuentas de \u00ABsolo lectura\u00BB no será mostrada en la lista de contactos, pero tampoco será eliminada.</string>

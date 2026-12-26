@@ -91,7 +91,6 @@
     <string name="menu_show_all_calls" msgid="7560347482073345885">"Бүх дуудлагыг харуулах"</string>
     <string name="add_2sec_pause" msgid="9214012315201040129">"2-сек зогсолт нэмэх"</string>
     <string name="add_wait" msgid="3360818652790319634">"Хүлээлт нэмэх"</string>
-    <string name="call_settings" msgid="7666474782093693667">"Тохиргоо"</string>
     <string name="menu_newContact" msgid="1209922412763274638">"Шинэ харилцагч"</string>
     <string name="menu_allContacts" msgid="6948308384034051670">"Бүх харилцагчид"</string>
     <string name="callDetailTitle" msgid="5340227785196217938">"Дуудлагын мэдээлэл"</string>
@@ -175,4 +174,5 @@
     <string name="remove_contact" msgid="1080555335283662961">"Хасах"</string>
     <string name="favorites_menu_speed_dial" msgid="3832518092014707628">"Шуурхай залгах"</string>
     <string name="favorites_menu_all_contacts" msgid="992506284449891186">"БҮХ ХАРИЛЦАГЧИД"</string>
+    <string name="call_settings" msgid="7666474782093693667">"Тохиргоо"</string>
 </resources>

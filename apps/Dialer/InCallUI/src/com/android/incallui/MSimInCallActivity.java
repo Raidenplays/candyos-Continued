@@ -25,7 +25,7 @@ import android.app.ActionBar.Tab;
 import android.content.res.TypedArray;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.telephony.TelephonyManager;
 import android.view.View;
 import android.view.Window;
@@ -155,7 +155,7 @@ public class MSimInCallActivity extends InCallActivity {
                         .setBackground(icons.getDrawable(i));
 
                 ((TextView)mDsdaTabLayout[i].findViewById(R.id.tabSubText))
-                        .setText(Settings.Global.getSimNameForSubscription(this, i, null));
+                        .setText(MSimTelephonyManager.getSimNameForSubscription(this, i, null));
             }
             mDsdaTab[i] = bar.newTab().setCustomView(mDsdaTabLayout[i])
                     .setTabListener(new TabListener(i));

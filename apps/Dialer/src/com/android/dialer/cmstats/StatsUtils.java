@@ -17,6 +17,8 @@
 
 package com.android.dialer.cmstats;
 
+import com.android.contacts.common.compat.CMSettings;
+
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -26,8 +28,8 @@ public class StatsUtils {
     private static final String STATS_PACKAGE = "com.cyngn.cmstats";
 
     public static boolean isStatsCollectionEnabled(Context context) {
-        return Settings.System.getInt(context.getContentResolver(),
-                Settings.System.STATS_COLLECTION, 1) != 0;
+        return CMSettings.System.getInt(context.getContentResolver(),
+                CMSettings.System.STATS_COLLECTION, 1) != 0;
     }
 
     public static boolean isStatsPackageInstalled(Context context) {

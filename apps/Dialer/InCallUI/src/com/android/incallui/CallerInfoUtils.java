@@ -1,5 +1,7 @@
 package com.android.incallui;
 
+import com.android.contacts.common.compat.ServiceStarter;
+
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -188,6 +190,6 @@ public class CallerInfoUtils {
     public static void sendViewNotification(Context context, Uri contactUri) {
         final Intent intent = new Intent(VIEW_NOTIFICATION_ACTION, contactUri);
         intent.setClassName(VIEW_NOTIFICATION_PACKAGE, VIEW_NOTIFICATION_CLASS);
-        context.startService(intent);
+        ServiceStarter.start(context, intent);
     }
 }

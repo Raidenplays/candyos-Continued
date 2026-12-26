@@ -42,7 +42,7 @@ import com.android.dialer.calllog.ContactInfoHelper;
 import com.android.dialer.calllog.PhoneNumberDisplayHelper;
 import com.android.dialer.calllog.PhoneNumberUtilsWrapper;
 import com.android.dialer.widget.PieChartView;
-import com.android.internal.telephony.util.BlacklistUtils;
+import com.android.contacts.common.compat.BlacklistUtils;
 
 /**
  * Activity to display detailed information about a callstat item

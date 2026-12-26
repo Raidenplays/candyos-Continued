@@ -987,79 +987,69 @@ public class ImportVCardActivity extends Activity implements ImportVCardDialogFr
 
     @Override
     protected Dialog onCreateDialog(int resId, Bundle bundle) {
-        switch (resId) {
-            case R.id.dialog_searching_vcard: {
-                if (mProgressDialogForScanVCard == null) {
-                    String message = getString(R.string.searching_vcard_message);
-                    mProgressDialogForScanVCard =
-                        ProgressDialog.show(this, "", message, true, false);
-                    mProgressDialogForScanVCard.setOnCancelListener(mVCardScanThread);
-                    mVCardScanThread.start();
-                }
-                return mProgressDialogForScanVCard;
+        if (resId == R.id.dialog_searching_vcard) {
+            if (mProgressDialogForScanVCard == null) {
+                String message = getString(R.string.searching_vcard_message);
+                mProgressDialogForScanVCard =
+                    ProgressDialog.show(this, "", message, true, false);
+                mProgressDialogForScanVCard.setOnCancelListener(mVCardScanThread);
+                mVCardScanThread.start();
             }
-            case R.id.dialog_sdcard_not_found: {
-                AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                    .setIconAttribute(android.R.attr.alertDialogIcon)
-                    .setMessage(R.string.no_sdcard_message)
-                    .setOnCancelListener(mCancelListener)
-                    .setPositiveButton(android.R.string.ok, mCancelListener);
-                return builder.create();
-            }
-            case R.id.dialog_vcard_not_found: {
-                final String message = getString(R.string.import_failure_no_vcard_file);
-                AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                        .setMessage(message)
-                        .setOnCancelListener(mCancelListener)
-                        .setPositiveButton(android.R.string.ok, mCancelListener);
-                return builder.create();
-            }
-            case R.id.dialog_select_import_type: {
-                return getSelectImportTypeDialog();
-            }
-            case R.id.dialog_select_multiple_vcard: {
-                return getVCardFileSelectDialog(true);
-            }
-            case R.id.dialog_select_one_vcard: {
-                return getVCardFileSelectDialog(false);
-            }
-            case R.id.dialog_cache_vcard: {
-                if (mProgressDialogForCachingVCard == null) {
-                    final String title = getString(R.string.caching_vcard_title);
-                    final String message = getString(R.string.caching_vcard_message);
-                    mProgressDialogForCachingVCard = new ProgressDialog(this);
-                    mProgressDialogForCachingVCard.setTitle(title);
-                    mProgressDialogForCachingVCard.setMessage(message);
-                    mProgressDialogForCachingVCard.setProgressStyle(ProgressDialog.STYLE_SPINNER);
-                    mProgressDialogForCachingVCard.setOnCancelListener(mVCardCacheThread);
-                    startVCardService();
-                }
-                return mProgressDialogForCachingVCard;
-            }
-            case R.id.dialog_io_exception: {
-                String message = (getString(R.string.scanning_sdcard_failed_message,
-                        getString(R.string.fail_reason_io_error)));
-                AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                    .setIconAttribute(android.R.attr.alertDialogIcon)
+            return mProgressDialogForScanVCard;
+        } else if (resId == R.id.dialog_sdcard_not_found) {
+            AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setIconAttribute(android.R.attr.alertDialogIcon)
+                .setMessage(R.string.no_sdcard_message)
+                .setOnCancelListener(mCancelListener)
+                .setPositiveButton(android.R.string.ok, mCancelListener);
+            return builder.create();
+        } else if (resId == R.id.dialog_vcard_not_found) {
+            final String message = getString(R.string.import_failure_no_vcard_file);
+            AlertDialog.Builder builder = new AlertDialog.Builder(this)
                     .setMessage(message)
                     .setOnCancelListener(mCancelListener)
                     .setPositiveButton(android.R.string.ok, mCancelListener);
-                return builder.create();
+            return builder.create();
+        } else if (resId == R.id.dialog_select_import_type) {
+            return getSelectImportTypeDialog();
+        } else if (resId == R.id.dialog_select_multiple_vcard) {
+            return getVCardFileSelectDialog(true);
+        } else if (resId == R.id.dialog_select_one_vcard) {
+            return getVCardFileSelectDialog(false);
+        } else if (resId == R.id.dialog_cache_vcard) {
+            if (mProgressDialogForCachingVCard == null) {
+                final String title = getString(R.string.caching_vcard_title);
+                final String message = getString(R.string.caching_vcard_message);
+                mProgressDialogForCachingVCard = new ProgressDialog(this);
+                mProgressDialogForCachingVCard.setTitle(title);
+                mProgressDialogForCachingVCard.setMessage(message);
+                mProgressDialogForCachingVCard.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+                mProgressDialogForCachingVCard.setOnCancelListener(mVCardCacheThread);
+                startVCardService();
             }
-            case R.id.dialog_error_with_message: {
-                String message = mErrorMessage;
-                if (TextUtils.isEmpty(message)) {
-                    Log.e(LOG_TAG, "Error message is null while it must not.");
-                    message = getString(R.string.fail_reason_unknown);
-                }
-                final AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                    .setTitle(getString(R.string.reading_vcard_failed_title))
-                    .setIconAttribute(android.R.attr.alertDialogIcon)
-                    .setMessage(message)
-                    .setOnCancelListener(mCancelListener)
-                    .setPositiveButton(android.R.string.ok, mCancelListener);
-                return builder.create();
+            return mProgressDialogForCachingVCard;
+        } else if (resId == R.id.dialog_io_exception) {
+            String message = (getString(R.string.scanning_sdcard_failed_message,
+                    getString(R.string.fail_reason_io_error)));
+            AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setIconAttribute(android.R.attr.alertDialogIcon)
+                .setMessage(message)
+                .setOnCancelListener(mCancelListener)
+                .setPositiveButton(android.R.string.ok, mCancelListener);
+            return builder.create();
+        } else if (resId == R.id.dialog_error_with_message) {
+            String message = mErrorMessage;
+            if (TextUtils.isEmpty(message)) {
+                Log.e(LOG_TAG, "Error message is null while it must not.");
+                message = getString(R.string.fail_reason_unknown);
             }
+            final AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.reading_vcard_failed_title))
+                .setIconAttribute(android.R.attr.alertDialogIcon)
+                .setMessage(message)
+                .setOnCancelListener(mCancelListener)
+                .setPositiveButton(android.R.string.ok, mCancelListener);
+            return builder.create();
         }
 
         return super.onCreateDialog(resId, bundle);

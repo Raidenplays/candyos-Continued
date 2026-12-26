@@ -123,7 +123,7 @@ public class ContactListPinnedHeaderView extends ViewGroup {
         int leftCountTextView = 0;
         int rightCountTextView = 0;
 
-        if (isLayoutRtl()) {
+        if ((getLayoutDirection() == LAYOUT_DIRECTION_RTL)) {
             rightHeaderTextView = width - mPaddingRight - mHeaderTextIndent;
             leftHeaderTextView = rightHeaderTextView - mHeaderTextView.getMeasuredWidth();
 

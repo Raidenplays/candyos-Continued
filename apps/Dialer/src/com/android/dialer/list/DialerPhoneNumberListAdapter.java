@@ -163,13 +163,14 @@ public class DialerPhoneNumberListAdapter extends PhoneNumberListAdapter {
 
     public void setDialpadQueryString(String queryString) {
         mFormattedQueryString = PhoneNumberUtils.formatNumber(
-                PhoneNumberUtils.convertAndStrip(queryString), mCountryIso);
+                PhoneNumberUtils.normalizeNumber(queryString), mCountryIso);
     }
 
     @Override
     public void setQueryString(String queryString) {
         mFormattedQueryString = PhoneNumberUtils.formatNumber(
-                PhoneNumberUtils.convertAndStrip(queryString), mCountryIso);
+                PhoneNumberUtils.stripSeparators(
+                        PhoneNumberUtils.convertKeypadLettersToDigits(queryString)), mCountryIso);
         super.setQueryString(queryString);
     }
 }

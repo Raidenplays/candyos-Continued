@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Lokal tabletkonto</string>
-  <string name="local_storage_account" product="default">Lokal telefonkonto</string>
+  <string name="local_storage_account">Lokal telefonkonto</string>
   <string name="export_to_sim">Eksportér til SIM-kortet</string>
   <string name="select_sim">Vælg SIM</string>
   <string name="account_sim">SIM-kort</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> har ikke et telefonnummer eller en e-mail adresse</string>
   <string name="import_from_sim_select">Vælg det kort, der skal importeres</string>
-  <string name="no_sdcard_title" product="nosdcard">Lager ikke tilgængelig</string>
-  <string name="no_sdcard_title" product="default">Intet SD-kort</string>
+  <string name="no_sdcard_title">Intet SD-kort</string>
   <string name="deleteConfirmation_title">Slet kontaktperson?</string>
   <string name="deleteConfirmation">Denne kontaktperson vil blive slettet.</string>
   <string name="readOnlyContactDeleteConfirmation">Denne kontakt indeholder oplysninger fra flere konti. Oplysninger fra skrivebeskyttet konti vil være skjult i dine kontaktlister, ikke slettet.</string>

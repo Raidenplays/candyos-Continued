@@ -1,0 +1,55 @@
+// Builds the phone app as an ordinary APK, to try it on a phone without a ROM
+// build: gradle -p apps/Dialer/standalone assembleRelease
+// ContactsCommon and InCallUI's resources are library modules so that each keeps its
+// own R class, as the CM11 build's --extra-packages did. InCallUI's code calls into the
+// Dialer (reverse lookup, call recording), so it is compiled here with the app, as CM11
+// compiled them all together.
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+def app = file('..')
+
+android {
+    namespace 'com.android.dialer'
+    compileSdk 29
+    // CM11's caller lookup providers use the Apache HTTP client, now a platform library.
+    useLibrary 'org.apache.http.legacy'
+    ndkVersion '28.0.13004108'
+
+    defaultConfig {
+        applicationId 'com.android.dialer'
+        minSdk 29
+        targetSdk 29
+        versionCode 44400000
+        versionName '4.4.4-candyos'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+    }
+    sourceSets.main {
+        manifest.srcFile "$app/AndroidManifest.xml"
+        java.srcDirs = ["$app/src", "$app/third_party/variablespeed/src",
+                "$app/InCallUI/src", "$app/third_party/telephony-common/src",
+                "$app/third_party/contactsprovider/src"]
+        aidl.srcDirs = ["$app/src"]
+        res.srcDirs = ["$app/res"]
+    }
+    externalNativeBuild.cmake {
+        path "$app/third_party/variablespeed/jni/CMakeLists.txt"
+    }
+    buildFeatures { aidl true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes.release { signingConfig signingConfigs.debug }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+
+dependencies {
+    implementation project(':common')
+    implementation project(':incallui')
+    implementation 'androidx.legacy:legacy-support-v13:1.0.0'
+    implementation 'com.google.guava:guava:33.3.1-android'
+}
+
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '3000'] }

@@ -34,7 +34,7 @@ import android.widget.Toast;
 import com.android.incallui.InCallPresenter.InCallState;
 import com.android.incallui.InCallPresenter.InCallStateListener;
 import com.android.incallui.InCallPresenter.IncomingCallListener;
-import com.android.internal.util.Preconditions;
+import com.google.common.base.Preconditions;
 import com.android.services.telephony.common.Call;
 import com.android.services.telephony.common.CallDetails;
 

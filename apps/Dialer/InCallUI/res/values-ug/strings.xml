@@ -16,7 +16,7 @@
   ~ limitations under the License
   -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="phoneAppLabel" product="default">تېلېفون</string>
+  <string name="phoneAppLabel">تېلېفون</string>
   <string name="inCallLabel" translate="false">InCallUI</string>
   <string name="onHold">كۈتۈپ تۇر</string>
   <string name="unknown">يوچۇن</string>

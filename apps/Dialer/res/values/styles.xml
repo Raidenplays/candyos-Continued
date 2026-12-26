@@ -119,14 +119,19 @@
     <style name="DialtactsSearchTheme" parent="DialtactsTheme">
         <item name="android:textColorPrimary">@color/actionbar_text_color</item>
         <item name="android:textColorHint">@color/searchbox_hint_text_color</item>
-        <item name="*android:searchViewSearchIcon">@drawable/ic_search_lt</item>
-        <item name="*android:searchViewCloseIcon">@drawable/ic_cancel_lt</item>
-        <item name="*android:searchViewTextField">@drawable/textfield_search_lt</item>
-        <item name="android:textCursorDrawable">@*android:drawable/text_cursor_holo_dark</item>
+        <!-- CandyOS: CM11 set the search view's icons and field through private framework
+             attributes; the public search view style does the same. -->
+        <item name="android:searchViewStyle">@style/DialtactsSearchViewStyle</item>
+    </style>
+
+    <style name="DialtactsSearchViewStyle" parent="@android:style/Widget.Material.SearchView">
+        <item name="android:searchIcon">@drawable/ic_search_lt</item>
+        <item name="android:closeIcon">@drawable/ic_cancel_lt</item>
+        <item name="android:queryBackground">@drawable/textfield_search_lt</item>
     </style>
 
     <style name="DialtactsActionBarSpinner"
-        parent="@*android:style/Widget.Holo.Light.Spinner.DropDown.ActionBar">
+        parent="@android:style/Widget.Holo.Light.Spinner">
 
         <item name="android:background">@drawable/spinner_ab_holo_dark</item>
     </style>

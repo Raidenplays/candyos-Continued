@@ -84,8 +84,7 @@
   <string name="description_view_contact_detail" msgid="2795575601596468581">Kontakt ukucken</string>
   <string name="list_filter_phones">All d\'Kontakter mat Telefonsnummer</string>
   <string name="view_updates_from_group">Aktualiséierungen uweisen</string>
-  <string name="account_phone" product="tablet">Just Tablet, onsynchroniséiert</string>
-  <string name="account_phone" product="default">Just Telefon, onsynchroniséiert</string>
+  <string name="account_phone">Just Telefon, onsynchroniséiert</string>
   <string name="nameLabelsGroup">Numm</string>
   <string name="nicknameLabelsGroup">Spëtznumm</string>
   <string name="full_name">Numm</string>
@@ -159,7 +158,7 @@
   <string name="listSingleContact">Eenzelne Kontakt</string>
   <string name="dialog_new_contact_account">Kontakt ënner dem Kont uleeën</string>
   <string name="import_from_sim">Vun der SIM-Kaart importéieren</string>
-  <string name="import_from_sdcard" product="default">Aus dem Späicher importéieren</string>
+  <string name="import_from_sdcard">Aus dem Späicher importéieren</string>
   <string name="cancel_import_confirmation_message">Import vum Fichier <xliff:g id="filename" example="import.vcf">%s</xliff:g> ofbriechen?</string>
   <string name="cancel_export_confirmation_message">Export vum Fichier <xliff:g id="filename" example="import.vcf">%s</xliff:g> ofbriechen?</string>
   <string name="cancel_vcard_import_or_export_failed">Konnt den Import/Export vun der vCard net ofbriechen</string>
@@ -169,8 +168,7 @@
   <string name="fail_reason_no_exportable_contact">Et gëtt kee Kontakt deen exportéiert ka ginn.</string>
   <string name="fail_reason_error_occurred_during_export">Beim Exportéieren ass e Feeler opgetrueden: \"<xliff:g id="exact_reason">%s</xliff:g>\".</string>
   <string name="fail_reason_too_long_filename">Den Numm vum Fichier ass ze laang (\"<xliff:g id="filename">%s</xliff:g>\").</string>
-  <string name="fail_reason_too_many_vcard" product="nosdcard">Et sinn ze vill vCard-Fichieren am Späicher.</string>
-  <string name="fail_reason_too_many_vcard" product="default">Et sinn ze vill vCard-Fichieren op der SD-Kaart.</string>
+  <string name="fail_reason_too_many_vcard">Et sinn ze vill vCard-Fichieren op der SD-Kaart.</string>
   <string name="fail_reason_io_error">Lies-/Schreiffeeler</string>
   <string name="fail_reason_low_memory_during_import">Net genuch Späicher. De Fichier kéint ze grouss ze sinn.</string>
   <string name="fail_reason_vcard_parse_error">Konnt d\'vCard aus onerwaarte Grënn net liesen.</string>
@@ -182,13 +180,11 @@
   <string name="exporting_contact_list_title">Kontaktdate ginn exportéiert</string>
   <string name="exporting_contact_list_message">Deng Kontaktdate ginn exportéiert als: <xliff:g id="file_name">%s</xliff:g>.</string>
   <string name="composer_failed_to_get_database_infomation">Konnt d\'Datebankinformatiounen net lueden.</string>
-  <string name="composer_has_no_exportable_contact" product="tablet">Et gi keng Kontakter déi exportéiert kënne ginn. Wann s du keng Kontakter op dengem Tablet hues, kéinte verschidden Dateprovidere verbidden d\'Kontakter vum Tablet z\'exportéieren.</string>
-  <string name="composer_has_no_exportable_contact" product="default">Et gi keng Kontakter déi exportéiert kënne ginn. Wann s du keng Kontakter op dengem Telefon hues, kéinte verschidden Dateprovidere verbidden d\'Kontakter vum Telefon z\'exportéieren.</string>
+  <string name="composer_has_no_exportable_contact">Et gi keng Kontakter déi exportéiert kënne ginn. Wann s du keng Kontakter op dengem Telefon hues, kéinte verschidden Dateprovidere verbidden d\'Kontakter vum Telefon z\'exportéieren.</string>
   <string name="composer_not_initialized">De vCard-Editor konnt net gestart ginn.</string>
   <string name="exporting_contact_failed_title">Konnt net exportéieren</string>
   <string name="exporting_contact_failed_message">D\'Kontaktdate goufen net exportéiert.\nGrond: \"<xliff:g id="fail_reason">%s</xliff:g>\"</string>
-  <string name="no_sdcard_message" product="nosdcard">De Späicher gouf net fonnt.</string>
-  <string name="no_sdcard_message" product="default">D\'SD-Kaart gouf net fonnt.</string>
+  <string name="no_sdcard_message">D\'SD-Kaart gouf net fonnt.</string>
   <string name="confirm_export_message">Deng Kontaktlëscht gëtt an dëse Fichier exportéiert: <xliff:g id="vcard_filename">%s</xliff:g>.</string>
   <string name="importing_vcard_description"><xliff:g id="name" example="Joe Due">%s</xliff:g> gëtt importéiert</string>
   <string name="reading_vcard_failed_title">Konnt d\'vCard-Daten net liesen</string>
@@ -204,21 +200,18 @@
   <string name="caching_vcard_message">D\'vCard-Date ginn an den Tëschespäichere gelueden. Den Import fänkt geschwënn un.</string>
   <string name="percentage"><xliff:g id="percentage" example="50">%s</xliff:g><xliff:g id="percentsign" example="%">%%</xliff:g></string>
   <string name="vcard_import_failed">Konnt d\'vCard net importéieren.</string>
-  <string name="import_failure_no_vcard_file" product="nosdcard">Kee vCard-Fichier am Späicher fonnt.</string>
-  <string name="import_failure_no_vcard_file" product="default">Kee vCard-Fichier op der SD-Kaart fonnt.</string>
+  <string name="import_failure_no_vcard_file">Kee vCard-Fichier op der SD-Kaart fonnt.</string>
   <string name="nfc_vcard_file_name">Kontakt iwwer NFC empfaangen</string>
   <string name="confirm_export_title">Kontakter exportéieren?</string>
   <string name="select_vcard_title">vCard-Fichier auswielen</string>
   <string name="import_one_vcard_string">Ee vCard-Fichier importéieren</string>
   <string name="import_multiple_vcard_string">Méi vCard-Fichieren importéieren</string>
   <string name="import_all_vcard_string">All vCard-Fichieren importéieren</string>
-  <string name="searching_vcard_message" product="nosdcard">Sichen no vCard-Daten am Späicher\u2026</string>
-  <string name="searching_vcard_message" product="default">Sichen no vCard-Daten op der SD-Kaart\u2026</string>
+  <string name="searching_vcard_message">Sichen no vCard-Daten op der SD-Kaart\u2026</string>
   <string name="caching_vcard_title">Tëschespäicher gëtt gefëllt</string>
-  <string name="scanning_sdcard_failed_message" product="nosdcard">De Späicher konnt net duerchsicht ginn. (Grond: \"<xliff:g id="fail_reason">%s</xliff:g>\")</string>
-  <string name="scanning_sdcard_failed_message" product="default">D\'SD-Kaart konnt net duerchsicht ginn. (Grond: \"<xliff:g id="fail_reason">%s</xliff:g>\")</string>
+  <string name="scanning_sdcard_failed_message">D\'SD-Kaart konnt net duerchsicht ginn. (Grond: \"<xliff:g id="fail_reason">%s</xliff:g>\")</string>
   <string name="progress_notifier_message"><xliff:g id="current_number">%s</xliff:g>/<xliff:g id="total_number">%s</xliff:g>: <xliff:g id="name" example="Joe Due">%s</xliff:g> gëtt importéiert</string>
-  <string name="export_to_sdcard" product="default">An de Späicher exportéieren</string>
+  <string name="export_to_sdcard">An de Späicher exportéieren</string>
   <string name="share_visible_contacts">Siichtbar Kontakter deelen</string>
   <string name="dialog_import_export">Kontakter importéieren/exportéieren</string>
   <string name="dialog_import">Kontakter importéieren</string>

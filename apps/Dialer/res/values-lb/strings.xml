@@ -95,7 +95,6 @@
   <string name="menu_show_all_calls">All Uriff uweisen</string>
   <string name="add_2sec_pause">2-Sek.-Paus dobäisetzen</string>
   <string name="add_wait">Paus dobäisetzen</string>
-  <string name="call_settings">Astellungen</string>
   <string name="menu_newContact">Neie Kontakt</string>
   <string name="menu_allContacts">All d\'Kontakter</string>
   <string name="callDetailTitle">Uruffdetailer</string>
@@ -181,4 +180,5 @@
   <string name="remove_contact">Ewechhuelen</string>
   <string name="favorites_menu_speed_dial">Séiert Wielen</string>
   <string name="favorites_menu_all_contacts">ALL D\'KONTAKTER</string>
+    <string name="call_settings">Astellungen</string>
 </resources>

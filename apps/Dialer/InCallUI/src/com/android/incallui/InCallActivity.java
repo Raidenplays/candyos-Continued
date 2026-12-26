@@ -20,6 +20,8 @@
 
 package com.android.incallui;
 
+import com.android.contacts.common.compat.CMSettings;
+
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 
@@ -44,7 +46,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.provider.Settings;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -53,7 +55,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
-import android.view.WindowManagerPolicy;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.FrameLayout;
 import android.widget.Toast;
@@ -94,14 +95,23 @@ public class InCallActivity extends Activity {
         }
     };
 
+    // CandyOS: CM11's smart-cover support used the hidden WindowManagerPolicy lid broadcast
+    // and a CM framework array giving the cover's window. These are their values; the array
+    // is looked up by name, so devices whose framework lacks it simply don't use the cover.
+    private static final String ACTION_LID_STATE_CHANGED =
+            "android.intent.action.LID_STATE_CHANGED";
+    private static final String EXTRA_LID_STATE = "state";
+    private static final int LID_ABSENT = -1;
+    private static final int LID_CLOSED = 0;
+
     private int[] mCoverWindowCoords = null;
     private BroadcastReceiver mLidStateChangeReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (WindowManagerPolicy.ACTION_LID_STATE_CHANGED.equals(intent.getAction())) {
-                boolean on = intent.getIntExtra(WindowManagerPolicy.EXTRA_LID_STATE,
-                        WindowManagerPolicy.WindowManagerFuncs.LID_ABSENT)
-                        == WindowManagerPolicy.WindowManagerFuncs.LID_CLOSED;
+            if (ACTION_LID_STATE_CHANGED.equals(intent.getAction())) {
+                boolean on = intent.getIntExtra(EXTRA_LID_STATE,
+                        LID_ABSENT)
+                        == LID_CLOSED;
                 showSmartCover(on);
             }
         }
@@ -118,8 +128,9 @@ public class InCallActivity extends Activity {
             return;
         }
 
-        mCoverWindowCoords = getResources().getIntArray(
-                com.android.internal.R.array.config_smartCoverWindowCoords);
+        int coordsId = getResources().getIdentifier("config_smartCoverWindowCoords", "array",
+                "android");
+        mCoverWindowCoords = coordsId != 0 ? getResources().getIntArray(coordsId) : null;
         if (mCoverWindowCoords != null && mCoverWindowCoords.length != 4) {
             // make sure there are exactly 4 dimensions provided, or ignore
             mCoverWindowCoords = null;
@@ -144,7 +155,7 @@ public class InCallActivity extends Activity {
         initializeInCall();
 
         getContentResolver().registerContentObserver(
-                Settings.System.getUriFor(Settings.System.INCOMING_CALL_STYLE),
+                Settings.System.getUriFor(CMSettings.System.INCOMING_CALL_STYLE),
                 false, mSettingsObserver);
         updateSettings();
 
@@ -190,7 +201,7 @@ public class InCallActivity extends Activity {
         updateSystemBarTranslucency();
         if (mCoverWindowCoords != null) {
             registerReceiver(mLidStateChangeReceiver, new IntentFilter(
-                    WindowManagerPolicy.ACTION_LID_STATE_CHANGED));
+                    ACTION_LID_STATE_CHANGED));
         }
 
         final Call call = CallList.getInstance().getIncomingCall();
@@ -386,7 +397,7 @@ public class InCallActivity extends Activity {
                     // Dump starting from the top-level view of the entire activity:
                     Window w = this.getWindow();
                     View decorView = w.getDecorView();
-                    decorView.debug();
+                    Log.d(this, "View tree: " + decorView);
                     return true;
                 }
                 break;
@@ -916,11 +927,11 @@ public class InCallActivity extends Activity {
     }
 
     private void updateSettings() {
-        int incomingCallStyle = Settings.System.getInt(getContentResolver(),
-                Settings.System.INCOMING_CALL_STYLE,
-                Settings.System.INCOMING_CALL_STYLE_FULLSCREEN_PHOTO);
+        int incomingCallStyle = CMSettings.System.getInt(getContentResolver(),
+                CMSettings.System.INCOMING_CALL_STYLE,
+                CMSettings.System.INCOMING_CALL_STYLE_FULLSCREEN_PHOTO);
         mUseFullScreenCallerPhoto =
-                incomingCallStyle == Settings.System.INCOMING_CALL_STYLE_FULLSCREEN_PHOTO;
+                incomingCallStyle == CMSettings.System.INCOMING_CALL_STYLE_FULLSCREEN_PHOTO;
         mCallButtonFragment.setHideMode(mUseFullScreenCallerPhoto ? View.GONE : View.INVISIBLE);
         mCallButtonFragment.getPresenter().setShowButtonsIfIdle(!mUseFullScreenCallerPhoto);
         updateSystemBarTranslucency();

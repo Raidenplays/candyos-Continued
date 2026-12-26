@@ -1,18 +1,24 @@
-All taken unchanged from android-4.4.4_r1:
-  PhoneCommon       platform/packages/apps/PhoneCommon
-  telephony-common  CyanogenMod cm-11.0 packages/services/Telephony  common/
-  vcard             platform/frameworks/opt/vcard
-  variablespeed     platform/frameworks/ex  variablespeed/
-  android-common    platform/frameworks/ex  common/  (only the three files the Dialer uses)
-The parent directory holds platform/packages/apps/Dialer, with InCallUI/ and
-ContactsCommon/ from platform/packages/apps/InCallUI and ContactsCommon.
+The parent directory holds CyanogenMod 11's packages/apps/Dialer (cm-11.0), with
+InCallUI/ and ContactsCommon/ from its packages/apps/InCallUI and ContactsCommon.
 
-Dialer 97794b6c991a71d9bd1b490a17f7f199f06c5a1f
-InCallUI 45ab8271320237aefe1c172908a99007007c98d3
-ContactsCommon b2e8cd6ea7087cc279942230e96121f3a0840dbc
-PhoneCommon 16f62c5ab5c21981e63d678187ad4b44e686332b
-vcard 5f55ee296e26d5278fd0d91657edddc92766459e
-ex ce2b95ae200332495b348be07f77fe60b6c23dcc
-Telephony (CM11) ac64083ad3270c88576c9867f4445bebd9b3e12e
-  contactsprovider CyanogenMod cm-11.0 packages/providers/ContactsProvider debc8e1d5de1d19fa9fe58f9b48a8af6dd9d7b5e
-                   NameSplitter, HanziToPinyin, util/NeededForTesting (CM11 compiled them in)
+Dialer          LineageOS/android_packages_apps_Dialer          cm-11.0 9893dafac638545f1efe7477112508ab9f362d32
+InCallUI        LineageOS/android_packages_apps_InCallUI        cm-11.0 2c5f2ad748ff0e4bcac08ceb800a9d21fde16923
+ContactsCommon  LineageOS/android_packages_apps_ContactsCommon  cm-11.0 11ea676f79b93051eca90eb164e9fb019b4b8885
+
+In this directory:
+  telephony-common  CyanogenMod cm-11.0 packages/services/Telephony  common/
+                    LineageOS/android_packages_services_Telephony ac64083ad3270c88576c9867f4445bebd9b3e12e
+  contactsprovider  CyanogenMod cm-11.0 packages/providers/ContactsProvider
+                    debc8e1d5de1d19fa9fe58f9b48a8af6dd9d7b5e
+                    NameSplitter, HanziToPinyin, util/NeededForTesting (CM11 compiled them in)
+  PhoneCommon       platform/packages/apps/PhoneCommon android-4.4.4_r1
+                    16f62c5ab5c21981e63d678187ad4b44e686332b. CM11's only change
+                    (cm-11.0 d200e2c44883dd07a8e7f6a86d52767cfb197803) is to
+                    CallLogAsync's call-log writing, which the system does now
+                    and which the 4.4 port already removed.
+  vcard             platform/frameworks/opt/vcard android-4.4.4_r1
+                    5f55ee296e26d5278fd0d91657edddc92766459e
+  variablespeed     platform/frameworks/ex  variablespeed/  android-4.4.4_r1
+                    ce2b95ae200332495b348be07f77fe60b6c23dcc
+  android-common    platform/frameworks/ex  common/  (only the three files the
+                    Dialer uses), same commit

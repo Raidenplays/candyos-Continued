@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">نامه‌ی هاتوو له‌ ژماره‌ی مۆبایله‌کانه‌وه‌ له‌ لیستی ڕه‌ش بلۆک ده‌بێت</string>
+    <string name="blacklist_summary_disabled">ناچالاکە</string>
+    <string name="blacklist_title">لیستی ڕەش</string>
+    <string name="call_recording_format">جۆری تۆمارکردنی پەیوەندی</string>
+    <string name="system_call_settings">ڕێکخستنی تەلەفۆنکردنن</string>
+    <string name="choose_forward_lookup_provider_title">پێده‌ری گه‌ڕانی به‌دواکه‌وتن</string>
+    <string name="choose_lookup_providers">دیاریکردنی پێده‌ری گه‌ڕان</string>
+    <string name="choose_people_lookup_provider_title">پێده‌ری گه‌ڕانی خه‌ڵک</string>
+    <string name="choose_reverse_lookup_provider_title">پێده‌ری گه‌ڕانی پێچه‌وانه‌</string>
+    <string name="cyngn_reverse_lookup_provider_name">Cyngn Chinese (CN)</string>
+    <string name="enable_forward_lookup_summary">نیشاندانی شوێنی نزیک له‌کاتی گه‌ڕان به‌ دوای لێدان</string>
+    <string name="enable_forward_lookup_title">گه‌ڕان به‌دوای به‌دواکه‌وتن</string>
+    <string name="enable_people_lookup_summary">نیشاندانی ئه‌نجامی هێڵ بۆ خه‌ڵک له‌کاتی لێدان</string>
+    <string name="enable_people_lookup_title">گه‌ڕان به‌ دوای خه‌ڵک</string>
+    <string name="enable_reverse_lookup_summary">زانیاری گه‌ڕان له‌باره‌ی خه‌ڵک یان شوێن بۆ ژماره‌ی نه‌زانراو له‌کاتی هاتنی په‌یوه‌ندی</string>
+    <string name="enable_reverse_lookup_title">گه‌ڕانی پێچه‌وانه‌</string>
+    <string name="incoming_call_style_classic">کلاسیک</string>
+    <string name="incoming_call_style_fullscreen_photo">وێنه‌ی په‌یوه‌ندیکه‌ر پڕ ڕوونما</string>
+    <string name="incoming_call_style_title">شێوازی ڕوونما له‌کاتی په‌یوه‌ندی هاتن</string>
+    <string name="number_lookup">گه‌ڕان به‌دوای ژماره‌ی ته‌له‌فۆن</string>
+    <string name="other_settings">ڕێکخستنەکانی دیکەی پەیوەندیکردن</string>
+    <string name="preference_category_t9_dialpad_search">گه‌ڕانی ته‌خته‌لێدانی T9</string>
+    <string name="t9_search_input_locale">نوسینی گه‌ڕان بۆ T9</string>
+    <string name="t9_search_input_locale_default">بنەڕەتی</string>
+</resources>

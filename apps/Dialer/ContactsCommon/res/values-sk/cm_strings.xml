@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Miestny účet tabletu</string>
-  <string name="local_storage_account" product="default">Miestny účet telefónu</string>
+  <string name="local_storage_account">Miestny účet telefónu</string>
   <string name="export_to_sim">Exportovať na kartu SIM</string>
   <string name="select_sim">Vyberte SIM</string>
   <string name="account_sim">Karta SIM</string>
@@ -38,8 +37,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> nemá svoje telefónne číslo alebo e-mailovú adresu</string>
   <string name="import_from_sim_select">Vyberte kartu na importovanie</string>
-  <string name="no_sdcard_title" product="nosdcard">Nedostupné úložisko</string>
-  <string name="no_sdcard_title" product="default">Žiadna karta SD</string>
+  <string name="no_sdcard_title">Žiadna karta SD</string>
   <string name="deleteConfirmation_title">Vymazať kontakt?</string>
   <string name="deleteConfirmation">Tento kontakt sa odstráni.</string>
   <string name="readOnlyContactDeleteConfirmation">Tento kontakt obsahuje informácie z viacerých účtov. Informácie z účtov len na čítanie budú v kontaktoch skryté, nie vymazané.</string>

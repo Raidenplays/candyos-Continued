@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">Příchozí hovory z čísel, která jsou na černé listině, budou blokována</string>
+    <string name="blacklist_summary_disabled">Vypnuta</string>
+    <string name="blacklist_title">Černá listina</string>
+    <string name="call_recording_format">Formát záznamu hovoru</string>
+    <string name="system_call_settings" msgid="6112441768261754562">"Nastavení hovorů"</string>
+    <string name="choose_forward_lookup_provider_title">Poskytovatel předběžného vyhledávání</string>
+    <string name="choose_lookup_providers">Zvolit poskytovatele vyhledávání</string>
+    <string name="choose_people_lookup_provider_title">Poskytovatel vyhledávání osob</string>
+    <string name="choose_reverse_lookup_provider_title">Poskytovatel zpětného vyhledávání</string>
+    <string name="cyngn_reverse_lookup_provider_name">Cyngn Čína (CN)</string>
+    <string name="enable_forward_lookup_summary">Zobrazit blízká místa při vyhledávání v číselníku</string>
+    <string name="enable_forward_lookup_title">Předběžné vyhledávání</string>
+    <string name="enable_people_lookup_summary">Zobrazit výsledky lidí online při vyhledávání v číselníku</string>
+    <string name="enable_people_lookup_title">Vyhledávání lidí</string>
+    <string name="enable_reverse_lookup_summary">Vyhledávání informací o osobě nebo místě pro neznámá čísla při příchozím hovoru</string>
+    <string name="enable_reverse_lookup_title">Zpětné vyhledávání</string>
+    <string name="incoming_call_style_classic">Klasický</string>
+    <string name="incoming_call_style_fullscreen_photo">Fotografie volajícího</string>
+    <string name="incoming_call_style_title">Vzhled obrazovky příchozího hovoru</string>
+    <string name="number_lookup">Vyhledávání telefonního čísla</string>
+    <string name="other_settings" msgid="3672912580359716394">"Další nastavení hovorů"</string>
+    <string name="preference_category_t9_dialpad_search">Vyhledávání T9 na číselníku</string>
+    <string name="t9_search_input_locale">Vstup vyhledávání T9</string>
+    <string name="t9_search_input_locale_default">Výchozí</string>
+</resources>

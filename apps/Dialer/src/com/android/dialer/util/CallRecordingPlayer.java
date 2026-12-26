@@ -66,7 +66,7 @@ public class CallRecordingPlayer implements MediaPlayer.OnCompletionListener {
             if (!mPlaying) {
                 mPlayer.play(mRecording, this);
                 if (!mPlayer.isPlaying()) {
-                    Toast.makeText(mContext, R.string.call_playback_error_message,
+                    Toast.makeText(getContext(), R.string.call_playback_error_message,
                             Toast.LENGTH_SHORT).show();
                 }
             } else {

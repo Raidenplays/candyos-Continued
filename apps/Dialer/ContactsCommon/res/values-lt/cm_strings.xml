@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Vietinė planšetinio kompiuterio paskyra</string>
-  <string name="local_storage_account" product="default">Vietinė telefono paskyra</string>
+  <string name="local_storage_account">Vietinė telefono paskyra</string>
   <string name="export_to_sim">Eksportuoti į SIM kortelę</string>
   <string name="select_sim">Pasirinkti SIM</string>
   <string name="account_sim">SIM kortelė</string>
@@ -38,8 +37,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> neturi telefono numerio arba el. pašto</string>
   <string name="import_from_sim_select">Pasirinkite kortelę importuoti</string>
-  <string name="no_sdcard_title" product="nosdcard">Saugykla nepasiekiama</string>
-  <string name="no_sdcard_title" product="default">Nėras SD kortelės</string>
+  <string name="no_sdcard_title">Nėras SD kortelės</string>
   <string name="deleteConfirmation_title">Ištrinti kontaktą?</string>
   <string name="deleteConfirmation">Šis kontaktas bus ištrintas.</string>
   <string name="readOnlyContactDeleteConfirmation">Šiame kontakte yra informacijos iš kelių paskyrų. Informacija tik iš skaitymui skirtų paskyrų bus paslėpta iš jūsų kontaktų sąrašo, neištrinta.</string>

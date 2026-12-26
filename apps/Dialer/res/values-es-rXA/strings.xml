@@ -92,7 +92,6 @@
   <string name="menu_show_all_calls">Amosar toles llamaes</string>
   <string name="add_2sec_pause">Amestar posa de 2 segundos</string>
   <string name="add_wait">Amestar espera</string>
-  <string name="call_settings">Axustes</string>
   <string name="menu_newContact">Contautu nuevu</string>
   <string name="menu_allContacts">Tolos contautos</string>
   <string name="callDetailTitle">Detalles de la llamada</string>
@@ -189,4 +188,5 @@
   <string name="favorites_menu_all_contacts_font_family">sans-serif</string>
   <string name="search_font_family">sans-serif</string>
   <string name="tab_font_family">sans-serif</string>
+    <string name="call_settings">Axustes</string>
 </resources>

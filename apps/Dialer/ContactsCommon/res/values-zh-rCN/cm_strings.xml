@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">本地平板电脑帐户</string>
-  <string name="local_storage_account" product="default">本地手机帐户</string>
+  <string name="local_storage_account">本地手机帐户</string>
   <string name="export_to_sim">导出到 SIM 卡</string>
   <string name="select_sim">选择 SIM 卡</string>
   <string name="account_sim">SIM 卡</string>
@@ -36,8 +35,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> 没有电话号码或电子邮件地址</string>
   <string name="import_from_sim_select">选择要导入的卡</string>
-  <string name="no_sdcard_title" product="nosdcard">存储不可用</string>
-  <string name="no_sdcard_title" product="default">无 SD 卡</string>
+  <string name="no_sdcard_title">无 SD 卡</string>
   <string name="deleteConfirmation_title">删除联系人？</string>
   <string name="deleteConfirmation">此联系人将被删除。</string>
   <string name="readOnlyContactDeleteConfirmation">该联系人的信息中包含来自多个帐户的信息。来自只读帐户的信息将在您的联系人列表中隐藏，并不会删除。</string>

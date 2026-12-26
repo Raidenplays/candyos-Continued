@@ -51,7 +51,7 @@ import com.android.dialer.R;
 import com.android.dialer.calllog.ContactInfo;
 import com.android.dialer.calllog.PhoneNumberUtilsWrapper;
 import com.android.dialer.widget.DoubleDatePickerDialog;
-import com.android.internal.telephony.CallerInfo;
+import com.android.incallui.CallerInfo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -340,7 +340,7 @@ public class CallStatsFragment extends ListFragment implements
 
         Uri callUri;
         // If "number" is really a SIP address, construct a sip: URI.
-        if (PhoneNumberUtils.isUriNumber(number)) {
+        if (CallUtil.isUriNumber(number)) {
             callUri = Uri.fromParts(CallUtil.SCHEME_SIP, number, null);
         } else {
             if (!number.startsWith("+")) {

@@ -273,7 +273,18 @@ public class LookupProvider extends ContentProvider {
                 }
             }, Looper.getMainLooper());
 
-            return locationManager.getLastLocation();
+            // CandyOS: LocationManager.getLastLocation() is hidden; take the newest fix any
+            // provider has.
+            Location best = null;
+            for (String provider : locationManager.getProviders(true)) {
+                Location l = locationManager.getLastKnownLocation(provider);
+                if (l != null && (best == null || l.getTime() > best.getTime())) {
+                    best = l;
+                }
+            }
+            return best;
+        } catch (SecurityException e) {
+            return null;
         } catch (IllegalArgumentException e) {
             // If no location service exists, IllegalArgument exception is thrown
             return null;

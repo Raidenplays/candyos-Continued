@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">هەژماری ناوخۆی تاتەبژمێر</string>
-  <string name="local_storage_account" product="default">هەژماری ناوخۆی تەلەفۆن</string>
+  <string name="local_storage_account">هەژماری ناوخۆی تەلەفۆن</string>
   <string name="export_to_sim">ناردنی ناو بۆ سیماکارت</string>
   <string name="select_sim">دیاریکردنی سیم</string>
   <string name="account_sim">سیمکارت</string>
@@ -33,8 +32,7 @@
   <string name="tag_too_long">ناو زۆر درێژە</string>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g>ژمارەی تەلەفۆن یان پۆستی ئەلیکترۆنی نیە</string>
   <string name="import_from_sim_select">کارتێک هەڵبژێرە بۆ هاوردن</string>
-  <string name="no_sdcard_title" product="nosdcard">بیرگە بەردەست نییە</string>
-  <string name="no_sdcard_title" product="default">میمۆری ده‌ره‌کی نییه‌</string>
+  <string name="no_sdcard_title">میمۆری ده‌ره‌کی نییه‌</string>
   <string name="deleteConfirmation_title">سڕینەوەی پەیوەندی؟?</string>
   <string name="deleteConfirmation">ئەم پەیوەندییە دەسڕدرێتەوە.</string>
   <string name="readOnlyContactDeleteConfirmation">ئەم ناوە له‌ کۆمه‌ڵێک هه‌ژماره‌وه‌ زانیاریی له‌خۆ ده‌گرێت. زانیارییه‌کان له‌ هه‌ژماره‌ ته‌نها-خوێندنه‌وه‌ییه‌کانه‌وه‌ ده‌شارێنه‌وه‌ له‌ لیستی ناوه‌کانتدا، ناسڕێنەوە.</string>

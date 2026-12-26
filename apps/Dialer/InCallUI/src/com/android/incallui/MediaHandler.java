@@ -30,11 +30,11 @@ package com.android.incallui;
 
 import android.content.pm.ActivityInfo;
 import android.graphics.SurfaceTexture;
-import android.os.AsyncResult;
+import com.android.contacts.common.compat.AsyncResult;
 import android.os.Handler;
 import android.os.Message;
-import android.os.Registrant;
-import android.os.RegistrantList;
+import com.android.contacts.common.compat.Registrant;
+import com.android.contacts.common.compat.RegistrantList;
 import android.util.Log;
 
 /**
@@ -70,6 +70,46 @@ public class MediaHandler extends Handler {
     private static native int nativeGetPeerHeight();
     private static native int nativeGetPeerWidth();
     private static native void nativeRegisterForMediaEvents(MediaHandler instance);
+
+    // CandyOS: the natives above live in Qualcomm's libvt_jni.so, which only Qualcomm vendor
+    // images ship. Without it these do nothing (init reports failure), so CM11's video
+    // calling stays off and voice calls are unaffected.
+    private static int safeInit() {
+        return LIBRARY_LOADED ? nativeInit() : -1;
+    }
+    private static void safeDeInit() {
+        if (LIBRARY_LOADED) nativeDeInit();
+    }
+    private static void safeHandleRawFrame(byte[] frame) {
+        if (LIBRARY_LOADED) nativeHandleRawFrame(frame);
+    }
+    private static int safeSetSurface(SurfaceTexture st) {
+        return LIBRARY_LOADED ? nativeSetSurface(st) : 0;
+    }
+    private static void safeSetDeviceOrientation(int orientation) {
+        if (LIBRARY_LOADED) nativeSetDeviceOrientation(orientation);
+    }
+    private static short safeGetNegotiatedFPS() {
+        return LIBRARY_LOADED ? nativeGetNegotiatedFPS() : (short) 0;
+    }
+    private static int safeGetNegotiatedHeight() {
+        return LIBRARY_LOADED ? nativeGetNegotiatedHeight() : 0;
+    }
+    private static int safeGetNegotiatedWidth() {
+        return LIBRARY_LOADED ? nativeGetNegotiatedWidth() : 0;
+    }
+    private static int safeGetUIOrientationMode() {
+        return LIBRARY_LOADED ? nativeGetUIOrientationMode() : 0;
+    }
+    private static int safeGetPeerHeight() {
+        return LIBRARY_LOADED ? nativeGetPeerHeight() : 0;
+    }
+    private static int safeGetPeerWidth() {
+        return LIBRARY_LOADED ? nativeGetPeerWidth() : 0;
+    }
+    private static void safeRegisterForMediaEvents(MediaHandler instance) {
+        if (LIBRARY_LOADED) nativeRegisterForMediaEvents(instance);
+    }
 
     public static final int MEDIA_EVENT = 0;
 
@@ -132,8 +172,22 @@ public class MediaHandler extends Handler {
         void onStopReadyEvent();
     }
 
+    private static final boolean LIBRARY_LOADED;
+
     static {
-        System.loadLibrary("vt_jni");
+        boolean loaded;
+        try {
+            System.loadLibrary("vt_jni");
+            loaded = true;
+        } catch (UnsatisfiedLinkError e) {
+            loaded = false;
+        }
+        LIBRARY_LOADED = loaded;
+    }
+
+    /** Whether this device has the video-call media library. */
+    public static boolean isAvailable() {
+        return LIBRARY_LOADED;
     }
 
     /*
@@ -145,7 +199,7 @@ public class MediaHandler extends Handler {
      */
     public int init() {
         if (!mInitCalledFlag) {
-            int error = nativeInit();
+            int error = safeInit();
             Log.d(TAG, "init called error = " + error);
             switch (error) {
                 case DPL_INIT_SUCCESSFUL:
@@ -173,13 +227,13 @@ public class MediaHandler extends Handler {
      */
     public static void deInit() {
         Log.d(TAG, "deInit called");
-        nativeDeInit();
+        safeDeInit();
         mInitCalledFlag = false;
     }
 
     public void sendCvoInfo(int orientation) {
         Log.d(TAG, "sendCvoInfo orientation=" + orientation);
-        nativeSetDeviceOrientation(orientation);
+        safeSetDeviceOrientation(orientation);
     }
 
     /**
@@ -188,7 +242,7 @@ public class MediaHandler extends Handler {
      * @param frame raw frames from the camera
      */
     public static void sendPreviewFrame(byte[] frame) {
-        nativeHandleRawFrame(frame);
+        safeHandleRawFrame(frame);
     }
 
     /**
@@ -198,7 +252,7 @@ public class MediaHandler extends Handler {
     public static void setSurface(SurfaceTexture st) {
         Log.d(TAG, "setSurface(SurfaceTexture: " + st + ")");
         mSurface = st;
-        nativeSetSurface(st);
+        safeSetSurface(st);
     }
 
     /**
@@ -211,7 +265,7 @@ public class MediaHandler extends Handler {
             Log.e(TAG, "sSurface is null. So not passing it down");
             return;
         }
-        nativeSetSurface(mSurface);
+        safeSetSurface(mSurface);
     }
 
     /**
@@ -264,7 +318,7 @@ public class MediaHandler extends Handler {
      */
     private static void registerForMediaEvents(MediaHandler instance) {
         Log.d(TAG, "Registering for Media Callback Events");
-        nativeRegisterForMediaEvents(instance);
+        safeRegisterForMediaEvents(instance);
     }
 
     public void setMediaEventListener(IMediaEventListener listener) {
@@ -280,8 +334,8 @@ public class MediaHandler extends Handler {
                 }
                 break;
             case PEER_RESOLUTION_CHANGE_EVT:
-                mPeerHeight = nativeGetPeerHeight();
-                mPeerWidth = nativeGetPeerWidth();
+                mPeerHeight = safeGetPeerHeight();
+                mPeerWidth = safeGetPeerWidth();
                 Log.d(TAG, "Received PEER_RESOLUTION_CHANGE_EVENT. Updating peer values"
                         + " mPeerHeight=" + mPeerHeight + " mPeerWidth=" + mPeerWidth);
                 if (mMediaEventListener != null) {
@@ -302,7 +356,7 @@ public class MediaHandler extends Handler {
                 }
                 break;
             case DISPLAY_MODE_EVT:
-                mUIOrientationMode = nativeGetUIOrientationMode();
+                mUIOrientationMode = safeGetUIOrientationMode();
                 processUIOrientationMode();
                 if (mMediaEventListener != null) {
                     mMediaEventListener.onDisplayModeEvent();
@@ -343,9 +397,9 @@ public class MediaHandler extends Handler {
     }
 
     private synchronized boolean updatePreviewParams() {
-        int h = nativeGetNegotiatedHeight();
-        int w = nativeGetNegotiatedWidth();
-        short fps = nativeGetNegotiatedFPS();
+        int h = safeGetNegotiatedHeight();
+        int w = safeGetNegotiatedWidth();
+        short fps = safeGetNegotiatedFPS();
         if (mNegotiatedHeight != h
                 || mNegotiatedWidth != w
                 || mNegotiatedFps != fps) {

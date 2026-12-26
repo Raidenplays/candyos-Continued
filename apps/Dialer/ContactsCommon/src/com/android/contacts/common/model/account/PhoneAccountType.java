@@ -33,7 +33,6 @@ import android.content.Context;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
-import android.os.SystemProperties;
 import android.provider.ContactsContract.CommonDataKinds.Email;
 import android.provider.ContactsContract.CommonDataKinds.StructuredName;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
@@ -43,7 +42,7 @@ import android.view.inputmethod.EditorInfo;
 
 import com.android.contacts.common.R;
 import com.android.contacts.common.model.account.AccountType.DefinitionException;
-import com.google.android.collect.Lists;
+import com.google.common.collect.Lists;
 
 
 public class PhoneAccountType extends BaseAccountType{
@@ -75,8 +74,7 @@ public class PhoneAccountType extends BaseAccountType{
             addDataKindWebsite(context);
             //addDataKindGroupMembership(context);
             addDataKindLocalGroups(context);
-            if (context.getResources().getBoolean(
-                    com.android.internal.R.bool.config_built_in_sip_phone)) {
+            if (frameworkBool(context, "config_built_in_sip_phone")) {
                 addDataKindSipAddress(context);
             }
             mIsInitialized = true;
@@ -99,5 +97,11 @@ public class PhoneAccountType extends BaseAccountType{
     @Override
     public Drawable getDisplayIcon(Context context) {
         return context.getResources().getDrawable(R.drawable.ic_hardware_phone_android);
+    }
+
+    // CandyOS: framework-internal resource, looked up by name.
+    private static boolean frameworkBool(Context context, String name) {
+        int id = context.getResources().getIdentifier(name, "bool", "android");
+        return id != 0 && context.getResources().getBoolean(id);
     }
 }

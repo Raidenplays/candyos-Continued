@@ -16,6 +16,8 @@
 
 package com.android.dialer.calllog;
 
+import com.android.contacts.common.compat.ServiceStarter;
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -38,11 +40,11 @@ public class CallLogReceiver extends BroadcastReceiver {
             serviceIntent.setAction(CallLogNotificationsService.ACTION_UPDATE_NOTIFICATIONS);
             serviceIntent.putExtra(
                     CallLogNotificationsService.EXTRA_NEW_VOICEMAIL_URI, intent.getData());
-            context.startService(serviceIntent);
+            ServiceStarter.start(context, serviceIntent);
         } else if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
             Intent serviceIntent = new Intent(context, CallLogNotificationsService.class);
             serviceIntent.setAction(CallLogNotificationsService.ACTION_UPDATE_NOTIFICATIONS);
-            context.startService(serviceIntent);
+            ServiceStarter.start(context, serviceIntent);
         } else {
             Log.w(TAG, "onReceive: could not handle: " + intent);
         }

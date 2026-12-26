@@ -19,6 +19,9 @@
 
 package com.android.dialer;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
+import android.telecom.TelecomManager;
 import android.animation.Animator;
 import android.animation.Animator.AnimatorListener;
 import android.animation.AnimatorListenerAdapter;
@@ -37,15 +40,13 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.RemoteException;
-import android.os.ServiceManager;
 import android.preference.PreferenceManager;
 import android.provider.CallLog.Calls;
 import android.provider.ContactsContract.Contacts;
 import android.provider.ContactsContract.Intents;
-import android.provider.ContactsContract.Intents.UI;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.telephony.TelephonyManager;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -88,7 +89,6 @@ import com.android.dialer.list.RemoveView;
 import com.android.dialer.list.SearchFragment;
 import com.android.dialer.list.SmartDialSearchFragment;
 import com.android.dialerbind.DatabaseHelperManager;
-import com.android.internal.telephony.ITelephony;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -96,10 +96,8 @@ import java.util.Locale;
 
 //add for CSVT
 import android.content.ServiceConnection;
-import org.codeaurora.ims.csvt.ICsvtService;
 import android.content.ComponentName;
 import android.os.IBinder;
-import android.os.SystemProperties;
 
 
 /**
@@ -112,6 +110,12 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
         PhoneFavoriteFragment.OnShowAllContactsListener,
         PhoneFavoriteFragment.HostInterface,
         OnDragDropListener, View.OnLongClickListener {
+    // CandyOS: the values of the hidden ContactsContract.Intents.UI constants.
+    private static final String FILTER_CONTACTS_ACTION =
+            "com.android.contacts.action.FILTER_CONTACTS";
+    private static final String FILTER_TEXT_EXTRA_KEY =
+            "com.android.contacts.extra.FILTER_TEXT";
+
     private static final String TAG = "DialtactsActivity";
 
     public static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
@@ -124,10 +128,6 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
 
     /** Used to open Call Setting */
     private static final String PHONE_PACKAGE = "com.android.phone";
-    private static final String CALL_SETTINGS_CLASS_NAME =
-            "com.android.phone.CallFeaturesSetting";
-    private static final String MSIM_CALL_SETTINGS_CLASS_NAME =
-            "com.android.phone.MSimCallFeaturesSetting";
 
     /** @see #getCallOrigin() */
     private static final String CALL_ORIGIN_DIALTACTS =
@@ -195,50 +195,13 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
 
     //add for CSVT
 
-    public static ICsvtService mCsvtService;
-
+    // CandyOS: CM11 bound CodeAurora's circuit-switched video service (ICsvtService), which
+    // only Qualcomm vendor builds had and which nothing started here. No such calls exist on
+    // CandyOS, so none is ever active.
     public static boolean isCsvtActive() {
-        boolean result = false;
-        if (mCsvtService != null) {
-            try{
-                result = mCsvtService.isActive();
-                if (DEBUG) Log.d(TAG, "mCsvtService.isActive = " + result);
-            } catch (RemoteException e) {
-                Log.e(TAG, Log.getStackTraceString(new Throwable()));
-            }
-        }
-        return result;
+        return false;
     }
 
-    private boolean isVTSupported() {
-        return SystemProperties.getBoolean("persist.radio.csvt.enabled", false);
-        //return this.getResources().getBoolean(R.bool.csvt_enabled);
-    }
-
-
-    private void createCsvtService() {
-        if (isVTSupported()) {
-            try {
-                Intent intent = new Intent("org.codeaurora.ims.csvt.ICsvtService");
-                boolean bound = bindService(intent,
-                        mCsvtServiceConnection, Context.BIND_AUTO_CREATE);
-                if (DEBUG) Log.d(TAG, "ICsvtService bound request : " + bound);
-            } catch (NoClassDefFoundError e) {
-                Log.e(TAG, "Ignoring ICsvtService class not found exception " + e);
-            }
-        }
-    }
-
-    private static ServiceConnection mCsvtServiceConnection = new ServiceConnection() {
-        public void onServiceConnected(ComponentName name, IBinder service) {
-            mCsvtService = ICsvtService.Stub.asInterface(service);
-            if (DEBUG) Log.d(TAG,"Csvt Service Connected: " + mCsvtService);
-        }
-
-        public void onServiceDisconnected(ComponentName arg0) {
-            if (DEBUG) Log.d(TAG,"Csvt Service onServiceDisconnected");
-        }
-    };
     //add for CSVT
 
     /**
@@ -383,6 +346,14 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // CandyOS: the screens below need contacts and call-log access as soon as they
+        // open; get it first. See PermissionGateActivity.
+        if (PermissionGateActivity.isNeeded(this)) {
+            super.onCreate(null);
+            PermissionGateActivity.start(this);
+            finish();
+            return;
+        }
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         super.onCreate(savedInstanceState);
         mFirstLaunch = true;
@@ -431,7 +402,7 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
         setupFakeActionBarItems();
         prepareSearchView();
 
-        if (UI.FILTER_CONTACTS_ACTION.equals(intent.getAction())
+        if (FILTER_CONTACTS_ACTION.equals(intent.getAction())
                 && savedInstanceState == null) {
             setupFilterText(intent);
         }
@@ -839,12 +810,14 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
         if (recentCallsRequest) {
             final boolean callKey = intent.getBooleanExtra("call_key", false);
 
+            // CandyOS: ITelephony.showCallScreen() is private; TelecomManager does the same.
             try {
-                ITelephony phone = ITelephony.Stub.asInterface(ServiceManager.checkService("phone"));
-                if (callKey && phone != null && phone.showCallScreen()) {
+                final TelecomManager telecom = getSystemService(TelecomManager.class);
+                if (callKey && telecom.isInCall()) {
+                    telecom.showInCallScreen(false);
                     return true;
                 }
-            } catch (RemoteException e) {
+            } catch (SecurityException e) {
                 Log.e(TAG, "Failed to handle send while in call", e);
             }
         }
@@ -938,7 +911,7 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
         if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) {
             return;
         }
-        String filter = intent.getStringExtra(UI.FILTER_TEXT_EXTRA_KEY);
+        String filter = intent.getStringExtra(FILTER_TEXT_EXTRA_KEY);
         if (filter != null && filter.length() > 0) {
             mFilterText = filter;
         }
@@ -1066,14 +1039,17 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
         }
     }
 
-    /** Returns an Intent to launch Call Settings screen */
+    /**
+     * Returns an Intent to launch Call Settings screen.
+     *
+     * <p>CandyOS: CM11 opened its Phone app's CallFeaturesSetting (or MSimCallFeaturesSetting),
+     * which held its own options too. Those options are now the phone app's own screen,
+     * which links to the system's call settings for the rest.
+     */
     public static Intent getCallSettingsIntent() {
         final Intent intent = new Intent(Intent.ACTION_MAIN);
-        if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-            intent.setClassName(PHONE_PACKAGE, MSIM_CALL_SETTINGS_CLASS_NAME);
-        } else {
-            intent.setClassName(PHONE_PACKAGE, CALL_SETTINGS_CLASS_NAME);
-        }
+        intent.setClassName("com.android.dialer",
+                "com.android.dialer.settings.CallSettingsActivity");
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return intent;
     }
@@ -1134,7 +1110,7 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
             return null;
         }
 
-        return Settings.Global.getSimNameForSubscription(context, subscription,
+        return MSimTelephonyManager.getSimNameForSubscription(context, subscription,
                 context.getString(R.string.multi_sim_slot_name, subscription + 1));
     }
 

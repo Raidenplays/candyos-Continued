@@ -314,9 +314,9 @@ public class CallDetails implements Parcelable {
     public void readFromParcel(Parcel in) {
         mCallType = in.readInt();
         mCallDomain = in.readInt();
-        mExtras = in.readStringArray();
+        mExtras = in.createStringArray();
         mErrorInfo = in.readString();
-        mConfParList = in.readStringArray();
+        mConfParList = in.createStringArray();
         mIsMpty = in.readByte() != 0;
         mVideoPauseState = in.readInt();
     }

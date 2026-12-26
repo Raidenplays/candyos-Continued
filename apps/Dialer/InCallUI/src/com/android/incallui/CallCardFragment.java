@@ -20,6 +20,8 @@
 
 package com.android.incallui;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
 import android.animation.LayoutTransition;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -29,9 +31,8 @@ import android.graphics.drawable.Drawable;
 import android.media.AudioManager;
 import android.os.Bundle;
 import static android.telephony.TelephonyManager.SIM_STATE_ABSENT;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.telephony.TelephonyManager;
-import android.os.SystemProperties;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
@@ -342,7 +343,7 @@ public class CallCardFragment extends BaseFragment<CallCardPresenter, CallCardPr
             if ((subscription != -1) && (!isSipCall)
                     && MSimTelephonyManager.getDefault().getSimState(subscription)
                             != TelephonyManager.SIM_STATE_ABSENT) {
-                final String simName = Settings.Global.getSimNameForSubscription(getActivity(),
+                final String simName = MSimTelephonyManager.getSimNameForSubscription(getActivity(),
                         subscription, null);
                 showSubscriptionInfo(simName);
             }
@@ -825,7 +826,7 @@ public class CallCardFragment extends BaseFragment<CallCardPresenter, CallCardPr
         }
 
         // If the speaker is explicitly disabled then do not enable it.
-        if (SystemProperties.getInt(PROPERTY_IMS_AUDIO_OUTPUT,
+        if (SystemPropertiesCompat.getInt(PROPERTY_IMS_AUDIO_OUTPUT,
                 IMS_AUDIO_OUTPUT_DEFAULT) == IMS_AUDIO_OUTPUT_DISABLE_SPEAKER) {
             Log.d(this, "Speaker disabled, not routing audio to speaker");
             return;
@@ -870,7 +871,7 @@ public class CallCardFragment extends BaseFragment<CallCardPresenter, CallCardPr
         int mode = AudioModeProvider.getInstance().getAudioMode();
 
         int settingsTtyMode = Settings.Secure.getInt(getActivity().getContentResolver(),
-                Settings.Secure.PREFERRED_TTY_MODE, TTY_MODE_OFF);
+                "preferred_tty_mode" /* CandyOS: hidden Settings.Secure key */, TTY_MODE_OFF);
 
         return (mode == AudioMode.EARPIECE || mode == AudioMode.SPEAKER
                 || settingsTtyMode == TTY_MODE_HCO);

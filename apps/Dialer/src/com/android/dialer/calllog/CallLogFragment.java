@@ -16,6 +16,8 @@
 
 package com.android.dialer.calllog;
 
+import com.android.contacts.common.compat.MSimTelephonyManager;
+
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.app.ListFragment;
@@ -58,9 +60,7 @@ import com.android.dialer.voicemail.VoicemailStatusHelper;
 import com.android.dialer.voicemail.VoicemailStatusHelper.StatusMessage;
 import com.android.dialer.voicemail.VoicemailStatusHelperImpl;
 import com.android.dialerbind.ObjectFactory;
-import com.android.internal.telephony.ITelephony;
-import com.android.internal.telephony.MSimConstants;
-import com.android.internal.telephony.PhoneConstants;
+import com.android.contacts.common.compat.MSimConstants;
 
 import java.util.List;
 
@@ -298,7 +298,7 @@ public class CallLogFragment extends ListFragment
 
         if (isIPPrefixEnabled && MoreContactUtils.isMultiSimEnable(mContext, MSimConstants.SUB1)) {
             String sub1Name = MoreContactUtils.getSimSpnName(MSimConstants.SUB1);
-            sub1Name = Settings.Global.getSimNameForSubscription(getActivity(),
+            sub1Name = MSimTelephonyManager.getSimNameForSubscription(getActivity(),
                     MSimConstants.SUB1, sub1Name);
             ipCallBySlot1MenuItem.setTitle(getActivity().getString(
                     com.android.contacts.common.R.string.ip_call_by_slot, sub1Name));
@@ -308,7 +308,7 @@ public class CallLogFragment extends ListFragment
         }
         if (isIPPrefixEnabled && MoreContactUtils.isMultiSimEnable(mContext, MSimConstants.SUB2)) {
             String sub2Name = MoreContactUtils.getSimSpnName(MSimConstants.SUB2);
-            sub2Name = Settings.Global.getSimNameForSubscription(getActivity(),
+            sub2Name = MSimTelephonyManager.getSimNameForSubscription(getActivity(),
                     MSimConstants.SUB2, sub2Name);
             ipCallBySlot2MenuItem.setTitle(getActivity().getString(
                     com.android.contacts.common.R.string.ip_call_by_slot, sub2Name));
@@ -385,9 +385,7 @@ public class CallLogFragment extends ListFragment
 
     private void ipCallBySlot(int subscription, int position, String number) {
         if (MoreContactUtils.isIPNumberExist(getActivity(), subscription)) {
-            Intent callIntent = new Intent(CallUtil.getCallIntent(number));
-            callIntent.putExtra(PhoneConstants.IP_CALL, true);
-            callIntent.putExtra(MSimConstants.SUBSCRIPTION_KEY, subscription);
+            Intent callIntent = CallUtil.getIPCallIntent(number, subscription);
             startActivity(callIntent);
         } else {
             MoreContactUtils.showNoIPNumberDialog(mContext, subscription);
@@ -547,7 +545,7 @@ public class CallLogFragment extends ListFragment
             }
             Intent intent;
             // If "number" is really a SIP address, construct a sip: URI.
-            if (PhoneNumberUtils.isUriNumber(number)) {
+            if (CallUtil.isUriNumber(number)) {
                 intent = CallUtil.getCallIntent(
                         Uri.fromParts(CallUtil.SCHEME_SIP, number, null));
             } else {
@@ -626,7 +624,7 @@ public class CallLogFragment extends ListFragment
             if (!onEntry) {
                 mCallLogQueryHandler.markMissedCallsAsRead();
             }
-            CallLogNotificationsHelper.removeMissedCallNotifications();
+            CallLogNotificationsHelper.removeMissedCallNotifications(getActivity());
             CallLogNotificationsHelper.updateVoicemailNotifications(getActivity());
             CallLogNotificationsHelper.removeMissedVTCallNotifications(getActivity());
         }

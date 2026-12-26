@@ -56,7 +56,7 @@ import android.provider.ContactsContract.Data;
 import android.provider.ContactsContract.CommonDataKinds.StructuredName;
 import android.provider.Settings;
 import android.provider.Settings.System;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -225,48 +225,34 @@ public class ImportExportDialogFragment extends DialogFragment
                 isMenuItemClicked = true;
                 boolean dismissDialog;
                 final int resId = mAdapter.getItem(which);
-                switch (resId) {
-                    case R.string.import_from_sim: {
-
-                        // after click import from sim,we set this value to true.
-                        // it indicate that at the end of this method this dialog should dismiss.
-                        dismissDialog = true;
-                        handleImportFromSimRequest(resId);
-                        break;
-                        }
-                    case R.string.import_from_sdcard: {
-
-                        // After click import from sdcard,we set this value to true.
-                        // it indicate that at the end of this method this dialog should dismiss.
-                        dismissDialog = true;
-                        handleImportRequest(resId);
-                        break;
-                    }
-                    case R.string.export_to_sim: {
-                        dismissDialog = true;
-                        handleExportToSimRequest(resId);
-                        break;
-                    }
-                    case R.string.export_to_sdcard: {
-                        dismissDialog = true;
-                        Intent exportIntent = new Intent(ACTION_MULTI_PICK,
-                                Contacts.CONTENT_URI);
-                        exportIntent.putExtra(IS_CONTACT,true);
-                        exportIntent.putExtra(WANT_EXPORT,true);
-                        getActivity().startActivityForResult(exportIntent,
-                                SUBACTIVITY_EXPORT_CONTACTS);
-                        break;
-                    }
-                    case R.string.share_visible_contacts: {
-                        dismissDialog = true;
-                        doShareVisibleContacts();
-                        break;
-                    }
-                    default: {
-                        dismissDialog = true;
-                        Log.e(TAG, "Unexpected resource: "
-                                + getActivity().getResources().getResourceEntryName(resId));
-                    }
+                if (resId == R.string.import_from_sim) {
+                    // after click import from sim,we set this value to true.
+                    // it indicate that at the end of this method this dialog should dismiss.
+                    dismissDialog = true;
+                    handleImportFromSimRequest(resId);
+                } else if (resId == R.string.import_from_sdcard) {
+                    // After click import from sdcard,we set this value to true.
+                    // it indicate that at the end of this method this dialog should dismiss.
+                    dismissDialog = true;
+                    handleImportRequest(resId);
+                } else if (resId == R.string.export_to_sim) {
+                    dismissDialog = true;
+                    handleExportToSimRequest(resId);
+                } else if (resId == R.string.export_to_sdcard) {
+                    dismissDialog = true;
+                    Intent exportIntent = new Intent(ACTION_MULTI_PICK,
+                            Contacts.CONTENT_URI);
+                    exportIntent.putExtra(IS_CONTACT,true);
+                    exportIntent.putExtra(WANT_EXPORT,true);
+                    getActivity().startActivityForResult(exportIntent,
+                            SUBACTIVITY_EXPORT_CONTACTS);
+                } else if (resId == R.string.share_visible_contacts) {
+                    dismissDialog = true;
+                    doShareVisibleContacts();
+                } else {
+                    dismissDialog = true;
+                    Log.e(TAG, "Unexpected resource: "
+                            + getActivity().getResources().getResourceEntryName(resId));
                 }
                 if (dismissDialog) {
                     dialog.dismiss();
@@ -301,7 +287,7 @@ public class ImportExportDialogFragment extends DialogFragment
                }
            }
         } else {
-           hasIccCard = TelephonyManager.getDefault().hasIccCard();
+           hasIccCard = getActivity().getSystemService(TelephonyManager.class).hasIccCard();
         }
 
         if (hasIccCard
@@ -357,14 +343,12 @@ public class ImportExportDialogFragment extends DialogFragment
             // Send over to the account selector
             final Bundle args = new Bundle();
             args.putInt(KEY_RES_ID, resId);
-            switch (resId) {
-                case R.string.import_from_sim:
-                case R.string.import_from_sdcard:
-                    SelectAccountDialogFragment.show(
-                        mActiv.getFragmentManager(), this,
-                        R.string.dialog_new_contact_account,
-                        AccountListFilter.ACCOUNTS_CONTACT_WRITABLE_WITHOUT_SIM, args);
-                    return false;
+            if (resId == R.string.import_from_sim || resId == R.string.import_from_sdcard) {
+                SelectAccountDialogFragment.show(
+                    mActiv.getFragmentManager(), this,
+                    R.string.dialog_new_contact_account,
+                    AccountListFilter.ACCOUNTS_CONTACT_WRITABLE_WITHOUT_SIM, args);
+                return false;
             }
             SelectAccountDialogFragment.show(
                     mActiv.getFragmentManager(), this,
@@ -429,7 +413,13 @@ public class ImportExportDialogFragment extends DialogFragment
                     "com.android.phone.ExportContactsToSim");
                 intent.putExtra(SIM_INDEX, mSelectedSim);
                 if (mSelectedSim != SimContactsConstants.SUB_INVALID) {
-                    ((AlertDialog)dialog).getContext().startActivity(intent);
+                    // CandyOS: CodeAurora's ExportContactsToSim was in its phone app, which
+                    // CandyOS doesn't have.
+                    try {
+                        ((AlertDialog)dialog).getContext().startActivity(intent);
+                    } catch (android.content.ActivityNotFoundException e) {
+                        Log.w(TAG, "No SIM export activity", e);
+                    }
                 }
             }
         });
@@ -980,78 +970,67 @@ public class ImportExportDialogFragment extends DialogFragment
      */
     private Dialog displayImportExportDialog(int id, Bundle bundle) {
     Dialog diag;
-        switch (id) {
-            case R.string.import_from_sim:
-            case R.string.import_from_sim_select: {
-                if (activeSubCount() == 2) {
-                    listener = new ImportFromSimSelectListener();
-                    showSimSelectDialog();
-                } else if (activeSubCount() == 1) {
-                    AccountSelectionUtil.setImportSubscription(MSimTelephonyManager
-                        .getDefault().getPreferredVoiceSubscription());
-                    handleImportRequest(R.string.import_from_sim);
-                }
-                break;
+        if (id == R.string.import_from_sim || id == R.string.import_from_sim_select) {
+            if (activeSubCount() == 2) {
+                listener = new ImportFromSimSelectListener();
+                showSimSelectDialog();
+            } else if (activeSubCount() == 1) {
+                AccountSelectionUtil.setImportSubscription(MSimTelephonyManager
+                    .getDefault().getPreferredVoiceSubscription());
+                handleImportRequest(R.string.import_from_sim);
             }
-            case R.string.import_from_sdcard: {
-                return AccountSelectionUtil.getSelectAccountDialog(getActivity(), id);
+        } else if (id == R.string.import_from_sdcard) {
+            return AccountSelectionUtil.getSelectAccountDialog(getActivity(), id);
+        } else if (id == R.string.export_to_sim) {
+            String[] items = new String[MSimTelephonyManager.getDefault().getPhoneCount()];
+            for (int i = 0; i < items.length; i++) {
+                items[i] = getString(R.string.export_to_sim) + ": "
+                        + MoreContactUtils.getMultiSimAliasesName(getActivity(), i);
             }
-            case R.string.export_to_sim: {
-                String[] items = new String[MSimTelephonyManager.getDefault().getPhoneCount()];
-                for (int i = 0; i < items.length; i++) {
-                    items[i] = getString(R.string.export_to_sim) + ": "
-                            + MoreContactUtils.getMultiSimAliasesName(getActivity(), i);
-                }
-                mExportSub = SimContactsConstants.SUB_1;
-                ExportToSimSelectListener listener = new ExportToSimSelectListener();
-                return new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.export_to_sim)
-                    .setPositiveButton(android.R.string.ok, listener)
-                    .setSingleChoiceItems(items, 0, listener).create();
-            }
-            case R.id.dialog_sdcard_not_found: {
-                return new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.no_sdcard_title)
-                    .setIcon(android.R.drawable.ic_dialog_alert)
-                    .setMessage(R.string.no_sdcard_message)
-                    .setPositiveButton(android.R.string.ok, null).create();
-            }
-            case R.id.dialog_delete_contact_confirmation: {
-                return new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.deleteConfirmation_title)
-                    .setIcon(android.R.drawable.ic_dialog_alert)
-                    .setMessage(R.string.deleteConfirmation)
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(android.R.string.ok,
-                        new DeleteClickListener()).create();
-            }
-            case R.id.dialog_readonly_contact_hide_confirmation: {
-                return new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.deleteConfirmation_title)
-                    .setIcon(android.R.drawable.ic_dialog_alert)
-                    .setMessage(R.string.readOnlyContactWarning)
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(android.R.string.ok,
-                        new DeleteClickListener()).create();
-            }
-            case R.id.dialog_readonly_contact_delete_confirmation: {
-                return new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.deleteConfirmation_title)
-                    .setIcon(android.R.drawable.ic_dialog_alert)
-                    .setMessage(R.string.readOnlyContactDeleteConfirmation)
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(android.R.string.ok,
-                        new DeleteClickListener()).create();
-            }
-            case R.id.dialog_multiple_contact_delete_confirmation: {
-                return new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.deleteConfirmation_title)
-                    .setIcon(android.R.drawable.ic_dialog_alert)
-                    .setMessage(R.string.multipleContactDeleteConfirmation)
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(android.R.string.ok,
-                        new DeleteClickListener()).create();
-            }
+            mExportSub = SimContactsConstants.SUB_1;
+            ExportToSimSelectListener listener = new ExportToSimSelectListener();
+            return new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.export_to_sim)
+                .setPositiveButton(android.R.string.ok, listener)
+                .setSingleChoiceItems(items, 0, listener).create();
+        } else if (id == R.id.dialog_sdcard_not_found) {
+            return new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.no_sdcard_title)
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .setMessage(R.string.no_sdcard_message)
+                .setPositiveButton(android.R.string.ok, null).create();
+        } else if (id == R.id.dialog_delete_contact_confirmation) {
+            return new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.deleteConfirmation_title)
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .setMessage(R.string.deleteConfirmation)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok,
+                    new DeleteClickListener()).create();
+        } else if (id == R.id.dialog_readonly_contact_hide_confirmation) {
+            return new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.deleteConfirmation_title)
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .setMessage(R.string.readOnlyContactWarning)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok,
+                    new DeleteClickListener()).create();
+        } else if (id == R.id.dialog_readonly_contact_delete_confirmation) {
+            return new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.deleteConfirmation_title)
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .setMessage(R.string.readOnlyContactDeleteConfirmation)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok,
+                    new DeleteClickListener()).create();
+        } else if (id == R.id.dialog_multiple_contact_delete_confirmation) {
+            return new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.deleteConfirmation_title)
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .setMessage(R.string.multipleContactDeleteConfirmation)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok,
+                    new DeleteClickListener()).create();
         }
         return null;
     }

@@ -17,7 +17,8 @@
 <resources>
 
     <!--  Search View -->
-    <dimen name="search_text_size">14sp</dimen>
+    <!-- CandyOS: search_text_size was also defined here as 14sp; the 4.4 build used the
+         later definition below, which newer tools require to be the only one. -->
 
     <!--
           Drag to remove view (in dp because it is used in conjunction with a statically

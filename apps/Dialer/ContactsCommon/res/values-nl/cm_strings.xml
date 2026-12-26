@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Lokaal tabletaccount</string>
-  <string name="local_storage_account" product="default">Lokaal telefoonaccount</string>
+  <string name="local_storage_account">Lokaal telefoonaccount</string>
   <string name="export_to_sim">Exporteren naar simkaart</string>
   <string name="select_sim">Simkaart selecteren</string>
   <string name="account_sim">Simkaart</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> beschikt niet over een telefoonnummer of e-mailadres</string>
   <string name="import_from_sim_select">Kies kaart om te importeren</string>
-  <string name="no_sdcard_title" product="nosdcard">Opslag niet beschikbaar</string>
-  <string name="no_sdcard_title" product="default">Geen SD-kaart</string>
+  <string name="no_sdcard_title">Geen SD-kaart</string>
   <string name="deleteConfirmation_title">Contact verwijderen?</string>
   <string name="deleteConfirmation">Dit contact wordt verwijderd.</string>
   <string name="readOnlyContactDeleteConfirmation">Dit contact bevat gegevens uit meerdere accounts. Gegevens uit alleen-lezen accounts worden verborgen in uw contactenlijst, maar niet verwijderd.</string>

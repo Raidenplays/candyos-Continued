@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Lokalen Tabletkont</string>
-  <string name="local_storage_account" product="default">Lokalen Telefonskont</string>
+  <string name="local_storage_account">Lokalen Telefonskont</string>
   <string name="export_to_sim">Op d\'SIM-Kaart exportéieren</string>
   <string name="select_sim">SIM auswielen</string>
   <string name="account_sim">SIM-Kaart</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> huet keng Telefonsnummer oder E-Mail-Adress</string>
   <string name="import_from_sim_select">SIM-Kaart fir den Import auswielen</string>
-  <string name="no_sdcard_title" product="nosdcard">Späicher net disponibel</string>
-  <string name="no_sdcard_title" product="default">Keng SD-Kaart</string>
+  <string name="no_sdcard_title">Keng SD-Kaart</string>
   <string name="deleteConfirmation_title">Kontakt läschen?</string>
   <string name="deleteConfirmation">Dëse Kontakt gëtt geläscht.</string>
   <string name="readOnlyContactDeleteConfirmation">Dëse Kontakt enhält Informatioune vu verschiddene Konten. Informatiounen aus schreifgeschützte Konte ginn an denge Kontaktlëschte verstoppt, awer net geläscht.</string>

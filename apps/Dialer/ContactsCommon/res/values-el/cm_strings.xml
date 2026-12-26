@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Τοπικός λογαριασμός tablet</string>
-  <string name="local_storage_account" product="default">Τοπικός λογαριασμός τηλεφώνου</string>
+  <string name="local_storage_account">Τοπικός λογαριασμός τηλεφώνου</string>
   <string name="export_to_sim">Εξαγωγή στην κάρτα SIM</string>
   <string name="select_sim">Επιλέξτε SIM</string>
   <string name="account_sim">Κάρτα SIM</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email">Η επαφή <xliff:g id="name">%s</xliff:g> δεν έχει τηλεφωνικό αριθμό ή ηλεκτρονική διεύθυνση</string>
   <string name="import_from_sim_select">Επιλέξτε κάρτα για εισαγωγή</string>
-  <string name="no_sdcard_title" product="nosdcard">Ο αποθ. χώρος δεν είναι διαθέσιμος</string>
-  <string name="no_sdcard_title" product="default">Δεν υπάρχει κάρτα SD</string>
+  <string name="no_sdcard_title">Δεν υπάρχει κάρτα SD</string>
   <string name="deleteConfirmation_title">Διαγραφή επαφής;</string>
   <string name="deleteConfirmation">Αυτή η επαφή θα διαγραφεί.</string>
   <string name="readOnlyContactDeleteConfirmation">Αυτή η επαφή περιέχει πληροφορίες από πολλούς λογαριασμούς. Θα γίνει απόκρυψη και όχι διαγραφή των πληροφοριών που προέρχονται από λογαριασμούς μόνο για ανάγνωση στις λίστες επαφών σας.</string>

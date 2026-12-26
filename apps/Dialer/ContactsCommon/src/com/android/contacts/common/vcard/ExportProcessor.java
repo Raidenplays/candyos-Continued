@@ -140,7 +140,7 @@ public class ExportProcessor extends ProcessorBase {
 
             writer = new BufferedWriter(new OutputStreamWriter(outputStream));
             final Uri contentUriForRawContactsEntity = RawContactsEntity.CONTENT_URI.buildUpon()
-                    .appendQueryParameter(RawContactsEntity.FOR_EXPORT_ONLY, "1")
+                    .appendQueryParameter("for_export_only" /* hidden RawContactsEntity.FOR_EXPORT_ONLY */, "1")
                     .build();
             // TODO: should provide better selection.
             if (!composer.init(Contacts.CONTENT_URI, new String[] {Contacts._ID},

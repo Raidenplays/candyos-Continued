@@ -28,10 +28,11 @@
 
 package com.android.incallui;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
 import android.content.Context;
 import android.graphics.SurfaceTexture;
 import android.hardware.Camera;
-import android.os.SystemProperties;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.TextureView;
@@ -217,7 +218,7 @@ public class VideoCallPanel extends RelativeLayout implements TextureView.Surfac
         if (DBG) log("onFinishInflate(this = " + this + ")...");
 
         // Check the Media loopback property
-        int property = SystemProperties.getInt("net.lte.VT_LOOPBACK_ENABLE", 0);
+        int property = SystemPropertiesCompat.getInt("net.lte.VT_LOOPBACK_ENABLE", 0);
         mIsMediaLoopback = (property == 1) ? true : false;
         if (DBG) log("Is Media running in loopback mode: " + mIsMediaLoopback);
 

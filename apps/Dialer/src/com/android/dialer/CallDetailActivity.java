@@ -69,8 +69,8 @@ import com.android.dialer.voicemail.VoicemailStatusHelper;
 import com.android.dialer.voicemail.VoicemailStatusHelper.StatusMessage;
 import com.android.dialer.voicemail.VoicemailStatusHelperImpl;
 import com.android.services.callrecorder.CallRecordingDataStore;
-import com.android.internal.telephony.MSimConstants;
-import com.android.internal.telephony.util.BlacklistUtils;
+import com.android.contacts.common.compat.MSimConstants;
+import com.android.contacts.common.compat.BlacklistUtils;
 
 import java.util.List;
 
@@ -205,8 +205,7 @@ public class CallDetailActivity extends Activity implements ProximitySensorAware
         CallLog.Calls.COUNTRY_ISO,
         CallLog.Calls.GEOCODED_LOCATION,
         CallLog.Calls.NUMBER_PRESENTATION,
-        CallLog.Calls.SUBSCRIPTION,
-        CallLog.Calls.DURATION_TYPE
+        com.android.dialer.calllog.CallLogCompat.SUBSCRIPTION,
     };
 
     static final int DATE_COLUMN_INDEX = 0;
@@ -485,8 +484,9 @@ public class CallDetailActivity extends Activity implements ProximitySensorAware
             final int callType = callCursor.getInt(CALL_TYPE_COLUMN_INDEX);
             String countryIso = callCursor.getString(COUNTRY_ISO_COLUMN_INDEX);
             final String geocode = callCursor.getString(GEOCODED_LOCATION_COLUMN_INDEX);
-            final int subscription = callCursor.getInt(SUBSCRIPTION);
-            int durationType = callCursor.getInt(DURATION_TYPE_COLUMN_INDEX);
+            final int subscription = com.android.dialer.calllog.CallLogCompat.getSubscription(
+                    callCursor, SUBSCRIPTION);
+            int durationType = com.android.dialer.calllog.CallLogCompat.DURATION_TYPE_ACTIVE;
 
             if (TextUtils.isEmpty(countryIso)) {
                 countryIso = mDefaultCountryIso;

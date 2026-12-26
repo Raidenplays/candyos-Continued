@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Lokální účet tabletu</string>
-  <string name="local_storage_account" product="default">Lokální účet telefonu</string>
+  <string name="local_storage_account">Lokální účet telefonu</string>
   <string name="export_to_sim">Exportovat na SIM kartu</string>
   <string name="select_sim">Vybrat SIM kartu</string>
   <string name="account_sim">SIM karta</string>
@@ -38,8 +37,7 @@
   </plurals>
   <string name="export_no_phone_or_email">Kontakt „<xliff:g id="name">%s</xliff:g>“ neobsahuje telefonní číslo nebo e-mailovou adresu</string>
   <string name="import_from_sim_select">Vyberte kartu pro import</string>
-  <string name="no_sdcard_title" product="nosdcard">Úložiště nedostupné</string>
-  <string name="no_sdcard_title" product="default">Žádná SD karta</string>
+  <string name="no_sdcard_title">Žádná SD karta</string>
   <string name="deleteConfirmation_title">Odstranit kontakt?</string>
   <string name="deleteConfirmation">Tento kontakt bude odstraněn.</string>
   <string name="readOnlyContactDeleteConfirmation">Tento kontakt obsahuje data z více účtů. Data z účtu, který je pouze pro čtení, budou skryta, ale nedojde k jejich smazání.</string>

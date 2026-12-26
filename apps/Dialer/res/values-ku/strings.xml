@@ -104,7 +104,6 @@
   <string name="menu_show_all_calls">نیشاندانی هه‌موو په‌یوه‌ندییه‌کان</string>
   <string name="add_2sec_pause">زیادکردنی 2 چرکه‌ وه‌ستان</string>
   <string name="add_wait">زیادکردنی چاوه‌ڕوانی</string>
-  <string name="call_settings">ڕێکخستنه‌کان</string>
   <string name="menu_newContact">په‌یوه‌ندی نوێ</string>
   <string name="menu_allContacts">هەموو ناوەکان</string>
   <string name="callDetailTitle">ڕوونکردنه‌وه‌ی په‌یوه‌ندی</string>
@@ -203,4 +202,5 @@
   <string name="favorites_menu_all_contacts_font_family">sans-serif</string>
   <string name="search_font_family">sans-serif</string>
   <string name="tab_font_family">sans-serif</string>
+    <string name="call_settings">ڕێکخستنه‌کان</string>
 </resources>

@@ -18,6 +18,9 @@
 
 package com.android.dialer;
 
+import com.android.contacts.common.compat.MSimTelephonyManager;
+
+import android.telecom.TelecomManager;
 import android.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.app.ProgressDialog;
@@ -31,10 +34,6 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Looper;
 import android.os.RemoteException;
-import android.os.ServiceManager;
-import android.provider.Settings;
-import android.provider.Settings.SettingNotFoundException;
-import android.telephony.MSimTelephonyManager;
 import android.telephony.PhoneNumberUtils;
 import android.telephony.TelephonyManager;
 import android.util.Log;
@@ -46,11 +45,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.android.contacts.common.database.NoNullCursorAsyncQueryHandler;
-import com.android.internal.telephony.ITelephony;
-import com.android.internal.telephony.PhoneConstants;
-import com.android.internal.telephony.msim.ITelephonyMSim;
-import com.android.internal.telephony.TelephonyCapabilities;
-import com.android.internal.telephony.TelephonyIntents;
 
 /**
  * Helper class to listen for some magic character sequences
@@ -173,9 +167,14 @@ public class SpecialCharSequenceMgr {
         // Secret codes are in the form *#*#<code>#*#*
         int len = input.length();
         if (len > 8 && input.startsWith("*#*#") && input.endsWith("#*#*")) {
-            Intent intent = new Intent(TelephonyIntents.SECRET_CODE_ACTION,
-                    Uri.parse("android_secret_code://" + input.substring(4, len - 4)));
-            context.sendBroadcast(intent);
+            // CandyOS: apps can no longer send the secret-code broadcast themselves; the
+            // default phone app asks the platform to send it.
+            try {
+                context.getSystemService(TelephonyManager.class)
+                        .sendDialerSpecialCode(input.substring(4, len - 4));
+            } catch (SecurityException e) {
+                Log.e(TAG, "Not allowed to send secret code", e);
+            }
             return true;
         }
 
@@ -209,7 +208,7 @@ public class SpecialCharSequenceMgr {
         TelephonyManager telephonyManager =
                 (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
         if (telephonyManager == null
-                || !TelephonyCapabilities.supportsAdn(telephonyManager.getCurrentPhoneType())) {
+                || telephonyManager.getPhoneType() != TelephonyManager.PHONE_TYPE_GSM) {
             return false;
         }
 
@@ -291,22 +290,12 @@ public class SpecialCharSequenceMgr {
 
     static boolean handlePinEntry(Context context, String input) {
         if ((input.startsWith("**04") || input.startsWith("**05")) && input.endsWith("#")) {
+            // CandyOS: ITelephony.handlePinMmi() is private; TelecomManager.handleMmi() is
+            // the public equivalent for the default phone app.
             try {
-                if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-                    int subscription = 0;
-
-                    // On multisim targets handle PIN/PUK related MMI commands on
-                    // Voice preferred subscription.
-                    subscription = MSimTelephonyManager.getDefault()
-                            .getPreferredVoiceSubscription();
-                    return ITelephonyMSim.Stub.asInterface(ServiceManager.getService("phone_msim"))
-                            .handlePinMmi(input, subscription);
-                } else {
-                    return ITelephony.Stub.asInterface(ServiceManager.getService("phone"))
-                            .handlePinMmi(input);
-                }
-            } catch (RemoteException e) {
-                Log.e(TAG, "Failed to handlePinMmi due to remote exception");
+                return context.getSystemService(TelecomManager.class).handleMmi(input);
+            } catch (SecurityException e) {
+                Log.e(TAG, "Failed to handleMmi", e);
                 return false;
             }
         }
@@ -314,22 +303,10 @@ public class SpecialCharSequenceMgr {
     }
 
     static boolean handleIMEIDisplay(Context context, String input, boolean useSystemWindow) {
-        if (input.equals(MMI_IMEI_DISPLAY)) {
-            if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-                return handleMSimIMEIDisplay(context);
-            }
-            int phoneType;
-            if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-                int subscription = MSimTelephonyManager.getDefault().
-                        getPreferredVoiceSubscription();
-
-                phoneType = ((MSimTelephonyManager)context.getSystemService(
-                        Context.MSIM_TELEPHONY_SERVICE)).getCurrentPhoneType(subscription);
-            } else {
-                phoneType = ((TelephonyManager)context.getSystemService(
-                        Context.TELEPHONY_SERVICE)).getCurrentPhoneType();
-            }
-
+        TelephonyManager telephonyManager =
+                (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+        if (telephonyManager != null && input.equals(MMI_IMEI_DISPLAY)) {
+            int phoneType = telephonyManager.getPhoneType();
             if (phoneType == TelephonyManager.PHONE_TYPE_GSM) {
                 showIMEIPanel(context, useSystemWindow);
                 return true;
@@ -354,7 +331,7 @@ public class SpecialCharSequenceMgr {
                 return false;
             }
             deviceIds.append(context
-                    .getString(PhoneConstants.PHONE_TYPE_CDMA == phoneType ? R.string.meid
+                    .getString(TelephonyManager.PHONE_TYPE_CDMA == phoneType ? R.string.meid
                             : R.string.imei)
                     + " ");
             deviceIds.append(MSimTelephonyManager.getDefault().getDeviceId(i));
@@ -428,8 +405,7 @@ public class SpecialCharSequenceMgr {
         // Show all IMEI/MEIDs for Multi-SIM
         int numPhones = MSimTelephonyManager.getDefault().getPhoneCount();
 
-        MSimTelephonyManager telephony = (MSimTelephonyManager)context.
-                getSystemService(Context.MSIM_TELEPHONY_SERVICE);
+        MSimTelephonyManager telephony = MSimTelephonyManager.from(context);
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < numPhones; i++) {
             if (i != 0) {

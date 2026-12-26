@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Akun lokal tablet</string>
-  <string name="local_storage_account" product="default">Akun lokal telepon</string>
+  <string name="local_storage_account">Akun lokal telepon</string>
   <string name="export_to_sim">Ekspor ke kartu SIM</string>
   <string name="select_sim">Pilih SIM</string>
   <string name="account_sim">Kartu SIM</string>
@@ -36,8 +35,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> tidak memiliki nomor telepon atau alamat email</string>
   <string name="import_from_sim_select">Pilih kartu untuk mengimpor</string>
-  <string name="no_sdcard_title" product="nosdcard">Penyimpanan tidak tersedia</string>
-  <string name="no_sdcard_title" product="default">Tidak ada kartu SD</string>
+  <string name="no_sdcard_title">Tidak ada kartu SD</string>
   <string name="deleteConfirmation_title">Hapus kontak?</string>
   <string name="deleteConfirmation">Kontak ini akan dihapus.</string>
   <string name="readOnlyContactDeleteConfirmation">Kontak ini berisi informasi dari beberapa account. Informasi dari akun hanya-baca ini akan tersembunyi dalam daftar kontak Anda, tidak dihapus.</string>

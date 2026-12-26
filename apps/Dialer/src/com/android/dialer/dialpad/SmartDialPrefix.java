@@ -16,6 +16,8 @@
 
 package com.android.dialer.dialpad;
 
+import com.android.contacts.common.compat.CMSettings;
+
 import android.content.Context;
 
 import android.content.SharedPreferences;
@@ -140,9 +142,9 @@ public class SmartDialPrefix {
         Locale locale = context.getResources().getConfiguration().locale;
 
         // Override with t9 search input locale from settings if provided
-        String overrideLocaleString = android.provider.Settings.System.getString(
+        String overrideLocaleString = CMSettings.System.getString(
                 context.getContentResolver(),
-                android.provider.Settings.System.T9_SEARCH_INPUT_LOCALE);
+                CMSettings.System.T9_SEARCH_INPUT_LOCALE);
         if (overrideLocaleString != null && !overrideLocaleString.isEmpty()) {
             String[] tokens = overrideLocaleString.split("_");
             String lang = tokens.length > 0 ? tokens[0] : "";

@@ -16,14 +16,16 @@
 
 package com.android.dialer.calllog;
 
+import com.android.contacts.common.compat.ServiceStarter;
+
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
+import android.telecom.TelecomManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.RemoteException;
-import android.os.ServiceManager;
-import android.os.SystemProperties;
 import android.util.Log;
 
-import com.android.internal.telephony.ITelephony;
 
 /**
  * Helper class operating on call log notifications.
@@ -31,19 +33,15 @@ import com.android.internal.telephony.ITelephony;
 public class CallLogNotificationsHelper {
     private static final String TAG = "CallLogNotificationsHelper";
 
-    /** Removes the missed call notifications. */
-    public static void removeMissedCallNotifications() {
+    /**
+     * Removes the missed call notifications. CandyOS: through TelecomManager, which the
+     * default phone app may use, instead of the private ITelephony.
+     */
+    public static void removeMissedCallNotifications(Context context) {
         try {
-            ITelephony telephony =
-                    ITelephony.Stub.asInterface(ServiceManager.getService("phone"));
-            if (telephony != null) {
-                telephony.cancelMissedCallsNotification();
-            } else {
-                Log.w(TAG, "Telephony service is null, can't call " +
-                        "cancelMissedCallsNotification");
-            }
-        } catch (RemoteException e) {
-            Log.e(TAG, "Failed to clear missed calls notification due to remote exception");
+            context.getSystemService(TelecomManager.class).cancelMissedCallsNotification();
+        } catch (SecurityException e) {
+            Log.w(TAG, "Not allowed to clear the missed calls notification", e);
         }
     }
 
@@ -51,11 +49,11 @@ public class CallLogNotificationsHelper {
     public static void updateVoicemailNotifications(Context context) {
         Intent serviceIntent = new Intent(context, CallLogNotificationsService.class);
         serviceIntent.setAction(CallLogNotificationsService.ACTION_UPDATE_NOTIFICATIONS);
-        context.startService(serviceIntent);
+        ServiceStarter.start(context, serviceIntent);
     }
 
     public static boolean isVTSupported() {
-        return SystemProperties.getBoolean("persist.radio.csvt.enabled"
+        return SystemPropertiesCompat.getBoolean("persist.radio.csvt.enabled"
             /* TelephonyProperties.PROPERTY_CSVT_ENABLED*/, false);
     }
 

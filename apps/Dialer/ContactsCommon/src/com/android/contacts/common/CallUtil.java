@@ -19,9 +19,10 @@ package com.android.contacts.common;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.net.Uri;
+import android.text.TextUtils;
 import android.telephony.PhoneNumberUtils;
 
-import com.android.internal.telephony.MSimConstants;
+import com.android.contacts.common.compat.MSimConstants;
 import com.android.phone.common.PhoneConstants;
 
 /**
@@ -34,9 +35,6 @@ public class CallUtil {
     public static final String SCHEME_MAILTO = "mailto";
     public static final String SCHEME_IMTO = "imto";
     public static final String SCHEME_SIP = "sip";
-
-    public static final ComponentName CALL_INTENT_DESTINATION = new ComponentName(
-            "com.android.phone", "com.android.phone.PrivilegedOutgoingCallBroadcaster");
 
     /**
      * Return an Intent for making a phone call. Scheme (e.g. tel, sip) will be determined
@@ -67,16 +65,14 @@ public class CallUtil {
      * information about call origin, see comments in Phone package (PhoneApp).
      */
     public static Intent getCallIntent(Uri uri, String callOrigin) {
-        final Intent intent = new Intent(Intent.ACTION_CALL_PRIVILEGED, uri);
+        // CandyOS: 4.4 sent CALL_PRIVILEGED straight to the phone app's outgoing call
+        // broadcaster. Calls now go through Telecom with ACTION_CALL; the dialpad places
+        // its calls with TelecomManager, which also handles emergency numbers.
+        final Intent intent = new Intent(Intent.ACTION_CALL, uri);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (callOrigin != null) {
             intent.putExtra(PhoneConstants.EXTRA_CALL_ORIGIN, callOrigin);
         }
-
-        // Set phone as an explicit component of CALL_PRIVILEGED intent.
-        // Setting destination explicitly prevents other apps from capturing this Intent since,
-        // unlike SendBroadcast, there is no API for specifying a permission on startActivity.
-        intent.setComponent(CALL_INTENT_DESTINATION);
 
         return intent;
     }
@@ -84,14 +80,34 @@ public class CallUtil {
     public static Intent getSlotIntent(String number, int subscription) {
         Intent slotIntent = getCallIntent(number);
         slotIntent.putExtra(MSimConstants.SUBSCRIPTION_KEY, subscription);
+        // CandyOS: Telecom chooses the SIM from a phone account, not CM11's extra.
+        android.telecom.PhoneAccountHandle account = com.android.contacts.common.compat
+                .MSimTelephonyManager.getDefault().getPhoneAccountForSlot(subscription);
+        if (account != null) {
+            slotIntent.putExtra(android.telecom.TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE,
+                    account);
+        }
         return slotIntent;
+    }
+
+    /**
+     * CandyOS: an IP call (CodeAurora): the number with the user's IP-call prefix for that
+     * SIM in front, placed on that SIM. CM11's phone service added the prefix when it saw
+     * the "ip_call" extra; Telecom doesn't, so the dialer does.
+     */
+    public static Intent getIPCallIntent(String number, int subscription) {
+        String prefix = MoreContactUtils.getIPPrefix(subscription);
+        String dial = TextUtils.isEmpty(prefix) ? number : prefix + number;
+        Intent intent = getSlotIntent(dial, subscription);
+        intent.putExtra("ip_call", true);
+        return intent;
     }
 
     /**
      * Checks whether two phone numbers resolve to the same phone.
      */
     public static boolean phoneNumbersEqual(String number1, String number2) {
-        if (PhoneNumberUtils.isUriNumber(number1) || PhoneNumberUtils.isUriNumber(number2)) {
+        if (isUriNumber(number1) || isUriNumber(number2)) {
             return sipAddressesEqual(number1, number2);
         } else {
             return PhoneNumberUtils.compare(number1, number2);
@@ -131,9 +147,26 @@ public class CallUtil {
      * numbers.
      */
     public static Uri getCallUri(String number) {
-        if (PhoneNumberUtils.isUriNumber(number)) {
+        if (isUriNumber(number)) {
              return Uri.fromParts(SCHEME_SIP, number, null);
         }
         return Uri.fromParts(SCHEME_TEL, number, null);
      }
+
+    /**
+     * Whether the number is a SIP address rather than a phone number. CandyOS: the hidden
+     * PhoneNumberUtils.isUriNumber(), which 4.4 used for this.
+     */
+    public static boolean isUriNumber(String number) {
+        return number != null && (number.contains("@") || number.contains("%40"));
+    }
+
+    /** The part of a SIP address before the "@". The hidden PhoneNumberUtils method. */
+    public static String getUsernameFromUriNumber(String number) {
+        int at = number.indexOf('@');
+        if (at < 0) {
+            at = number.indexOf("%40");
+        }
+        return at < 0 ? number : number.substring(0, at);
+    }
 }

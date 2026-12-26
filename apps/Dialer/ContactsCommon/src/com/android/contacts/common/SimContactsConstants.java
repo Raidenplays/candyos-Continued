@@ -29,7 +29,7 @@
  */
 package com.android.contacts.common;
 
-import com.android.internal.telephony.MSimConstants;
+import com.android.contacts.common.compat.MSimConstants;
 
 public interface SimContactsConstants {
 

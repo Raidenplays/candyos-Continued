@@ -16,10 +16,11 @@
 
 package com.android.dialer.calllog;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
-import android.os.SystemProperties;
 import android.provider.CallLog.Calls;
 import android.util.AttributeSet;
 import android.view.View;
@@ -86,6 +87,14 @@ public class CallTypeIconsView extends View {
                 return mResources.missed;
             case Calls.VOICEMAIL_TYPE:
                 return mResources.voicemail;
+            // CandyOS: the platform's newer types. A declined call is drawn as missed, as
+            // CM11 logged it; a call answered on another device as incoming.
+            case Calls.REJECTED_TYPE:
+                return mResources.missed;
+            case Calls.BLOCKED_TYPE:
+                return mResources.blocked;
+            case Calls.ANSWERED_EXTERNALLY_TYPE:
+                return mResources.incoming;
             //add for csvt call log type
             case CallTypeHelper.INCOMING_CSVT_TYPE:
                 if (isVTSupported()) {
@@ -152,6 +161,7 @@ public class CallTypeIconsView extends View {
         public final Drawable ims_outgoing;
         public final Drawable ims_missed;
         public final Drawable voicemail;
+        public final Drawable blocked;
         public final int iconMargin;
 
         public Resources(Context context) {
@@ -169,13 +179,14 @@ public class CallTypeIconsView extends View {
             ims_missed = r.getDrawable(R.drawable.ic_ims_missed_holo_dark);
 
             voicemail = r.getDrawable(R.drawable.ic_call_voicemail_holo_dark);
+            blocked = r.getDrawable(R.drawable.ic_call_blocked_holo_dark);
             iconMargin = r.getDimensionPixelSize(R.dimen.call_log_icon_margin);
         }
     }
 
     //add  for csvt call log type
     private boolean isVTSupported() {
-        return SystemProperties.getBoolean(
+        return SystemPropertiesCompat.getBoolean(
                 "persist.radio.csvt.enabled"
         /* TelephonyProperties.PROPERTY_CSVT_ENABLED*/, false);
     }

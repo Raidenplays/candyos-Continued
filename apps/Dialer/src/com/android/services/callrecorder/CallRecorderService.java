@@ -16,6 +16,10 @@
 
 package com.android.services.callrecorder;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
+import com.android.contacts.common.compat.CMSettings;
+
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -23,7 +27,6 @@ import android.media.MediaRecorder;
 import android.net.Uri;
 import android.os.IBinder;
 import android.os.RemoteException;
-import android.os.SystemProperties;
 import android.provider.Settings;
 import android.util.Log;
 
@@ -103,12 +106,12 @@ public class CallRecorderService extends Service {
 
     private int getAudioSource() {
         int defaultValue = getResources().getInteger(R.integer.call_recording_audio_source);
-        return SystemProperties.getInt(AUDIO_SOURCE_PROPERTY, defaultValue);
+        return SystemPropertiesCompat.getInt(AUDIO_SOURCE_PROPERTY, defaultValue);
     }
 
     private int getAudioFormat() {
-        int formatValue =  Settings.System.getInt(
-                getContentResolver(), Settings.System.CALL_RECORDING_FORMAT, mDefaultEncoder);
+        int formatValue =  CMSettings.System.getInt(
+                getContentResolver(), CMSettings.System.CALL_RECORDING_FORMAT, mDefaultEncoder);
         if (formatValue == 0){
             return MediaRecorder.OutputFormat.AMR_WB;
         } else {
@@ -117,8 +120,8 @@ public class CallRecorderService extends Service {
     }
 
     private int getAudioEncoder() {
-        int formatValue =  Settings.System.getInt(
-                getContentResolver(), Settings.System.CALL_RECORDING_FORMAT, mDefaultEncoder);
+        int formatValue =  CMSettings.System.getInt(
+                getContentResolver(), CMSettings.System.CALL_RECORDING_FORMAT, mDefaultEncoder);
         if (formatValue == 0){
             return MediaRecorder.AudioEncoder.AMR_WB;
         } else {

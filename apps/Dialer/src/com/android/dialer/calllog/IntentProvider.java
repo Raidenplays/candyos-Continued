@@ -31,7 +31,7 @@ import android.util.Log;
 import com.android.contacts.common.CallUtil;
 import com.android.contacts.common.MoreContactUtils;
 import com.android.dialer.CallDetailActivity;
-import com.android.internal.telephony.MSimConstants;
+import com.android.contacts.common.compat.MSimConstants;
 
 /**
  * Used to create an intent to attach to an action in the call log.
@@ -51,7 +51,7 @@ public abstract class IntentProvider {
             public Intent getIntent(Context context) {
                 if (MoreContactUtils.getEnabledSimCount() > 1) {
                     Intent intent;
-                    if (PhoneNumberUtils.isUriNumber(number)) {
+                    if (CallUtil.isUriNumber(number)) {
                         intent = new Intent(Intent.ACTION_DIAL,
                                 Uri.fromParts(CallUtil.SCHEME_SIP, number, null));
                     } else {

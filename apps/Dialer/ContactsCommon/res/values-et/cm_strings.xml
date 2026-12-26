@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Kohalik tahvli konto</string>
-  <string name="local_storage_account" product="default">Kohalik telefoni konto</string>
+  <string name="local_storage_account">Kohalik telefoni konto</string>
   <string name="export_to_sim">Ekspordi SIM kaardile</string>
   <string name="select_sim">Vali SIM</string>
   <string name="account_sim">SIM kaart</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> on ilma telefoni numbri või e-posti aadressita</string>
   <string name="import_from_sim_select">Vali SIM-kaart importimiseks</string>
-  <string name="no_sdcard_title" product="nosdcard">Mälu pole saadaval</string>
-  <string name="no_sdcard_title" product="default">SD kaarti pole</string>
+  <string name="no_sdcard_title">SD kaarti pole</string>
   <string name="deleteConfirmation_title">Kustuta kontakt?</string>
   <string name="deleteConfirmation">See kontakt kustutatakse.</string>
   <string name="readOnlyContactDeleteConfirmation">See kontakt sisaldab teavet mitmelt kontolt. Teave kirjutuskaitstud kontaktide kohta peidetakse, kuid ei kustutata.</string>

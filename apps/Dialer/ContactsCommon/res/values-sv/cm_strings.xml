@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Lokalt surfplattekonto</string>
-  <string name="local_storage_account" product="default">Lokalt telefonkonto</string>
+  <string name="local_storage_account">Lokalt telefonkonto</string>
   <string name="export_to_sim">Exportera till SIM-kort</string>
   <string name="select_sim">Välj SIM</string>
   <string name="account_sim">SIM-kort</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> har inte ett telefonnummer eller e-postadress</string>
   <string name="import_from_sim_select">Välj kort att importera</string>
-  <string name="no_sdcard_title" product="nosdcard">Lagring ej tillgänglig</string>
-  <string name="no_sdcard_title" product="default">Inget SD-kort</string>
+  <string name="no_sdcard_title">Inget SD-kort</string>
   <string name="deleteConfirmation_title">Ta bort kontakt?</string>
   <string name="deleteConfirmation">Denna kontakt kommer tas bort.</string>
   <string name="readOnlyContactDeleteConfirmation">Denna kontakt innehåller information från flera konton. Information från skrivskyddade konton kommer att döljas i kontaktlistor.</string>

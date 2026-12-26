@@ -1,0 +1,28 @@
+plugins { id 'com.android.library' }
+
+def app = file('../..')
+
+android {
+    namespace 'com.android.incallui'
+    compileSdk 29
+    defaultConfig { minSdk 29 }
+    sourceSets.main {
+        manifest.srcFile "AndroidManifest.xml"
+        // Resources only; the code is compiled with the app (see ../build.gradle).
+        java.srcDirs = []
+        res.srcDirs = ["$app/InCallUI/res"]
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { abortOnError false }
+}
+
+dependencies {
+    api 'androidx.legacy:legacy-support-v13:1.0.0'
+    api 'com.google.guava:guava:33.3.1-android'
+    api 'com.googlecode.libphonenumber:libphonenumber:8.13.52'
+    api 'com.googlecode.libphonenumber:geocoder:2.248'
+}
+

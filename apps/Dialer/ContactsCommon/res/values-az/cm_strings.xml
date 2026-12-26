@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Yerli tablet hesabı</string>
-  <string name="local_storage_account" product="default">Yerli telefon hesabı</string>
+  <string name="local_storage_account">Yerli telefon hesabı</string>
   <string name="export_to_sim">SIM karta köçür</string>
   <string name="select_sim">SIM seç</string>
   <string name="account_sim">SIM kart</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> telefon nömrəsinə və e-poçt ünvanına sahib deyil</string>
   <string name="import_from_sim_select">İdxal olunacaq kartı seçin</string>
-  <string name="no_sdcard_title" product="nosdcard">Yaddaş əlçatmazdır</string>
-  <string name="no_sdcard_title" product="default">SD kart yoxdur</string>
+  <string name="no_sdcard_title">SD kart yoxdur</string>
   <string name="deleteConfirmation_title">Şəxs silinsin?</string>
   <string name="deleteConfirmation">Bu şəxs silinəcək.</string>
   <string name="readOnlyContactDeleteConfirmation">Bu şəxs bir çox hesabdan məlumata sahibdir. Yalnız oxuna bilən hesabların məlumatları şəxslər siyahınızdan gizlənəcək, silinməyəcək.</string>

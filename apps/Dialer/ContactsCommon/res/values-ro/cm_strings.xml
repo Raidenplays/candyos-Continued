@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Cont local tabletă</string>
-  <string name="local_storage_account" product="default">Cont local telefon</string>
+  <string name="local_storage_account">Cont local telefon</string>
   <string name="export_to_sim">Export în cartela SIM</string>
   <string name="select_sim">Selectați SIM</string>
   <string name="account_sim">Cartelă SIM</string>
@@ -38,8 +37,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> nu are un număr de telefon sau adresă de email</string>
   <string name="import_from_sim_select">Alege cardul ce se va importa</string>
-  <string name="no_sdcard_title" product="nosdcard">Stocare indisponibilă</string>
-  <string name="no_sdcard_title" product="default">Nu există card SD</string>
+  <string name="no_sdcard_title">Nu există card SD</string>
   <string name="deleteConfirmation_title">Ștergeți persoana de contact?</string>
   <string name="deleteConfirmation">Acest contact va fi șters.</string>
   <string name="readOnlyContactDeleteConfirmation">Acest contact conține informații de la mai multe conturi. Informațiile din conturile doar-în-citire vor fi ascunse în lista de contacte, nu eliminate.</string>

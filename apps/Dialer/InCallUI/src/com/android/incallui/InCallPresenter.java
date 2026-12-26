@@ -20,10 +20,10 @@
 
 package com.android.incallui;
 
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 
 import com.android.incallui.service.PhoneNumberService;
-import com.google.android.collect.Sets;
+import com.google.common.collect.Sets;
 import com.google.common.base.Preconditions;
 
 import android.content.Context;
@@ -817,6 +817,13 @@ public class InCallPresenter implements CallList.Listener {
         }
 
         mStatusBarNotifier.updateNotificationAndLaunchIncomingCallUi(inCallState, mCallList);
+
+        // CandyOS: in 4.4 the full-screen intent always opened the incoming call screen. It
+        // now only does so when the screen is off or locked, and shows a banner otherwise.
+        // Open the screen directly, as 4.4 did; the platform allows this for the in-call UI.
+        if (!isActivityStarted()) {
+            showInCall(false);
+        }
     }
 
     /**

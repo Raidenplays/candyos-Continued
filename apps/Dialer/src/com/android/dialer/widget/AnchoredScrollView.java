@@ -42,7 +42,7 @@ public class AnchoredScrollView extends ScrollView {
     }
 
     public AnchoredScrollView(Context context, AttributeSet attrs) {
-        this(context, attrs, com.android.internal.R.attr.scrollViewStyle);
+        this(context, attrs, android.R.attr.scrollViewStyle);
     }
 
     public AnchoredScrollView(Context context, AttributeSet attrs, int defStyle) {
@@ -60,10 +60,10 @@ public class AnchoredScrollView extends ScrollView {
 
     private boolean ensureViews() {
         if (mAnchorView == null) {
-            mAnchorView = findViewTraversal(mAnchorId);
+            mAnchorView = findViewById(mAnchorId);
         }
         if (mAnchoredView == null) {
-            mAnchoredView = findViewTraversal(mAnchoredId);
+            mAnchoredView = findViewById(mAnchoredId);
         }
 
         return mAnchorView != null && mAnchoredView != null;

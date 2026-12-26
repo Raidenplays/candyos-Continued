@@ -225,7 +225,7 @@ final public class RawContact implements Parcelable {
      * Returns the account type and data set of the raw contact.
      */
     public String getAccountTypeAndDataSetString() {
-        return getValues().getAsString(RawContacts.ACCOUNT_TYPE_AND_DATA_SET);
+        return getValues().getAsString("account_type_and_data_set" /* hidden RawContacts.ACCOUNT_TYPE_AND_DATA_SET */);
     }
 
     public boolean isDirty() {
@@ -257,7 +257,7 @@ final public class RawContact implements Parcelable {
     }
 
     public boolean isNameVerified() {
-        return getValues().getAsBoolean(RawContacts.NAME_VERIFIED);
+        return getValues().getAsBoolean("name_verified" /* hidden RawContacts.NAME_VERIFIED */);
     }
 
     public long getContactId() {

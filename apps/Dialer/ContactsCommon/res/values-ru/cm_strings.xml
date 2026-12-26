@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Локальная учётная запись планшета</string>
-  <string name="local_storage_account" product="default">Локальная учётная запись телефона</string>
+  <string name="local_storage_account">Локальная учётная запись телефона</string>
   <string name="export_to_sim">Экспорт на SIM-карту</string>
   <string name="select_sim">Выберите SIM-карту</string>
   <string name="account_sim">SIM-карта</string>
@@ -38,8 +37,7 @@
   </plurals>
   <string name="export_no_phone_or_email">У контакта «<xliff:g id="name">%s</xliff:g>» нет номера телефона или адреса электронной почты</string>
   <string name="import_from_sim_select">Выберите карту для импорта</string>
-  <string name="no_sdcard_title" product="nosdcard">Внешний накопитель недоступен</string>
-  <string name="no_sdcard_title" product="default">SD-карта не подключена</string>
+  <string name="no_sdcard_title">SD-карта не подключена</string>
   <string name="deleteConfirmation_title">Удалить контакт?</string>
   <string name="deleteConfirmation">Этот контакт будет удалён.</string>
   <string name="readOnlyContactDeleteConfirmation">Этот контакт содержит информацию из различных аккаунтов. Информация из аккаунтов, доступных только для чтения, будет скрыта в ваших списках контактов, но не удалена.</string>

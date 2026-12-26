@@ -16,6 +16,8 @@
 
 package com.android.incallui;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -24,7 +26,6 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.RemoteException;
-import android.os.SystemProperties;
 import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;

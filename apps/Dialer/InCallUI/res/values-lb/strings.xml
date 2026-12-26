@@ -16,7 +16,7 @@
   ~ limitations under the License
   -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="phoneAppLabel" product="default">Telefon</string>
+  <string name="phoneAppLabel">Telefon</string>
   <string name="onHold">Gehalen</string>
   <string name="unknown">Onbekannt</string>
   <string name="private_num">Privat Nummer</string>

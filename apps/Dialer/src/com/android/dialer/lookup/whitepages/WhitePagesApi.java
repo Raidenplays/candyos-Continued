@@ -38,12 +38,12 @@ public class WhitePagesApi {
     public static final int CANADA = 1;
 
     private static final String NEARBY_URL_UNITED_STATES =
-            "http://www.whitepages.com/search/ReversePhone?full_phone=";
+            "https://www.whitepages.com/search/ReversePhone?full_phone=";
     private static final String NEARBY_URL_CANADA =
-            "http://www.whitepages.ca/search/ReversePhone?full_phone=";
+            "https://www.whitepages.ca/search/ReversePhone?full_phone=";
 
     private static final String PEOPLE_URL_UNITED_STATES =
-            "http://whitepages.com/search/FindPerson";
+            "https://whitepages.com/search/FindPerson";
 
     private static final String USER_AGENT =
             "Mozilla/5.0 (X11; Linux x86_64; rv:26.0) Gecko/20100101 Firefox/26.0";
@@ -130,7 +130,7 @@ public class WhitePagesApi {
             Matcher m2 = p.matcher(section);
             String website = null;
             if (m2.find()) {
-                website = "http://www.whitepages.com" + m2.group(1);
+                website = "https://www.whitepages.com" + m2.group(1);
             }
 
             // Phone number is on profile page, so skip if we can't get the

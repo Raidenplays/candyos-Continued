@@ -16,6 +16,8 @@
 
 package com.android.dialer.lookup.opencnam;
 
+import com.android.contacts.common.compat.CMSettings;
+
 import android.content.Context;
 import android.net.Uri;
 import android.provider.Settings;
@@ -90,12 +92,12 @@ public class OpenCnamReverseLookup extends ReverseLookup {
         Uri.Builder builder = Uri.parse(LOOKUP_URL + number).buildUpon();
 
         // Paid account
-        String accountSid = Settings.System.getString(
+        String accountSid = CMSettings.System.getString(
                 context.getContentResolver(),
-                Settings.System.DIALER_OPENCNAM_ACCOUNT_SID);
-        String authToken = Settings.System.getString(
+                CMSettings.System.DIALER_OPENCNAM_ACCOUNT_SID);
+        String authToken = CMSettings.System.getString(
                 context.getContentResolver(),
-                Settings.System.DIALER_OPENCNAM_AUTH_TOKEN);
+                CMSettings.System.DIALER_OPENCNAM_AUTH_TOKEN);
 
         if (!TextUtils.isEmpty(accountSid) && !TextUtils.isEmpty(authToken)) {
             Log.d(TAG, "Using paid account");

@@ -93,7 +93,6 @@
     <string name="menu_show_all_calls" msgid="7560347482073345885">"Паказаць усе выклікі"</string>
     <string name="add_2sec_pause" msgid="9214012315201040129">"Дадаць 2-секундную паўзу"</string>
     <string name="add_wait" msgid="3360818652790319634">"Дадаецца, чакайце"</string>
-    <string name="call_settings" msgid="7666474782093693667">"Налады"</string>
     <string name="menu_newContact" msgid="1209922412763274638">"Новы кантакт"</string>
     <!-- no translation found for menu_allContacts (6948308384034051670) -->
     <skip />
@@ -194,4 +193,5 @@
     <skip />
     <!-- no translation found for description_dismiss (2146276780562549643) -->
     <skip />
+    <string name="call_settings" msgid="7666474782093693667">"Налады"</string>
 </resources>

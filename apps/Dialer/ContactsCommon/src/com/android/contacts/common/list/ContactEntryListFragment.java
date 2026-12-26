@@ -50,7 +50,6 @@ import com.android.common.widget.CompositeCursorAdapter.Partition;
 import com.android.contacts.common.ContactPhotoManager;
 import com.android.contacts.common.R;
 import com.android.contacts.common.preference.ContactsPreferences;
-import com.android.internal.telephony.TelephonyIntents;
 
 import java.util.Locale;
 
@@ -262,7 +261,8 @@ public abstract class ContactEntryListFragment<T extends ContactEntryListAdapter
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED);
-        filter.addAction(TelephonyIntents.ACTION_SIM_STATE_CHANGED);
+        // CandyOS: TelephonyIntents.ACTION_SIM_STATE_CHANGED, hidden; same action string.
+        filter.addAction("android.intent.action.SIM_STATE_CHANGED");
         mContext.registerReceiver(mSIMStateReceiver, filter);
     }
 

@@ -29,7 +29,7 @@ import android.util.JsonReader;
 import android.util.JsonWriter;
 import android.util.Log;
 
-import libcore.io.IoUtils;
+import com.android.contacts.common.compat.IoUtils;
 
 import java.io.File;
 import java.io.FileInputStream;

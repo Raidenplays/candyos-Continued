@@ -250,7 +250,6 @@ public class ContactListItemView extends ViewGroup
 
     public ContactListItemView(Context context) {
         super(context);
-        mContext = context;
 
         mTextHighlighter = new TextHighlighter(Typeface.BOLD,
                 context.getResources().getColor(R.color.text_highlight_color));
@@ -258,7 +257,6 @@ public class ContactListItemView extends ViewGroup
 
     public ContactListItemView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        mContext = context;
 
         // Read all style values
         TypedArray a = getContext().obtainStyledAttributes(attrs, R.styleable.ContactListItemView);
@@ -334,8 +332,8 @@ public class ContactListItemView extends ViewGroup
 
         a.recycle();
 
-        a = getContext().obtainStyledAttributes(android.R.styleable.Theme);
-        mSecondaryTextColor = a.getColorStateList(android.R.styleable.Theme_textColorSecondary);
+        a = getContext().obtainStyledAttributes(new int[] {android.R.attr.textColorSecondary});
+        mSecondaryTextColor = a.getColorStateList(0);
         a.recycle();
 
         mHorizontalDividerHeight = mHorizontalDividerDrawable.getIntrinsicHeight();
@@ -551,7 +549,7 @@ public class ContactListItemView extends ViewGroup
         int leftBound = getPaddingLeft();
         int rightBound = width - getPaddingRight();
 
-        final boolean isLayoutRtl = isLayoutRtl();
+        final boolean isLayoutRtl = (getLayoutDirection() == LAYOUT_DIRECTION_RTL);
 
         // Put the header in the top of the contact view (Text + underline view)
         if (mHeaderVisible) {
@@ -864,16 +862,16 @@ public class ContactListItemView extends ViewGroup
     public void setSectionHeader(String title) {
         if (!TextUtils.isEmpty(title)) {
             if (mHeaderTextView == null) {
-                mHeaderTextView = new TextView(mContext);
+                mHeaderTextView = new TextView(getContext());
                 mHeaderTextView.setTextColor(mHeaderTextColor);
                 mHeaderTextView.setTextSize(TypedValue.COMPLEX_UNIT_PX, mHeaderTextSize);
-                mHeaderTextView.setTextAppearance(mContext, R.style.SectionHeaderStyle);
+                mHeaderTextView.setTextAppearance(getContext(), R.style.SectionHeaderStyle);
                 mHeaderTextView.setGravity(Gravity.CENTER_VERTICAL);
                 mHeaderTextView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
                 addView(mHeaderTextView);
             }
             if (mHeaderDivider == null) {
-                mHeaderDivider = new View(mContext);
+                mHeaderDivider = new View(getContext());
                 mHeaderDivider.setBackgroundColor(mHeaderUnderlineColor);
                 addView(mHeaderDivider);
             }
@@ -909,10 +907,10 @@ public class ContactListItemView extends ViewGroup
             throw new IllegalStateException("QuickContact is disabled for this view");
         }
         if (mQuickContact == null) {
-            mQuickContact = new QuickContactBadge(mContext);
+            mQuickContact = new QuickContactBadge(getContext());
             mQuickContact.setLayoutParams(getDefaultPhotoLayoutParams());
             if (mNameTextView != null) {
-                mQuickContact.setContentDescription(mContext.getString(
+                mQuickContact.setContentDescription(getContext().getString(
                         R.string.description_quick_contact_for, mNameTextView.getText()));
             }
 
@@ -927,7 +925,7 @@ public class ContactListItemView extends ViewGroup
      */
     public ImageView getPhotoView() {
         if (mPhotoView == null) {
-            mPhotoView = new ImageView(mContext);
+            mPhotoView = new ImageView(getContext());
             mPhotoView.setLayoutParams(getDefaultPhotoLayoutParams());
             // Quick contact style used above will set a background - remove it
             mPhotoView.setBackground(null);
@@ -942,7 +940,7 @@ public class ContactListItemView extends ViewGroup
      */
     public ImageView getQuickCallView() {
         if (mQuickCallView == null) {
-            mQuickCallView = new ImageView(mContext);
+            mQuickCallView = new ImageView(getContext());
             mQuickCallView.setLayoutParams(getDefaultPhotoLayoutParams());
             mQuickCallView.setImageResource(mQuickCallViewImageId);
             mQuickCallView.setBackgroundResource(mQuickCallViewBgId);
@@ -1033,10 +1031,10 @@ public class ContactListItemView extends ViewGroup
      */
     public TextView getNameTextView() {
         if (mNameTextView == null) {
-            mNameTextView = new TextView(mContext);
+            mNameTextView = new TextView(getContext());
             mNameTextView.setSingleLine(true);
             mNameTextView.setEllipsize(getTextEllipsis());
-            mNameTextView.setTextAppearance(mContext, R.style.TextAppearanceMedium);
+            mNameTextView.setTextAppearance(getContext(), R.style.TextAppearanceMedium);
             // Manually call setActivated() since this view may be added after the first
             // setActivated() call toward this whole item view.
             mNameTextView.setActivated(isActivated());
@@ -1068,10 +1066,10 @@ public class ContactListItemView extends ViewGroup
      */
     public TextView getPhoneticNameTextView() {
         if (mPhoneticNameTextView == null) {
-            mPhoneticNameTextView = new TextView(mContext);
+            mPhoneticNameTextView = new TextView(getContext());
             mPhoneticNameTextView.setSingleLine(true);
             mPhoneticNameTextView.setEllipsize(getTextEllipsis());
-            mPhoneticNameTextView.setTextAppearance(mContext, android.R.style.TextAppearance_Small);
+            mPhoneticNameTextView.setTextAppearance(getContext(), android.R.style.TextAppearance_Small);
             mPhoneticNameTextView.setTypeface(mPhoneticNameTextView.getTypeface(), Typeface.BOLD);
             mPhoneticNameTextView.setActivated(isActivated());
             mPhoneticNameTextView.setId(R.id.cliv_phoneticname_textview);
@@ -1100,10 +1098,10 @@ public class ContactListItemView extends ViewGroup
      */
     public TextView getLabelView() {
         if (mLabelView == null) {
-            mLabelView = new TextView(mContext);
+            mLabelView = new TextView(getContext());
             mLabelView.setSingleLine(true);
             mLabelView.setEllipsize(getTextEllipsis());
-            mLabelView.setTextAppearance(mContext, R.style.TextAppearanceSmall);
+            mLabelView.setTextAppearance(getContext(), R.style.TextAppearanceSmall);
             if (mPhotoPosition == PhotoPosition.LEFT) {
                 //mLabelView.setTextSize(TypedValue.COMPLEX_UNIT_SP, mCountViewTextSize);
                 mLabelView.setAllCaps(true);
@@ -1189,10 +1187,10 @@ public class ContactListItemView extends ViewGroup
      */
     public TextView getDataView() {
         if (mDataView == null) {
-            mDataView = new TextView(mContext);
+            mDataView = new TextView(getContext());
             mDataView.setSingleLine(true);
             mDataView.setEllipsize(getTextEllipsis());
-            mDataView.setTextAppearance(mContext, R.style.TextAppearanceSmall);
+            mDataView.setTextAppearance(getContext(), R.style.TextAppearanceSmall);
             mDataView.setActivated(isActivated());
             mDataView.setId(R.id.cliv_data_view);
             addView(mDataView);
@@ -1219,10 +1217,10 @@ public class ContactListItemView extends ViewGroup
      */
     public TextView getSnippetView() {
         if (mSnippetView == null) {
-            mSnippetView = new TextView(mContext);
+            mSnippetView = new TextView(getContext());
             mSnippetView.setSingleLine(true);
             mSnippetView.setEllipsize(getTextEllipsis());
-            mSnippetView.setTextAppearance(mContext, android.R.style.TextAppearance_Small);
+            mSnippetView.setTextAppearance(getContext(), android.R.style.TextAppearance_Small);
             mSnippetView.setActivated(isActivated());
             addView(mSnippetView);
         }
@@ -1234,10 +1232,10 @@ public class ContactListItemView extends ViewGroup
      */
     public TextView getStatusView() {
         if (mStatusView == null) {
-            mStatusView = new TextView(mContext);
+            mStatusView = new TextView(getContext());
             mStatusView.setSingleLine(true);
             mStatusView.setEllipsize(getTextEllipsis());
-            mStatusView.setTextAppearance(mContext, android.R.style.TextAppearance_Small);
+            mStatusView.setTextAppearance(getContext(), android.R.style.TextAppearance_Small);
             mStatusView.setTextColor(mSecondaryTextColor);
             mStatusView.setActivated(isActivated());
             mStatusView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
@@ -1251,10 +1249,10 @@ public class ContactListItemView extends ViewGroup
      */
     public TextView getCountView() {
         if (mCountView == null) {
-            mCountView = new TextView(mContext);
+            mCountView = new TextView(getContext());
             mCountView.setSingleLine(true);
             mCountView.setEllipsize(getTextEllipsis());
-            mCountView.setTextAppearance(mContext, android.R.style.TextAppearance_Medium);
+            mCountView.setTextAppearance(getContext(), android.R.style.TextAppearance_Medium);
             mCountView.setTextColor(R.color.people_app_theme_color);
             addView(mCountView);
         }
@@ -1300,7 +1298,7 @@ public class ContactListItemView extends ViewGroup
     public void setPresence(Drawable icon) {
         if (icon != null) {
             if (mPresenceIcon == null) {
-                mPresenceIcon = new ImageView(mContext);
+                mPresenceIcon = new ImageView(getContext());
                 addView(mPresenceIcon);
             }
             mPresenceIcon.setImageDrawable(icon);
@@ -1325,7 +1323,7 @@ public class ContactListItemView extends ViewGroup
         // no guarantee that when the quick contact is initialized the display name is already set,
         // do it here too.
         if (mQuickContact != null) {
-            mQuickContact.setContentDescription(mContext.getString(
+            mQuickContact.setContentDescription(getContext().getString(
                     R.string.description_quick_contact_for, mNameTextView.getText()));
         }
     }
@@ -1669,7 +1667,7 @@ public class ContactListItemView extends ViewGroup
         // If the touch event's coordinates are not within the view's header, then delegate
         // to super.onTouchEvent so that regular view behavior is preserved. Otherwise, consume
         // and ignore the touch event.
-        if (mBoundsWithoutHeader.contains((int) x, (int) y) || !pointInView(x, y, 0)) {
+        if (mBoundsWithoutHeader.contains((int) x, (int) y) || !(x >= 0 && y >= 0 && x < getWidth() && y < getHeight())) {
             return super.onTouchEvent(event);
         } else {
             return false;

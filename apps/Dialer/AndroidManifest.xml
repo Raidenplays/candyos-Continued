@@ -14,54 +14,39 @@
      limitations under the License.
 -->
 
+<!-- CandyOS: CyanogenMod 11 set android:sharedUserId="com.android.dialer". No other app
+     shares it here, and a shared user can't be added to an installed app, so it would
+     stop the update from LineageOS's Phone installing. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:sharedUserId="com.android.dialer"
     package="com.android.dialer"
     coreApp="true" >
 
-    <uses-permission android:name="android.permission.CALL_PRIVILEGED" />
+    <!-- CandyOS: calls are placed through Telecom, which a default phone app may do with
+         CALL_PHONE. 4.4's CALL_PRIVILEGED, MODIFY_PHONE_STATE, REBOOT and the other
+         platform-signature permissions are gone; a third-party build cannot hold them. -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.WRITE_CONTACTS" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.WRITE_CALL_LOG" />
-    <uses-permission android:name="android.permission.READ_PROFILE" />
-    <uses-permission android:name="android.permission.MANAGE_ACCOUNTS" />
     <uses-permission android:name="android.permission.GET_ACCOUNTS" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.PROCESS_OUTGOING_CALLS"/>
     <uses-permission android:name="android.permission.NFC" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
-    <uses-permission android:name="android.permission.USE_CREDENTIALS" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
     <uses-permission android:name="com.android.voicemail.permission.ADD_VOICEMAIL" />
-    <uses-permission android:name="com.android.voicemail.permission.READ_WRITE_ALL_VOICEMAIL" />
-    <uses-permission android:name="android.permission.ALLOW_ANY_CODEC_FOR_PLAYBACK" />
+    <!-- CandyOS: READ_WRITE_ALL_VOICEMAIL became READ_ and WRITE_VOICEMAIL, the ones the
+         platform's privileged-app allowlist for com.android.dialer grants. -->
+    <uses-permission android:name="com.android.voicemail.permission.READ_VOICEMAIL" />
+    <uses-permission android:name="com.android.voicemail.permission.WRITE_VOICEMAIL" />
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT"/>
-    <uses-permission android:name="android.permission.READ_PHONE_BLACKLIST" />
-    <uses-permission android:name="android.permission.CHANGE_PHONE_BLACKLIST" />
-    <!-- allow broadcasting secret code intents that reboot the phone -->
-    <uses-permission android:name="android.permission.REBOOT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- allow brodcasting across all users -->
-    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS" />
-    <!-- send analytic events through internal package -->
-    <uses-permission android:name="com.cyngn.cmstats.SEND_ANALYTICS" />
-    <!-- This tells the activity manager to not delay any of our activity
-     start requests, even if they happen immediately after the user
-     presses home. -->
-    <uses-permission android:name="android.permission.STOP_APP_SWITCHES" />
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="com.qti.permission.DIAG" />
-    <uses-permission android:name="com.qti.permission.IMS" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
         android:name="DialerApplication"
@@ -70,6 +55,10 @@
         android:hardwareAccelerated="true"
         android:supportsRtl="true"
         android:backupAgent='com.android.dialer.DialerBackupAgent'>
+
+        <!-- CandyOS: CM11's number lookup uses the Apache HTTP client, which apps targeting
+             Android 9 and later must ask for. -->
+        <uses-library android:name="org.apache.http.legacy" android:required="false" />
 
         <meta-data android:name="com.google.android.backup.api_key"
             android:value="AEdPqrEAAAAIBXgtCEKQ6W0PXVnW-ZVia2KmlV2AxsTw3GjAeQ" />
@@ -146,6 +135,11 @@
                  android:name="android.app.searchable"
                  android:resource="@xml/calllog_searchable" />
         </activity>
+        <!-- CandyOS: asks to be the default phone app, or for permissions, first. -->
+        <activity android:name="com.android.dialer.PermissionGateActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:exported="false" />
 
         <activity android:name="com.android.dialer.calllog.CallLogActivity"
             android:label="@string/call_log_activity_title"
@@ -191,11 +185,8 @@
             </intent-filter>
         </activity>
 
-        <activity android:name="com.android.contacts.common.test.FragmentTestActivity">
-            <intent-filter>
-                <category android:name="android.intent.category.TEST"/>
-            </intent-filter>
-        </activity>
+        <!-- CandyOS: 4.4 also declared com.android.contacts.common.test.FragmentTestActivity
+             here, a test-only screen whose class was never part of the app. -->
 
         <provider android:name=".calllog.CallLogSearchProvider"
             android:authorities="com.android.dialer.calllog.calllogsearchprovider"
@@ -306,28 +297,33 @@
                   android:process="com.android.incallui">
         </activity>
 
-        <activity android:name="com.android.incallui.MSimInCallActivity"
-                  android:theme="@style/Theme.InCallScreen"
-                  android:label="@string/phoneAppLabel"
-                  android:excludeFromRecents="true"
-                  android:launchMode="singleInstance"
-                  android:screenOrientation="nosensor"
-                  android:configChanges="keyboardHidden"
-                  android:exported="false"
-                  android:process="com.android.incallui">
-        </activity>
+        <!-- CandyOS: CM11's call options, which lived in CM's Phone app settings. -->
+        <activity android:name="com.android.dialer.settings.CallSettingsActivity"
+                  android:label="@string/call_settings"
+                  android:theme="@android:style/Theme.Holo.Light.DarkActionBar"
+                  android:exported="false" />
 
-        <service android:name="com.android.incallui.CallHandlerService"
+        <!-- CandyOS: the platform binds this as the in-call UI while the app is the default
+             phone app. In 4.4 the phone service bound it over a private interface. -->
+        <service android:name="com.android.incallui.InCallServiceImpl"
                  android:process="com.android.incallui"
-                 android:permission="android.permission.BIND_CALL_SERVICE">
+                 android:permission="android.permission.BIND_INCALL_SERVICE"
+                 android:exported="true">
+            <meta-data android:name="android.telecom.IN_CALL_SERVICE_UI" android:value="true" />
             <intent-filter>
-                <action android:name="com.android.services.telephony.common.ICallHandlerService" />
+                <action android:name="android.telecom.InCallService" />
             </intent-filter>
         </service>
 
         <service android:name="com.android.services.callrecorder.CallRecorderService"
                  android:process="com.android.incallui">
         </service>
+        <!-- CandyOS: asks which SIM to call from on dual-SIM phones. -->
+        <activity android:name="com.android.incallui.SelectPhoneAccountActivity"
+                  android:theme="@android:style/Theme.Translucent.NoTitleBar"
+                  android:excludeFromRecents="true"
+                  android:exported="false"
+                  android:process="com.android.incallui" />
 
         <!-- BroadcastReceiver for receiving Intents from Notification mechanism. -->
         <receiver android:name="com.android.incallui.InCallApp$NotificationBroadcastReceiver"

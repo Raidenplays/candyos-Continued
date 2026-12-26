@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">บัญชีภายในแท็บเล็ต</string>
-  <string name="local_storage_account" product="default">บัญชีภายในโทรศัพท์</string>
+  <string name="local_storage_account">บัญชีภายในโทรศัพท์</string>
   <string name="export_to_sim">ส่งออกไปยังซิมการ์ด</string>
   <string name="select_sim">เลือกซิมการ์ด</string>
   <string name="account_sim">ซิมการ์ด</string>
@@ -36,8 +35,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> ไม่มีหมายเลขโทรศัพท์หรืออีเมล</string>
   <string name="import_from_sim_select">เลือกบัตรที่จะนำเข้า</string>
-  <string name="no_sdcard_title" product="nosdcard">ไม่มีที่เก็บข้อมูล</string>
-  <string name="no_sdcard_title" product="default">ไม่มี SD card</string>
+  <string name="no_sdcard_title">ไม่มี SD card</string>
   <string name="deleteConfirmation_title">ลบ​ราย​ชื่อ?</string>
   <string name="deleteConfirmation">ราย​ชื่อ​นี้​จะ​ถูกลบ​ออก</string>
   <string name="readOnlyContactDeleteConfirmation">ราย​ชื่อ​นี้​มี​ข้อมูล​จาก​หลาย​บัญชี​ผู้​ใช้ ข้อมูล​จาก​บัญชี​ผู้​ใช้​แบบ​อ่านอย่าง​เดียว​จะ​ถูก​ซ่อน​ใน​ราย​ชื่อ​ผู้​ติดต่อ​ของ​คุณ​และ​ไม่​ถูก​ลบ</string>

@@ -83,8 +83,7 @@
   <string name="description_view_contact_detail" msgid="2795575601596468581">ئالاقەداشنى كۆرسەت</string>
   <string name="list_filter_phones">تېلېفون نومۇرى بار ھەممە ئالاقەداشلار</string>
   <string name="view_updates_from_group">يېڭىلانمىلارنى كۆرسەت</string>
-  <string name="account_phone" product="tablet">تاختا كومپيۇتېرلا، قەدەمداشلانمىغان</string>
-  <string name="account_phone" product="default">تېلېفوندىلا، قەدەمداشلانمىغان</string>
+  <string name="account_phone">تېلېفوندىلا، قەدەمداشلانمىغان</string>
   <string name="nameLabelsGroup">ئاتى</string>
   <string name="nicknameLabelsGroup">تەخەللۇس</string>
   <string name="full_name">ئاتى</string>
@@ -158,7 +157,7 @@
   <string name="listSingleContact">يەككە ئالاقەداش</string>
   <string name="dialog_new_contact_account">ھېساباتقا ئالاقەداش قۇر</string>
   <string name="import_from_sim">SIM كارتىدىن ئەكىر</string>
-  <string name="import_from_sdcard" product="default">ساقلىغۇچتىن ئەكىر</string>
+  <string name="import_from_sdcard">ساقلىغۇچتىن ئەكىر</string>
   <string name="cancel_import_confirmation_message"><xliff:g id="FILENAME">%S</xliff:g> ئەكىرىشتىن ۋاز كېچەمسىز؟</string>
   <string name="cancel_export_confirmation_message"><xliff:g id="FILENAME">%S</xliff:g> چىقىرىشتىن ۋاز كېچەمسىز؟</string>
   <string name="cancel_vcard_import_or_export_failed">vCard ئەكىر/چىقاردىن ۋاز كېچەلمەيدۇ</string>
@@ -168,8 +167,7 @@
   <string name="fail_reason_no_exportable_contact">چىقىرىشقا بولىدىغان ئالاقەداش يوق.</string>
   <string name="fail_reason_error_occurred_during_export">چىقىرىۋاتقاندا خاتالىق كۆرۈلدى: <xliff:g id="EXACT_REASON">%s</xliff:g>.</string>
   <string name="fail_reason_too_long_filename">\"لازىملىق ھۆججەت ئاتى بەك ئۇزۇن (\"%s\").\"<xliff:g id="FILENAME"/></string>
-  <string name="fail_reason_too_many_vcard" product="nosdcard">ساقلىغۇچتا vCard ھۆججىتى بەك كۆپ.</string>
-  <string name="fail_reason_too_many_vcard" product="default">SD كارتىدا vCard ھۆججىتى بەك كۆپ.</string>
+  <string name="fail_reason_too_many_vcard">SD كارتىدا vCard ھۆججىتى بەك كۆپ.</string>
   <string name="fail_reason_io_error">I/O خاتالىقى</string>
   <string name="fail_reason_low_memory_during_import">ئەسلەك بوشلۇقى يېتىشمىدى. ھۆججەت بەك چوڭ بولۇشى مۇمكىن.</string>
   <string name="fail_reason_vcard_parse_error">  ئويلاشمىغان سەۋەپ تۈپەيلىدىن vCard نى يېشەلمىدى</string>
@@ -181,13 +179,11 @@
   <string name="exporting_contact_list_title">ئالاقەداش سانلىق مەلۇماتلىرىنى چىقىرىۋاتىدۇ</string>
   <string name="exporting_contact_list_message">ئالاقەداش سانلىق مەلۇماتىڭىز ھۆججەتكە چىقىرىلىدۇ: <xliff:g id="FILE_NAME">%s</xliff:g>.</string>
   <string name="composer_failed_to_get_database_infomation">ساندان ئۇچۇرىغا ئېرىشەلمەيدۇ.</string>
-  <string name="composer_has_no_exportable_contact" product="tablet">چىقىرىدىغان ئالاقەداشلار يوق. ئەگەر تاختا كومپيۇتېرىڭىزدا ئالاقەداشلارىڭىز بولسا ئۇنداقتا مەلۇم سانلىق مەلۇمات تەمىنلەش پىروگراممىسى تېلېفونىڭىزدىن ھەر قانداق ئالاقەداش چىقىرىشنى چەكلىگەن بولۇشى مۇمكىن.</string>
-  <string name="composer_has_no_exportable_contact" product="default">چىقىرىدىغان ئالاقەداشلار يوق. ئەگەر تېلېفونىڭىزدا ئالاقەداشلارىڭىز بولسا ئۇنداقتا مەلۇم سانلىق مەلۇمات تەمىنلەش پىروگراممىسى تېلېفونىڭىزدىن ھەر قانداق ئالاقەداش چىقىرىشنى چەكلىگەن بولۇشى مۇمكىن.</string>
+  <string name="composer_has_no_exportable_contact">چىقىرىدىغان ئالاقەداشلار يوق. ئەگەر تېلېفونىڭىزدا ئالاقەداشلارىڭىز بولسا ئۇنداقتا مەلۇم سانلىق مەلۇمات تەمىنلەش پىروگراممىسى تېلېفونىڭىزدىن ھەر قانداق ئالاقەداش چىقىرىشنى چەكلىگەن بولۇشى مۇمكىن.</string>
   <string name="composer_not_initialized">vCard ياساش پىروگراممىسى توغرا قوزغىتالمىدى.</string>
   <string name="exporting_contact_failed_title">چىقىرالمايدۇ</string>
   <string name="exporting_contact_failed_message">ئالاقەداش سانلىق مەلۇماتىنى چىقىرالمىدى.\"\n\"سەۋەبى: <xliff:g id="FAIL_REASON">%s</xliff:g></string>
-  <string name="no_sdcard_message" product="nosdcard">ھېچقانداق ساقلىغۇچ تېپىلمىدى.</string>
-  <string name="no_sdcard_message" product="default">SD كارتا تېپىلمىدى.</string>
+  <string name="no_sdcard_message">SD كارتا تېپىلمىدى.</string>
   <string name="confirm_export_message">ئالاقەداش تىزىمىڭىز ھۆججەتكە چىقىرىلىدۇ: <xliff:g id="VCARD_FILENAME">%s</xliff:g>.</string>
   <string name="importing_vcard_description"> <xliff:g id="NAME">%s</xliff:g>ئەكىرىۋاتىدۇ</string>
   <string name="reading_vcard_failed_title">vCard سانلىق مەلۇماتىنى ئوقۇيالمايدۇ</string>
@@ -203,21 +199,18 @@
   <string name="caching_vcard_message">vCard نى يەرلىك ۋاقىتلىق ساقلىغۇچقا غەملەۋاتىدۇ. ناھايىتى تېزلا ھەقىقىي ئەكىرىشنى باشلايدۇ.</string>
   <string name="percentage"><xliff:g id="PERCENTAGE">%s</xliff:g><xliff:g id="PERCENTSIGN">%%</xliff:g></string>
   <string name="vcard_import_failed">vCard نى ئەكىرەلمەيدۇ</string>
-  <string name="import_failure_no_vcard_file" product="nosdcard">بۇ ساقلىغۇچتىن vCard ھۆججىتىنى تاپالمىدى</string>
-  <string name="import_failure_no_vcard_file" product="default">SD كارتىدىن vCard ھۆججىتىنى تاپالمىدى.</string>
+  <string name="import_failure_no_vcard_file">SD كارتىدىن vCard ھۆججىتىنى تاپالمىدى.</string>
   <string name="nfc_vcard_file_name">NFC ئارقىلىق ئالاقەداش قوبۇللىدى</string>
   <string name="confirm_export_title">ئالاقەداشلارنى چىقار؟</string>
   <string name="select_vcard_title">vCard ھۆججەت تاللاڭ</string>
   <string name="import_one_vcard_string">بىر vCard ھۆججەت ئەكىر</string>
   <string name="import_multiple_vcard_string">كۆپ vCard ھۆججەت ئەكىر</string>
   <string name="import_all_vcard_string">ھەممە vCard ھۆججەتنى ئەكىر</string>
-  <string name="searching_vcard_message" product="nosdcard">ساقلىغۇچتىن vCard سانلىق مەلۇماتىنى ئىزدەۋاتىدۇ…</string>
-  <string name="searching_vcard_message" product="default">SD كارتىدىن vCard سانلىق مەلۇماتىنى ئىزدەۋاتىدۇ</string>
+  <string name="searching_vcard_message">SD كارتىدىن vCard سانلىق مەلۇماتىنى ئىزدەۋاتىدۇ</string>
   <string name="caching_vcard_title">غەملەۋاتىدۇ</string>
-  <string name="scanning_sdcard_failed_message" product="nosdcard">ساقلىغۇچنى تەكشۈرەلمىدى. (سەۋەبى: <xliff:g id="FAIL_REASON">%s</xliff:g>)</string>
-  <string name="scanning_sdcard_failed_message" product="default">SD كارتا تەكشۈرەلمىدى(سەۋەبى: <xliff:g id="FAIL_REASON">%s</xliff:g>)</string>
+  <string name="scanning_sdcard_failed_message">SD كارتا تەكشۈرەلمىدى(سەۋەبى: <xliff:g id="FAIL_REASON">%s</xliff:g>)</string>
   <string name="progress_notifier_message">ئەكىرىۋاتىدۇ <xliff:g id="CURRENT_NUMBER">%s</xliff:g>/<xliff:g id="TOTAL_NUMBER">%s</xliff:g>: <xliff:g id="NAME">%s</xliff:g></string>
-  <string name="export_to_sdcard" product="default">ساقلىغۇچقا چىقار</string>
+  <string name="export_to_sdcard">ساقلىغۇچقا چىقار</string>
   <string name="share_visible_contacts">كۆرۈنىدىغان ئالاقەداش ھەمبەھىر</string>
   <string name="dialog_import_export">ئالاقەداش ئەكىر/چىقار</string>
   <string name="dialog_import">ئالاقەداش ئەكىر</string>

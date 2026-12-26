@@ -18,7 +18,7 @@ package com.android.dialer.calllog;
 
 import android.content.Context;
 import android.provider.CallLog.Calls;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.text.format.DateUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -220,10 +220,10 @@ public class CallDetailHistoryAdapter extends BaseAdapter {
 
         if (duration) {
             switch (durationType) {
-                case Calls.DURATION_TYPE_ACTIVE:
+                case CallLogCompat.DURATION_TYPE_ACTIVE:
                     return mContext.getString(R.string.call_duration_active)
                             + timeStr;
-                case Calls.DURATION_TYPE_CALLOUT:
+                case CallLogCompat.DURATION_TYPE_CALLOUT:
                     return mContext.getString(R.string.call_duration_call_out)
                             + timeStr;
                 default:

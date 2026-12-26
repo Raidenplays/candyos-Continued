@@ -86,6 +86,7 @@ public class CallLogSearchProvider extends ContentProvider {
         return new SuggestionsCursor(cursor);
     }
 
+    // CandyOS: CursorWrapper.mCursor is hidden; getWrappedCursor() returns the same cursor.
     private class SuggestionsCursor extends CursorWrapper {
         int mColumnCount;
         ArrayList<Row> mRows = new ArrayList<Row>();
@@ -131,13 +132,13 @@ public class CallLogSearchProvider extends ContentProvider {
         }
 
         private void fillRows() {
-            int nameColumn = mCursor.getColumnIndex(Calls.CACHED_NAME);
-            int numberColumn = mCursor.getColumnIndex(Calls.NUMBER);
-            int count = mCursor.getCount();
+            int nameColumn = getWrappedCursor().getColumnIndex(Calls.CACHED_NAME);
+            int numberColumn = getWrappedCursor().getColumnIndex(Calls.NUMBER);
+            int count = getWrappedCursor().getCount();
             for (int i = 0; i < count; i++) {
-                mCursor.moveToPosition(i);
-                String name = mCursor.getString(nameColumn);
-                String number = mCursor.getString(numberColumn);
+                getWrappedCursor().moveToPosition(i);
+                String name = getWrappedCursor().getString(nameColumn);
+                String number = getWrappedCursor().getString(numberColumn);
                 mRows.add(new Row(name, number));
             }
         }
@@ -152,11 +153,11 @@ public class CallLogSearchProvider extends ContentProvider {
                     return mColumnCount + i;
                 }
             }
-            return mCursor.getColumnIndex(columnName);
+            return getWrappedCursor().getColumnIndex(columnName);
         }
 
         public String[] getColumnNames() {
-            String[] x = mCursor.getColumnNames();
+            String[] x = getWrappedCursor().getColumnNames();
             String[] y = new String[x.length + mSuggestColumns.length];
 
             for (int i = 0; i < x.length; i++) {
@@ -172,14 +173,14 @@ public class CallLogSearchProvider extends ContentProvider {
         public String getString(int column) {
             Log.d(TAG, "getString column" + column);
             if (column < mColumnCount) {
-                return mCursor.getString(column);
+                return getWrappedCursor().getString(column);
             }
 
-            Row row = mRows.get(mCursor.getPosition());
+            Row row = mRows.get(getWrappedCursor().getPosition());
             switch (column - mColumnCount) {
                 case SUGGEST_DATA_COLUMN_INDEX:
                     Uri uri = Calls.CONTENT_URI.buildUpon()
-                            .appendQueryParameter("id", mCursor.getString(0)).build();
+                            .appendQueryParameter("id", getWrappedCursor().getString(0)).build();
                     return uri.toString();
                 case SUGGEST_ACTION_COLUMN_INDEX:
                     return Intent.ACTION_SEARCH;

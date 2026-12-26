@@ -19,7 +19,7 @@
 
 package com.android.incallui;
 
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import com.android.services.telephony.common.Call;
 
 import java.util.ArrayList;

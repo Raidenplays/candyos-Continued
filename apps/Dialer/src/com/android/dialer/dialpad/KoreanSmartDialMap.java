@@ -18,7 +18,6 @@ package com.android.dialer.dialpad;
 
 import com.android.providers.contacts.NameSplitter;
 
-import android.app.AppGlobals;
 import android.content.Context;
 import android.provider.ContactsContract;
 
@@ -509,16 +508,23 @@ public class KoreanSmartDialMap implements SmartDialMap {
         }
     }
 
+    private static String frameworkString(String name) {
+        android.content.res.Resources res = android.content.res.Resources.getSystem();
+        int id = res.getIdentifier(name, "string", "android");
+        return id != 0 ? res.getString(id) : "";
+    }
+
     /**
      * Splits the displayName into lastname/first names
      */
     private NameSplitter.Name splitName(String displayName) {
-        Context context = AppGlobals.getInitialApplication();
+        // CandyOS: the framework still has these strings (the contacts provider uses them),
+        // but they're private, so look them up by name.
         NameSplitter nameSplitter = new NameSplitter(
-                context.getString(com.android.internal.R.string.common_name_prefixes),
-                context.getString(com.android.internal.R.string.common_last_name_prefixes),
-                context.getString(com.android.internal.R.string.common_name_suffixes),
-                context.getString(com.android.internal.R.string.common_name_conjunctions),
+                frameworkString("common_name_prefixes"),
+                frameworkString("common_last_name_prefixes"),
+                frameworkString("common_name_suffixes"),
+                frameworkString("common_name_conjunctions"),
                 Locale.KOREA);
         NameSplitter.Name name = new NameSplitter.Name();
         nameSplitter.split(name, displayName, ContactsContract.FullNameStyle.KOREAN);

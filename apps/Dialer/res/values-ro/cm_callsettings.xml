@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">Mesajele primite de la nr de telefon aflate în lista neagră vor fi blocate</string>
+    <string name="blacklist_summary_disabled">Dezactivat</string>
+    <string name="blacklist_title">Lista neagră</string>
+    <string name="call_recording_format">Formatul de înregistrare a apelului</string>
+    <string name="system_call_settings" msgid="6112441768261754562">"Setări apel"</string>
+    <string name="choose_forward_lookup_provider_title">Furnizor de căutare redirecționată</string>
+    <string name="choose_lookup_providers">Alege furnizorii de căutare</string>
+    <string name="choose_people_lookup_provider_title">Furnizor de căutare a persoanelor</string>
+    <string name="choose_reverse_lookup_provider_title">Furnizor de căutare inversă</string>
+    <string name="cyngn_reverse_lookup_provider_name">Cyngn Chineză (CN)</string>
+    <string name="enable_forward_lookup_summary">Arată locațiile din apropiere când se caută în dialer</string>
+    <string name="enable_forward_lookup_title">Căutare redirecționată</string>
+    <string name="enable_people_lookup_summary">Arată rezultatele online pentru persoane când caut în dialer</string>
+    <string name="enable_people_lookup_title">Căutare persoane</string>
+    <string name="enable_reverse_lookup_summary">Caută informații despre persoană sau locație pentru numerele necunoscute la primirea apelurilor</string>
+    <string name="enable_reverse_lookup_title">Căutare inversă</string>
+    <string name="incoming_call_style_classic">Clasic</string>
+    <string name="incoming_call_style_fullscreen_photo">Fotografia apelantului pe tot ecranul</string>
+    <string name="incoming_call_style_title">Stilul ecranului unui apel în desfășurare</string>
+    <string name="number_lookup">Căutare număr de telefon</string>
+    <string name="other_settings" msgid="3672912580359716394">"Alte setări de apel"</string>
+    <string name="preference_category_t9_dialpad_search">Căutare Dialpad T9</string>
+    <string name="t9_search_input_locale">Căutare T9</string>
+    <string name="t9_search_input_locale_default">Implicit</string>
+</resources>

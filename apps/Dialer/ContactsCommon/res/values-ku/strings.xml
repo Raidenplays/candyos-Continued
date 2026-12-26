@@ -95,8 +95,7 @@
   <string name="description_view_contact_detail" msgid="2795575601596468581">بینینی ناو</string>
   <string name="list_filter_phones">هه‌موو په‌یوه‌ندییه‌کان لەگەڵ ژمارەی تەلەفۆنەکان</string>
   <string name="view_updates_from_group">بینینی نوێکاری</string>
-  <string name="account_phone" product="tablet">ته‌نیا-تابلێت، گواستنه‌وه‌ نه‌کراوه‌</string>
-  <string name="account_phone" product="default">ته‌نیا-مۆبایل، گواستنه‌وه‌ نه‌کراوه‌</string>
+  <string name="account_phone">ته‌نیا-مۆبایل، گواستنه‌وه‌ نه‌کراوه‌</string>
   <string name="nameLabelsGroup">ناو</string>
   <string name="nicknameLabelsGroup">نازناو</string>
   <string name="full_name">ناو</string>
@@ -170,7 +169,7 @@
   <string name="listSingleContact">په‌یوه‌ندی تاک</string>
   <string name="dialog_new_contact_account">دروستکردنی په‌یوه‌ندی له‌ ژێر هه‌ژماردا</string>
   <string name="import_from_sim">هاورده‌کردن له‌ سیمکارده‌وه‌</string>
-  <string name="import_from_sdcard" product="default">هاورده‌کردن له‌ بیرگه‌وه‌</string>
+  <string name="import_from_sdcard">هاورده‌کردن له‌ بیرگه‌وه‌</string>
   <string name="cancel_import_confirmation_message">لابردنی هاورده‌کردن له‌ <xliff:g id="filename" example="import.vcf">%s</xliff:g>؟</string>
   <string name="cancel_export_confirmation_message">لابردنی  ناردن له‌ <xliff:g id="filename" example="export.vcf">%s</xliff:g>؟</string>
   <string name="cancel_vcard_import_or_export_failed">نه‌توانرا هاورده‌ کردن و ناردنی vCard هه‌ڵبوه‌شێنرێت</string>
@@ -180,8 +179,7 @@
   <string name="fail_reason_no_exportable_contact">هیچ په‌یوه‌ندییه‌کانی شایه‌ن ناردن نییه‌.</string>
   <string name="fail_reason_error_occurred_during_export">هه‌ڵه‌یه‌ک ڕوویدا له‌کاتی ناردن:  \"<xliff:g id="exact_reason">%s</xliff:g>\".</string>
   <string name="fail_reason_too_long_filename">داواکاری ناوی په‌ڕگه‌ زۆر درێژه‌  (\"<xliff:g id="filename">%s</xliff:g>\").</string>
-  <string name="fail_reason_too_many_vcard" product="nosdcard">زۆر په‌ڕگه‌ی vCard هه‌یه‌ له‌ بیرگه‌.</string>
-  <string name="fail_reason_too_many_vcard" product="default">زۆر په‌ڕگه‌ی vCard هه‌یه‌ له‌ بیرگه‌ی ده‌ره‌کی.</string>
+  <string name="fail_reason_too_many_vcard">زۆر په‌ڕگه‌ی vCard هه‌یه‌ له‌ بیرگه‌ی ده‌ره‌کی.</string>
   <string name="fail_reason_io_error">هه‌ڵه‌ی I/O</string>
   <string name="fail_reason_low_memory_during_import">بۆشایی بیرگه‌ نییه‌. په‌ڕگه‌که‌ زۆر گه‌وره‌یه‌.</string>
   <string name="fail_reason_vcard_parse_error">نه‌توانرا پێوانه‌ی vCard بکرێت به‌هۆی هۆکارێکی چاوه‌ڕوان نه‌کراوه‌وه‌.</string>
@@ -193,13 +191,11 @@
   <string name="exporting_contact_list_title">ناردنی زانیاری په‌یوه‌ندی</string>
   <string name="exporting_contact_list_message">زانیاری په‌یوه‌ندی ده‌نێردرێت بۆ:  <xliff:g id="file_name">%s</xliff:g>.</string>
   <string name="composer_failed_to_get_database_infomation">نه‌توانرا زانیاری داتابه‌یس وه‌ربگیرێت.</string>
-  <string name="composer_has_no_exportable_contact" product="tablet">هیچ په‌یوه‌ندییه‌کانی شایه‌ن ناردن نیه‌. ئه‌گه‌ر په‌یوه‌ندیت هه‌یه‌ له‌سه‌ر تابلێته‌که‌ت، هه‌ندێک داتا له‌وانه‌یه‌ ڕێگری بکات له‌ په‌یوه‌ندییه‌کان بۆ ناردن له‌سه‌ر تابلێته‌که‌ت.</string>
-  <string name="composer_has_no_exportable_contact" product="default">هیچ په‌یوه‌ندییه‌کانی شایه‌ن ناردن نیه‌. ئه‌گه‌ر په‌یوه‌ندیت هه‌یه‌ له‌سه‌ر مۆبایله‌که‌ت، هه‌ندێک داتا له‌وانه‌یه‌ ڕێگری بکات له‌ په‌یوه‌ندییه‌کان بۆ ناردن له‌سه‌ر مۆبایله‌که‌ت.</string>
+  <string name="composer_has_no_exportable_contact">هیچ په‌یوه‌ندییه‌کانی شایه‌ن ناردن نیه‌. ئه‌گه‌ر په‌یوه‌ندیت هه‌یه‌ له‌سه‌ر مۆبایله‌که‌ت، هه‌ندێک داتا له‌وانه‌یه‌ ڕێگری بکات له‌ په‌یوه‌ندییه‌کان بۆ ناردن له‌سه‌ر مۆبایله‌که‌ت.</string>
   <string name="composer_not_initialized">که‌پسکه‌ری vCard کاری نه‌کرد.</string>
   <string name="exporting_contact_failed_title">نه‌توانرا بنێردرێ</string>
   <string name="exporting_contact_failed_message">داتای په‌یوه‌ندی نه‌توانرا بنێردرێ.\nهۆکار: \"<xliff:g id="fail_reason">%s</xliff:g>\"</string>
-  <string name="no_sdcard_message" product="nosdcard">هیچ بیرگه‌یه‌ک نه‌دۆزرایه‌وه‌.</string>
-  <string name="no_sdcard_message" product="default">هیچ بیرگه‌ی ده‌ره‌کی نه‌دۆزرایه‌وه‌.</string>
+  <string name="no_sdcard_message">هیچ بیرگه‌ی ده‌ره‌کی نه‌دۆزرایه‌وه‌.</string>
   <string name="confirm_export_message">لیستی په‌یوه‌ندییه‌کانت ده‌نێردرێ بۆ په‌ڕگه‌ی: <xliff:g id="vcard_filename">%s</xliff:g>.</string>
   <string name="importing_vcard_description">هاورده‌کردن  <xliff:g id="name" example="Joe Due">%s</xliff:g></string>
   <string name="reading_vcard_failed_title">نه‌توانرا VCard بخوێنرێته‌وه‌</string>
@@ -215,21 +211,18 @@
   <string name="caching_vcard_message">گرتنی vCard بۆ بیرگه‌ی ناوه‌کی. له‌ ڕاستیدا دێته‌ ناوی به‌ زویی.</string>
   <string name="percentage"><xliff:g id="percentage" example="50">%s</xliff:g><xliff:g id="percentsign" example="%">%%</xliff:g></string>
   <string name="vcard_import_failed">نه‌توانرا vCard تێبکرێت.</string>
-  <string name="import_failure_no_vcard_file" product="nosdcard">هیچ vCard ـێک نه‌دۆزرایه‌وه‌.</string>
-  <string name="import_failure_no_vcard_file" product="default">هیچ vCard نه‌دۆزرایه‌وه‌ له‌سه‌ر بیرگه‌.</string>
+  <string name="import_failure_no_vcard_file">هیچ vCard نه‌دۆزرایه‌وه‌ له‌سه‌ر بیرگه‌.</string>
   <string name="nfc_vcard_file_name">وه‌رگری په‌یوه‌ندی له‌لایه‌ن NFC</string>
   <string name="confirm_export_title">ناردنی په‌یوه‌ندییه‌کان؟</string>
   <string name="select_vcard_title">دیاریکردنی په‌ڕگه‌ی vCard</string>
   <string name="import_one_vcard_string">کردنه‌ناوی یه‌ک په‌ڕگه‌ی vCard</string>
   <string name="import_multiple_vcard_string">کردنه‌ ناوی چه‌ند په‌ڕگه‌یه‌کی vCard</string>
   <string name="import_all_vcard_string">تێکردنی هه‌موو په‌ڕگه‌کانی vCard</string>
-  <string name="searching_vcard_message" product="nosdcard">گه‌ڕان به‌ دوای داتا له‌ بیرگه‌ی vCard\u2026</string>
-  <string name="searching_vcard_message" product="default">گه‌ڕان به‌ دوای داتای vCard  له‌ بیرگه‌ی ده‌ره‌کی\u2026</string>
+  <string name="searching_vcard_message">گه‌ڕان به‌ دوای داتای vCard  له‌ بیرگه‌ی ده‌ره‌کی\u2026</string>
   <string name="caching_vcard_title">حه‌شارگه‌کردن</string>
-  <string name="scanning_sdcard_failed_message" product="nosdcard">بیرگه‌که‌ نه‌توانرا بپشکنرێ. (هۆکار: \"\"<xliff:g id="fail_reason">%s</xliff:g>\")</string>
-  <string name="scanning_sdcard_failed_message" product="default">بیرگه‌که‌ نه‌توانرا بپشکنرێ. (هۆکار: \"\"<xliff:g id="fail_reason">%s</xliff:g>\")</string>
+  <string name="scanning_sdcard_failed_message">بیرگه‌که‌ نه‌توانرا بپشکنرێ. (هۆکار: \"\"<xliff:g id="fail_reason">%s</xliff:g>\")</string>
   <string name="progress_notifier_message">هاورده‌کردنی  <xliff:g id="current_number">%s</xliff:g>/<xliff:g id="total_number">%s</xliff:g>: <xliff:g id="name" example="Joe Due">%s</xliff:g></string>
-  <string name="export_to_sdcard" product="default">ناردن بۆ بیرگه‌</string>
+  <string name="export_to_sdcard">ناردن بۆ بیرگه‌</string>
   <string name="share_visible_contacts">به‌شداریپێکردنی په‌یوه‌ندییه‌ دیاره‌کان</string>
   <string name="dialog_import_export">هاورده‌کردن/ناردنی په‌یوه‌ندی</string>
   <string name="dialog_import">هاوردنی ناوەکان</string>

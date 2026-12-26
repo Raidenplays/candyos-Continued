@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">Ienākošie zvani no numuriem melnajā sarakstā tiks bloķēti</string>
+    <string name="blacklist_summary_disabled">Izslēgts</string>
+    <string name="blacklist_title">Melnais saraksts</string>
+    <string name="call_recording_format">Sarunas ierakstīšanas formāts</string>
+    <string name="system_call_settings" msgid="6112441768261754562">"Zvanu iestatījumi"</string>
+    <string name="choose_forward_lookup_provider_title">Tiešās uzmeklēšanas piegādātājs</string>
+    <string name="choose_lookup_providers">Izvēlieties uzmeklēšanas pakalpojumu sniedzēju</string>
+    <string name="choose_people_lookup_provider_title">Cilvēku uzmeklēšanas piegādātājs</string>
+    <string name="choose_reverse_lookup_provider_title">Pretējās uzmeklēšanas piegādātājs</string>
+    <string name="cyngn_reverse_lookup_provider_name">Cyngn Ķīnas (CN)</string>
+    <string name="enable_forward_lookup_summary">Meklējot numuru sastādītājā, rādīt tuvākās vietas</string>
+    <string name="enable_forward_lookup_title">Pārsūtīšanas uzmeklēšana</string>
+    <string name="enable_people_lookup_summary">Meklējot numuru sastādītājā, rādīt cilvēku tiešsaistes rezultātus</string>
+    <string name="enable_people_lookup_title">Cilvēku uzmeklēšana</string>
+    <string name="enable_reverse_lookup_summary">Ienākošiem zvaniem, nezināmiem numuriem uzmeklēt informāciju par cilvēku vai vietu</string>
+    <string name="enable_reverse_lookup_title">Pretējā meklēšana</string>
+    <string name="incoming_call_style_classic">Klasika</string>
+    <string name="incoming_call_style_fullscreen_photo">Zvanītāja attēlu pilnā ekrānā</string>
+    <string name="incoming_call_style_title">Ienākošo zvanu ekrāna stils</string>
+    <string name="number_lookup">Telefona numura uzmeklēšana</string>
+    <string name="other_settings" msgid="3672912580359716394">"Citi zvanu iestatījumi"</string>
+    <string name="preference_category_t9_dialpad_search">Numuru tastatūras T9 meklēšana</string>
+    <string name="t9_search_input_locale">T9 meklēšanas ievade</string>
+    <string name="t9_search_input_locale_default">Noklusētā</string>
+</resources>

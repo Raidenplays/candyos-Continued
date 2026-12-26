@@ -30,10 +30,10 @@ package com.android.incallui;
 
 import android.content.Context;
 import android.hardware.SensorManager;
-import android.os.AsyncResult;
+import com.android.contacts.common.compat.AsyncResult;
 import android.os.Handler;
-import android.os.Registrant;
-import android.os.RegistrantList;
+import com.android.contacts.common.compat.Registrant;
+import com.android.contacts.common.compat.RegistrantList;
 import android.util.Log;
 import android.view.OrientationEventListener;
 import android.view.WindowManager;

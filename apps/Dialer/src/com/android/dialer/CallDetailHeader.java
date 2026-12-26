@@ -16,6 +16,8 @@
 
 package com.android.dialer;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -23,7 +25,6 @@ import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.SystemProperties;
 import android.provider.ContactsContract.Intents.Insert;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
 import android.provider.ContactsContract.Contacts;
@@ -57,7 +58,7 @@ import com.android.dialer.calllog.PhoneNumberUtilsWrapper;
 
 import android.provider.ContactsContract.DisplayNameSources;
 import com.android.dialer.cmstats.DialerStats;
-import com.android.internal.telephony.MSimConstants;
+import com.android.contacts.common.compat.MSimConstants;
 
 public class CallDetailHeader {
     private static final String TAG = "CallDetail";
@@ -110,7 +111,7 @@ public class CallDetailHeader {
                 return;
             }
             Intent intent = ((ViewEntry) view.getTag()).primaryIntent;
-            if (TextUtils.equals(intent.getAction(), Intent.ACTION_CALL_PRIVILEGED)) {
+            if (TextUtils.equals(intent.getAction(), "android.intent.action.CALL_PRIVILEGED" /* CandyOS: hidden */)) {
                 DialerStats.sendEvent(mActivity, DialerStats.Categories.INITIATE_CALL, "call_from_detail_page");
             }
             mActivity.startActivity(intent);
@@ -348,7 +349,7 @@ public class CallDetailHeader {
             // Only show a label if the number is shown and it is not a SIP address.
             if (!TextUtils.isEmpty(dataName)
                     && !TextUtils.isEmpty(dataNumber)
-                    && !PhoneNumberUtils.isUriNumber(dataNumber.toString())) {
+                    && !CallUtil.isUriNumber(dataNumber.toString())) {
                 entry.label = Phone.getTypeLabel(mResources, data.getNumberType(),
                         data.getNumberLabel());
                     }
@@ -364,7 +365,7 @@ public class CallDetailHeader {
             }
 
             boolean isVTSupported =
-                    SystemProperties.getBoolean("persist.radio.csvt.enabled", false);
+                    SystemPropertiesCompat.getBoolean("persist.radio.csvt.enabled", false);
 
             // The third action allows to invoke videocall to the number that placed the
             // call.

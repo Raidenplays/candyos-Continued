@@ -85,8 +85,7 @@
   <string name="description_view_contact_detail" msgid="2795575601596468581">Ver contautu</string>
   <string name="list_filter_phones">Tolos contautos con númberu</string>
   <string name="view_updates_from_group">Ver anovamientos</string>
-  <string name="account_phone" product="tablet">Namái na tablet (ensin sincronizar)</string>
-  <string name="account_phone" product="default">Namái nel teléfonu, non sincronizáu</string>
+  <string name="account_phone">Namái nel teléfonu, non sincronizáu</string>
   <string name="nameLabelsGroup">Nome</string>
   <string name="nicknameLabelsGroup">Nomatu</string>
   <string name="full_name">Nome</string>
@@ -160,7 +159,7 @@
   <string name="listSingleContact">Contautu únicu</string>
   <string name="dialog_new_contact_account">Crear contautu na cuenta</string>
   <string name="import_from_sim">Importar contautos de la tarxeta SIM</string>
-  <string name="import_from_sdcard" product="default">Importar d\'almacenamientu</string>
+  <string name="import_from_sdcard">Importar d\'almacenamientu</string>
   <string name="cancel_import_confirmation_message">¿Quies encaboxar la importación de <xliff:g id="FILENAME">%s</xliff:g>?</string>
   <string name="cancel_export_confirmation_message">¿Quies encaboxar la esportación de <xliff:g id="FILENAME">%s</xliff:g>?</string>
   <string name="cancel_vcard_import_or_export_failed">Fallu al encaboxar la importación/esportación de vCard</string>
@@ -170,8 +169,7 @@
   <string name="fail_reason_no_exportable_contact">Nun hai contautos qu\'esportar.</string>
   <string name="fail_reason_error_occurred_during_export">Hebo un fallu al esportar (\"<xliff:g id="EXACT_REASON">%s</xliff:g>\").</string>
   <string name="fail_reason_too_long_filename">El nome de ficheru ye enforma llargu (\"<xliff:g id="FILENAME">%s</xliff:g>\").</string>
-  <string name="fail_reason_too_many_vcard" product="nosdcard">Hai munchos ficheros vCard nel almacenamientu.</string>
-  <string name="fail_reason_too_many_vcard" product="default">Hai munchos ficheros vCard na tarxeta SD.</string>
+  <string name="fail_reason_too_many_vcard">Hai munchos ficheros vCard na tarxeta SD.</string>
   <string name="fail_reason_io_error">Fallu de E/S</string>
   <string name="fail_reason_low_memory_during_import">Nun hai bastante espaciu de memoria (el ficheru pue ser enforma grande).</string>
   <string name="fail_reason_vcard_parse_error">Nun pudo analizase\'l ficheru vCard por un fallu inesperáu.</string>
@@ -183,13 +181,11 @@
   <string name="exporting_contact_list_title">Esportando datos de contautu...</string>
   <string name="exporting_contact_list_message">Tán esportándose los tos datos de contautos a <xliff:g id="FILE_NAME">%s</xliff:g>.</string>
   <string name="composer_failed_to_get_database_infomation">Nun pudo obtenese información de la base de datos.</string>
-  <string name="composer_has_no_exportable_contact" product="tablet">Nun hai contautos qu\'esportar. Si yá tienes contautos na tablet, ye dable que\'l fornidor de datos nun permita que s\'esporten los contautos del tablet.</string>
-  <string name="composer_has_no_exportable_contact" product="default">Nun hai contautos qu\'esportar. Si yá tienes contautos nel teléfonu, ye dable que\'l fornidor de datos nun permita que s\'esporten los contautos del teléfonu.</string>
+  <string name="composer_has_no_exportable_contact">Nun hai contautos qu\'esportar. Si yá tienes contautos nel teléfonu, ye dable que\'l fornidor de datos nun permita que s\'esporten los contautos del teléfonu.</string>
   <string name="composer_not_initialized">El redautor de vCard nun s\'anició correutamente.</string>
   <string name="exporting_contact_failed_title">Fallu al esportar</string>
   <string name="exporting_contact_failed_message">Nun s\'esportaron los datos de contautu(\"\n\"motivu: \"<xliff:g id="FAIL_REASON">%s</xliff:g>\").</string>
-  <string name="no_sdcard_message" product="nosdcard">Nun hai nengún almacenamientu.</string>
-  <string name="no_sdcard_message" product="default">Nun se deteutó nenguna tarxeta SD.</string>
+  <string name="no_sdcard_message">Nun se deteutó nenguna tarxeta SD.</string>
   <string name="confirm_export_message">La to llista de contautos va esportase al ficheru <xliff:g id="VCARD_FILENAME">%s</xliff:g>.</string>
   <string name="importing_vcard_description">Importando <xliff:g id="NAME">%s</xliff:g>...</string>
   <string name="reading_vcard_failed_title">Fallu al lleer los datos de vCard</string>
@@ -205,21 +201,18 @@
   <string name="caching_vcard_message">Tán almacenándose los ficheros vCard na la caché. La importación va aniciase aína.</string>
   <string name="percentage"><xliff:g id="PERCENTAGE">%s</xliff:g><xliff:g id="PERCENTSIGN">%%</xliff:g></string>
   <string name="vcard_import_failed">Fallu al importar el ficheru vCard</string>
-  <string name="import_failure_no_vcard_file" product="nosdcard">Nun s\'atoparon ficheros vCard nel almacenamientu.</string>
-  <string name="import_failure_no_vcard_file" product="default">Nun s\'atoparon ficheros vCard na tarxeta SD.</string>
+  <string name="import_failure_no_vcard_file">Nun s\'atoparon ficheros vCard na tarxeta SD.</string>
   <string name="nfc_vcard_file_name">Contautu recibíu per NFC</string>
   <string name="confirm_export_title">¿Esportar contautos?</string>
   <string name="select_vcard_title">Seleicionar ficheru vCard</string>
   <string name="import_one_vcard_string">Importar un ficheru de vCard</string>
   <string name="import_multiple_vcard_string">Importar dellos ficheros de vCard</string>
   <string name="import_all_vcard_string">Importar tolos ficheros de vCard</string>
-  <string name="searching_vcard_message" product="nosdcard">Guetando por datos de vCard nel almacenamientu...</string>
-  <string name="searching_vcard_message" product="default">Guetando por datos de vCard na tarxeta SD...</string>
+  <string name="searching_vcard_message">Guetando por datos de vCard na tarxeta SD...</string>
   <string name="caching_vcard_title">Almacenando na caché...</string>
-  <string name="scanning_sdcard_failed_message" product="nosdcard">Nun pudo analizase l\'almacenamientu (motivu: \"<xliff:g id="FAIL_REASON">%s</xliff:g>\").</string>
-  <string name="scanning_sdcard_failed_message" product="default">Nun pudo analizase la tarxeta SD (motivu: \"<xliff:g id="FAIL_REASON">%s</xliff:g>\").</string>
+  <string name="scanning_sdcard_failed_message">Nun pudo analizase la tarxeta SD (motivu: \"<xliff:g id="FAIL_REASON">%s</xliff:g>\").</string>
   <string name="progress_notifier_message">Importando <xliff:g id="CURRENT_NUMBER">%s</xliff:g>/<xliff:g id="TOTAL_NUMBER">%s</xliff:g>: <xliff:g id="NAME">%s</xliff:g></string>
-  <string name="export_to_sdcard" product="default">Esportar a almacenamientu</string>
+  <string name="export_to_sdcard">Esportar a almacenamientu</string>
   <string name="share_visible_contacts">Compartir contautos visibles</string>
   <string name="dialog_import_export">Importar/esportar contautos</string>
   <string name="dialog_import">Importar contautos</string>

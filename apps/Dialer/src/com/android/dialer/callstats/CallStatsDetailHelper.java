@@ -17,6 +17,8 @@
 
 package com.android.dialer.callstats;
 
+import com.android.contacts.common.CallUtil;
+
 import android.content.res.Resources;
 import android.provider.CallLog.Calls;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
@@ -51,7 +53,7 @@ public class CallStatsDetailHelper {
         CharSequence numberFormattedLabel = null;
         // Only show a label if the number is shown and it is not a SIP address.
         if (!TextUtils.isEmpty(details.number)
-                && !PhoneNumberUtils.isUriNumber(details.number.toString())) {
+                && !CallUtil.isUriNumber(details.number.toString())) {
             numberFormattedLabel = Phone.getTypeLabel(mResources,
                     details.numberType, details.numberLabel);
         }

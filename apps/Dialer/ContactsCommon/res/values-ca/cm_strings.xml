@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Compte local de la tauleta</string>
-  <string name="local_storage_account" product="default">Compte local del telèfon</string>
+  <string name="local_storage_account">Compte local del telèfon</string>
   <string name="export_to_sim">Exporta a la targeta SIM</string>
   <string name="select_sim">Selecciona SIM</string>
   <string name="account_sim">Targeta SIM</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> no té un número de telèfon o una adreça de correu electrònic</string>
   <string name="import_from_sim_select">Tria la targeta a importar</string>
-  <string name="no_sdcard_title" product="nosdcard">Emmagatzematge no disponible</string>
-  <string name="no_sdcard_title" product="default">No hi ha targeta SD</string>
+  <string name="no_sdcard_title">No hi ha targeta SD</string>
   <string name="deleteConfirmation_title">Vols esborrar el contacte?</string>
   <string name="deleteConfirmation">Aquest contacte serà esborrat.</string>
   <string name="readOnlyContactDeleteConfirmation">Aquest contacte inclou informació de diversos comptes. La informació dels comptes de només lectura s\'ocultarà a les teves llistes de contactes, però no s\'esborrarà.</string>

@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Vietējais planšetes konts</string>
-  <string name="local_storage_account" product="default">Vietējais telefona konts</string>
+  <string name="local_storage_account">Vietējais telefona konts</string>
   <string name="export_to_sim">Eksportēt uz SIM karti</string>
   <string name="select_sim">Izvēlieties SIM</string>
   <string name="account_sim">SIM karte</string>
@@ -38,8 +37,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> nav telefona numura vai e-pasta adreses</string>
   <string name="import_from_sim_select">Izvēlēties karti, kurā importēt</string>
-  <string name="no_sdcard_title" product="nosdcard">Krātuve nav pieejama</string>
-  <string name="no_sdcard_title" product="default">Nav SD kartes</string>
+  <string name="no_sdcard_title">Nav SD kartes</string>
   <string name="deleteConfirmation_title">Dzēst kontaktu?</string>
   <string name="deleteConfirmation">Šī kontakts tiks dzēsts.</string>
   <string name="readOnlyContactDeleteConfirmation">Šīs kontakts satur informāciju no vairākiem kontiem. Informācija no tikai lasāmiem kontiem būs tikai paslēpta no jūsu kontaktu saraksta, bet netiks izdzēsta.</string>

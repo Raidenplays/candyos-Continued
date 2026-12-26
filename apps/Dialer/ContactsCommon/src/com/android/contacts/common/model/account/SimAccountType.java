@@ -33,7 +33,7 @@ import android.content.Context;
 import android.provider.ContactsContract.CommonDataKinds.Email;
 import android.provider.ContactsContract.CommonDataKinds.StructuredName;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.view.inputmethod.EditorInfo;
@@ -42,7 +42,7 @@ import android.graphics.drawable.Drawable;
 import com.android.contacts.common.R;
 import com.android.contacts.common.model.account.AccountType.DefinitionException;
 import com.android.contacts.common.model.dataitem.DataKind;
-import com.google.android.collect.Lists;
+import com.google.common.collect.Lists;
 
 public class SimAccountType extends BaseAccountType{
     private static final String TAG = "SimContactsType";

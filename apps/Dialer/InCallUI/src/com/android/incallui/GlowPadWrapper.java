@@ -112,22 +112,16 @@ public class GlowPadWrapper extends GlowPadView implements GlowPadView.OnTrigger
 
     private int toCallType(int resId) {
         int callType = CallDetails.CALL_TYPE_VOICE;
-        switch (resId) {
-            case R.drawable.ic_lockscreen_answer_video:
-                callType = CallDetails.CALL_TYPE_VT;
-                break;
-            case R.drawable.ic_lockscreen_answer_tx_video:
-                callType = CallDetails.CALL_TYPE_VT_TX;
-                break;
-            case R.drawable.ic_lockscreen_answer_rx_video:
-                callType = CallDetails.CALL_TYPE_VT_RX;
-                break;
-            case R.drawable.ic_lockscreen_answer:
-                callType = CallDetails.CALL_TYPE_VOICE;
-                break;
-            default:
-                Log.wtf(this, "Unknown resource id, resId=" + resId);
-                break;
+        if (resId == R.drawable.ic_lockscreen_answer_video) {
+            callType = CallDetails.CALL_TYPE_VT;
+        } else if (resId == R.drawable.ic_lockscreen_answer_tx_video) {
+            callType = CallDetails.CALL_TYPE_VT_TX;
+        } else if (resId == R.drawable.ic_lockscreen_answer_rx_video) {
+            callType = CallDetails.CALL_TYPE_VT_RX;
+        } else if (resId == R.drawable.ic_lockscreen_answer) {
+            callType = CallDetails.CALL_TYPE_VOICE;
+        } else {
+            Log.wtf(this, "Unknown resource id, resId=" + resId);
         }
         return callType;
     }
@@ -136,25 +130,18 @@ public class GlowPadWrapper extends GlowPadView implements GlowPadView.OnTrigger
     public void onTrigger(View v, int target) {
         Log.d(this, "onTrigger()");
         final int resId = getResourceIdForTarget(target);
-        switch (resId) {
-            case R.drawable.ic_lockscreen_answer_video:
-            case R.drawable.ic_lockscreen_answer_tx_video:
-            case R.drawable.ic_lockscreen_answer_rx_video:
-            case R.drawable.ic_lockscreen_answer:
-                mAnswerListener.onAnswer(toCallType(resId));
-                mTargetTriggered = true;
-                break;
-            case R.drawable.ic_lockscreen_decline:
-                mAnswerListener.onDecline();
-                mTargetTriggered = true;
-                break;
-            case R.drawable.ic_lockscreen_text:
-                mAnswerListener.onText();
-                mTargetTriggered = true;
-                break;
-            default:
-                // Code should never reach here.
-                Log.e(this, "Trigger detected on unhandled resource. Skipping.");
+        if (resId == R.drawable.ic_lockscreen_answer_video || resId == R.drawable.ic_lockscreen_answer_tx_video || resId == R.drawable.ic_lockscreen_answer_rx_video || resId == R.drawable.ic_lockscreen_answer) {
+            mAnswerListener.onAnswer(toCallType(resId));
+            mTargetTriggered = true;
+        } else if (resId == R.drawable.ic_lockscreen_decline) {
+            mAnswerListener.onDecline();
+            mTargetTriggered = true;
+        } else if (resId == R.drawable.ic_lockscreen_text) {
+            mAnswerListener.onText();
+            mTargetTriggered = true;
+        } else {
+            // Code should never reach here.
+            Log.e(this, "Trigger detected on unhandled resource. Skipping.");
         }
     }
 

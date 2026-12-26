@@ -16,6 +16,8 @@
 
 package com.android.contacts.common.model;
 
+import com.android.contacts.common.compat.ServiceStarter;
+
 import android.content.AsyncTaskLoader;
 import android.content.ContentResolver;
 import android.content.ContentUris;
@@ -141,7 +143,7 @@ public class ContactLoader extends AsyncTaskLoader<Contact> {
                 RawContacts.SYNC3,
                 RawContacts.SYNC4,
                 RawContacts.DELETED,
-                RawContacts.NAME_VERIFIED,
+                "name_verified", // hidden RawContacts.NAME_VERIFIED
 
                 Contacts.Entity.DATA_ID,
                 Data.DATA1,
@@ -283,7 +285,7 @@ public class ContactLoader extends AsyncTaskLoader<Contact> {
             Groups.ACCOUNT_NAME,
             Groups.ACCOUNT_TYPE,
             Groups.DATA_SET,
-            Groups.ACCOUNT_TYPE_AND_DATA_SET,
+            "account_type_and_data_set", // hidden Groups.ACCOUNT_TYPE_AND_DATA_SET
             Groups._ID,
             Groups.TITLE,
             Groups.AUTO_ADD,
@@ -893,7 +895,7 @@ public class ContactLoader extends AsyncTaskLoader<Contact> {
                 intent.setAction(Intent.ACTION_VIEW);
                 intent.setDataAndType(uri, RawContacts.CONTENT_ITEM_TYPE);
                 try {
-                    context.startService(intent);
+                    ServiceStarter.start(context, intent);
                 } catch (Exception e) {
                     Log.e(TAG, "Error sending message to source-app", e);
                 }

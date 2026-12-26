@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Paikallinen tablet-tili</string>
-  <string name="local_storage_account" product="default">Paikallinen puhelin-tili</string>
+  <string name="local_storage_account">Paikallinen puhelin-tili</string>
   <string name="export_to_sim">Vie SIM-kortille</string>
   <string name="select_sim">Valitse SIM</string>
   <string name="account_sim">SIM-kortti</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email">Yhteystiedolla <xliff:g id="name">%s</xliff:g> ei ole puhelinnumeroa tai sähköpostiosoitetta</string>
   <string name="import_from_sim_select">Valitse kortti josta tuodaan</string>
-  <string name="no_sdcard_title" product="nosdcard">Tallennustila ei saatavilla</string>
-  <string name="no_sdcard_title" product="default">Ei SD-korttia</string>
+  <string name="no_sdcard_title">Ei SD-korttia</string>
   <string name="deleteConfirmation_title">Poista yhteystieto?</string>
   <string name="deleteConfirmation">Tämä yhteystieto poistetaan.</string>
   <string name="readOnlyContactDeleteConfirmation">Tämä yhteystieto sisältää tietoja useilta tileiltä. Tiedot vain luku-tileiltä piilotetaan yhteystiedoista, muttei voida poistaa.</string>

@@ -43,8 +43,20 @@ public class ImsCamera {
     private static final boolean DBG = true;
     private static final short IMS_CAMERA_OPERATION_SUCCESS = 0;
 
+    // CandyOS: Qualcomm's libimscamera_jni.so is only on Qualcomm vendor images. Without it
+    // open() fails the way it does when the camera can't be opened, which CameraHandler
+    // already handles.
+    private static final boolean LIBRARY_LOADED;
+
     static {
-        System.loadLibrary("imscamera_jni");
+        boolean loaded;
+        try {
+            System.loadLibrary("imscamera_jni");
+            loaded = true;
+        } catch (UnsatisfiedLinkError e) {
+            loaded = false;
+        }
+        LIBRARY_LOADED = loaded;
     }
 
     // @deprecated Use overloaded variant and explicitly pass the package name.
@@ -89,6 +101,9 @@ public class ImsCamera {
     }
 
     private static ImsCamera openImpl(int cameraId, String packageName) throws Exception {
+        if (!LIBRARY_LOADED) {
+            throw new Exception("No IMS camera library on this device");
+        }
         final short error =
                 packageName == null ? native_open(cameraId) : native_open(cameraId, packageName);
         if (error == IMS_CAMERA_OPERATION_SUCCESS) {

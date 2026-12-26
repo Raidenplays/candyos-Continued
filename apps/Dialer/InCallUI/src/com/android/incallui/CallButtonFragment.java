@@ -35,7 +35,7 @@ import android.widget.PopupMenu.OnDismissListener;
 import android.widget.PopupMenu.OnMenuItemClickListener;
 import android.widget.ToggleButton;
 
-import com.android.internal.telephony.util.BlacklistUtils;
+import com.android.contacts.common.compat.BlacklistUtils;
 import com.android.services.telephony.common.AudioMode;
 import com.android.services.telephony.common.Call;
 
@@ -205,31 +205,22 @@ public class CallButtonFragment
         int id = view.getId();
         Log.d(this, "onClick(View " + view + ", id " + id + ")...");
 
-        switch(id) {
-            case R.id.addButton:
-                getPresenter().addCallClicked();
-                break;
-            case R.id.mergeButton:
-                getPresenter().mergeClicked();
-                break;
-            case R.id.swapButton:
-                getPresenter().swapClicked();
-                break;
-            case R.id.dialpadButton:
-                getPresenter().showDialpadClicked(mShowDialpadButton.isChecked());
-                break;
-            case R.id.addBlacklistButton:
-                getPresenter().blacklistClicked(getActivity());
-                break;
-            case R.id.addParticipant:
-                getPresenter().addParticipantClicked();
-                break;
-            case R.id.modifyCallButton:
-                getPresenter().modifyCallButtonClicked();
-                break;
-            default:
-                Log.wtf(this, "onClick: unexpected");
-                break;
+        if (id == R.id.addButton) {
+            getPresenter().addCallClicked();
+        } else if (id == R.id.mergeButton) {
+            getPresenter().mergeClicked();
+        } else if (id == R.id.swapButton) {
+            getPresenter().swapClicked();
+        } else if (id == R.id.dialpadButton) {
+            getPresenter().showDialpadClicked(mShowDialpadButton.isChecked());
+        } else if (id == R.id.addBlacklistButton) {
+            getPresenter().blacklistClicked(getActivity());
+        } else if (id == R.id.addParticipant) {
+            getPresenter().addParticipantClicked();
+        } else if (id == R.id.modifyCallButton) {
+            getPresenter().modifyCallButtonClicked();
+        } else {
+            Log.wtf(this, "onClick: unexpected");
         }
     }
 
@@ -329,23 +320,17 @@ public class CallButtonFragment
 
         int mode = AudioMode.WIRED_OR_EARPIECE;
 
-        switch (item.getItemId()) {
-            case R.id.audio_mode_speaker:
-                mode = AudioMode.SPEAKER;
-                break;
-            case R.id.audio_mode_earpiece:
-            case R.id.audio_mode_wired_headset:
-                // InCallAudioMode.EARPIECE means either the handset earpiece,
-                // or the wired headset (if connected.)
-                mode = AudioMode.WIRED_OR_EARPIECE;
-                break;
-            case R.id.audio_mode_bluetooth:
-                mode = AudioMode.BLUETOOTH;
-                break;
-            default:
-                Log.e(this, "onMenuItemClick:  unexpected View ID " + item.getItemId()
-                        + " (MenuItem = '" + item + "')");
-                break;
+        if (item.getItemId() == R.id.audio_mode_speaker) {
+            mode = AudioMode.SPEAKER;
+        } else if (item.getItemId() == R.id.audio_mode_earpiece || item.getItemId() == R.id.audio_mode_wired_headset) {
+            // InCallAudioMode.EARPIECE means either the handset earpiece,
+            // or the wired headset (if connected.)
+            mode = AudioMode.WIRED_OR_EARPIECE;
+        } else if (item.getItemId() == R.id.audio_mode_bluetooth) {
+            mode = AudioMode.BLUETOOTH;
+        } else {
+            Log.e(this, "onMenuItemClick:  unexpected View ID " + item.getItemId()
+                    + " (MenuItem = '" + item + "')");
         }
 
         getPresenter().setAudioMode(mode);

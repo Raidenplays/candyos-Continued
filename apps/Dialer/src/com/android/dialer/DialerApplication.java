@@ -2,8 +2,9 @@
 
 package com.android.dialer;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
 import android.app.Application;
-import android.os.SystemProperties;
 
 import com.android.contacts.common.ContactPhotoManager;
 import com.android.contacts.common.extensions.ExtensionsFactory;
@@ -32,6 +33,6 @@ public class DialerApplication extends Application {
     }
 
     public static boolean isIPCallEnabled() {
-        return SystemProperties.getBoolean("persist.radio.ipcall.enabled", false);
+        return SystemPropertiesCompat.getBoolean("persist.radio.ipcall.enabled", false);
     }
 }

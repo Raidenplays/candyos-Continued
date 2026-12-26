@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Tài khoản tablet nội bộ</string>
-  <string name="local_storage_account" product="default">Tài khoản điện thoại nội bộ</string>
+  <string name="local_storage_account">Tài khoản điện thoại nội bộ</string>
   <string name="export_to_sim">Xuất đến thẻ SIM</string>
   <string name="select_sim">Chọn SIM</string>
   <string name="account_sim">Thẻ SIM</string>
@@ -36,8 +35,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> không có số điện thoại hoặc địa chỉ email</string>
   <string name="import_from_sim_select">Chọn thẻ để nhập</string>
-  <string name="no_sdcard_title" product="nosdcard">Bộ nhớ không có sẵn</string>
-  <string name="no_sdcard_title" product="default">Không có thẻ nhớ</string>
+  <string name="no_sdcard_title">Không có thẻ nhớ</string>
   <string name="deleteConfirmation_title">Xoá liên lạc?</string>
   <string name="deleteConfirmation">Liên lạc đã được xoá</string>
   <string name="readOnlyContactDeleteConfirmation">Liên lạc này có chứa thông tin từ nhiều tài khoản. Thông tin từ tài khoản chỉ đọc sẽ được ẩn trong danh sách liên lạc của bạn, không bị xoá.</string>

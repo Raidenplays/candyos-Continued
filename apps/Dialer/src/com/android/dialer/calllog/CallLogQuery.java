@@ -44,8 +44,7 @@ public final class CallLogQuery {
             Calls.CACHED_FORMATTED_NUMBER,   // 15
             Calls.IS_READ,                   // 16
             Calls.NUMBER_PRESENTATION,       // 17
-            Calls.SUBSCRIPTION,              // 18
-            Calls.DURATION_TYPE              // 19
+            CallLogCompat.SUBSCRIPTION,      // 18
     };
 
     public static final int ID = 0;
@@ -67,5 +66,4 @@ public final class CallLogQuery {
     public static final int IS_READ = 16;
     public static final int NUMBER_PRESENTATION = 17;
     public static final int SUBSCRIPTION = 18;
-    public static final int DURATION_TYPE = 19;
 }

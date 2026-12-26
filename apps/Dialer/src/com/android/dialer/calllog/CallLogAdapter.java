@@ -25,7 +25,7 @@ import android.database.sqlite.SQLiteFullException;
 import android.net.Uri;
 import android.provider.CallLog.Calls;
 import android.provider.ContactsContract.PhoneLookup;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -248,8 +248,8 @@ public class CallLogAdapter extends GroupingListAdapter
         final long duration = c.getLong(CallLogQuery.DURATION);
         final int callType = c.getInt(CallLogQuery.CALL_TYPE);
         final String countryIso = c.getString(CallLogQuery.COUNTRY_ISO);
-        final int subscription = c.getInt(CallLogQuery.SUBSCRIPTION);
-        final int durationType = c.getInt(CallLogQuery.DURATION_TYPE);
+        final int subscription = CallLogCompat.getSubscription(c, CallLogQuery.SUBSCRIPTION);
+        final int durationType = CallLogCompat.DURATION_TYPE_ACTIVE; // CandyOS: see CallLogCompat
 
         final ContactInfo cachedContactInfo = getContactInfoFromCallLog(c);
 

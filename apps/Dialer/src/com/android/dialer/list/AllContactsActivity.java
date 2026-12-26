@@ -58,7 +58,7 @@ public class AllContactsActivity extends TransactionSafeActivity {
                 public void onCallNumberDirectly(String phoneNumber) {
                     Intent intent;
                     if (MoreContactUtils.getEnabledSimCount() > 1) {
-                        if (PhoneNumberUtils.isUriNumber(phoneNumber)) {
+                        if (CallUtil.isUriNumber(phoneNumber)) {
                             intent = new Intent(Intent.ACTION_DIAL,
                                     Uri.fromParts(CallUtil.SCHEME_SIP, phoneNumber, null));
                         } else {

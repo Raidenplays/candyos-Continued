@@ -16,9 +16,11 @@
 
 package com.android.contacts.common;
 
+import com.android.contacts.common.compat.CMSettings;
+
 import android.accounts.Account;
-import com.android.i18n.phonenumbers.NumberParseException;
-import com.android.i18n.phonenumbers.PhoneNumberUtil;
+import com.google.i18n.phonenumbers.NumberParseException;
+import com.google.i18n.phonenumbers.PhoneNumberUtil;
 
 import android.app.AlertDialog;
 import android.content.Context;
@@ -32,9 +34,7 @@ import android.database.Cursor;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Environment;
-import android.os.SystemProperties;
 import android.os.RemoteException;
-import android.os.ServiceManager;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.provider.ContactsContract;
@@ -44,7 +44,7 @@ import android.provider.ContactsContract.CommonDataKinds.StructuredName;
 import android.provider.ContactsContract.Data;
 import android.provider.ContactsContract.RawContacts;
 import android.provider.Settings;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.telephony.PhoneNumberUtils;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
@@ -57,9 +57,7 @@ import android.widget.TextView;
 
 import com.android.contacts.common.model.account.AccountType;
 import com.android.contacts.common.model.account.SimAccountType;
-import com.android.internal.telephony.IIccPhoneBook;
-import com.android.internal.telephony.MSimConstants;
-import com.android.internal.telephony.msim.IIccPhoneBookMSim;
+import com.android.contacts.common.compat.MSimConstants;
 
 import java.util.ArrayList;
 
@@ -217,7 +215,7 @@ public class MoreContactUtils {
      * {@link android.provider.ContactsContract.QuickContact#showQuickContact}.
      */
     public static Rect getTargetRectFromView(Context context, View view) {
-        final float appScale = context.getResources().getCompatibilityInfo().applicationScale;
+        final float appScale = 1.0f; // CandyOS: compatibility scaling is gone; hidden getCompatibilityInfo()
         final int[] pos = new int[2];
         view.getLocationOnScreen(pos);
 
@@ -456,38 +454,11 @@ public class MoreContactUtils {
     }
 
     public static int getAnrCount(int sub) {
-        int anrCount = 0;
-        if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-            try {
-                IIccPhoneBookMSim iccIpb = IIccPhoneBookMSim.Stub.asInterface(ServiceManager
-                        .getService(PHONEBOOK_MSIM));
-                if (iccIpb != null) {
-                    anrCount = iccIpb.getAnrCount(sub);
-                }
-            } catch (RemoteException ex) {
-                // ignore it
-            } catch (SecurityException ex) {
-                Log.i(TAG, ex.toString());
-            } catch (Exception ex) {
-            }
-        } else {
-            try {
-                IIccPhoneBook iccIpb = IIccPhoneBook.Stub.asInterface(ServiceManager
-                        .getService(PHONEBOOK));
-                if (iccIpb != null) {
-                    anrCount = iccIpb.getAnrCount();
-                }
-            } catch (RemoteException ex) {
-                // ignore it
-            } catch (SecurityException ex) {
-                Log.i(TAG, ex.toString());
-            } catch (Exception ex) {
-            }
-        }
-        if (DBG) {
-            Log.d(TAG, "getAnrCount(" + sub + ") = " + anrCount);
-        }
-        return anrCount;
+        // CandyOS: CM11 asked the SIM phonebook service (a hidden interface, with
+        // Qualcomm extensions) how many extra numbers and emails a SIM contact may hold.
+        // Nothing public reports that now, so SIM contacts hold a name and one number,
+        // as CM11 did on phones without those extensions.
+        return 0;
     }
 
     public static int getOneSimAnrCount(int sub) {
@@ -514,150 +485,44 @@ public class MoreContactUtils {
     }
 
     public static int getEmailCount(int sub) {
-        int emailCount = 0;
-        if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-            try {
-                IIccPhoneBookMSim iccIpb = IIccPhoneBookMSim.Stub.asInterface(ServiceManager
-                        .getService(PHONEBOOK_MSIM));
-                if (iccIpb != null) {
-                    emailCount = iccIpb.getEmailCount(sub);
-                }
-            } catch (RemoteException ex) {
-                // ignore it
-            } catch (SecurityException ex) {
-                Log.i(TAG, ex.toString());
-            } catch (Exception ex) {
-            }
-        } else {
-            try {
-                IIccPhoneBook iccIpb = IIccPhoneBook.Stub.asInterface(ServiceManager
-                        .getService(PHONEBOOK));
-                if (iccIpb != null) {
-                    emailCount = iccIpb.getEmailCount();
-                }
-            } catch (RemoteException ex) {
-                // ignore it
-            } catch (SecurityException ex) {
-                Log.i(TAG, ex.toString());
-            } catch (Exception ex) {
-            }
-        }
-        if (DBG) {
-            Log.d(TAG, "getEmailCount(" + sub + ") = " + emailCount);
-        }
-        return emailCount;
+        // CandyOS: CM11 asked the SIM phonebook service (a hidden interface, with
+        // Qualcomm extensions) how many extra numbers and emails a SIM contact may hold.
+        // Nothing public reports that now, so SIM contacts hold a name and one number,
+        // as CM11 did on phones without those extensions.
+        return 0;
     }
 
     public static int getSpareAnrCount(int sub) {
-        int anrCount = 0;
-        if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-            try {
-                IIccPhoneBookMSim iccIpb = IIccPhoneBookMSim.Stub.asInterface(ServiceManager
-                        .getService(PHONEBOOK_MSIM));
-                if (iccIpb != null) {
-                    anrCount = iccIpb.getSpareAnrCount(sub);
-                }
-            } catch (RemoteException ex) {
-                // ignore it
-            } catch (SecurityException ex) {
-                Log.i(TAG, ex.toString());
-            } catch (Exception ex) {
-            }
-        } else {
-            try {
-                IIccPhoneBook iccIpb = IIccPhoneBook.Stub.asInterface(ServiceManager
-                        .getService(PHONEBOOK));
-                if (iccIpb != null) {
-                    anrCount = iccIpb.getSpareAnrCount();
-                }
-            } catch (RemoteException ex) {
-                // ignore it
-            } catch (SecurityException ex) {
-                Log.i(TAG, ex.toString());
-            } catch (Exception ex) {
-            }
-        }
-        if (DBG) {
-            Log.d(TAG, "getSpareAnrCount(" + sub + ") = " + anrCount);
-        }
-        return anrCount;
+        // CandyOS: CM11 asked the SIM phonebook service (a hidden interface, with
+        // Qualcomm extensions) how many extra numbers and emails a SIM contact may hold.
+        // Nothing public reports that now, so SIM contacts hold a name and one number,
+        // as CM11 did on phones without those extensions.
+        return 0;
     }
 
     public static int getSpareEmailCount(int sub) {
-        int emailCount = 0;
-        if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-            try {
-                IIccPhoneBookMSim iccIpb = IIccPhoneBookMSim.Stub.asInterface(ServiceManager
-                        .getService(PHONEBOOK_MSIM));
-                if (iccIpb != null) {
-                    emailCount = iccIpb.getSpareEmailCount(sub);
-                }
-            } catch (RemoteException ex) {
-                // ignore it
-            } catch (SecurityException ex) {
-                Log.i(TAG, ex.toString());
-            } catch (Exception ex) {
-            }
-        } else {
-            try {
-                IIccPhoneBook iccIpb = IIccPhoneBook.Stub.asInterface(ServiceManager
-                        .getService(PHONEBOOK));
-                if (iccIpb != null) {
-                    emailCount = iccIpb.getSpareEmailCount();
-                }
-            } catch (RemoteException ex) {
-                // ignore it
-            } catch (SecurityException ex) {
-                Log.i(TAG, ex.toString());
-            } catch (Exception ex) {
-            }
-        }
-        if (DBG) {
-            Log.d(TAG, "getSpareEmailCount(" + sub + ") = " + emailCount);
-        }
-        return emailCount;
+        // CandyOS: CM11 asked the SIM phonebook service (a hidden interface, with
+        // Qualcomm extensions) how many extra numbers and emails a SIM contact may hold.
+        // Nothing public reports that now, so SIM contacts hold a name and one number,
+        // as CM11 did on phones without those extensions.
+        return 0;
     }
 
     private static boolean hasChinese(String name) {
         return name != null && name.getBytes().length > name.length();
     }
 
+    /** CandyOS: see getAdnCount(). */
+    private static final int SIM_ADN_CAPACITY = 250;
+
     public static int getAdnCount(int sub) {
-        int adnCount = 0;
         if (sub == -1) {
             return Integer.MAX_VALUE;
         }
-        if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-            try {
-                IIccPhoneBookMSim iccIpb = IIccPhoneBookMSim.Stub.asInterface(ServiceManager
-                        .getService(PHONEBOOK_MSIM));
-                if (iccIpb != null) {
-                    adnCount = iccIpb.getAdnCount(sub);
-                }
-            } catch (RemoteException ex) {
-                // ignore it
-            } catch (SecurityException ex) {
-                Log.i(TAG, ex.toString());
-            } catch (Exception ex) {
-            }
-        } else {
-            try {
-                IIccPhoneBook iccIpb = IIccPhoneBook.Stub.asInterface(ServiceManager
-                        .getService(PHONEBOOK));
-                if (iccIpb != null) {
-                    adnCount = iccIpb.getAdnCount();
-                }
-            } catch (RemoteException ex) {
-                // ignore it
-            } catch (SecurityException ex) {
-                Log.i(TAG, ex.toString(), (new Exception()));
-            } catch (Exception ex) {
-            }
-        }
-        if (DBG) {
-            Log.d(TAG, "getAdnCount(" + sub + ") = " + adnCount);
-        }
-        return adnCount;
+        // CandyOS: the SIM's contact capacity came from the hidden SIM phonebook service.
+        // A SIM holds up to 250 contacts in its standard phonebook (EF_ADN), so that is the
+        // capacity used; the SIM itself still refuses a contact it has no room for.
+        return SIM_ADN_CAPACITY;
     }
 
     /**
@@ -725,14 +590,24 @@ public class MoreContactUtils {
     }
 
     /**
+     * CandyOS: the IP-call prefix for a SIM. CodeAurora kept it in Settings.System, which apps
+     * can't write now; it lives with the phone app's other CM settings.
+     */
+    public static String getIPPrefix(int subscription) {
+        if (subscription < 0 || subscription >= IPCALL_PREFIX.length) {
+            return null;
+        }
+        return CMSettings.System.getString(null, IPCALL_PREFIX[subscription]);
+    }
+
+    /**
      * Check IP call number existing
      */
     public static boolean isIPNumberExist(Context mContext, int subscription) {
         if (mContext == null) {
             return false;
         }
-        String ipCallPrefix = Settings.System.getString(mContext.getContentResolver(),
-                IPCALL_PREFIX[subscription]);
+        String ipCallPrefix = getIPPrefix(subscription);
         if (TextUtils.isEmpty(ipCallPrefix)) {
             return false;
         }
@@ -766,8 +641,7 @@ public class MoreContactUtils {
             LayoutInflater mInflater = LayoutInflater.from(mContext);
             View v = mInflater.inflate(R.layout.ip_prefix_dialog, null);
             final EditText edit = (EditText) v.findViewById(R.id.ip_prefix_dialog_edit);
-            String ip_prefix = Settings.System.getString(mContext.getContentResolver(),
-                    IPCALL_PREFIX[subscription]);
+            String ip_prefix = getIPPrefix(subscription);
             edit.setText(ip_prefix);
 
             new AlertDialog.Builder(mContext).setTitle(R.string.ipcall_dialog_title)
@@ -776,7 +650,7 @@ public class MoreContactUtils {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             String ip_prefix = edit.getText().toString();
-                            Settings.System.putString(mContext.getContentResolver(),
+                            CMSettings.System.putString(mContext.getContentResolver(),
                                     IPCALL_PREFIX[subscription], ip_prefix);
                         }
                     }).setNegativeButton(android.R.string.cancel, null).show();
@@ -808,7 +682,9 @@ public class MoreContactUtils {
         }
         boolean isAirPlaneMode = Settings.System.getInt(context.getContentResolver(),
                 Settings.System.AIRPLANE_MODE_ON, 0) == 1;
-        boolean isSIMPowerDown = SystemProperties.getInt("persist.radio.apm_sim_not_pwdn", 0) == 0;
+        // CandyOS: CM read a Qualcomm radio property here, which apps cannot read now; its
+        // default (the SIM powers down in airplane mode) is assumed.
+        boolean isSIMPowerDown = true;
         return isAirPlaneMode && isSIMPowerDown;
     }
 
@@ -819,19 +695,21 @@ public class MoreContactUtils {
         }
         StorageManager mStorageManager = (StorageManager) context
                 .getSystemService(Context.STORAGE_SERVICE);
-        return mStorageManager.getVolumeState(sdcardPath).equals(
-                android.os.Environment.MEDIA_MOUNTED);
+        return android.os.Environment.MEDIA_MOUNTED.equals(
+                android.os.Environment.getExternalStorageState(new java.io.File(sdcardPath)));
     }
 
     public static String getSDPath(Context context) {
-        final String sdcardDesc = context.getString(com.android.internal.R.string.storage_sd_card);
+        // CandyOS: 4.4's hidden StorageVolume list and description; the public volume list
+        // gives the removable card directly.
         StorageManager mStorageManager = (StorageManager) context
                 .getSystemService(Context.STORAGE_SERVICE);
-        StorageVolume[] volumes = mStorageManager.getVolumeList();
-        for (int i = 0; i < volumes.length; i++) {
-            if (volumes[i].isRemovable() && volumes[i].allowMassStorage()
-                    && volumes[i].getDescription(context).equals(sdcardDesc)) {
-                return volumes[i].getPath();
+        for (StorageVolume volume : mStorageManager.getStorageVolumes()) {
+            if (volume.isRemovable() && !volume.isPrimary()) {
+                java.io.File dir = StorageCompat.directory(volume);
+                if (dir != null) {
+                    return dir.getPath();
+                }
             }
         }
         return null;
@@ -873,7 +751,7 @@ public class MoreContactUtils {
         }
         MSimTelephonyManager stm = getMSimTelephonyManager();
         if (stm.isMultiSimEnabled()) {
-            return stm.getFormattedSimName(context, subscription);
+            return stm.getFormattedSimName(subscription);
         }
 
         return context.getString(R.string.account_sim);

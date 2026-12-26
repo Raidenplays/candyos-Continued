@@ -72,7 +72,7 @@ public class DialerStats {
         }
 
         // broadcast for internal package
-        context.sendBroadcastAsUser(intent, new UserHandle(UserHandle.USER_CURRENT), ANALYTIC_PERMISSION);
+        context.sendBroadcast(intent, ANALYTIC_PERMISSION);
     }
 
     public static void sendEvent(Context context, String category, String action) {

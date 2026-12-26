@@ -39,7 +39,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.ContactsContract;
 import android.provider.Settings;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.MSimTelephonyManager;
 import android.util.Log;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
@@ -55,7 +55,7 @@ import android.widget.TextView;
 
 import com.android.contacts.common.ContactPhotoManager;
 import com.android.contacts.common.ContactPhotoManager.DefaultImageRequest;
-import com.android.internal.telephony.MSimConstants;
+import com.android.contacts.common.compat.MSimConstants;
 
 public class SpeedDialListActivity extends ListActivity implements
         AdapterView.OnItemClickListener, PopupMenu.OnMenuItemClickListener {
@@ -194,16 +194,16 @@ public class SpeedDialListActivity extends ListActivity implements
     @Override
     public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
         if (position == 0) {
-            Intent intent = new Intent(ACTION_ADD_VOICEMAIL);
-            if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-                //if multi sim enable, should let user select which sim to be set.
-                int sub = Settings.Global.getInt(getContentResolver(),
-                    Settings.Global.MULTI_SIM_VOICE_CALL_SUBSCRIPTION, 0);
-                intent.setClassName("com.android.phone",
-                        "com.android.phone.MSimCallFeaturesSubSetting");
-                intent.putExtra(MSimConstants.SUBSCRIPTION_KEY, sub);
-            } else {
-                intent.setClassName("com.android.phone", "com.android.phone.CallFeaturesSetting");
+            // CandyOS: CM11 opened its Phone app's (M)CallFeaturesSetting to add a voicemail
+            // number. The phone app's voicemail settings are opened by action now, for the
+            // SIM the user calls with.
+            Intent intent = new Intent("android.telephony.action.CONFIGURE_VOICEMAIL");
+            android.telecom.PhoneAccountHandle account = MSimTelephonyManager.getDefault()
+                    .getPhoneAccountForSlot(
+                            MSimTelephonyManager.getDefault().getPreferredVoiceSubscription());
+            if (account != null) {
+                intent.putExtra(android.telecom.TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE,
+                        account);
             }
             try {
                 startActivity(intent);

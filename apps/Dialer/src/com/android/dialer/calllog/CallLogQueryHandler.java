@@ -16,6 +16,8 @@
 
 package com.android.dialer.calllog;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
 import android.content.AsyncQueryHandler;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -33,7 +35,6 @@ import android.os.Message;
 import android.provider.CallLog.Calls;
 import android.provider.VoicemailContract.Status;
 import android.util.Log;
-import android.os.SystemProperties;
 
 import com.android.common.io.MoreCloseables;
 import com.android.contacts.common.database.NoNullCursorAsyncQueryHandler;
@@ -229,8 +230,8 @@ public class CallLogQueryHandler extends NoNullCursorAsyncQueryHandler {
             if (where.length() > 0) {
                 where.append(" AND ");
             }
-            where.append(String.format("(%s = ?)", Calls.SUBSCRIPTION));
-            selectionArgs.add(Integer.toString(sub));
+            where.append(String.format("(%s = ?)", CallLogCompat.SUBSCRIPTION));
+            selectionArgs.add(CallLogCompat.accountIdForSlot(sub));
         }
 
         if (newerThan > 0) {
@@ -368,7 +369,7 @@ public class CallLogQueryHandler extends NoNullCursorAsyncQueryHandler {
     }
 
     public boolean isVTSupported(){
-        return SystemProperties.getBoolean(
+        return SystemPropertiesCompat.getBoolean(
                 "persist.radio.csvt.enabled"
        /* TelephonyProperties.PROPERTY_CSVT_ENABLED*/, false);
     }

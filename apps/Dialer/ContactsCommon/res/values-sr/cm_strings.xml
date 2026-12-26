@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Локални налог таблета</string>
-  <string name="local_storage_account" product="default">Локални налог телефона</string>
+  <string name="local_storage_account">Локални налог телефона</string>
   <string name="export_to_sim">Извези на SIM картицу</string>
   <string name="select_sim">Изабери SIM</string>
   <string name="account_sim">SIM картица</string>
@@ -39,8 +38,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> нема број телефона или адресу е-поште</string>
   <string name="import_from_sim_select">Изабери картицу за увоз</string>
-  <string name="no_sdcard_title" product="nosdcard">Складиште недоступно</string>
-  <string name="no_sdcard_title" product="default">Нема SD картице</string>
+  <string name="no_sdcard_title">Нема SD картице</string>
   <string name="deleteConfirmation_title">Избриши контакт?</string>
   <string name="deleteConfirmation">Овај контакт ће бити избрисан.</string>
   <string name="readOnlyContactDeleteConfirmation">Овај контакт садржи информације из више налога. Информације из налога који су само за читање ће бити сакривене у твојим листама контаката, не избрисане.</string>

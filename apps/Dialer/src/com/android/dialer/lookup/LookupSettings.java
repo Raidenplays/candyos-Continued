@@ -16,6 +16,8 @@
 
 package com.android.dialer.lookup;
 
+import com.android.contacts.common.compat.CMSettings;
+
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.pm.PackageInfo;
@@ -51,41 +53,41 @@ public final class LookupSettings {
     }
 
     public static boolean isForwardLookupEnabled(Context context) {
-        return Settings.System.getInt(context.getContentResolver(),
-                Settings.System.ENABLE_FORWARD_LOOKUP, 1) != 0;
+        return CMSettings.System.getInt(context.getContentResolver(),
+                CMSettings.System.ENABLE_FORWARD_LOOKUP, 1) != 0;
     }
 
     public static boolean isPeopleLookupEnabled(Context context) {
-        return Settings.System.getInt(context.getContentResolver(),
-                Settings.System.ENABLE_PEOPLE_LOOKUP, 1) != 0;
+        return CMSettings.System.getInt(context.getContentResolver(),
+                CMSettings.System.ENABLE_PEOPLE_LOOKUP, 1) != 0;
     }
 
     public static boolean isReverseLookupEnabled(Context context) {
-        return Settings.System.getInt(context.getContentResolver(),
-                Settings.System.ENABLE_REVERSE_LOOKUP, 1) != 0;
+        return CMSettings.System.getInt(context.getContentResolver(),
+                CMSettings.System.ENABLE_REVERSE_LOOKUP, 1) != 0;
     }
 
     public static String getForwardLookupProvider(Context context) {
         String provider = getLookupProvider(context,
-                Settings.System.FORWARD_LOOKUP_PROVIDER, FLP_DEFAULT);
+                CMSettings.System.FORWARD_LOOKUP_PROVIDER, FLP_DEFAULT);
 
         return provider;
     }
 
     public static String getPeopleLookupProvider(Context context) {
         String provider = getLookupProvider(context,
-                Settings.System.PEOPLE_LOOKUP_PROVIDER, PLP_DEFAULT);
+                CMSettings.System.PEOPLE_LOOKUP_PROVIDER, PLP_DEFAULT);
 
         return provider;
     }
 
     public static String getReverseLookupProvider(Context context) {
         String provider = getLookupProvider(context,
-                Settings.System.REVERSE_LOOKUP_PROVIDER, RLP_DEFAULT);
+                CMSettings.System.REVERSE_LOOKUP_PROVIDER, RLP_DEFAULT);
 
         if ("Google".equals(provider)) {
-            Settings.System.putString(context.getContentResolver(),
-                    Settings.System.REVERSE_LOOKUP_PROVIDER, RLP_DEFAULT);
+            CMSettings.System.putString(context.getContentResolver(),
+                    CMSettings.System.REVERSE_LOOKUP_PROVIDER, RLP_DEFAULT);
             provider = RLP_DEFAULT;
         }
 
@@ -95,10 +97,10 @@ public final class LookupSettings {
     private static String getLookupProvider(Context context,
             String key, String defaultValue) {
         ContentResolver cr = context.getContentResolver();
-        String provider = Settings.System.getString(cr, key);
+        String provider = CMSettings.System.getString(cr, key);
 
         if (provider == null) {
-            Settings.System.putString(cr, key, defaultValue);
+            CMSettings.System.putString(cr, key, defaultValue);
             return defaultValue;
         }
 

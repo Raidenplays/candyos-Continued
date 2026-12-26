@@ -543,7 +543,7 @@ public class PinnedHeaderListView extends AutoScrollListView
         if (header.visible) {
             View view = header.view;
             int saveCount = canvas.save();
-            canvas.translate(isLayoutRtl() ?
+            canvas.translate(getLayoutDirection() == LAYOUT_DIRECTION_RTL ?
                     getWidth() - mHeaderPaddingStart - mHeaderWidth : mHeaderPaddingStart,
                     header.y);
             if (header.state == FADING) {

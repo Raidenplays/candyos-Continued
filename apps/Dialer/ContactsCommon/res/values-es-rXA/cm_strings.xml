@@ -16,8 +16,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string name="local_storage_account" product="tablet">Cuenta llocal de la tablet</string>
-  <string name="local_storage_account" product="default">Cuenta llocal del teléfonu</string>
+  <string name="local_storage_account">Cuenta llocal del teléfonu</string>
   <string name="export_to_sim">Esportar a la tarxeta SIM</string>
   <string name="select_sim">Seleicionar SIM</string>
   <string name="account_sim">Tarxeta SIM</string>
@@ -37,8 +36,7 @@
   </plurals>
   <string name="export_no_phone_or_email"><xliff:g id="name">%s</xliff:g> nun tien un númberu de teléfonu o direición de corréu</string>
   <string name="import_from_sim_select">Escueyi una tarxeta pa importar</string>
-  <string name="no_sdcard_title" product="nosdcard">Almacenamientu non disponible</string>
-  <string name="no_sdcard_title" product="default">Falta la tarxeta SD</string>
+  <string name="no_sdcard_title">Falta la tarxeta SD</string>
   <string name="deleteConfirmation_title">Desaniciar contautu?</string>
   <string name="deleteConfirmation">El contautu va desaniciase.</string>
   <string name="readOnlyContactDeleteConfirmation">Esti contautu contién información de delles cuentes. La información de les cuentes de namái-llectura va anubrise nes llistes de contautos, pero nun va desaniciase.</string>

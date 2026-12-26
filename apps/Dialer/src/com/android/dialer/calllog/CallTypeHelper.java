@@ -33,15 +33,21 @@ public class CallTypeHelper {
     private final CharSequence mMissedName;
     /** Name used to identify voicemail calls. */
     private final CharSequence mVoicemailName;
+    private final CharSequence mRejectedName;
+    private final CharSequence mBlockedName;
+    private final CharSequence mAnsweredExternallyName;
     /** Color used to identify new missed calls. */
     private final int mNewMissedColor;
     /** Color used to identify new voicemail calls. */
     private final int mNewVoicemailColor;
 
     //add for csvt call log type
-    public static final int INCOMING_CSVT_TYPE = 5;
-    public static final int OUTGOING_CSVT_TYPE = 6;
-    public static final int MISSED_CSVT_TYPE = 7;
+    // CandyOS: CodeAurora logged circuit-switched video calls as types 5 to 7, which the
+    // platform has since given to declined, blocked and answered-elsewhere calls. CandyOS
+    // has no such video calls, so these are moved out of the platform's range.
+    public static final int INCOMING_CSVT_TYPE = 105;
+    public static final int OUTGOING_CSVT_TYPE = 106;
+    public static final int MISSED_CSVT_TYPE = 107;
 
     // Call log type for ims call
     public static final int INCOMING_IMS_TYPE = 21;
@@ -54,6 +60,9 @@ public class CallTypeHelper {
         mOutgoingName = resources.getString(R.string.type_outgoing);
         mMissedName = resources.getString(R.string.type_missed);
         mVoicemailName = resources.getString(R.string.type_voicemail);
+        mRejectedName = resources.getString(R.string.type_rejected);
+        mBlockedName = resources.getString(R.string.type_blocked);
+        mAnsweredExternallyName = resources.getString(R.string.type_answered_externally);
         mNewMissedColor = resources.getColor(R.color.call_log_missed_call_highlight_color);
         mNewVoicemailColor = resources.getColor(R.color.call_log_voicemail_highlight_color);
     }
@@ -72,6 +81,15 @@ public class CallTypeHelper {
 
             case Calls.VOICEMAIL_TYPE:
                 return mVoicemailName;
+
+            case Calls.REJECTED_TYPE:
+                return mRejectedName;
+
+            case Calls.BLOCKED_TYPE:
+                return mBlockedName;
+
+            case Calls.ANSWERED_EXTERNALLY_TYPE:
+                return mAnsweredExternallyName;
 
             //add for csvt call log type
             case INCOMING_CSVT_TYPE:
@@ -120,6 +138,11 @@ public class CallTypeHelper {
             case Calls.VOICEMAIL_TYPE:
                 return mNewVoicemailColor;
 
+            case Calls.REJECTED_TYPE:
+            case Calls.BLOCKED_TYPE:
+            case Calls.ANSWERED_EXTERNALLY_TYPE:
+                return null;
+
             default:
                 // Don't highlight calls of unknown types. They are treated as missed calls by
                 // the rest of the UI, but since they will never be marked as read by
@@ -131,6 +154,7 @@ public class CallTypeHelper {
     public static boolean isMissedCallType(int callType) {
         return (callType != Calls.INCOMING_TYPE && callType != Calls.OUTGOING_TYPE &&
                 callType != Calls.VOICEMAIL_TYPE && callType != INCOMING_CSVT_TYPE &&
-                callType != OUTGOING_CSVT_TYPE);
+                callType != OUTGOING_CSVT_TYPE && callType != Calls.REJECTED_TYPE
+                && callType != Calls.BLOCKED_TYPE && callType != Calls.ANSWERED_EXTERNALLY_TYPE);
     }
 }

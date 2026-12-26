@@ -102,10 +102,10 @@
     </array>
 
     <array name="incoming_call_widget_6way_ims_direction_descriptions">
-        <item>@*android:string/description_direction_right</item>
+        <item>@string/description_direction_right</item>
         <item>@string/description_direction_up_right</item>
         <item>@string/description_direction_up_left</item>
-        <item>@*android:string/description_direction_left</item>
+        <item>@string/description_direction_left</item>
         <item>@string/description_direction_down_left</item>
         <item>@string/description_direction_down_right</item>
     </array>

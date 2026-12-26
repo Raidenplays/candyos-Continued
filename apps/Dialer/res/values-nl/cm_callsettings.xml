@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">Inkomende oproepen van telefoonnummers op de zwarte lijst worden geblokkeerd</string>
+    <string name="blacklist_summary_disabled">Uitgeschakeld</string>
+    <string name="blacklist_title">Zwarte lijst</string>
+    <string name="call_recording_format">Formaat gespreksopname</string>
+    <string name="system_call_settings" msgid="6112441768261754562">"Oproepinstellingen"</string>
+    <string name="choose_forward_lookup_provider_title">Aanbieder plaatsen zoeken</string>
+    <string name="choose_lookup_providers">Zoekaanbieders kiezen</string>
+    <string name="choose_people_lookup_provider_title">Aanbieder mensen zoeken</string>
+    <string name="choose_reverse_lookup_provider_title">Aanbieder omgekeerd zoeken</string>
+    <string name="cyngn_reverse_lookup_provider_name">Cyngn Chinees (CN)</string>
+    <string name="enable_forward_lookup_summary">Nabijgelegen plaatsen laten zien</string>
+    <string name="enable_forward_lookup_title">Plaatsen zoeken</string>
+    <string name="enable_people_lookup_summary">Online zoekresultaten van mensen laten zien</string>
+    <string name="enable_people_lookup_title">Mensen zoeken</string>
+    <string name="enable_reverse_lookup_summary">Informatie over de persoon of plaats zoeken bij inkomende oproepen van onbekende nummers</string>
+    <string name="enable_reverse_lookup_title">Omgekeerd zoeken</string>
+    <string name="incoming_call_style_classic">Standaard</string>
+    <string name="incoming_call_style_fullscreen_photo">Bellerfoto op volledig scherm</string>
+    <string name="incoming_call_style_title">Schermstijl inkomende oproep</string>
+    <string name="number_lookup">Telefoonnummer zoeken</string>
+    <string name="other_settings" msgid="3672912580359716394">"Andere instellingen voor bellen"</string>
+    <string name="preference_category_t9_dialpad_search">Toetsenblok T9-zoeken</string>
+    <string name="t9_search_input_locale">T9-zoeken</string>
+    <string name="t9_search_input_locale_default">Standaard</string>
+</resources>
