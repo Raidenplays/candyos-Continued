@@ -1,0 +1,14 @@
+The parent directory holds CyanogenMod 11's packages/apps/ContactsCommon:
+LineageOS/android_packages_apps_ContactsCommon cm-11.0 11ea676f79b93051eca90eb164e9fb019b4b8885
+
+In this directory:
+  PhoneCommon       platform/packages/apps/PhoneCommon android-4.4.4_r1
+                    16f62c5ab5c21981e63d678187ad4b44e686332b. CM11's only change
+                    (cm-11.0 d200e2c44883dd07a8e7f6a86d52767cfb197803) is to
+                    CallLogAsync's call-log writing, which the system does now
+                    and which the 4.4 port already removed.
+  vcard             platform/frameworks/opt/vcard android-4.4.4_r1
+                    5f55ee296e26d5278fd0d91657edddc92766459e
+  android-common    platform/frameworks/ex  common/  android-4.4.4_r1
+                    ce2b95ae200332495b348be07f77fe60b6c23dcc (only the three files
+                    the apps use)

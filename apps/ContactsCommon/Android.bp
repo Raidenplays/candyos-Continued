@@ -1,0 +1,29 @@
+// KitKat UI P16 Tier 3: ContactsCommon from CyanogenMod 11 (cm-11.0), the contact lists,
+// photos, account types, SIM contacts and vCard import/export that the Phone and Contacts
+// apps share. 4.4 compiled it into each app; here it is one library both apps
+// link (Dialer in apps/Dialer, Contacts in apps/Contacts). See README.md.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_library {
+    name: "CandyContactsCommon",
+    product_specific: true,
+    sdk_version: "current",
+    min_sdk_version: "29",
+
+    srcs: [
+        "src/**/*.java",
+        "third_party/vcard/java/**/*.java",
+        "third_party/android-common/java/**/*.java",
+        "third_party/PhoneCommon/src/**/*.java",
+    ],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    static_libs: [
+        "androidx.legacy_legacy-support-v13",
+        "guava",
+        "libphonenumber",
+    ],
+    libs: ["jsr305"],
+}
