@@ -1,20 +1,3 @@
-/*
- * Copyright (C) 2008 Esmertec AG.
- * Copyright (C) 2008 The Android Open Source Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package com.android.mms.ui;
 
 import android.app.Activity;
@@ -22,51 +5,34 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.KeyEvent;
 
-import com.android.internal.app.AlertController;
 import com.android.mms.R;
 
 /**
  * This is the UI for telling the user about the storage limit setting.
+ *
+ * CandyOS: 4.4 drew this with the framework's internal AlertController inside the activity's
+ * own window. That class is hidden from apps now, so the same Holo alert is shown as a public
+ * AlertDialog over a translucent activity. Text, buttons and behaviour are 4.4's.
  */
-public class WarnOfStorageLimitsActivity extends Activity implements DialogInterface,
-                    DialogInterface.OnClickListener {
-    /**
-     * The model for the alert.
-     *
-     * @see #mAlertParams
-     */
-    protected AlertController mAlert;
-
-    /**
-     * The parameters for the alert.
-     */
-    protected AlertController.AlertParams mAlertParams;
-
-    private static final String LOG_TAG = "WarnOfStorageLimitsActivity";
+public class WarnOfStorageLimitsActivity extends Activity implements
+        DialogInterface.OnClickListener, DialogInterface.OnDismissListener {
 
     private static final int POSITIVE_BUTTON = AlertDialog.BUTTON_POSITIVE;
 
+    private AlertDialog mDialog;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Can't set this theme in the manifest. The resource compiler complains the
-        // resource is internal and not visible. Without setting this theme, the window
-        // gets a double window outline.
-        this.setTheme(com.android.internal.R.style.Theme_Dialog_Alert);
-
         super.onCreate(savedInstanceState);
 
-        mAlert = new AlertController(this, this, getWindow());
-        mAlertParams = new AlertController.AlertParams(this);
-
-        // Set up the "dialog"
-        final AlertController.AlertParams p = mAlertParams;
-        p.mMessage = getString(R.string.storage_limits_message);
-        p.mPositiveButtonText = getString(R.string.storage_limits_setting);
-        p.mNegativeButtonText = getString(R.string.storage_limits_setting_dismiss);
-        p.mPositiveButtonListener = this;
-        setupAlert();
+        mDialog = new AlertDialog.Builder(this, AlertDialog.THEME_HOLO_LIGHT)
+                .setMessage(R.string.storage_limits_message)
+                .setPositiveButton(R.string.storage_limits_setting, this)
+                .setNegativeButton(R.string.storage_limits_setting_dismiss, this)
+                .create();
+        mDialog.setOnDismissListener(this);
+        mDialog.show();
     }
 
     /**
@@ -85,40 +51,18 @@ public class WarnOfStorageLimitsActivity extends Activity implements DialogInter
         finish();
     }
 
-    public void cancel() {
-        finish();
-    }
-
-    public void dismiss() {
-        // This is called after the click, since we finish when handling the
-        // click, don't do that again here.
+    public void onDismiss(DialogInterface dialog) {
         if (!isFinishing()) {
             finish();
         }
     }
 
-    /**
-     * Sets up the alert, including applying the parameters to the alert model,
-     * and installing the alert's content.
-     *
-     * @see #mAlert
-     * @see #mAlertParams
-     */
-    protected void setupAlert() {
-        mAlertParams.apply(mAlert);
-        mAlert.installContent();
-    }
-
     @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (mAlert.onKeyDown(keyCode, event)) return true;
-        return super.onKeyDown(keyCode, event);
+    protected void onDestroy() {
+        if (mDialog != null && mDialog.isShowing()) {
+            mDialog.setOnDismissListener(null);
+            mDialog.dismiss();
+        }
+        super.onDestroy();
     }
-
-    @Override
-    public boolean onKeyUp(int keyCode, KeyEvent event) {
-        if (mAlert.onKeyUp(keyCode, event)) return true;
-        return super.onKeyUp(keyCode, event);
-    }
-
 }

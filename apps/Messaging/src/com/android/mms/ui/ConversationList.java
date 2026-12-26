@@ -17,6 +17,7 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.util.TelephonyCompat;
 import android.app.ActionBar;
 import android.app.AlertDialog;
 import android.app.ListActivity;
@@ -37,7 +38,7 @@ import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -81,7 +82,7 @@ import com.android.mms.transaction.SmsRejectedReceiver;
 import com.android.mms.util.DraftCache;
 import com.android.mms.util.Recycler;
 import com.android.mms.widget.MmsWidgetProvider;
-import com.google.android.mms.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduHeaders;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -133,6 +134,14 @@ public class ConversationList extends ListActivity implements DraftCache.OnDraft
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // CandyOS: 4.4 was the SMS app by being part of the system; now it has to be chosen,
+        // and the message list cannot be read until it is. See PermissionGateActivity.
+        if (PermissionGateActivity.isNeeded(this)) {
+            PermissionGateActivity.start(this);
+            finish();
+            return;
+        }
 
         setContentView(R.layout.conversation_list_screen);
 
@@ -268,9 +277,11 @@ public class ConversationList extends ListActivity implements DraftCache.OnDraft
         try {
             smsAppIcon = packageManager.getApplicationIcon(smsAppPackage);
             smsAppInfo = packageManager.getApplicationInfo(smsAppPackage, 0);
-        } catch (NameNotFoundException e) {
+        } catch (NameNotFoundException | NullPointerException e) {
+            // CandyOS: there may be no default SMS app at all now.
         }
-        final Intent smsAppIntent = packageManager.getLaunchIntentForPackage(smsAppPackage);
+        final Intent smsAppIntent = smsAppPackage == null ? null
+                : packageManager.getLaunchIntentForPackage(smsAppPackage);
 
         // If we got all the info we needed
         if (smsAppIcon != null && smsAppInfo != null && smsAppIntent != null) {
@@ -486,8 +497,8 @@ public class ConversationList extends ListActivity implements DraftCache.OnDraft
         MenuItem cellBroadcastItem = menu.findItem(R.id.action_cell_broadcasts);
         if (cellBroadcastItem != null) {
             // Enable link to Cell broadcast activity depending on the value in config.xml.
-            boolean isCellBroadcastAppLinkEnabled = this.getResources().getBoolean(
-                    com.android.internal.R.bool.config_cellBroadcastAppLinks);
+            boolean isCellBroadcastAppLinkEnabled = com.android.mms.util.TelephonyCompat.getFrameworkBoolean(this,
+                    "config_cellBroadcastAppLinks", true);
             try {
                 if (isCellBroadcastAppLinkEnabled) {
                     PackageManager pm = getPackageManager();
@@ -611,7 +622,7 @@ public class ConversationList extends ListActivity implements DraftCache.OnDraft
         // address must be a single recipient
         Intent intent = new Intent(Intent.ACTION_INSERT_OR_EDIT);
         intent.setType(Contacts.CONTENT_ITEM_TYPE);
-        if (Mms.isEmailAddress(address)) {
+        if (TelephonyCompat.isEmailAddress(address)) {
             intent.putExtra(ContactsContract.Intents.Insert.EMAIL, address);
         } else {
             intent.putExtra(ContactsContract.Intents.Insert.PHONE, address);

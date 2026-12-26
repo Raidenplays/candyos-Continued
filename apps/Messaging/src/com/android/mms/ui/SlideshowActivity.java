@@ -53,7 +53,7 @@ import com.android.mms.model.LayoutModel;
 import com.android.mms.model.RegionModel;
 import com.android.mms.model.SlideshowModel;
 import com.android.mms.model.SmilHelper;
-import com.google.android.mms.MmsException;
+import com.android.mms.mmslib.MmsException;
 
 /**
  * Plays the given slideshow in full-screen mode with a common controller.
@@ -288,7 +288,7 @@ public class SlideshowActivity extends Activity implements EventListener {
                 // Must set the seek bar change listener null, otherwise if we rotate it
                 // while tapping progress bar continuously, window will leak.
                 View seekBar = mMediaController
-                        .findViewById(com.android.internal.R.id.mediacontroller_progress);
+                        .findViewById(getResources().getIdentifier("mediacontroller_progress", "id", "android"));
                 if (seekBar instanceof SeekBar) {
                     ((SeekBar)seekBar).setOnSeekBarChangeListener(null);
                 }

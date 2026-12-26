@@ -1,6 +1,7 @@
 All taken unchanged from android-4.4.4_r1:
   mms-common  platform/frameworks/opt/mms
   chips       platform/frameworks/ex  chips/
+  android-common  platform/frameworks/ex  common/  (only the three files Messaging uses)
 The parent directory holds platform/packages/apps/Mms.
 
 Mms c1e0826775e7043ba030e063b394d3d9755b0c64

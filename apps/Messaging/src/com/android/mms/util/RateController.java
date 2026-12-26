@@ -23,7 +23,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.provider.Telephony.Mms.Rate;
 import android.util.Log;
 
@@ -118,7 +118,7 @@ public class RateController {
         while (sMutexLock) {
             try {
                 wait();
-            } catch (InterruptedException _) {
+            } catch (InterruptedException ignored) {
                  // Ignore it.
             }
         }
@@ -149,7 +149,7 @@ public class RateController {
                     Log.v(TAG, "Waiting for answer..." + t / 1000);
                 }
                 wait(1000L);
-            } catch (InterruptedException _) {
+            } catch (InterruptedException ignored) {
                  // Ignore it.
             }
         }

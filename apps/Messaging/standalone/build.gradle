@@ -1,0 +1,42 @@
+// Builds Messaging as an ordinary APK, to try it on a phone without a ROM
+// build: gradle -p apps/Messaging/standalone :assembleRelease
+// The recipient chips are a library module so they keep their own R class, as
+// the 4.4 build's --extra-packages com.android.ex.chips did.
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+def app = file('..')
+
+android {
+    namespace 'com.android.mms'
+    compileSdk 29
+
+    defaultConfig {
+        applicationId 'com.android.mms'
+        minSdk 29
+        targetSdk 29
+        versionCode 44400000
+        versionName '4.4.4-candyos'
+    }
+    sourceSets.main {
+        manifest.srcFile "$app/AndroidManifest.xml"
+        java.srcDirs = ["$app/src", "$app/third_party/mms-common/src/java",
+                "$app/third_party/android-common/java"]
+        res.srcDirs = ["$app/res"]
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes.release { signingConfig signingConfigs.debug }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '2000'] }
+
+dependencies {
+    implementation project(':chips')
+    implementation 'com.googlecode.libphonenumber:libphonenumber:8.13.52'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}

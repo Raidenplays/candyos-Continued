@@ -18,9 +18,9 @@
 package com.android.mms.transaction;
 
 import static android.provider.Telephony.Sms.Intents.WAP_PUSH_DELIVER_ACTION;
-import static com.google.android.mms.pdu.PduHeaders.MESSAGE_TYPE_DELIVERY_IND;
-import static com.google.android.mms.pdu.PduHeaders.MESSAGE_TYPE_NOTIFICATION_IND;
-import static com.google.android.mms.pdu.PduHeaders.MESSAGE_TYPE_READ_ORIG_IND;
+import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_DELIVERY_IND;
+import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_NOTIFICATION_IND;
+import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_READ_ORIG_IND;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -28,7 +28,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.DatabaseUtils;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.PowerManager;
@@ -38,15 +38,15 @@ import android.util.Log;
 
 import com.android.mms.MmsConfig;
 import com.android.mms.ui.MessagingPreferenceActivity;
-import com.google.android.mms.ContentType;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.DeliveryInd;
-import com.google.android.mms.pdu.GenericPdu;
-import com.google.android.mms.pdu.NotificationInd;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduParser;
-import com.google.android.mms.pdu.PduPersister;
-import com.google.android.mms.pdu.ReadOrigInd;
+import com.android.mms.mmslib.ContentType;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.DeliveryInd;
+import com.android.mms.mmslib.pdu.GenericPdu;
+import com.android.mms.mmslib.pdu.NotificationInd;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduParser;
+import com.android.mms.mmslib.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.ReadOrigInd;
 
 /**
  * Receives Intent.WAP_PUSH_RECEIVED_ACTION intents and starts the

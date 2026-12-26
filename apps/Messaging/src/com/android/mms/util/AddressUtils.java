@@ -18,18 +18,18 @@ package com.android.mms.util;
 
 import android.content.Context;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.Uri;
 import android.provider.Telephony.Mms;
 import android.provider.Telephony.Mms.Addr;
 import android.text.TextUtils;
 
-import com.android.i18n.phonenumbers.PhoneNumberUtil;
+import com.google.i18n.phonenumbers.PhoneNumberUtil;
 import com.android.mms.MmsApp;
 import com.android.mms.R;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduPersister;
 
 public class AddressUtils {
     private static final String TAG = "AddressUtils";

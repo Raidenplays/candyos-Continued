@@ -52,14 +52,14 @@ import com.android.mms.LogTag;
 import com.android.mms.MmsConfig;
 import com.android.mms.dom.smil.parser.SmilXmlSerializer;
 import com.android.mms.layout.LayoutManager;
-import com.google.android.mms.ContentType;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.GenericPdu;
-import com.google.android.mms.pdu.MultimediaMessagePdu;
-import com.google.android.mms.pdu.PduBody;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduPart;
-import com.google.android.mms.pdu.PduPersister;
+import com.android.mms.mmslib.ContentType;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.GenericPdu;
+import com.android.mms.mmslib.pdu.MultimediaMessagePdu;
+import com.android.mms.mmslib.pdu.PduBody;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduPart;
+import com.android.mms.mmslib.pdu.PduPersister;
 import com.android.mms.UnsupportContentTypeException;
 
 public class SlideshowModel extends Model

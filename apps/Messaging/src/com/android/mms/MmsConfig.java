@@ -21,6 +21,8 @@ import java.io.IOException;
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 
+import android.app.Activity;
+import android.app.role.RoleManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -30,7 +32,6 @@ import android.provider.Telephony;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.android.internal.telephony.TelephonyProperties;
 import com.android.mms.ui.MessageUtils;
 import com.android.mms.ui.MessagingPreferenceActivity;
 
@@ -118,12 +119,19 @@ public class MmsConfig {
         }
         // Always put the mnc/mcc in the log so we can tell which mms_config.xml was loaded.
         Log.v(TAG, "mnc/mcc: " +
-                android.os.SystemProperties.get(TelephonyProperties.PROPERTY_ICC_OPERATOR_NUMERIC));
+                ((android.telephony.TelephonyManager) context.getSystemService(
+                        Context.TELEPHONY_SERVICE)).getSimOperator());
 
         loadMmsSettings(context);
     }
 
     public static boolean isSmsEnabled(Context context) {
+        // CandyOS: the default SMS app is the holder of the SMS role. Ask the role first;
+        // getDefaultSmsPackage() returns null on devices without SMS hardware.
+        RoleManager roleManager = context.getSystemService(RoleManager.class);
+        if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_SMS)) {
+            return roleManager.isRoleHeld(RoleManager.ROLE_SMS);
+        }
         String defaultSmsApplication = Telephony.Sms.getDefaultSmsPackage(context);
 
         if (defaultSmsApplication != null && defaultSmsApplication.equals(MMS_APP_PACKAGE)) {
@@ -144,10 +152,25 @@ public class MmsConfig {
         editor.apply();
     }
 
-    public static Intent getRequestDefaultSmsAppActivity() {
+    public static Intent getRequestDefaultSmsAppActivity(Context context) {
+        // CandyOS: the default SMS app is the SMS role now. The role request has to be started
+        // for a result so the system can see who is asking.
+        RoleManager roleManager = context.getSystemService(RoleManager.class);
+        if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_SMS)) {
+            return roleManager.createRequestRoleIntent(RoleManager.ROLE_SMS);
+        }
         final Intent intent = new Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT);
-        intent.putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, MMS_APP_PACKAGE);
+        intent.putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, context.getPackageName());
         return intent;
+    }
+
+    /** CandyOS: asks the user to make this the default SMS app. */
+    public static void requestDefaultSmsApp(Activity activity, int requestCode) {
+        try {
+            activity.startActivityForResult(getRequestDefaultSmsAppActivity(activity), requestCode);
+        } catch (android.content.ActivityNotFoundException e) {
+            Log.w(TAG, "No screen to change the default SMS app", e);
+        }
     }
 
     public static int getSmsToMmsTextThreshold() {

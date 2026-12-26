@@ -47,11 +47,27 @@
                 android:label="@string/label_mms_send_outbox_msg"
                 android:description="@string/desc_mms_send_outbox_msg"/>
     <uses-permission android:name="android.permission.MMS_SEND_OUTBOX_MSG"/>
+    <!-- CandyOS: Android 13 notification permission. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <application android:name="MmsApp"
             android:label="@string/app_label"
             android:icon="@mipmap/ic_launcher_smsmms"
             android:taskAffinity="android.task.mms"
-            android:allowTaskReparenting="true">
+            android:allowTaskReparenting="true"
+            android:requestLegacyExternalStorage="true">
+
+        <!-- CandyOS: asks to be the default SMS app, or for permissions, first. -->
+        <activity android:name=".ui.PermissionGateActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:exported="false" />
+
+        <!-- CandyOS: hands MMS PDUs to the platform MMS service (see MmsTransport). -->
+        <provider android:name=".transaction.MmsFileProvider"
+            android:authorities="com.android.mms.mmsfile"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <service android:name=".transaction.TransactionService"
                  android:exported="false" />

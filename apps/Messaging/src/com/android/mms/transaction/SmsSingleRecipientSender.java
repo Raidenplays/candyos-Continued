@@ -1,5 +1,6 @@
 package com.android.mms.transaction;
 
+import com.android.mms.util.TelephonyCompat;
 import java.util.ArrayList;
 
 import android.app.PendingIntent;
@@ -16,7 +17,7 @@ import com.android.mms.LogTag;
 import com.android.mms.MmsConfig;
 import com.android.mms.data.Conversation;
 import com.android.mms.ui.MessageUtils;
-import com.google.android.mms.MmsException;
+import com.android.mms.mmslib.MmsException;
 
 public class SmsSingleRecipientSender extends SmsMessageSender {
 
@@ -45,7 +46,7 @@ public class SmsSingleRecipientSender extends SmsMessageSender {
         SmsManager smsManager = SmsManager.getDefault();
         ArrayList<String> messages = null;
         if ((MmsConfig.getEmailGateway() != null) &&
-                (Mms.isEmailAddress(mDest) || MessageUtils.isAlias(mDest))) {
+                (TelephonyCompat.isEmailAddress(mDest) || MessageUtils.isAlias(mDest))) {
             String msgText;
             msgText = mDest + " " + mMessageText;
             mDest = MmsConfig.getEmailGateway();
@@ -66,7 +67,7 @@ public class SmsSingleRecipientSender extends SmsMessageSender {
                     "empty messages. Original message is \"" + mMessageText + "\"");
         }
 
-        boolean moved = Sms.moveMessageToFolder(mContext, mUri, Sms.MESSAGE_TYPE_OUTBOX, 0);
+        boolean moved = TelephonyCompat.moveMessageToFolder(mContext, mUri, Sms.MESSAGE_TYPE_OUTBOX, 0);
         if (!moved) {
             throw new MmsException("SmsMessageSender.sendMessage: couldn't move message " +
                     "to outbox: " + mUri);

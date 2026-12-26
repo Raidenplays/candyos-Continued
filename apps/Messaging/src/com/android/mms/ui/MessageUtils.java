@@ -17,6 +17,7 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.util.TelephonyCompat;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -34,7 +35,7 @@ import android.content.DialogInterface.OnClickListener;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.media.CamcorderProfile;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -62,18 +63,18 @@ import com.android.mms.model.SlideModel;
 import com.android.mms.model.SlideshowModel;
 import com.android.mms.transaction.MmsMessageSender;
 import com.android.mms.util.AddressUtils;
-import com.google.android.mms.ContentType;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.CharacterSets;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.MultimediaMessagePdu;
-import com.google.android.mms.pdu.NotificationInd;
-import com.google.android.mms.pdu.PduBody;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduPart;
-import com.google.android.mms.pdu.PduPersister;
-import com.google.android.mms.pdu.RetrieveConf;
-import com.google.android.mms.pdu.SendReq;
+import com.android.mms.mmslib.ContentType;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.CharacterSets;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.MultimediaMessagePdu;
+import com.android.mms.mmslib.pdu.NotificationInd;
+import com.android.mms.mmslib.pdu.PduBody;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduPart;
+import com.android.mms.mmslib.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.RetrieveConf;
+import com.android.mms.mmslib.pdu.SendReq;
 
 /**
  * An utility class for managing messages.
@@ -336,7 +337,7 @@ public class MessageUtils {
         // Address: ***
         details.append('\n');
         int smsType = cursor.getInt(MessageListAdapter.COLUMN_SMS_TYPE);
-        if (Sms.isOutgoingFolder(smsType)) {
+        if (TelephonyCompat.isOutgoingFolder(smsType)) {
             details.append(res.getString(R.string.to_address_label));
         } else {
             details.append(res.getString(R.string.from_label));
@@ -702,7 +703,7 @@ public class MessageUtils {
             return false;
         }
 
-        // we don't use Mms.isEmailAddress() because it is too strict for comparing addresses like
+        // we don't use TelephonyCompat.isEmailAddress() because it is too strict for comparing addresses like
         // "foo+caf_=6505551212=tmomail.net@gmail.com", which is the 'from' address from a forwarded email
         // message from Gmail. We don't want to treat "foo+caf_=6505551212=tmomail.net@gmail.com" and
         // "6505551212" to be the same.
@@ -1005,7 +1006,7 @@ public class MessageUtils {
      */
     public static String parseMmsAddress(String address) {
         // if it's a valid Email address, use that.
-        if (Mms.isEmailAddress(address)) {
+        if (TelephonyCompat.isEmailAddress(address)) {
             return address;
         }
 

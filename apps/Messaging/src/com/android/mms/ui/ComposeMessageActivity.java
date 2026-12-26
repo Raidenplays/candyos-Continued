@@ -17,11 +17,8 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.util.TelephonyCompat;
 import static android.content.res.Configuration.KEYBOARDHIDDEN_NO;
-import static com.android.mms.transaction.ProgressCallbackEntity.PROGRESS_ABORT;
-import static com.android.mms.transaction.ProgressCallbackEntity.PROGRESS_COMPLETE;
-import static com.android.mms.transaction.ProgressCallbackEntity.PROGRESS_START;
-import static com.android.mms.transaction.ProgressCallbackEntity.PROGRESS_STATUS_ACTION;
 import static com.android.mms.ui.MessageListAdapter.COLUMN_ID;
 import static com.android.mms.ui.MessageListAdapter.COLUMN_MSG_TYPE;
 import static com.android.mms.ui.MessageListAdapter.PROJECTION;
@@ -60,7 +57,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.drm.DrmStore;
 import android.graphics.drawable.Drawable;
 import android.media.RingtoneManager;
@@ -71,7 +68,6 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Message;
 import android.os.Parcelable;
-import android.os.SystemProperties;
 import android.provider.ContactsContract;
 import android.provider.ContactsContract.QuickContact;
 import android.provider.Telephony;
@@ -118,8 +114,6 @@ import android.widget.SimpleAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.android.internal.telephony.TelephonyIntents;
-import com.android.internal.telephony.TelephonyProperties;
 import com.android.mms.LogTag;
 import com.android.mms.MmsApp;
 import com.android.mms.MmsConfig;
@@ -142,13 +136,13 @@ import com.android.mms.util.DraftCache;
 import com.android.mms.util.PhoneNumberFormatter;
 import com.android.mms.util.SendingProgressTokenManager;
 import com.android.mms.widget.MmsWidgetProvider;
-import com.google.android.mms.ContentType;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.PduBody;
-import com.google.android.mms.pdu.PduPart;
-import com.google.android.mms.pdu.PduPersister;
-import com.google.android.mms.pdu.SendReq;
+import com.android.mms.mmslib.ContentType;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.PduBody;
+import com.android.mms.mmslib.pdu.PduPart;
+import com.android.mms.mmslib.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.SendReq;
 
 /**
  * This is the main UI for:
@@ -884,8 +878,8 @@ public class ComposeMessageActivity extends Activity
                 return false;
             }
         }
-        if (!(Mms.isEmailAddress(name) ||
-                Telephony.Mms.isPhoneNumber(name) ||
+        if (!(TelephonyCompat.isEmailAddress(name) ||
+                TelephonyCompat.isPhoneNumber(name) ||
                 contact.isMe())) {
             return false;
         }
@@ -1688,6 +1682,13 @@ public class ComposeMessageActivity extends Activity
         startActivity(intent);
     }
 
+    // CandyOS: these were ProgressCallbackEntity's, which went with the 4.4 HTTP transport. The
+    // platform MMS service reports no progress, so only the start/finish states ever arrive.
+    private static final String PROGRESS_STATUS_ACTION = "com.android.mms.PROGRESS_STATUS";
+    private static final int PROGRESS_START    = -1;
+    private static final int PROGRESS_ABORT    = -2;
+    private static final int PROGRESS_COMPLETE = 100;
+
     private final IntentFilter mHttpProgressFilter = new IntentFilter(PROGRESS_STATUS_ACTION);
 
     private final BroadcastReceiver mHttpProgressReceiver = new BroadcastReceiver() {
@@ -1865,6 +1866,14 @@ public class ComposeMessageActivity extends Activity
     protected void onCreate(Bundle savedInstanceState) {
         mIsSmsEnabled = MmsConfig.isSmsEnabled(this);
         super.onCreate(savedInstanceState);
+
+        // CandyOS: contacts and the message store need permissions first. See
+        // PermissionGateActivity.
+        if (PermissionGateActivity.isNeeded(this)) {
+            PermissionGateActivity.start(this);
+            finish();
+            return;
+        }
 
         resetConfiguration(getResources().getConfiguration());
 
@@ -3035,7 +3044,7 @@ public class ComposeMessageActivity extends Activity
         // The EXTRA_PHONE_URIS stores the phone's urls that were selected by user in the
         // multiple phone picker.
         final Parcelable[] uris =
-            data.getParcelableArrayExtra(Intents.EXTRA_PHONE_URIS);
+            data.getParcelableArrayExtra(TelephonyCompat.EXTRA_PHONE_URIS);
 
         final int recipientCount = uris != null ? uris.length : 0;
 
@@ -3391,7 +3400,7 @@ public class ComposeMessageActivity extends Activity
     }
 
     private void launchMultiplePhonePicker() {
-        Intent intent = new Intent(Intents.ACTION_GET_MULTIPLE_PHONES);
+        Intent intent = new Intent(TelephonyCompat.ACTION_GET_MULTIPLE_PHONES);
         intent.addCategory("android.intent.category.DEFAULT");
         intent.setType(Phone.CONTENT_TYPE);
         // We have to wait for the constructing complete.
@@ -3405,7 +3414,7 @@ public class ComposeMessageActivity extends Activity
             }
         }
         if (urisCount > 0) {
-            intent.putExtra(Intents.EXTRA_PHONE_URIS, uris);
+            intent.putExtra(TelephonyCompat.EXTRA_PHONE_URIS, uris);
         }
         startActivityForResult(intent, REQUEST_CODE_PICK);
     }
@@ -3722,11 +3731,12 @@ public class ComposeMessageActivity extends Activity
     private void sendMessage(boolean bCheckEcmMode) {
         if (bCheckEcmMode) {
             // TODO: expose this in telephony layer for SDK build
-            String inEcm = SystemProperties.get(TelephonyProperties.PROPERTY_INECM_MODE);
-            if (Boolean.parseBoolean(inEcm)) {
+            // CandyOS: the ECM system property is no longer readable by apps; ask Telecom-side
+            // helpers instead (always false where that is unavailable).
+            if (TelephonyCompat.isInEmergencyCallbackMode(this)) {
                 try {
                     startActivityForResult(
-                            new Intent(TelephonyIntents.ACTION_SHOW_NOTICE_ECM_BLOCK_OTHERS, null),
+                            new Intent(TelephonyCompat.ACTION_SHOW_NOTICE_ECM_BLOCK_OTHERS, null),
                             REQUEST_CODE_ECM_EXIT_DIALOG);
                     return;
                 } catch (ActivityNotFoundException e) {

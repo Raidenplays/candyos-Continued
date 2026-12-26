@@ -39,7 +39,7 @@ import android.widget.CursorAdapter;
 import android.widget.ListView;
 
 import com.android.mms.R;
-import com.google.android.mms.MmsException;
+import com.android.mms.mmslib.MmsException;
 
 /**
  * The back-end data adapter of a message list.
@@ -304,7 +304,7 @@ public class MessageListAdapter extends CursorAdapter {
         if (isCursorValid(cursor)) {
             if (cursor.moveToFirst()) {
                 do {
-                    long id = cursor.getLong(mRowIDColumn);
+                    long id = cursor.getLong(cursor.getColumnIndexOrThrow("_id")); // CandyOS: hidden mRowIDColumn
                     if (id == item.mMsgId) {
                         return cursor;
                     }

@@ -1,0 +1,19 @@
+plugins { id 'com.android.library' }
+
+def chips = file('../../third_party/chips')
+
+android {
+    namespace 'com.android.ex.chips'
+    compileSdk 29
+    defaultConfig { minSdk 29 }
+    sourceSets.main {
+        manifest.srcFile "$chips/AndroidManifest.xml"
+        java.srcDirs = ["$chips/src"]
+        res.srcDirs = ["$chips/res"]
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { abortOnError false }
+}

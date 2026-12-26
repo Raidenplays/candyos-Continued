@@ -17,8 +17,8 @@
 
 package com.android.mms.transaction;
 
-import static com.google.android.mms.pdu.PduHeaders.MESSAGE_TYPE_NOTIFICATION_IND;
-import static com.google.android.mms.pdu.PduHeaders.MESSAGE_TYPE_RETRIEVE_CONF;
+import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_NOTIFICATION_IND;
+import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_RETRIEVE_CONF;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -40,7 +40,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
@@ -74,12 +74,12 @@ import com.android.mms.ui.MessagingPreferenceActivity;
 import com.android.mms.util.AddressUtils;
 import com.android.mms.util.DownloadManager;
 import com.android.mms.widget.MmsWidgetProvider;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.GenericPdu;
-import com.google.android.mms.pdu.MultimediaMessagePdu;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduPersister;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.GenericPdu;
+import com.android.mms.mmslib.pdu.MultimediaMessagePdu;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduPersister;
 
 /**
  * This class is used to update the notification indicator. It will check whether
@@ -178,6 +178,9 @@ public class MessagingNotification {
     }
 
     public static void init(Context context) {
+        // CandyOS: notification channels (Android 8+).
+        NotificationCompat2.createChannels(context);
+
         // set up the intent filter for notification deleted action
         IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction(NOTIFICATION_DELETED_ACTION);
@@ -828,7 +831,7 @@ public class MessagingNotification {
         final int messageCount = notificationSet.size();
         NotificationInfo mostRecentNotification = notificationSet.first();
 
-        final Notification.Builder noti = new Notification.Builder(context)
+        final Notification.Builder noti = new Notification.Builder(context, NotificationCompat2.CHANNEL_MESSAGES)
                 .setWhen(mostRecentNotification.mTimeMillis);
 
         if (isNew) {
@@ -896,7 +899,7 @@ public class MessagingNotification {
         noti.setContentTitle(title)
             .setContentIntent(
                     taskStackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT))
-            .addKind(Notification.KIND_MESSAGE)
+            .setCategory(Notification.CATEGORY_MESSAGE)
             .setPriority(Notification.PRIORITY_DEFAULT);     // TODO: set based on contact coming
                                                              // from a favorite.
 
@@ -1153,7 +1156,7 @@ public class MessagingNotification {
 
         notification.tickerText = title;
 
-        notification.setLatestEventInfo(context, title, description,
+        notification = NotificationCompat2.setLatestEventInfo(notification, context, title, description,
                 taskStackBuilder.getPendingIntent(0,  PendingIntent.FLAG_UPDATE_CURRENT));
 
         if (noisy) {

@@ -17,6 +17,7 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.util.TelephonyCompat;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -69,8 +70,8 @@ import com.android.mms.transaction.TransactionService;
 import com.android.mms.util.DownloadManager;
 import com.android.mms.util.ItemLoadedCallback;
 import com.android.mms.util.ThumbnailManager.ImageLoaded;
-import com.google.android.mms.ContentType;
-import com.google.android.mms.pdu.PduHeaders;
+import com.android.mms.mmslib.ContentType;
+import com.android.mms.mmslib.pdu.PduHeaders;
 
 /**
  * This class provides view of a message in the messages list.
@@ -120,7 +121,7 @@ public class MessageListItem extends LinearLayout implements
     public MessageListItem(Context context, AttributeSet attrs) {
         super(context, attrs);
 
-        int color = mContext.getResources().getColor(R.color.timestamp_color);
+        int color = getContext().getResources().getColor(R.color.timestamp_color);
         mColorSpan = new ForegroundColorSpan(color);
         mDefaultCountryIso = MmsApp.getApplication().getCurrentCountryIso();
 
@@ -199,9 +200,9 @@ public class MessageListItem extends LinearLayout implements
     private void bindNotifInd() {
         showMmsView(false);
 
-        String msgSizeText = mContext.getString(R.string.message_size_label)
+        String msgSizeText = getContext().getString(R.string.message_size_label)
                                 + String.valueOf((mMessageItem.mMessageSize + 1023) / 1024)
-                                + mContext.getString(R.string.kilobyte);
+                                + getContext().getString(R.string.kilobyte);
 
         mBodyTextView.setText(formatMessage(mMessageItem, null,
                                             mMessageItem.mSubject,
@@ -241,11 +242,11 @@ public class MessageListItem extends LinearLayout implements
                     public void onClick(View v) {
                         mDownloadingLabel.setVisibility(View.VISIBLE);
                         mDownloadButton.setVisibility(View.GONE);
-                        Intent intent = new Intent(mContext, TransactionService.class);
+                        Intent intent = new Intent(getContext(), TransactionService.class);
                         intent.putExtra(TransactionBundle.URI, mMessageItem.mMessageUri.toString());
                         intent.putExtra(TransactionBundle.TRANSACTION_TYPE,
                                 Transaction.RETRIEVE_TRANSACTION);
-                        mContext.startService(intent);
+                        getContext().startService(intent);
 
                         DownloadManager.getInstance().markState(
                                     mMessageItem.mMessageUri, DownloadManager.STATE_PRE_DOWNLOADING);
@@ -267,7 +268,7 @@ public class MessageListItem extends LinearLayout implements
             return timestamp;
         }
         // This is a group conversation, show the sender's name on the same line as the timestamp.
-        return mContext.getString(R.string.message_timestamp_format, mMessageItem.mContact,
+        return getContext().getString(R.string.message_timestamp_format, mMessageItem.mContact,
                 timestamp);
     }
 
@@ -281,7 +282,7 @@ public class MessageListItem extends LinearLayout implements
         Drawable avatarDrawable;
         if (isSelf || !TextUtils.isEmpty(addr)) {
             Contact contact = isSelf ? Contact.getMe(false) : Contact.get(addr, false);
-            avatarDrawable = contact.getAvatar(mContext, sDefaultContactImage);
+            avatarDrawable = contact.getAvatar(getContext(), sDefaultContactImage);
 
             if (isSelf) {
                 mAvatar.assignContactUri(Profile.CONTENT_URI);
@@ -318,7 +319,7 @@ public class MessageListItem extends LinearLayout implements
         // will set the avatar to the generic avatar then when this method is called again
         // from onPduLoaded, it will reset to the real avatar. This test is to avoid that flash.
         if (!sameItem || haveLoadedPdu) {
-            boolean isSelf = Sms.isOutgoingFolder(mMessageItem.mBoxId);
+            boolean isSelf = TelephonyCompat.isOutgoingFolder(mMessageItem.mBoxId);
             String addr = isSelf ? null : mMessageItem.mAddress;
             updateAvatarView(addr, isSelf);
         }
@@ -362,7 +363,7 @@ public class MessageListItem extends LinearLayout implements
         // string in place of the timestamp.
         if (!sameItem || haveLoadedPdu) {
             mDateView.setText(buildTimestampLine(mMessageItem.isSending() ?
-                    mContext.getResources().getString(R.string.sending_message) :
+                    getContext().getResources().getString(R.string.sending_message) :
                         mMessageItem.mTimestamp));
         }
         if (mMessageItem.isSms()) {
@@ -403,7 +404,7 @@ public class MessageListItem extends LinearLayout implements
             } else {
                 if (mPresenter == null) {
                     mPresenter = PresenterFactory.getPresenter(
-                            "MmsThumbnailPresenter", mContext,
+                            "MmsThumbnailPresenter", getContext(),
                             this, mMessageItem.mSlideshow);
                 } else {
                     mPresenter.setModel(mMessageItem.mSlideshow);
@@ -522,7 +523,7 @@ public class MessageListItem extends LinearLayout implements
     };
 
     TextAppearanceSpan mTextSmallSpan =
-        new TextAppearanceSpan(mContext, android.R.style.TextAppearance_Small);
+        new TextAppearanceSpan(getContext(), android.R.style.TextAppearance_Small);
 
     ForegroundColorSpan mColorSpan = null;  // set in ctor
 
@@ -533,7 +534,7 @@ public class MessageListItem extends LinearLayout implements
 
         boolean hasSubject = !TextUtils.isEmpty(subject);
         if (hasSubject) {
-            buf.append(mContext.getResources().getString(R.string.inline_subject, subject));
+            buf.append(getContext().getResources().getString(R.string.inline_subject, subject));
         }
 
         if (!TextUtils.isEmpty(body)) {
@@ -624,7 +625,7 @@ public class MessageListItem extends LinearLayout implements
             spans[0].onClick(mBodyTextView);
         } else {
             ArrayAdapter<URLSpan> adapter =
-                new ArrayAdapter<URLSpan>(mContext, android.R.layout.select_dialog_item, spans) {
+                new ArrayAdapter<URLSpan>(getContext(), android.R.layout.select_dialog_item, spans) {
                 @Override
                 public View getView(int position, View convertView, ViewGroup parent) {
                     View v = super.getView(position, convertView, parent);
@@ -633,7 +634,7 @@ public class MessageListItem extends LinearLayout implements
                         String url = span.getURL();
                         Uri uri = Uri.parse(url);
                         TextView tv = (TextView) v;
-                        Drawable d = mContext.getPackageManager().getActivityIcon(
+                        Drawable d = getContext().getPackageManager().getActivityIcon(
                                 new Intent(Intent.ACTION_VIEW, uri));
                         if (d != null) {
                             d.setBounds(0, 0, d.getIntrinsicHeight(), d.getIntrinsicHeight());
@@ -659,7 +660,7 @@ public class MessageListItem extends LinearLayout implements
                 }
             };
 
-            AlertDialog.Builder b = new AlertDialog.Builder(mContext);
+            AlertDialog.Builder b = new AlertDialog.Builder(getContext());
 
             DialogInterface.OnClickListener click = new DialogInterface.OnClickListener() {
                 @Override

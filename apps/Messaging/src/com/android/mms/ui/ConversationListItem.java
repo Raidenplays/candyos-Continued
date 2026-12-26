@@ -102,29 +102,28 @@ public class ConversationListItem extends RelativeLayout implements Contact.Upda
     }
 
     private CharSequence formatMessage() {
-        final int color = android.R.styleable.Theme_textColorSecondary;
         String from = mConversation.getRecipients().formatNames(", ");
 
         SpannableStringBuilder buf = new SpannableStringBuilder(from);
 
         if (mConversation.getMessageCount() > 1) {
             int before = buf.length();
-            buf.append(mContext.getResources().getString(R.string.message_count_format,
+            buf.append(getContext().getResources().getString(R.string.message_count_format,
                     mConversation.getMessageCount()));
             buf.setSpan(new ForegroundColorSpan(
-                    mContext.getResources().getColor(R.color.message_count_color)),
+                    getContext().getResources().getColor(R.color.message_count_color)),
                     before, buf.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         }
         if (mConversation.hasDraft()) {
-            buf.append(mContext.getResources().getString(R.string.draft_separator));
+            buf.append(getContext().getResources().getString(R.string.draft_separator));
             int before = buf.length();
             int size;
-            buf.append(mContext.getResources().getString(R.string.has_draft));
+            buf.append(getContext().getResources().getString(R.string.has_draft));
             size = android.R.style.TextAppearance_Small;
-            buf.setSpan(new TextAppearanceSpan(mContext, size, color), before,
+            buf.setSpan(new TextAppearanceSpan(getContext(), size) /* CandyOS: the colour index was hidden; the red span below sets it */, before,
                     buf.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             buf.setSpan(new ForegroundColorSpan(
-                    mContext.getResources().getColor(R.drawable.text_color_red)),
+                    getContext().getResources().getColor(R.drawable.text_color_red)),
                     before, buf.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         }
 
@@ -140,7 +139,7 @@ public class ConversationListItem extends RelativeLayout implements Contact.Upda
         Drawable avatarDrawable;
         if (mConversation.getRecipients().size() == 1) {
             Contact contact = mConversation.getRecipients().get(0);
-            avatarDrawable = contact.getAvatar(mContext, sDefaultContactImage);
+            avatarDrawable = contact.getAvatar(getContext(), sDefaultContactImage);
 
             if (contact.existsInDatabase()) {
                 mAvatarView.assignContactUri(contact.getUri());
@@ -229,7 +228,7 @@ public class ConversationListItem extends RelativeLayout implements Contact.Upda
         } else {
             backgroundId = R.drawable.conversation_item_background_read;
         }
-        Drawable background = mContext.getResources().getDrawable(backgroundId);
+        Drawable background = getContext().getResources().getDrawable(backgroundId);
         setBackground(background);
     }
 

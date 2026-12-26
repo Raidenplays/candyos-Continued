@@ -17,6 +17,7 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.util.TelephonyCompat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -27,7 +28,7 @@ import java.util.Set;
 import android.app.ListActivity;
 import android.content.Intent;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Telephony.Mms;
@@ -41,7 +42,7 @@ import android.view.Window;
 import android.widget.ListView;
 
 import com.android.mms.R;
-import com.google.android.mms.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduHeaders;
 
 /**
  * This is the UI for displaying a delivery report:
@@ -216,8 +217,8 @@ public class DeliveryReportActivity extends ListActivity {
         }
 
         String recipient = request.getRecipient();
-        recipient = (Mms.isEmailAddress(recipient))?
-                Mms.extractAddrSpec(recipient): PhoneNumberUtils.stripSeparators(recipient);
+        recipient = (TelephonyCompat.isEmailAddress(recipient))?
+                TelephonyCompat.extractAddrSpec(recipient): PhoneNumberUtils.stripSeparators(recipient);
         MmsReportStatus status = queryStatusByRecipient(reportStatus, recipient);
         if (status == null) {
             // haven't received any reports.
@@ -254,7 +255,7 @@ public class DeliveryReportActivity extends ListActivity {
         Iterator<String> iterator = recipientSet.iterator();
         while (iterator.hasNext()) {
             String r = iterator.next();
-            if (Mms.isEmailAddress(recipient)) {
+            if (TelephonyCompat.isEmailAddress(recipient)) {
                 if (TextUtils.equals(r, recipient)) {
                     return status.get(r);
                 }
@@ -303,8 +304,8 @@ public class DeliveryReportActivity extends ListActivity {
 
             while (c.moveToNext()) {
                 String recipient = c.getString(COLUMN_RECIPIENT);
-                recipient = (Mms.isEmailAddress(recipient))?
-                                        Mms.extractAddrSpec(recipient):
+                recipient = (TelephonyCompat.isEmailAddress(recipient))?
+                                        TelephonyCompat.extractAddrSpec(recipient):
                                             PhoneNumberUtils.stripSeparators(recipient);
                 MmsReportStatus status = new MmsReportStatus(
                                         c.getInt(COLUMN_DELIVERY_STATUS),

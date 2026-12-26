@@ -24,11 +24,8 @@
         android:title="@string/pref_title_sms_disabled"
         android:summary="@string/pref_summary_sms_disabled"
         android:persistent="false">
-        <intent
-            android:action="android.provider.Telephony.ACTION_CHANGE_DEFAULT"
-            android:targetPackage="com.android.settings">
-            <extra android:name="package" android:value="com.android.mms"/>
-        </intent>
+        <!-- CandyOS: 4.4 sent ACTION_CHANGE_DEFAULT to Settings. The default SMS app is a role
+             now; MessagingPreferenceActivity asks for it when this is tapped. -->
     </Preference>
     <Preference
         android:key="pref_key_sms_enabled"
@@ -36,8 +33,8 @@
         android:summary="@string/pref_summary_sms_enabled"
         android:persistent="false">
         <intent
-            android:action="android.settings.WIRELESS_SETTINGS"
-            android:targetPackage="com.android.settings">
+            android:action="android.settings.MANAGE_DEFAULT_APPS_SETTINGS">
+            <!-- CandyOS: the default SMS app moved from Wireless settings to Default apps. -->
         </intent>
     </Preference>
     <PreferenceCategory android:title="@string/pref_sms_storage_title"

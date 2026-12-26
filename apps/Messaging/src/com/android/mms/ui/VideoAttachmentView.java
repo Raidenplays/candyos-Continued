@@ -88,7 +88,7 @@ public class VideoAttachmentView extends LinearLayout implements
 
     public void setVideo(String name, Uri video) {
         try {
-            Bitmap bitmap = createVideoThumbnail(mContext, video);
+            Bitmap bitmap = createVideoThumbnail(getContext(), video);
             if (null == bitmap) {
                 bitmap = BitmapFactory.decodeResource(getResources(),
                         R.drawable.ic_missing_thumbnail_video);
@@ -114,8 +114,9 @@ public class VideoAttachmentView extends LinearLayout implements
         } finally {
             try {
                 retriever.release();
-            } catch (RuntimeException ex) {
-                // Ignore failures while cleaning up.
+            } catch (Exception ex) {
+                // Ignore failures while cleaning up. (CandyOS: release() also declares
+                // IOException from Android 13.)
             }
         }
         return bitmap;

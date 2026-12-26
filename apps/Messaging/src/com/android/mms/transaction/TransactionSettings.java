@@ -19,13 +19,11 @@ package com.android.mms.transaction;
 
 import android.content.Context;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
-import android.net.NetworkUtils;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.provider.Telephony;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.android.internal.telephony.PhoneConstants;
 import com.android.mms.LogTag;
 
 /**
@@ -69,9 +67,16 @@ public class TransactionSettings {
             selectionArgs = new String[]{ apnName.trim() };
         }
 
-        Cursor cursor = SqliteWrapper.query(context, context.getContentResolver(),
-                            Telephony.Carriers.CONTENT_URI,
-                            APN_PROJECTION, selection, selectionArgs, null);
+        // CandyOS: apps can no longer read the APN table. Without it the MMSC stays unset
+        // and MmsTransport lets the phone service use the carrier's configured one.
+        Cursor cursor;
+        try {
+            cursor = SqliteWrapper.query(context, context.getContentResolver(),
+                    Telephony.Carriers.CONTENT_URI,
+                    APN_PROJECTION, selection, selectionArgs, null);
+        } catch (SecurityException e) {
+            cursor = null;
+        }
 
         if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
             Log.v(TAG, "TransactionSettings looking for apn: " + selection + " returned: " +
@@ -87,7 +92,7 @@ public class TransactionSettings {
         try {
             while (cursor.moveToNext() && TextUtils.isEmpty(mServiceCenter)) {
                 // Read values from APN settings
-                if (isValidApnType(cursor.getString(COLUMN_TYPE), PhoneConstants.APN_TYPE_MMS)) {
+                if (isValidApnType(cursor.getString(COLUMN_TYPE), "mms" /* PhoneConstants.APN_TYPE_MMS */)) {
                     sawValidApn = true;
 
                     String mmsc = cursor.getString(COLUMN_MMSC);
@@ -95,8 +100,8 @@ public class TransactionSettings {
                         continue;
                     }
 
-                    mServiceCenter = NetworkUtils.trimV4AddrZeros(mmsc.trim());
-                    mProxyAddress = NetworkUtils.trimV4AddrZeros(
+                    mServiceCenter = com.android.mms.util.TelephonyCompat.trimV4AddrZeros(mmsc.trim());
+                    mProxyAddress = com.android.mms.util.TelephonyCompat.trimV4AddrZeros(
                             cursor.getString(COLUMN_MMSPROXY));
                     if (isProxySet()) {
                         String portString = cursor.getString(COLUMN_MMSPORT);
@@ -167,7 +172,7 @@ public class TransactionSettings {
         }
 
         for (String t : types.split(",")) {
-            if (t.equals(requestType) || t.equals(PhoneConstants.APN_TYPE_ALL)) {
+            if (t.equals(requestType) || t.equals("*" /* PhoneConstants.APN_TYPE_ALL */)) {
                 return true;
             }
         }

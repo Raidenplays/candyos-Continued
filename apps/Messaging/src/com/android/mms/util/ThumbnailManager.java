@@ -366,8 +366,9 @@ public class ThumbnailManager extends BackgroundLoaderManager {
             } finally {
                 try {
                     retriever.release();
-                } catch (RuntimeException ex) {
-                    // Ignore failures while cleaning up.
+                } catch (Exception ex) {
+                    // Ignore failures while cleaning up. (CandyOS: release() also declares
+                    // IOException from Android 13.)
                 }
             }
             return null;

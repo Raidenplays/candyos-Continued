@@ -17,6 +17,7 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.util.TelephonyCompat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -183,7 +184,7 @@ public class RecipientsEditor extends RecipientEditTextView {
             // formed SMS addr. CDMA doesn't work that way and has a different parser for SMS
             // address (see CdmaSmsAddress.parse(String address)). We should definitely fix this!!!
             return PhoneNumberUtils.isWellFormedSmsAddress(number)
-                    || Mms.isEmailAddress(number);
+                    || TelephonyCompat.isEmailAddress(number);
         }
     }
 
@@ -227,7 +228,7 @@ public class RecipientsEditor extends RecipientEditTextView {
 
         List<String> numbers = mTokenizer.getNumbers();
         for (String number : numbers) {
-            if (Mms.isEmailAddress(number))
+            if (TelephonyCompat.isEmailAddress(number))
                 return true;
         }
         return false;

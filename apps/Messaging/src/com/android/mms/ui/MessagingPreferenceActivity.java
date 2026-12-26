@@ -148,6 +148,15 @@ public class MessagingPreferenceActivity extends PreferenceActivity
         addPreferencesFromResource(R.xml.preferences);
 
         mSmsDisabledPref = findPreference("pref_key_sms_disabled");
+        // CandyOS: ask for the SMS role (see preferences.xml).
+        mSmsDisabledPref.setOnPreferenceClickListener(
+                new Preference.OnPreferenceClickListener() {
+                    @Override
+                    public boolean onPreferenceClick(Preference preference) {
+                        MmsConfig.requestDefaultSmsApp(MessagingPreferenceActivity.this, 0);
+                        return true;
+                    }
+                });
         mSmsEnabledPref = findPreference("pref_key_sms_enabled");
 
         mStoragePrefCategory = (PreferenceCategory)findPreference("pref_key_storage_settings");

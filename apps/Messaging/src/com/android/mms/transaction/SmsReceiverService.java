@@ -17,6 +17,7 @@
 
 package com.android.mms.transaction;
 
+import com.android.mms.util.TelephonyCompat;
 import static android.content.Intent.ACTION_BOOT_COMPLETED;
 import static android.provider.Telephony.Sms.Intents.SMS_DELIVER_ACTION;
 
@@ -32,7 +33,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -51,7 +52,6 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
-import com.android.internal.telephony.TelephonyIntents;
 import com.android.mms.LogTag;
 import com.android.mms.MmsConfig;
 import com.android.mms.R;
@@ -61,7 +61,7 @@ import com.android.mms.ui.ClassZeroActivity;
 import com.android.mms.util.Recycler;
 import com.android.mms.util.SendingProgressTokenManager;
 import com.android.mms.widget.MmsWidgetProvider;
-import com.google.android.mms.MmsException;
+import com.android.mms.mmslib.MmsException;
 
 /**
  * This service essentially plays the role of a "worker thread", allowing us to store
@@ -156,8 +156,8 @@ public class SmsReceiverService extends Service {
                 return "SmsManager.RESULT_ERROR_NO_SERVICE";
             case SmsManager.RESULT_ERROR_LIMIT_EXCEEDED:
                 return "SmsManager.RESULT_ERROR_LIMIT_EXCEEDED";
-            case SmsManager.RESULT_ERROR_FDN_CHECK_FAILURE:
-                return "SmsManager.RESULT_ERROR_FDN_CHECK_FAILURE";
+            case TelephonyCompat.RESULT_ERROR_FDN_CHECK_FAILURE:
+                return "TelephonyCompat.RESULT_ERROR_FDN_CHECK_FAILURE";
             default:
                 return "Unknown error code";
         }
@@ -208,7 +208,7 @@ public class SmsReceiverService extends Service {
                     handleSmsReceived(intent, error);
                 } else if (ACTION_BOOT_COMPLETED.equals(action)) {
                     handleBootCompleted();
-                } else if (TelephonyIntents.ACTION_SERVICE_STATE_CHANGED.equals(action)) {
+                } else if (TelephonyCompat.ACTION_SERVICE_STATE_CHANGED.equals(action)) {
                     handleServiceStateChanged(intent);
                 } else if (ACTION_SEND_MESSAGE.endsWith(action)) {
                     handleSendMessage();
@@ -224,8 +224,8 @@ public class SmsReceiverService extends Service {
 
     private void handleServiceStateChanged(Intent intent) {
         // If service just returned, start sending out the queued messages
-        ServiceState serviceState = ServiceState.newFromBundle(intent.getExtras());
-        if (serviceState.getState() == ServiceState.STATE_IN_SERVICE) {
+        // CandyOS: ServiceState.newFromBundle() is hidden; ask TelephonyManager instead.
+        if (TelephonyCompat.isInService(this)) {
             sendFirstQueuedMessage();
         }
     }
@@ -317,7 +317,7 @@ public class SmsReceiverService extends Service {
             if (LogTag.DEBUG_SEND || Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
                 Log.v(TAG, "handleSmsSent move message to sent folder uri: " + uri);
             }
-            if (!Sms.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_SENT, error)) {
+            if (!TelephonyCompat.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_SENT, error)) {
                 Log.e(TAG, "handleSmsSent: failed to move message " + uri + " to sent folder");
             }
             if (sendNextMsg) {
@@ -336,14 +336,14 @@ public class SmsReceiverService extends Service {
             // queued up messages.
             registerForServiceStateChanges();
             // We couldn't send the message, put in the queue to retry later.
-            Sms.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_QUEUED, error);
+            TelephonyCompat.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_QUEUED, error);
             mToastHandler.post(new Runnable() {
                 public void run() {
                     Toast.makeText(SmsReceiverService.this, getString(R.string.message_queued),
                             Toast.LENGTH_SHORT).show();
                 }
             });
-        } else if (mResultCode == SmsManager.RESULT_ERROR_FDN_CHECK_FAILURE) {
+        } else if (mResultCode == TelephonyCompat.RESULT_ERROR_FDN_CHECK_FAILURE) {
             messageFailedToSend(uri, mResultCode);
             mToastHandler.post(new Runnable() {
                 public void run() {
@@ -363,7 +363,7 @@ public class SmsReceiverService extends Service {
         if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE) || LogTag.DEBUG_SEND) {
             Log.v(TAG, "messageFailedToSend msg failed uri: " + uri + " error: " + error);
         }
-        Sms.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_FAILED, error);
+        TelephonyCompat.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_FAILED, error);
         MessagingNotification.notifySendFailed(getApplicationContext(), true);
     }
 
@@ -499,7 +499,7 @@ public class SmsReceiverService extends Service {
             StringBuilder body = new StringBuilder();
             for (int i = 0; i < pduCount; i++) {
                 sms = msgs[i];
-                if (sms.mWrappedSmsMessage != null) {
+                if (sms != null && sms.getDisplayMessageBody() != null) { // CandyOS: hidden mWrappedSmsMessage
                     body.append(sms.getDisplayMessageBody());
                 }
             }
@@ -560,7 +560,7 @@ public class SmsReceiverService extends Service {
             StringBuilder body = new StringBuilder();
             for (int i = 0; i < pduCount; i++) {
                 sms = msgs[i];
-                if (sms.mWrappedSmsMessage != null) {
+                if (sms != null && sms.getDisplayMessageBody() != null) { // CandyOS: hidden mWrappedSmsMessage
                     body.append(sms.getDisplayMessageBody());
                 }
             }
@@ -672,7 +672,7 @@ public class SmsReceiverService extends Service {
         unRegisterForServiceStateChanges();
 
         IntentFilter intentFilter = new IntentFilter();
-        intentFilter.addAction(TelephonyIntents.ACTION_SERVICE_STATE_CHANGED);
+        intentFilter.addAction(TelephonyCompat.ACTION_SERVICE_STATE_CHANGED);
         if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE) || LogTag.DEBUG_SEND) {
             Log.v(TAG, "registerForServiceStateChanges");
         }

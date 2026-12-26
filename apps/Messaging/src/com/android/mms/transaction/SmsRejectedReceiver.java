@@ -77,7 +77,7 @@ public class SmsRejectedReceiver extends BroadcastReceiver {
             notification.tickerText = context.getString(titleId);
             notification.defaults = Notification.DEFAULT_ALL;
 
-            notification.setLatestEventInfo(
+            notification = NotificationCompat2.setLatestEventInfo(notification,
                     context, context.getString(titleId),
                     context.getString(bodyId),
                     pendingIntent);

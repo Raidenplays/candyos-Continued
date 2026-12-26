@@ -1,0 +1,55 @@
+// KitKat UI P16 Tier 3: the Android 4.4 Messaging app (com.android.mms), ported from
+// android-4.4.4_r1 packages/apps/Mms. Donor UI and code, modernized only where the
+// platform requires. See README.md.
+//
+// The module takes the name messaging, the app los-24 ships from this slot (its project
+// is removed in manifest/candyos.xml), so the product package lists pick it up. The
+// package stays com.android.mms, 4.4's; messages live in the telephony provider, so
+// nothing is lost when the default SMS app changes. vendor/candyos makes it the default
+// (config_defaultSms).
+//
+// Like 4.4's build it bundles the MMS PDU library (frameworks/opt/mms, renamed to
+// com.android.mms.mmslib because the platform's own hidden copy would shadow it), the
+// recipient chips (frameworks/ex chips) and three android-common classes.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_library {
+    name: "CandyMessagingChips",
+    sdk_version: "current",
+    min_sdk_version: "29",
+    srcs: ["third_party/chips/src/**/*.java"],
+    resource_dirs: ["third_party/chips/res"],
+    manifest: "third_party/chips/AndroidManifest.xml",
+}
+
+android_app {
+    name: "messaging",
+    // Not privileged: 4.4 was, for permissions it no longer uses (its own MMS network
+    // and APN handling). A privileged app would need a privapp allowlist for them.
+    product_specific: true,
+
+    // Target 29 on purpose: attachments are read and saved by file path.
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "29",
+
+    srcs: [
+        "src/**/*.java",
+        "third_party/mms-common/src/java/**/*.java",
+        "third_party/android-common/java/**/*.java",
+    ],
+    resource_dirs: ["res"],
+    aaptflags: ["--auto-add-overlay"],
+    static_libs: [
+        "CandyMessagingChips",
+        "libphonenumber",
+    ],
+    libs: ["jsr305"],
+
+    // Slide models and layout pieces are found by reflection.
+    optimize: {
+        enabled: false,
+    },
+}
