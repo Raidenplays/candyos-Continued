@@ -1,5 +1,6 @@
 package com.android.mms.data;
 
+import com.android.mms.util.TelephonyCompat;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.CharBuffer;
@@ -13,7 +14,7 @@ import android.content.ContentUris;
 import android.content.Context;
 import android.database.ContentObserver;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;
@@ -211,7 +212,7 @@ public class Contact {
         //                   Tutankhamun <tutank1341@gmail.com>
         //                   (408) 555-1289
         String formattedNumber = number;
-        if (!Mms.isEmailAddress(number)) {
+        if (!TelephonyCompat.isEmailAddress(number)) {
             formattedNumber = PhoneNumberUtils.formatNumber(number, numberE164,
                     MmsApp.getApplication().getCurrentCountryIso());
         }
@@ -233,7 +234,7 @@ public class Contact {
     }
 
     public synchronized void setNumber(String number) {
-        if (!Mms.isEmailAddress(number)) {
+        if (!TelephonyCompat.isEmailAddress(number)) {
             mNumber = PhoneNumberUtils.formatNumber(number, mNumberE164,
                     MmsApp.getApplication().getCurrentCountryIso());
         } else {
@@ -318,7 +319,7 @@ public class Contact {
     }
 
     public synchronized boolean isEmail() {
-        return Mms.isEmailAddress(mNumber);
+        return TelephonyCompat.isEmailAddress(mNumber);
     }
 
     public String getPresenceText() {
@@ -783,7 +784,7 @@ public class Contact {
         private Contact getContactInfo(Contact c) {
             if (c.mIsMe) {
                 return getContactInfoForSelf();
-            } else if (Mms.isEmailAddress(c.mNumber)) {
+            } else if (TelephonyCompat.isEmailAddress(c.mNumber)) {
                 return getContactInfoForEmailAddress(c.mNumber);
             } else if (isAlphaNumber(c.mNumber)) {
                 // first try to look it up in the email field
@@ -1101,7 +1102,7 @@ public class Contact {
             synchronized (ContactsCache.this) {
                 // See if we can find "number" in the hashtable.
                 // If so, just return the result.
-                final boolean isNotRegularPhoneNumber = isMe || Mms.isEmailAddress(numberOrEmail) ||
+                final boolean isNotRegularPhoneNumber = isMe || TelephonyCompat.isEmailAddress(numberOrEmail) ||
                         MessageUtils.isAlias(numberOrEmail);
                 final String key = isNotRegularPhoneNumber ?
                         numberOrEmail : key(numberOrEmail, sStaticKeyBuffer);
@@ -1153,7 +1154,7 @@ public class Contact {
             synchronized (ContactsCache.this) {
                 String number = contact.getNumber();
                 final boolean isNotRegularPhoneNumber = contact.isMe() ||
-                                    Mms.isEmailAddress(number) ||
+                                    TelephonyCompat.isEmailAddress(number) ||
                                     MessageUtils.isAlias(number);
                 final String key = isNotRegularPhoneNumber ?
                         number : key(number, sStaticKeyBuffer);

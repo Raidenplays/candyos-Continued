@@ -101,7 +101,7 @@ public class SelectRecipientsListItem extends LinearLayout implements Contact.Up
             return;
         }
 
-        Drawable avatarDrawable = mContact.getAvatar(mContext, sDefaultContactImage);
+        Drawable avatarDrawable = mContact.getAvatar(getContext(), sDefaultContactImage);
 
         if (mContact.existsInDatabase()) {
             mAvatarView.assignContactUri(mContact.getUri());

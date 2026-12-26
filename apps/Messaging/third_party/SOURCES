@@ -1,8 +1,10 @@
-All taken unchanged from android-4.4.4_r1:
+The parent directory holds CyanogenMod 11's Mms app:
+  LineageOS/android_packages_apps_Mms  cm-11.0  945b28bc43
+
+The libraries are taken unchanged from android-4.4.4_r1, as 4.4 built the app:
   mms-common  platform/frameworks/opt/mms
   chips       platform/frameworks/ex  chips/
-The parent directory holds platform/packages/apps/Mms.
+  android-common  platform/frameworks/ex  common/  (only the three files Messaging uses)
 
-Mms c1e0826775e7043ba030e063b394d3d9755b0c64
 mms-common ee25d0e52b2d7e6f6604e1e16c7d98c406ca9f41
 ex ce2b95ae200332495b348be07f77fe60b6c23dcc

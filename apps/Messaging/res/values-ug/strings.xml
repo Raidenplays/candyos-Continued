@@ -225,8 +225,7 @@
   <string name="menu_delete_messages">ئۇچۇرلارنى ئۆچۈر</string>
   <string name="menu_lock">قۇلۇپلا</string>
   <string name="menu_unlock">قۇلۇپ ئاچ</string>
-  <string name="sim_copy_to_phone_memory" product="tablet">تاختا كومپيۇتېر ئەسلەككە كۆچۈر</string>
-  <string name="sim_copy_to_phone_memory" product="default">تېلېفون ئەسلەككە كۆچۈر</string>
+  <string name="sim_copy_to_phone_memory">تېلېفون ئەسلەككە كۆچۈر</string>
   <string name="sim_delete">ئۆچۈر</string>
   <string name="sim_manage_messages_title">SIM كارتىدىكى تېكىست ئۇچۇر</string>
   <string name="sim_view">كۆرۈنۈش</string>

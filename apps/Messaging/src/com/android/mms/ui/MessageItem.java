@@ -17,6 +17,9 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.compat.MSimTelephonyManager;
+
+import com.android.mms.util.TelephonyCompat;
 import java.util.regex.Pattern;
 
 import android.content.ContentUris;
@@ -43,14 +46,14 @@ import com.android.mms.util.DownloadManager;
 import com.android.mms.util.ItemLoadedCallback;
 import com.android.mms.util.ItemLoadedFuture;
 import com.android.mms.util.PduLoaderManager;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.MultimediaMessagePdu;
-import com.google.android.mms.pdu.NotificationInd;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduPersister;
-import com.google.android.mms.pdu.RetrieveConf;
-import com.google.android.mms.pdu.SendReq;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.MultimediaMessagePdu;
+import com.android.mms.mmslib.pdu.NotificationInd;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.RetrieveConf;
+import com.android.mms.mmslib.pdu.SendReq;
 
 /**
  * Mostly immutable model for an SMS/MMS message.
@@ -156,7 +159,7 @@ public class MessageItem {
             // Set contact and message body
             mBoxId = cursor.getInt(columnsMap.mColumnSmsType);
             mAddress = cursor.getString(columnsMap.mColumnSmsAddress);
-            if (Sms.isOutgoingFolder(mBoxId)) {
+            if (TelephonyCompat.isOutgoingFolder(mBoxId)) {
                 String meString = context.getString(
                         R.string.messagelist_sender_self);
 
@@ -167,7 +170,9 @@ public class MessageItem {
             }
             mBody = cursor.getString(columnsMap.mColumnSmsBody);
 
-            mSubscription = cursor.getInt(columnsMap.mColumnSubId);
+            // CandyOS: the column holds a subscription id; this app works in SIM slots.
+            mSubscription = Math.max(0, MSimTelephonyManager.getDefault().slotForSubId(
+                    cursor.getInt(columnsMap.mColumnSubId)));
             // Unless the message is currently in the progress of being sent, it gets a time stamp.
             if (!isOutgoingMessage()) {
                 // Set "received" or "sent" time stamp
@@ -186,7 +191,9 @@ public class MessageItem {
             mMessageType = cursor.getInt(columnsMap.mColumnMmsMessageType);
             mErrorType = cursor.getInt(columnsMap.mColumnMmsErrorType);
             String subject = cursor.getString(columnsMap.mColumnMmsSubject);
-            mSubscription = cursor.getInt(columnsMap.mColumnSubId);
+            // CandyOS: the column holds a subscription id; this app works in SIM slots.
+            mSubscription = Math.max(0, MSimTelephonyManager.getDefault().slotForSubId(
+                    cursor.getInt(columnsMap.mColumnSubId)));
 
             if (!TextUtils.isEmpty(subject)) {
                 EncodedStringValue v = new EncodedStringValue(

@@ -17,12 +17,13 @@
 
 package com.android.mms.transaction;
 
+import com.android.mms.util.TelephonyCompat;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.Uri;
 import android.preference.PreferenceManager;
 import android.provider.Telephony.Sms;
@@ -33,7 +34,7 @@ import android.util.Log;
 import com.android.mms.LogTag;
 import com.android.mms.MmsConfig;
 import com.android.mms.ui.MessagingPreferenceActivity;
-import com.google.android.mms.MmsException;
+import com.android.mms.mmslib.MmsException;
 
 import java.util.ArrayList;
 
@@ -115,7 +116,7 @@ public class SmsMessageSender implements MessageSender {
         if (splitMessage && (nSmsPages >  1))
         {
             // Split the message by encoding
-            ArrayList<String> MessageBody = SmsMessage.fragmentText(mMessageText);
+            ArrayList<String> MessageBody = android.telephony.SmsManager.getDefault().divideMessage(mMessageText) /* CandyOS: hidden fragmentText */;
 
             // Start send loop for split messages
             for(int page = 0; page < nSmsPages; page++)
@@ -128,12 +129,12 @@ public class SmsMessageSender implements MessageSender {
 
                     for (int i = 0; i < mNumberOfDests; i++) {
                     try {
-                            Sms.addMessageToUri(mContext.getContentResolver(),
+                            TelephonyCompat.addMessageToUri(mContext.getContentResolver(),
                             Uri.parse("content://sms/queued"), mDests[i],
                             MessageBody.get(page), null, mTimestamp,
                             true /* read */,
                             requestDeliveryReport,
-                            mThreadId);
+                            mThreadId, mSubscription);
                         } catch (SQLiteException e) {
                             SqliteWrapper.checkSQLiteException(mContext, e);
                         }
@@ -146,7 +147,7 @@ public class SmsMessageSender implements MessageSender {
                         Log.v(TAG, "queueMessage mDests[i]: " + mDests[i] + " mThreadId: " + mThreadId);
                     }
                     log("updating Database with sub = " + mSubscription);
-                    Sms.addMessageToUri(mContext.getContentResolver(),
+                    TelephonyCompat.addMessageToUri(mContext.getContentResolver(),
                             Uri.parse("content://sms/queued"), mDests[i],
                             mMessageText, null, mTimestamp,
                             true /* read */,

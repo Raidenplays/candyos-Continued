@@ -17,6 +17,7 @@
 
 package com.android.mms.transaction;
 
+import com.android.mms.util.ServiceStarter;
 import android.app.Service;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -86,7 +87,7 @@ public class SmsReceiver extends BroadcastReceiver {
                 mStartingService.setReferenceCounted(false);
             }
             mStartingService.acquire();
-            context.startService(intent);
+            ServiceStarter.start(context, intent);
         }
     }
 

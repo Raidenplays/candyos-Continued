@@ -24,12 +24,12 @@ import android.util.Log;
 
 import com.android.mms.LogTag;
 import com.android.mms.model.SlideshowModel;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.GenericPdu;
-import com.google.android.mms.pdu.MultimediaMessagePdu;
-import com.google.android.mms.pdu.PduPersister;
-import com.google.android.mms.util.PduCache;
-import com.google.android.mms.util.PduCacheEntry;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.GenericPdu;
+import com.android.mms.mmslib.pdu.MultimediaMessagePdu;
+import com.android.mms.mmslib.pdu.PduPersister;
+import com.android.mms.mmslib.util.PduCache;
+import com.android.mms.mmslib.util.PduCacheEntry;
 
 /**
  * Primary {@link PduLoaderManager} implementation used by {@link MessagingApplication}.

@@ -17,6 +17,9 @@
 
 package com.android.mms.transaction;
 
+import com.android.mms.compat.MSimTelephonyManager;
+
+import com.android.mms.util.ServiceStarter;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
@@ -27,7 +30,6 @@ import android.preference.PreferenceManager;
 import android.provider.Telephony.Mms;
 import android.provider.Telephony.MmsSms;
 import android.provider.Telephony.MmsSms.PendingMessages;
-import android.telephony.MSimTelephonyManager;
 import android.util.Log;
 
 import com.android.mms.LogTag;
@@ -35,15 +37,15 @@ import com.android.mms.ui.MessagingPreferenceActivity;
 import com.android.mms.util.MultiSimUtility;
 import com.android.mms.util.SendingProgressTokenManager;
 import com.android.mms.ui.ComposeMessageActivity;
-import com.google.android.mms.InvalidHeaderValueException;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.GenericPdu;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduPersister;
-import com.google.android.mms.pdu.ReadRecInd;
-import com.google.android.mms.pdu.SendReq;
-import com.google.android.mms.util.SqliteWrapper;
+import com.android.mms.mmslib.InvalidHeaderValueException;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.GenericPdu;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.ReadRecInd;
+import com.android.mms.mmslib.pdu.SendReq;
+import com.android.mms.mmslib.util.SqliteWrapper;
 
 public class MmsMessageSender implements MessageSender {
     private static final String TAG = "MmsMessageSender";
@@ -122,22 +124,27 @@ public class MmsMessageSender implements MessageSender {
             p.move(mMessageUri, Mms.Outbox.CONTENT_URI);
         }
 
+        // CandyOS: record the SIM this goes out on, as its subscription id, so the transaction
+        // sends through that SIM (see Transaction.getMessageUri()).
+        int subId = com.android.mms.compat.MSimTelephonyManager.getDefault()
+                .subIdForSlot(mSubscription);
+        if (subId >= 0) {
+            ContentValues subValues = new ContentValues(1);
+            subValues.put(Mms.SUBSCRIPTION_ID, subId);
+            SqliteWrapper.update(mContext, mContext.getContentResolver(),
+                    ContentUris.withAppendedId(Mms.CONTENT_URI, messageId), subValues, null, null);
+        }
+
         // Start MMS transaction service
         SendingProgressTokenManager.put(messageId, token);
         Intent intent = new Intent(mContext, TransactionService.class);
-        intent.putExtra(Mms.SUB_ID, mSubscription); //destination sub id
+        intent.putExtra(Mms.SUBSCRIPTION_ID, mSubscription); //destination sub id
         intent.putExtra(MultiSimUtility.ORIGIN_SUB_ID,
                 MultiSimUtility.getCurrentDataSubscription(mContext));
-        if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-
-            Intent silentIntent = new Intent(mContext,
-                    com.android.mms.ui.SelectMmsSubscription.class);
-            silentIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            silentIntent.putExtras(intent); //copy all extras
-            mContext.startService(silentIntent);
-        } else {
-            mContext.startService(intent);
-        }
+        // CandyOS: CodeAurora's SelectMmsSubscription switched mobile data to the destination
+        // SIM before sending, which apps can't do now. The platform MMS service (MmsTransport)
+        // sends and fetches MMS itself, switching as needed, so go straight to the service.
+        ServiceStarter.start(mContext, intent);
 
         return true;
     }
@@ -180,7 +187,7 @@ public class MmsMessageSender implements MessageSender {
 
             PduPersister.getPduPersister(context).persist(readRec, Mms.Outbox.CONTENT_URI, true,
                     MessagingPreferenceActivity.getIsGroupMmsEnabled(context), null);
-            context.startService(new Intent(context, TransactionService.class));
+            ServiceStarter.start(context, new Intent(context, TransactionService.class));
         } catch (InvalidHeaderValueException e) {
             Log.e(TAG, "Invalide header value", e);
         } catch (MmsException e) {

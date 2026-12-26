@@ -57,11 +57,11 @@ import com.android.mms.model.SlideModel;
 import com.android.mms.model.SlideshowModel;
 import com.android.mms.ui.BasicSlideEditorView.OnTextChangedListener;
 import com.android.mms.ui.MessageUtils.ResizeImageResultCallback;
-import com.google.android.mms.ContentType;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.PduBody;
-import com.google.android.mms.pdu.PduPart;
-import com.google.android.mms.pdu.PduPersister;
+import com.android.mms.mmslib.ContentType;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.PduBody;
+import com.android.mms.mmslib.pdu.PduPart;
+import com.android.mms.mmslib.pdu.PduPersister;
 
 /**
  * This activity allows user to edit the contents of a slide.
@@ -351,7 +351,7 @@ public class SlideEditorActivity extends Activity {
 
         // Preview slideshow.
         menu.add(0, MENU_PREVIEW_SLIDESHOW, 0, R.string.preview_slideshow).setIcon(
-                com.android.internal.R.drawable.ic_menu_play_clip);
+                android.R.drawable.ic_media_play); // CandyOS: ic_menu_play_clip is internal
 
         // Text
         if (slide.hasText() && !TextUtils.isEmpty(slide.getText().getText())) {

@@ -16,16 +16,18 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.compat.MSimConstants;
+
+import com.android.mms.compat.MSimSmsManager;
+
 import android.app.IntentService;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.telephony.MSimSmsManager;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.android.internal.telephony.MSimConstants;
 
 import com.android.mms.data.Conversation;
 import com.android.mms.transaction.SmsMessageSender;

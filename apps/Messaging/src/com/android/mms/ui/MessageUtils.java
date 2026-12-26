@@ -17,6 +17,9 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.compat.SystemPropertiesCompat;
+
+import com.android.mms.util.TelephonyCompat;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -34,13 +37,12 @@ import android.content.DialogInterface.OnClickListener;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.media.CamcorderProfile;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Environment;
 import android.os.Handler;
-import android.os.SystemProperties;
 import android.provider.MediaStore;
 import android.provider.Telephony.Mms;
 import android.provider.Telephony.Sms;
@@ -65,18 +67,18 @@ import com.android.mms.model.SlideModel;
 import com.android.mms.model.SlideshowModel;
 import com.android.mms.transaction.MmsMessageSender;
 import com.android.mms.util.AddressUtils;
-import com.google.android.mms.ContentType;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.CharacterSets;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.MultimediaMessagePdu;
-import com.google.android.mms.pdu.NotificationInd;
-import com.google.android.mms.pdu.PduBody;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduPart;
-import com.google.android.mms.pdu.PduPersister;
-import com.google.android.mms.pdu.RetrieveConf;
-import com.google.android.mms.pdu.SendReq;
+import com.android.mms.mmslib.ContentType;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.CharacterSets;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.MultimediaMessagePdu;
+import com.android.mms.mmslib.pdu.NotificationInd;
+import com.android.mms.mmslib.pdu.PduBody;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduPart;
+import com.android.mms.mmslib.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.RetrieveConf;
+import com.android.mms.mmslib.pdu.SendReq;
 
 /**
  * An utility class for managing messages.
@@ -344,7 +346,7 @@ public class MessageUtils {
         // Address: ***
         details.append('\n');
         int smsType = cursor.getInt(MessageListAdapter.COLUMN_SMS_TYPE);
-        if (Sms.isOutgoingFolder(smsType)) {
+        if (TelephonyCompat.isOutgoingFolder(smsType)) {
             details.append(res.getString(R.string.to_address_label));
         } else {
             details.append(res.getString(R.string.from_label));
@@ -729,13 +731,17 @@ public class MessageUtils {
     }
 
     public static String getLocalNumber() {
-        sLocalNumber = MmsApp.getApplication().getTelephonyManager().getLine1Number();
+        // CandyOS: see MyNumbers; the SIM's stored number is often blank.
+        sLocalNumber = com.android.mms.mmslib.util.MyNumbers.first(MmsApp.getApplication());
         return sLocalNumber;
     }
 
     public static String getLocalNumber(int subscription) {
         sLocalNumber = MmsApp.getApplication().getMSimTelephonyManager().
                 getLine1Number(subscription);
+        if (TextUtils.isEmpty(sLocalNumber)) {
+            sLocalNumber = com.android.mms.mmslib.util.MyNumbers.first(MmsApp.getApplication());
+        }
         return sLocalNumber;
     }
 
@@ -744,7 +750,7 @@ public class MessageUtils {
             return false;
         }
 
-        // we don't use Mms.isEmailAddress() because it is too strict for comparing addresses like
+        // we don't use TelephonyCompat.isEmailAddress() because it is too strict for comparing addresses like
         // "foo+caf_=6505551212=tmomail.net@gmail.com", which is the 'from' address from a forwarded email
         // message from Gmail. We don't want to treat "foo+caf_=6505551212=tmomail.net@gmail.com" and
         // "6505551212" to be the same.
@@ -752,7 +758,7 @@ public class MessageUtils {
             return false;
         }
 
-        return PhoneNumberUtils.compare(number, getLocalNumber());
+        return com.android.mms.mmslib.util.MyNumbers.isMine(MmsApp.getApplication(), number);
     }
 
     public static void handleReadReport(final Context context,
@@ -1047,7 +1053,7 @@ public class MessageUtils {
      */
     public static String parseMmsAddress(String address) {
         // if it's a valid Email address, use that.
-        if (Mms.isEmailAddress(address)) {
+        if (TelephonyCompat.isEmailAddress(address)) {
             return address;
         }
 
@@ -1146,8 +1152,8 @@ public class MessageUtils {
         }
 
         String recipient = request.getRecipient();
-        recipient = Mms.isEmailAddress(recipient)
-                ? Mms.extractAddrSpec(recipient) : PhoneNumberUtils.stripSeparators(recipient);
+        recipient = TelephonyCompat.isEmailAddress(recipient)
+                ? TelephonyCompat.extractAddrSpec(recipient) : PhoneNumberUtils.stripSeparators(recipient);
         MmsReportStatus status = queryStatusByRecipient(reportStatus, recipient);
         if (status == null) {
             // haven't received any reports.
@@ -1181,7 +1187,7 @@ public class MessageUtils {
     private static MmsReportStatus queryStatusByRecipient(
             Map<String, MmsReportStatus> status, String recipient) {
         for (String r : status.keySet()) {
-            if (Mms.isEmailAddress(recipient)) {
+            if (TelephonyCompat.isEmailAddress(recipient)) {
                 if (TextUtils.equals(r, recipient)) {
                     return status.get(r);
                 }
@@ -1228,8 +1234,8 @@ public class MessageUtils {
 
             while (c.moveToNext()) {
                 String recipient = c.getString(COLUMN_RECIPIENT);
-                recipient = Mms.isEmailAddress(recipient)
-                        ? Mms.extractAddrSpec(recipient)
+                recipient = TelephonyCompat.isEmailAddress(recipient)
+                        ? TelephonyCompat.extractAddrSpec(recipient)
                         : PhoneNumberUtils.stripSeparators(recipient);
                 MmsReportStatus status = new MmsReportStatus(
                         c.getInt(COLUMN_DELIVERY_STATUS),
@@ -1327,7 +1333,7 @@ public class MessageUtils {
 
     public static boolean isCyanogenMod(Context context) {
         try {
-            String version = SystemProperties.get("ro.cm.version");
+            String version = SystemPropertiesCompat.get("ro.cm.version");
             if (!version.isEmpty()) {
                 return true;
             }

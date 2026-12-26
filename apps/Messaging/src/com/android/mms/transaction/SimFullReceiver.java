@@ -54,7 +54,7 @@ public class SimFullReceiver extends BroadcastReceiver {
             notification.tickerText = context.getString(R.string.sim_full_title);
             notification.defaults = Notification.DEFAULT_ALL;
 
-            notification.setLatestEventInfo(
+            notification = NotificationCompat2.setLatestEventInfo(notification,
                     context, context.getString(R.string.sim_full_title),
                     context.getString(R.string.sim_full_body),
                     pendingIntent);

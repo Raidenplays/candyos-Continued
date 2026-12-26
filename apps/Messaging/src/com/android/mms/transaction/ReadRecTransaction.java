@@ -25,11 +25,11 @@ import android.provider.Telephony.Mms.Sent;
 import android.util.Log;
 
 import com.android.mms.ui.MessageUtils;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.PduComposer;
-import com.google.android.mms.pdu.PduPersister;
-import com.google.android.mms.pdu.ReadRecInd;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.PduComposer;
+import com.android.mms.mmslib.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.ReadRecInd;
 
 /**
  * The ReadRecTransaction is responsible for sending read report
@@ -114,5 +114,10 @@ public class ReadRecTransaction extends Transaction implements Runnable{
     @Override
     public int getType() {
         return READREC_TRANSACTION;
+    }
+
+    @Override
+    protected Uri getMessageUri() {
+        return mReadReportURI; // CandyOS: see Transaction.getMessageUri()
     }
 }

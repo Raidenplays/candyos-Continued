@@ -126,10 +126,10 @@ public class SlideListItemView extends LinearLayout implements SlideViewInterfac
         public void onClick(View v) {
             if (attachmentUri != null && !TextUtils.isEmpty(attachmentName)) {
                 String[] options = new String[] {
-                        mContext.getString(R.string.view),
-                        mContext.getString(R.string.save)
+                        getContext().getString(R.string.view),
+                        getContext().getString(R.string.save)
                 };
-                AlertDialog.Builder b = new AlertDialog.Builder(mContext);
+                AlertDialog.Builder b = new AlertDialog.Builder(getContext());
                 DialogInterface.OnClickListener click = new DialogInterface.OnClickListener() {
                     @Override
                     public final void onClick(DialogInterface dialog, int which) {
@@ -138,14 +138,14 @@ public class SlideListItemView extends LinearLayout implements SlideViewInterfac
                                 Intent intent = new Intent(Intent.ACTION_VIEW);
                                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                                 intent.setData(attachmentUri);
-                                mContext.startActivity(intent);
+                                getContext().startActivity(intent);
                             } catch (Exception e) {
                                 Log.e(TAG, "Can't open " + attachmentUri);
                             }
                         } else if (which == SAVE_OPTION) {
                             int resId = saveAttachment(attachmentUri, attachmentName) ?
                                     R.string.copy_to_sdcard_success : R.string.copy_to_sdcard_fail;
-                            Toast.makeText(mContext, resId, Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), resId, Toast.LENGTH_SHORT).show();
                         }
                         dialog.dismiss();
                     }
@@ -162,7 +162,7 @@ public class SlideListItemView extends LinearLayout implements SlideViewInterfac
         InputStream input = null;
         FileOutputStream fout = null;
         try {
-            input = mContext.getContentResolver().openInputStream(attachmentUri);
+            input = getContext().getContentResolver().openInputStream(attachmentUri);
             if (input instanceof FileInputStream) {
                 FileInputStream fin = (FileInputStream) input;
                 File originalFile = new File(attachmentName);
@@ -191,7 +191,7 @@ public class SlideListItemView extends LinearLayout implements SlideViewInterfac
                 while ((size = fin.read(buffer)) != -1) {
                     fout.write(buffer, 0, size);
                 }
-                mContext.sendBroadcast(new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri
+                getContext().sendBroadcast(new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri
                         .fromFile(file)));
             }
         } catch (Exception e) {

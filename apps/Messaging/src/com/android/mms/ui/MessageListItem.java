@@ -17,6 +17,10 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.compat.MSimTelephonyManager;
+
+import com.android.mms.util.ServiceStarter;
+import com.android.mms.util.TelephonyCompat;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,7 +41,6 @@ import android.provider.ContactsContract.Profile;
 import android.provider.Telephony.Sms;
 import android.provider.Telephony.Mms;
 import android.telephony.PhoneNumberUtils;
-import android.telephony.MSimTelephonyManager;
 import android.telephony.TelephonyManager;
 import android.text.Html;
 import android.text.SpannableStringBuilder;
@@ -77,8 +80,8 @@ import com.android.mms.util.ItemLoadedCallback;
 import com.android.mms.util.MultiSimUtility;
 import com.android.mms.util.SmileyParser;
 import com.android.mms.util.ThumbnailManager.ImageLoaded;
-import com.google.android.mms.ContentType;
-import com.google.android.mms.pdu.PduHeaders;
+import com.android.mms.mmslib.ContentType;
+import com.android.mms.mmslib.pdu.PduHeaders;
 
 /**
  * This class provides view of a message in the messages list.
@@ -128,7 +131,7 @@ public class MessageListItem extends LinearLayout implements
     public MessageListItem(Context context, AttributeSet attrs) {
         super(context, attrs);
 
-        int color = mContext.getResources().getColor(R.color.timestamp_color);
+        int color = getContext().getResources().getColor(R.color.timestamp_color);
         mColorSpan = new ForegroundColorSpan(color);
         mDefaultCountryIso = MmsApp.getApplication().getCurrentCountryIso();
 
@@ -207,9 +210,9 @@ public class MessageListItem extends LinearLayout implements
     private void bindNotifInd() {
         showMmsView(false);
 
-        String msgSizeText = mContext.getString(R.string.message_size_label)
+        String msgSizeText = getContext().getString(R.string.message_size_label)
                                 + String.valueOf((mMessageItem.mMessageSize + 1023) / 1024)
-                                + mContext.getString(R.string.kilobyte);
+                                + getContext().getString(R.string.kilobyte);
 
         mBodyTextView.setText(formatMessage(mMessageItem, null,
                                             mMessageItem.mSubscription,
@@ -250,27 +253,11 @@ public class MessageListItem extends LinearLayout implements
                     public void onClick(View v) {
                         mDownloadingLabel.setVisibility(View.VISIBLE);
                         mDownloadButton.setVisibility(View.GONE);
-                        Intent intent = new Intent(mContext, TransactionService.class);
+                        Intent intent = new Intent(getContext(), TransactionService.class);
                         intent.putExtra(TransactionBundle.URI, mMessageItem.mMessageUri.toString());
                         intent.putExtra(TransactionBundle.TRANSACTION_TYPE,
                                 Transaction.RETRIEVE_TRANSACTION);
-                        intent.putExtra(Mms.SUB_ID, mMessageItem.mSubscription); //destination subId
-                        intent.putExtra(MultiSimUtility.ORIGIN_SUB_ID,
-                                MultiSimUtility.getCurrentDataSubscription(mContext));
-
-                        if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-                            Log.d(TAG, "Download button pressed for sub=" +
-                                       mMessageItem.mSubscription);
-                            Log.d(TAG, "Manual download is always silent transaction");
-
-                            Intent silentIntent = new Intent(mContext,
-                                    com.android.mms.ui.SelectMmsSubscription.class);
-                            silentIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            silentIntent.putExtras(intent); //copy all extras
-                            mContext.startService(silentIntent);
-                        } else {
-                            mContext.startService(intent);
-                        }
+                        ServiceStarter.start(getContext(), intent);
 
                         DownloadManager.getInstance().markState(
                                  mMessageItem.mMessageUri, DownloadManager.STATE_PRE_DOWNLOADING);
@@ -292,7 +279,7 @@ public class MessageListItem extends LinearLayout implements
             return timestamp;
         }
         // This is a group conversation, show the sender's name on the same line as the timestamp.
-        return mContext.getString(R.string.message_timestamp_format, mMessageItem.mContact,
+        return getContext().getString(R.string.message_timestamp_format, mMessageItem.mContact,
                 timestamp);
     }
 
@@ -306,7 +293,7 @@ public class MessageListItem extends LinearLayout implements
         Drawable avatarDrawable;
         if (isSelf || !TextUtils.isEmpty(addr)) {
             Contact contact = isSelf ? Contact.getMe(false) : Contact.get(addr, false);
-            avatarDrawable = contact.getAvatar(mContext, sDefaultContactImage);
+            avatarDrawable = contact.getAvatar(getContext(), sDefaultContactImage);
 
             if (isSelf) {
                 mAvatar.assignContactUri(Profile.CONTENT_URI);
@@ -343,7 +330,7 @@ public class MessageListItem extends LinearLayout implements
         // will set the avatar to the generic avatar then when this method is called again
         // from onPduLoaded, it will reset to the real avatar. This test is to avoid that flash.
         if (!sameItem || haveLoadedPdu) {
-            boolean isSelf = Sms.isOutgoingFolder(mMessageItem.mBoxId);
+            boolean isSelf = TelephonyCompat.isOutgoingFolder(mMessageItem.mBoxId);
             String addr = isSelf ? null : mMessageItem.mAddress;
             updateAvatarView(addr, isSelf);
         }
@@ -388,12 +375,12 @@ public class MessageListItem extends LinearLayout implements
         // string in place of the timestamp.
         if (!sameItem || haveLoadedPdu) {
             boolean isCountingDown = mMessageItem.getCountDown() > 0 &&
-                    MessagingPreferenceActivity.getMessageSendDelayDuration(mContext) > 0;
+                    MessagingPreferenceActivity.getMessageSendDelayDuration(getContext()) > 0;
             int sendingTextResId = isCountingDown
                     ? R.string.sent_countdown : R.string.sending_message;
 
             mDateView.setText(buildTimestampLine(mMessageItem.isSending() ?
-                    mContext.getResources().getString(sendingTextResId) :
+                    getContext().getResources().getString(sendingTextResId) :
                     mMessageItem.mTimestamp));
         }
         if (mMessageItem.isSms()) {
@@ -437,7 +424,7 @@ public class MessageListItem extends LinearLayout implements
             } else {
                 if (mPresenter == null) {
                     mPresenter = PresenterFactory.getPresenter(
-                            "MmsThumbnailPresenter", mContext,
+                            "MmsThumbnailPresenter", getContext(),
                             this, mMessageItem.mSlideshow);
                 } else {
                     mPresenter.setModel(mMessageItem.mSlideshow);
@@ -556,7 +543,7 @@ public class MessageListItem extends LinearLayout implements
     };
 
     TextAppearanceSpan mTextSmallSpan =
-        new TextAppearanceSpan(mContext, android.R.style.TextAppearance_Small);
+        new TextAppearanceSpan(getContext(), android.R.style.TextAppearance_Small);
 
     ForegroundColorSpan mColorSpan = null;  // set in ctor
 
@@ -580,7 +567,7 @@ public class MessageListItem extends LinearLayout implements
             // Can't use the normal getString() with extra arguments for string replacement
             // because it doesn't preserve the SpannableText returned by addSmileySpans.
             // We have to manually replace the %s with our text.
-            buf.append(TextUtils.replace(mContext.getResources().getString(R.string.inline_subject),
+            buf.append(TextUtils.replace(getContext().getResources().getString(R.string.inline_subject),
                     new String[] { "%s" }, new CharSequence[] { smilizedSubject }));
         }
 
@@ -607,7 +594,7 @@ public class MessageListItem extends LinearLayout implements
     }
 
     private boolean isSimCardMessage() {
-        return (mContext instanceof ManageSimMessages);
+        return (getContext() instanceof ManageSimMessages);
     }
 
     private void drawPlaybackButton(MessageItem msgItem) {
@@ -681,12 +668,12 @@ public class MessageListItem extends LinearLayout implements
             try {
                 spans[0].onClick(mBodyTextView);
             } catch (ActivityNotFoundException ex) {
-                Toast.makeText(mContext, R.string.failed_open_associated_activity_msg,
+                Toast.makeText(getContext(), R.string.failed_open_associated_activity_msg,
                         Toast.LENGTH_SHORT).show();
             }
         } else {
             ArrayAdapter<URLSpan> adapter =
-                new ArrayAdapter<URLSpan>(mContext, android.R.layout.select_dialog_item, spans) {
+                new ArrayAdapter<URLSpan>(getContext(), android.R.layout.select_dialog_item, spans) {
                 @Override
                 public View getView(int position, View convertView, ViewGroup parent) {
                     View v = super.getView(position, convertView, parent);
@@ -695,7 +682,7 @@ public class MessageListItem extends LinearLayout implements
                         String url = span.getURL();
                         Uri uri = Uri.parse(url);
                         TextView tv = (TextView) v;
-                        Drawable d = mContext.getPackageManager().getActivityIcon(
+                        Drawable d = getContext().getPackageManager().getActivityIcon(
                                 new Intent(Intent.ACTION_VIEW, uri));
                         if (d != null) {
                             d.setBounds(0, 0, d.getIntrinsicHeight(), d.getIntrinsicHeight());
@@ -721,7 +708,7 @@ public class MessageListItem extends LinearLayout implements
                 }
             };
 
-            AlertDialog.Builder b = new AlertDialog.Builder(mContext);
+            AlertDialog.Builder b = new AlertDialog.Builder(getContext());
 
             DialogInterface.OnClickListener click = new DialogInterface.OnClickListener() {
                 @Override
@@ -730,7 +717,7 @@ public class MessageListItem extends LinearLayout implements
                         try {
                             spans[which].onClick(mBodyTextView);
                         } catch (ActivityNotFoundException ex) {
-                            Toast.makeText(mContext, R.string.failed_open_associated_activity_msg,
+                            Toast.makeText(getContext(), R.string.failed_open_associated_activity_msg,
                                     Toast.LENGTH_SHORT).show();
                         }
                     }
@@ -903,14 +890,14 @@ public class MessageListItem extends LinearLayout implements
 
     public void updateDelayCountDown() {
         if (mMessageItem.isSms() && mMessageItem.getCountDown() > 0 && mMessageItem.isSending()) {
-            String content = mContext.getResources().getQuantityString(
+            String content = getContext().getResources().getQuantityString(
                     R.plurals.remaining_delay_time,
                     mMessageItem.getCountDown(), mMessageItem.getCountDown());
             Spanned spanned = Html.fromHtml(buildTimestampLine(content));
             mDateView.setText(spanned);
         } else {
             mDateView.setText(buildTimestampLine(mMessageItem.isSending()
-                    ? mContext.getResources().getString(R.string.sending_message)
+                    ? getContext().getResources().getString(R.string.sending_message)
                     : mMessageItem.mTimestamp));
         }
     }

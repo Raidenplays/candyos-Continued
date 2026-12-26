@@ -226,8 +226,7 @@
   <string name="menu_delete_messages">Desaniciar mensaxes</string>
   <string name="menu_lock">Bloquiar</string>
   <string name="menu_unlock">Desbloquiar</string>
-  <string name="sim_copy_to_phone_memory" product="tablet">Copiar na memoria la tablet</string>
-  <string name="sim_copy_to_phone_memory" product="default">Copiar na memoria del teléfonu</string>
+  <string name="sim_copy_to_phone_memory">Copiar na memoria del teléfonu</string>
   <string name="sim_delete">Desaniciar</string>
   <string name="sim_manage_messages_title">Mensaxes de testu de tarxeta SIM</string>
   <string name="sim_view">Ver</string>

@@ -19,6 +19,11 @@
 
 package com.android.mms.transaction;
 
+import com.android.mms.compat.MSimTelephonyManager;
+
+import com.android.mms.compat.MSimSmsManager;
+
+import com.android.mms.util.TelephonyCompat;
 import static android.content.Intent.ACTION_BOOT_COMPLETED;
 import static android.provider.Telephony.Sms.Intents.SMS_DELIVER_ACTION;
 
@@ -36,7 +41,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -50,11 +55,7 @@ import android.provider.Telephony.Sms;
 import android.provider.Telephony.Sms.Inbox;
 import android.provider.Telephony.Sms.Intents;
 import android.provider.Telephony.Sms.Outbox;
-import android.telephony.CellBroadcastMessage;
-import android.telephony.MSimSmsManager;
-import android.telephony.MSimTelephonyManager;
 import android.telephony.ServiceState;
-import android.telephony.SmsCbMessage;
 import android.telephony.SmsManager;
 import android.telephony.SmsMessage;
 import android.telephony.TelephonyManager;
@@ -62,8 +63,6 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
-import com.android.internal.telephony.MSimConstants;
-import com.android.internal.telephony.TelephonyIntents;
 import com.android.mms.LogTag;
 import com.android.mms.MmsConfig;
 import com.android.mms.R;
@@ -74,7 +73,7 @@ import com.android.mms.ui.MessagingPreferenceActivity;
 import com.android.mms.util.Recycler;
 import com.android.mms.util.SendingProgressTokenManager;
 import com.android.mms.widget.MmsWidgetProvider;
-import com.google.android.mms.MmsException;
+import com.android.mms.mmslib.MmsException;
 
 /**
  * This service essentially plays the role of a "worker thread", allowing us to store
@@ -108,7 +107,7 @@ public class SmsReceiverService extends Service {
         Sms.ADDRESS,    //2
         Sms.BODY,       //3
         Sms.STATUS,     //4
-        Sms.SUB_ID,     //5
+        Sms.SUBSCRIPTION_ID,     //5
 
     };
 
@@ -189,8 +188,8 @@ public class SmsReceiverService extends Service {
                 return "SmsManager.RESULT_ERROR_NO_SERVICE";
             case SmsManager.RESULT_ERROR_LIMIT_EXCEEDED:
                 return "SmsManager.RESULT_ERROR_LIMIT_EXCEEDED";
-            case SmsManager.RESULT_ERROR_FDN_CHECK_FAILURE:
-                return "SmsManager.RESULT_ERROR_FDN_CHECK_FAILURE";
+            case TelephonyCompat.RESULT_ERROR_FDN_CHECK_FAILURE:
+                return "TelephonyCompat.RESULT_ERROR_FDN_CHECK_FAILURE";
             default:
                 return "Unknown error code";
         }
@@ -243,7 +242,7 @@ public class SmsReceiverService extends Service {
                     handleCbSmsReceived(intent, error);
                 } else if (ACTION_BOOT_COMPLETED.equals(action)) {
                     handleBootCompleted();
-                } else if (TelephonyIntents.ACTION_SERVICE_STATE_CHANGED.equals(action)) {
+                } else if (TelephonyCompat.ACTION_SERVICE_STATE_CHANGED.equals(action)) {
                     handleServiceStateChanged(intent);
                 } else if (ACTION_SEND_MESSAGE.endsWith(action)) {
                     handleSendMessage();
@@ -267,14 +266,12 @@ public class SmsReceiverService extends Service {
 
     private void handleServiceStateChanged(Intent intent) {
         // If service just returned, start sending out the queued messages
-        ServiceState serviceState = ServiceState.newFromBundle(intent.getExtras());
         int subscription = intent.getIntExtra(SUBSCRIPTION_KEY, 0);
         int prefSubscription = MSimSmsManager.getDefault().getPreferredSmsSubscription();
-        // if service state is IN_SERVICE & current subscription is same as
-        // preferred SMS subscription.i.e.as set under MultiSIM Settings,then
-        // sendFirstQueuedMessage.
-        if (serviceState.getState() == ServiceState.STATE_IN_SERVICE &&
-            subscription == prefSubscription) {
+        // CandyOS: ServiceState.newFromBundle() is hidden; ask TelephonyManager instead.
+        // If in service and this is the preferred SMS subscription (as set under
+        // MultiSIM Settings), sendFirstQueuedMessage.
+        if (TelephonyCompat.isInService(this) && subscription == prefSubscription) {
             sendFirstQueuedMessage();
         }
     }
@@ -422,7 +419,7 @@ public class SmsReceiverService extends Service {
             if (LogTag.DEBUG_SEND || Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
                 Log.v(TAG, "handleSmsSent move message to sent folder uri: " + uri);
             }
-            if (!Sms.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_SENT, error)) {
+            if (!TelephonyCompat.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_SENT, error)) {
                 Log.e(TAG, "handleSmsSent: failed to move message " + uri + " to sent folder");
             }
             if (sendNextMsg) {
@@ -441,14 +438,14 @@ public class SmsReceiverService extends Service {
             // queued up messages.
             registerForServiceStateChanges();
             // We couldn't send the message, put in the queue to retry later.
-            Sms.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_QUEUED, error);
+            TelephonyCompat.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_QUEUED, error);
             mToastHandler.post(new Runnable() {
                 public void run() {
                     Toast.makeText(SmsReceiverService.this, getString(R.string.message_queued),
                             Toast.LENGTH_SHORT).show();
                 }
             });
-        } else if (mResultCode == SmsManager.RESULT_ERROR_FDN_CHECK_FAILURE) {
+        } else if (mResultCode == TelephonyCompat.RESULT_ERROR_FDN_CHECK_FAILURE) {
             messageFailedToSend(uri, mResultCode);
             mToastHandler.post(new Runnable() {
                 public void run() {
@@ -468,11 +465,20 @@ public class SmsReceiverService extends Service {
         if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE) || LogTag.DEBUG_SEND) {
             Log.v(TAG, "messageFailedToSend msg failed uri: " + uri + " error: " + error);
         }
-        Sms.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_FAILED, error);
+        TelephonyCompat.moveMessageToFolder(this, uri, Sms.MESSAGE_TYPE_FAILED, error);
         MessagingNotification.notifySendFailed(getApplicationContext(), true);
     }
 
+    /**
+     * CandyOS: the subscription id of the SIM the message being stored came in on. CM11 read it
+     * from its framework's SmsMessage.getSubId(); the platform puts it in the delivery intent.
+     */
+    private int mReceivedSubId = -1;
+
     private void handleSmsReceived(Intent intent, int error) {
+        mReceivedSubId = intent.getIntExtra("android.telephony.extra.SUBSCRIPTION_INDEX",
+                intent.getIntExtra("subscription",
+                        android.telephony.SubscriptionManager.getDefaultSmsSubscriptionId()));
         SmsMessage[] msgs = Intents.getMessagesFromIntent(intent);
         String format = intent.getStringExtra("format");
         Uri messageUri = insertMessage(this, msgs, error, format);
@@ -494,31 +500,9 @@ public class SmsReceiverService extends Service {
     }
 
     private void handleCbSmsReceived(Intent intent, int error) {
-        Bundle extras = intent.getExtras();
-        if (extras == null) {
-            return;
-        }
-        CellBroadcastMessage cbMessage = (CellBroadcastMessage) extras.get("message");
-        if (cbMessage == null) {
-            return;
-        }
-        boolean isMSim = MSimTelephonyManager.getDefault().isMultiSimEnabled();
-        String country = "";
-        if (isMSim) {
-            country = MSimTelephonyManager.getDefault().getSimCountryIso(cbMessage.getSubId());
-        } else {
-            country = TelephonyManager.getDefault().getSimCountryIso();
-        }
-        int serviceCategory = cbMessage.getServiceCategory();
-        if ("in".equals(country) && (serviceCategory == CB_CHANNEL_50 ||
-                serviceCategory == CB_CHANNEL_60)) {
-            Uri cbMessageUri = storeCbMessage(this, cbMessage, error);
-            if (cbMessageUri != null) {
-                long threadId = MessagingNotification.getSmsThreadId(this, cbMessageUri);
-                // Called off of the UI thread so ok to block.
-                MessagingNotification.blockingUpdateNewMessageIndicator(this, threadId, false);
-            }
-        }
+        // CandyOS: CodeAurora stored India's cell-broadcast area info (channels 50 and 60) in
+        // the inbox, from CellBroadcastMessage and a broadcast only the system may receive now.
+        // The platform's cell broadcast app shows these instead.
     }
 
     private void handleBootCompleted() {
@@ -632,7 +616,7 @@ public class SmsReceiverService extends Service {
             StringBuilder body = new StringBuilder();
             for (int i = 0; i < pduCount; i++) {
                 sms = msgs[i];
-                if (sms.mWrappedSmsMessage != null) {
+                if (sms != null && sms.getDisplayMessageBody() != null) { // CandyOS: hidden mWrappedSmsMessage
                     body.append(sms.getDisplayMessageBody());
                 }
             }
@@ -650,10 +634,10 @@ public class SmsReceiverService extends Service {
         }
         selection = Sms.ADDRESS + " = ? AND " +
                     Sms.PROTOCOL + " = ? AND " +
-                    Sms.SUB_ID +  " = ? ";
+                    Sms.SUBSCRIPTION_ID +  " = ? ";
         selectionArgs = new String[] {
                 originatingAddress, Integer.toString(protocolIdentifier),
-                Integer.toString(sms.getSubId())
+                Integer.toString(mReceivedSubId)
             };
 
         Cursor cursor = SqliteWrapper.query(context, resolver, Inbox.CONTENT_URI,
@@ -690,7 +674,7 @@ public class SmsReceiverService extends Service {
         // Store the message in the content provider.
         ContentValues values = extractContentValues(sms);
         values.put(Sms.ERROR_CODE, error);
-        values.put(Sms.SUB_ID, sms.getSubId());
+        values.put(Sms.SUBSCRIPTION_ID, mReceivedSubId);
 
         int pduCount = msgs.length;
 
@@ -702,7 +686,7 @@ public class SmsReceiverService extends Service {
             StringBuilder body = new StringBuilder();
             for (int i = 0; i < pduCount; i++) {
                 sms = msgs[i];
-                if (sms.mWrappedSmsMessage != null) {
+                if (sms != null && sms.getDisplayMessageBody() != null) { // CandyOS: hidden mWrappedSmsMessage
                     body.append(sms.getDisplayMessageBody());
                 }
             }
@@ -744,36 +728,6 @@ public class SmsReceiverService extends Service {
 
         ContentResolver resolver = context.getContentResolver();
 
-        Uri insertedUri = SqliteWrapper.insert(context, resolver, Inbox.CONTENT_URI, values);
-
-        // Now make sure we're not over the limit in stored messages
-        Recycler.getSmsRecycler().deleteOldMessagesByThreadId(context, threadId);
-        MmsWidgetProvider.notifyDatasetChanged(context);
-
-        return insertedUri;
-    }
-
-    private Uri storeCbMessage(Context context, CellBroadcastMessage sms, int error) {
-        // Store the broadcast message in the content provider.
-        ContentValues values = new ContentValues();
-        values.put(Sms.ERROR_CODE, error);
-        values.put(Sms.SUB_ID, sms.getSubId());
-
-        // CB messages are concatenated by telephony framework into a single
-        // message in intent, so grab the body directly.
-        values.put(Inbox.BODY, sms.getMessageBody());
-
-        // Make sure we've got a thread id so after the insert we'll be able to
-        // delete excess messages.
-        String address = getString(R.string.cell_broadcast_sender)
-                + Integer.toString(sms.getServiceCategory());
-        values.put(Sms.ADDRESS, address);
-        Long threadId = Conversation.getOrCreateThreadId(context, address);
-        values.put(Sms.THREAD_ID, threadId);
-        values.put(Inbox.READ, 0);
-        values.put(Inbox.SEEN, 0);
-
-        ContentResolver resolver = context.getContentResolver();
         Uri insertedUri = SqliteWrapper.insert(context, resolver, Inbox.CONTENT_URI, values);
 
         // Now make sure we're not over the limit in stored messages
@@ -844,7 +798,7 @@ public class SmsReceiverService extends Service {
         unRegisterForServiceStateChanges();
 
         IntentFilter intentFilter = new IntentFilter();
-        intentFilter.addAction(TelephonyIntents.ACTION_SERVICE_STATE_CHANGED);
+        intentFilter.addAction(TelephonyCompat.ACTION_SERVICE_STATE_CHANGED);
         if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE) || LogTag.DEBUG_SEND) {
             Log.v(TAG, "registerForServiceStateChanges");
         }

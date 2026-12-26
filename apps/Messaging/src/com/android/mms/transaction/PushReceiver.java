@@ -19,10 +19,13 @@
 
 package com.android.mms.transaction;
 
+import com.android.mms.compat.MSimConstants;
+
+import com.android.mms.util.ServiceStarter;
 import static android.provider.Telephony.Sms.Intents.WAP_PUSH_DELIVER_ACTION;
-import static com.google.android.mms.pdu.PduHeaders.MESSAGE_TYPE_DELIVERY_IND;
-import static com.google.android.mms.pdu.PduHeaders.MESSAGE_TYPE_NOTIFICATION_IND;
-import static com.google.android.mms.pdu.PduHeaders.MESSAGE_TYPE_READ_ORIG_IND;
+import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_DELIVERY_IND;
+import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_NOTIFICATION_IND;
+import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_READ_ORIG_IND;
 import android.app.PendingIntent;
 import android.app.NotificationManager;
 import android.app.Notification;
@@ -33,33 +36,29 @@ import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.DatabaseUtils;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.PowerManager;
-import android.os.SystemProperties;
 import android.provider.Telephony.Mms;
 import android.provider.Telephony.Mms.Inbox;
-import android.telephony.MSimTelephonyManager;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
-import com.android.internal.telephony.MSimConstants;
 import com.android.mms.MmsConfig;
 import com.android.mms.ui.MessagingPreferenceActivity;
 import com.android.mms.R;
 import com.android.mms.util.MultiSimUtility;
-import com.google.android.mms.ContentType;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.DeliveryInd;
-import com.google.android.mms.pdu.GenericPdu;
-import com.google.android.mms.pdu.NotificationInd;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduParser;
-import com.google.android.mms.pdu.PduPersister;
-import com.google.android.mms.pdu.ReadOrigInd;
+import com.android.mms.mmslib.ContentType;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.DeliveryInd;
+import com.android.mms.mmslib.pdu.GenericPdu;
+import com.android.mms.mmslib.pdu.NotificationInd;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduParser;
+import com.android.mms.mmslib.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.ReadOrigInd;
 
-import com.android.internal.telephony.TelephonyProperties;
 
 /**
  * Receives Intent.WAP_PUSH_RECEIVED_ACTION intents and starts the
@@ -175,9 +174,14 @@ public class PushReceiver extends BroadcastReceiver {
                         }
 
                         if (!isDuplicateNotification(mContext, nInd)) {
-                            int subId = intent.getIntExtra(MSimConstants.SUBSCRIPTION_KEY, 0);
+                            // CandyOS: the platform puts the subscription id in this extra;
+                            // if it's missing use the default SMS SIM, not 0, which is no
+                            // subscription and would hide the message (see WorkingMessage).
+                            int subId = intent.getIntExtra(MSimConstants.SUBSCRIPTION_KEY,
+                                    android.telephony.SubscriptionManager
+                                            .getDefaultSmsSubscriptionId());
                             ContentValues values = new ContentValues(1);
-                            values.put(Mms.SUB_ID, subId);
+                            values.put(Mms.SUBSCRIPTION_ID, subId);
 
                             Uri uri = p.persist(pdu, Inbox.CONTENT_URI,
                                     true,
@@ -190,35 +194,7 @@ public class PushReceiver extends BroadcastReceiver {
                             svc.putExtra(TransactionBundle.URI, uri.toString());
                             svc.putExtra(TransactionBundle.TRANSACTION_TYPE,
                                     Transaction.NOTIFICATION_TRANSACTION);
-                            svc.putExtra(Mms.SUB_ID, subId); //destination sub id
-                            svc.putExtra(MultiSimUtility.ORIGIN_SUB_ID,
-                                    MultiSimUtility.getCurrentDataSubscription(mContext));
-
-                            if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-                                boolean isSilent = true; //default, silent enabled.
-                                if ("prompt".equals(
-                                    SystemProperties.get(
-                                        TelephonyProperties.PROPERTY_MMS_TRANSACTION))) {
-                                    isSilent = false;
-                                }
-
-                                if (isSilent) {
-                                    Log.d(TAG, "MMS silent transaction");
-                                    Intent silentIntent = new Intent(mContext,
-                                            com.android.mms.ui.SelectMmsSubscription.class);
-                                    silentIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                    silentIntent.putExtras(svc); //copy all extras
-                                    mContext.startService(silentIntent);
-
-                                } else {
-                                    Log.d(TAG, "MMS prompt transaction");
-                                    triggerPendingOperation(svc, subId);
-                                }
-                            } else {
-                                mContext.startService(svc);
-                            }
-
-
+                            ServiceStarter.start(mContext, svc);
                         } else if (LOCAL_LOGV) {
                             Log.v(TAG, "Skip downloading duplicate message: "
                                     + new String(nInd.getContentLocation()));
@@ -267,14 +243,18 @@ public class PushReceiver extends BroadcastReceiver {
                 PendingIntent contentIntent = PendingIntent.getService(mContext, 0,
                         notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 
-                notification.setLatestEventInfo(mContext, mContext.getString(R.string.pending_mms),
-                        mContext.getString(R.string.pending_mms_text), contentIntent);
+                notification = new Notification.Builder(mContext,
+                    com.android.mms.transaction.NotificationCompat2.CHANNEL_MESSAGES)
+                    .setSmallIcon(icon).setWhen(when)
+                    .setContentTitle(mContext.getString(R.string.pending_mms))
+                    .setContentText(mContext.getString(R.string.pending_mms_text))
+                    .setContentIntent(contentIntent).build(); // CandyOS: setLatestEventInfo removed
 
                 mNotificationManager.notify(1, notification);
             } else {
                 Log.d(TAG, "triggerPendingOperation(), Current subscription is same");
                 // No need to switch subscription, go ahead.
-                mContext.startService(intent);
+                ServiceStarter.start(mContext, intent);
             }
     }
 

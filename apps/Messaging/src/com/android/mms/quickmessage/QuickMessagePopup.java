@@ -16,6 +16,8 @@
 
 package com.android.mms.quickmessage;
 
+import com.android.mms.compat.MSimTelephonyManager;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 
@@ -40,8 +42,8 @@ import android.os.Parcelable;
 import android.os.PowerManager;
 import android.preference.PreferenceManager;
 import android.provider.ContactsContract.Profile;
-import android.support.v4.view.PagerAdapter;
-import android.support.v4.view.ViewPager;
+import androidx.viewpager.widget.PagerAdapter;
+import androidx.viewpager.widget.ViewPager;
 import android.text.InputFilter;
 import android.text.InputFilter.LengthFilter;
 import android.text.InputType;
@@ -71,7 +73,7 @@ import android.widget.TextView;
 import android.widget.TextView.OnEditorActionListener;
 import android.widget.Toast;
 
-import com.android.internal.telephony.util.BlacklistUtils;
+import com.android.mms.compat.BlacklistUtils;
 import com.android.mms.MmsConfig;
 import com.android.mms.R;
 import com.android.mms.data.Contact;
@@ -83,7 +85,7 @@ import com.android.mms.transaction.SmsMessageSender;
 import com.android.mms.ui.MessageUtils;
 import com.android.mms.ui.MessagingPreferenceActivity;
 import com.android.mms.util.UnicodeFilter;
-import com.google.android.mms.MmsException;
+import com.android.mms.mmslib.MmsException;
 //import com.android.mms.ui.ImageAdapter;
 //import com.android.mms.util.EmojiParser;
 import com.android.mms.util.SmileyParser;
@@ -461,6 +463,14 @@ public class QuickMessagePopup extends Activity implements
         boolean isScreenOn = mPowerManager.isScreenOn();
         boolean inKeyguardRestrictedInputMode = mKeyguardManager.inKeyguardRestrictedInputMode();
         if (inKeyguardRestrictedInputMode || ((!inKeyguardRestrictedInputMode) && !isScreenOn)) {
+            // CandyOS: since Android 8.1 an activity shows over the lock screen and wakes the
+            // display through these calls; CM11's wake lock and keyguard switch alone no longer
+            // bring it up. A secure lock screen still asks for the PIN to reply, as on CM11.
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+            if (!mKeyguardManager.isKeyguardSecure()) {
+                mKeyguardManager.requestDismissKeyguard(this, null);
+            }
             ManageWakeLock.acquireFull(mContext);
             mScreenUnlocked = true;
         }
@@ -641,7 +651,9 @@ public class QuickMessagePopup extends Activity implements
         if (message != null && qm != null) {
             long threadId = qm.getThreadId();
             SmsMessageSender sender = new SmsMessageSender(getBaseContext(),
-                    qm.getFromNumber(), message, threadId, qm.getSubId());
+                    qm.getFromNumber(), message, threadId,
+                    // CandyOS: reply from the SIM the message came to; the sender takes a slot.
+                    Math.max(0, MSimTelephonyManager.getDefault().slotForSubId(qm.getSubId())));
             try {
                 if (DEBUG) {
                     Log.d(LOG_TAG, "sendQuickMessage(): Sending message to " + qm.getThreadId()

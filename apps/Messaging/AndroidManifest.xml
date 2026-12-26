@@ -20,10 +20,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
         package="com.android.mms">
 
-    <uses-sdk
-        android:minSdkVersion="14"
-        android:targetSdkVersion="19" />
-
     <original-package android:name="com.android.mms" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -45,7 +41,8 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.INSTALL_DRM" />
     <uses-permission android:name="android.permission.WRITE_APN_SETTINGS" />
-    <uses-permission android:name="android.permission.CHANGE_PHONE_BLACKLIST" />
+    <!-- CandyOS: CM11's CHANGE_PHONE_BLACKLIST is gone with its framework; the blacklist is
+         the platform's blocked-numbers list, which the default SMS app may edit. -->
 
     <!-- Needed for QuickMessage -->
     <uses-permission android:name="android.permission.DISABLE_KEYGUARD" />
@@ -56,11 +53,30 @@
                 android:label="@string/label_mms_send_outbox_msg"
                 android:description="@string/desc_mms_send_outbox_msg"/>
     <uses-permission android:name="android.permission.MMS_SEND_OUTBOX_MSG"/>
+    <!-- CandyOS: Android 13 notification permission. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- CandyOS: let CM11's QuickMessage pop-up open over other apps (Android 10+). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <application android:name="MmsApp"
             android:label="@string/app_label"
             android:icon="@mipmap/ic_launcher_smsmms"
             android:taskAffinity="android.task.mms"
-            android:allowTaskReparenting="true">
+            android:allowTaskReparenting="true"
+            android:requestLegacyExternalStorage="true">
+
+        <!-- CandyOS: asks to be the default SMS app, or for permissions, first. -->
+        <activity android:name=".ui.PermissionGateActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:exported="false" />
+
+        <!-- CandyOS: hands MMS PDUs to the platform MMS service (see MmsTransport). -->
+        <provider android:name=".transaction.MmsFileProvider"
+            android:authorities="com.android.mms.mmsfile"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <service android:name=".transaction.TransactionService"
                  android:exported="false" />
@@ -250,8 +266,9 @@
             </intent-filter>
         </activity>
 
+        <!-- CandyOS: not exported; only the app starts it. -->
         <service android:name=".ui.SelectMmsSubscription"
-            android:exported="true">
+            android:exported="false">
         </service>
 
         <!-- Require sender permissions to prevent SMS spoofing -->
@@ -262,21 +279,13 @@
             </intent-filter>
         </receiver>
 
-        <!-- Require sender permissions as it can be used to indirectly send SMS -->
-        <receiver android:name=".transaction.PrivilegedSmsReceiver"
-            android:permission="android.permission.SEND_SMS">
-            <intent-filter>
-                <action android:name="com.android.mms.transaction.SEND_MESSAGE" />
-            </intent-filter>
-        </receiver>
+        <!-- CandyOS: CM11 declared PrivilegedSmsReceiver a second time for
+             com.android.mms.transaction.SEND_MESSAGE, which the old build allowed. The
+             platform's build doesn't; SmsReceiver below takes that action, behind the same
+             SEND_SMS permission. -->
 
-        <!-- Require the sender to have this permission to prevent third party spoofing -->
-        <receiver android:name=".transaction.PrivilegedCbReceiver"
-            android:permission="android.permission.RECEIVE_EMERGENCY_BROADCAST">
-            <intent-filter>
-                <action android:name="android.cellbroadcastreceiver.CB_AREA_INFO_RECEIVED" />
-            </intent-filter>
-        </receiver>
+        <!-- CandyOS: CodeAurora's PrivilegedCbReceiver took cell-broadcast area info, which only
+             the system may receive now (see SmsReceiverService.handleCbSmsReceived). -->
 
         <!-- Catch-all receiver for broadcasts that don't have associated security -->
         <receiver android:name=".transaction.SmsReceiver"

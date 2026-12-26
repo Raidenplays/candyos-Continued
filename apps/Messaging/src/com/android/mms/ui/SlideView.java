@@ -105,7 +105,7 @@ public class SlideView extends AbsoluteLayout implements
 
     public void setImage(String name, Bitmap bitmap) {
         if (mImageView == null) {
-            mImageView = new ImageView(mContext);
+            mImageView = new ImageView(getContext());
             mImageView.setPadding(0, 5, 0, 5);
             addView(mImageView, new LayoutParams(
                     LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, 0, 0));
@@ -138,7 +138,7 @@ public class SlideView extends AbsoluteLayout implements
 
     public void setVideo(String name, Uri video) {
         if (mVideoView == null) {
-            mVideoView = new VideoView(mContext);
+            mVideoView = new VideoView(getContext());
             addView(mVideoView, new LayoutParams(
                     LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0));
             if (DEBUG) {
@@ -215,7 +215,7 @@ public class SlideView extends AbsoluteLayout implements
         try {
             mAudioPlayer = new MediaPlayer();
             mAudioPlayer.setOnPreparedListener(mPreparedListener);
-            mAudioPlayer.setDataSource(mContext, audio);
+            mAudioPlayer.setDataSource(getContext(), audio);
             mAudioPlayer.prepareAsync();
         } catch (IOException e) {
             Log.e(TAG, "Unexpected IOException.", e);
@@ -228,7 +228,7 @@ public class SlideView extends AbsoluteLayout implements
     public void setText(String name, String text) {
         if (!mConformanceMode) {
             if (null == mScrollText) {
-                mScrollText = new ScrollView(mContext);
+                mScrollText = new ScrollView(getContext());
                 mScrollText.setScrollBarStyle(SCROLLBARS_OUTSIDE_INSET);
                 addView(mScrollText, new LayoutParams(
                         LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0));
@@ -237,7 +237,7 @@ public class SlideView extends AbsoluteLayout implements
                 }
             }
             if (null == mTextView) {
-                mTextView = new TextView(mContext);
+                mTextView = new TextView(getContext());
                 mTextView.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
                 mScrollText.addView(mTextView);
             }
@@ -459,7 +459,7 @@ public class SlideView extends AbsoluteLayout implements
             int imageLeft, int imageTop) {
         mConformanceMode = true;
         if (mScrollViewPort == null) {
-            mScrollViewPort = new ScrollView(mContext) {
+            mScrollViewPort = new ScrollView(getContext()) {
                 private int mBottomY;
                 @Override
                 protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
@@ -475,14 +475,14 @@ public class SlideView extends AbsoluteLayout implements
                     // Shows MediaController when the view is scrolled to the top/bottom of itself.
                     if (t == 0 || t >= mBottomY){
                         if (mMediaController != null
-                                && !((SlideshowActivity) mContext).isFinishing()) {
+                                && !((SlideshowActivity) getContext()).isFinishing()) {
                             mMediaController.show();
                         }
                     }
                 }
             };
             mScrollViewPort.setScrollBarStyle(SCROLLBARS_INSIDE_OVERLAY);
-            mViewPort = new LinearLayout(mContext);
+            mViewPort = new LinearLayout(getContext());
             mViewPort.setOrientation(LinearLayout.VERTICAL);
             mViewPort.setGravity(Gravity.CENTER);
             mViewPort.setOnClickListener(new OnClickListener() {
@@ -516,7 +516,7 @@ public class SlideView extends AbsoluteLayout implements
             }
         });
         if (textLeft >=0 && textTop >=0) {
-            mTextView = new TextView(mContext);
+            mTextView = new TextView(getContext());
             mTextView.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
             mTextView.setTextSize(18);
             mTextView.setPadding(5, 5, 5, 5);
@@ -524,12 +524,12 @@ public class SlideView extends AbsoluteLayout implements
         }
 
         if (imageLeft >=0 && imageTop >=0) {
-            mImageView = new ImageView(mContext);
+            mImageView = new ImageView(getContext());
             mImageView.setPadding(0, 5, 0, 5);
             viewsByPosition.put(new Position(imageLeft, imageTop), mImageView);
             // According MMS Conformance Document, the image and video should use the same
             // region. So, put the VideoView below the ImageView.
-            mVideoView = new VideoView(mContext);
+            mVideoView = new VideoView(getContext());
             viewsByPosition.put(new Position(imageLeft + 1, imageTop), mVideoView);
         }
         for (View view : viewsByPosition.values()) {

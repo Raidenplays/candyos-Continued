@@ -16,6 +16,8 @@
 
 package com.android.mms.data;
 
+import android.provider.ContactsContract.Contacts;
+
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -24,8 +26,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
-import android.provider.ContactsContract.ContactCounts;
-import android.provider.ContactsContract.Preferences;
 import android.provider.Settings;
 import android.telephony.PhoneNumberUtils;
 import android.util.Log;
@@ -197,10 +197,11 @@ public class PhoneNumber implements Comparable<PhoneNumber> {
      */
     public static ArrayList<PhoneNumber> getPhoneNumbers(Context context) {
         final ContentResolver resolver = context.getContentResolver();
-        boolean useAlternative = Settings.System.getInt(resolver, Preferences.DISPLAY_ORDER,
-                Preferences.DISPLAY_ORDER_PRIMARY) == Preferences.DISPLAY_ORDER_ALTERNATIVE;
+        boolean useAlternative = Settings.System.getInt(resolver,
+                // CandyOS: ContactsContract.Preferences is hidden; its key and values.
+                "android.contacts.DISPLAY_ORDER", 1) == 2;
         final Uri uri = Phone.CONTENT_URI.buildUpon()
-                .appendQueryParameter(ContactCounts.ADDRESS_BOOK_INDEX_EXTRAS, "true").build();
+                .appendQueryParameter(Contacts.EXTRA_ADDRESS_BOOK_INDEX, "true").build();
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         boolean mobileOnly = prefs.getBoolean(SelectRecipientsList.PREF_MOBILE_NUMBERS_ONLY, true);
         final Cursor cursor = resolver.query(uri,
@@ -221,9 +222,9 @@ public class PhoneNumber implements Comparable<PhoneNumber> {
         String[] sections = null;
         int[] counts = null;
 
-        if (bundle.containsKey(ContactCounts.EXTRA_ADDRESS_BOOK_INDEX_TITLES)) {
-            sections = bundle.getStringArray(ContactCounts.EXTRA_ADDRESS_BOOK_INDEX_TITLES);
-            counts = bundle.getIntArray(ContactCounts.EXTRA_ADDRESS_BOOK_INDEX_COUNTS);
+        if (bundle.containsKey(Contacts.EXTRA_ADDRESS_BOOK_INDEX_TITLES)) {
+            sections = bundle.getStringArray(Contacts.EXTRA_ADDRESS_BOOK_INDEX_TITLES);
+            counts = bundle.getIntArray(Contacts.EXTRA_ADDRESS_BOOK_INDEX_COUNTS);
         }
 
         // As we can't sort by super primary state when using the index extra query parameter,

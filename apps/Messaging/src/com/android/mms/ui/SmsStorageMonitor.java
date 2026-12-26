@@ -36,16 +36,17 @@ public class SmsStorageMonitor extends BroadcastReceiver {
             mNotificationManager =
                     (NotificationManager) mContext.getSystemService(Context.NOTIFICATION_SERVICE);
         }
-        if (intent.getAction().equals(Intent.ACTION_DEVICE_STORAGE_FULL)) {
+        if (intent.getAction().equals(com.android.mms.util.TelephonyCompat.ACTION_DEVICE_STORAGE_FULL)) {
             notifyReachStorageLimited();
-        } else if (intent.getAction().equals(Intent.ACTION_DEVICE_STORAGE_NOT_FULL)) {
+        } else if (intent.getAction().equals(com.android.mms.util.TelephonyCompat.ACTION_DEVICE_STORAGE_NOT_FULL)) {
             cancelStorageLimitedWarning();
         }
     }
 
     private void notifyReachStorageLimited() {
         Notification.Builder mBuilder =
-                new Notification.Builder(mContext)
+                new Notification.Builder(mContext,
+                        com.android.mms.transaction.NotificationCompat2.CHANNEL_ALERTS)
                         .setSmallIcon(R.mipmap.ic_launcher_smsmms)
                         .setContentTitle(mContext.getString(R.string.storage_warning_title))
                         .setContentText(mContext.getString(R.string.storage_warning_content))

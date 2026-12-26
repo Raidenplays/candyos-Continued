@@ -13,7 +13,7 @@ import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.database.sqlite.SQLiteFullException;
 import android.net.Uri;
 import android.os.AsyncTask;
@@ -41,7 +41,7 @@ import com.android.mms.ui.MessageUtils;
 import com.android.mms.util.AddressUtils;
 import com.android.mms.util.DraftCache;
 
-import com.google.android.mms.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduHeaders;
 /**
  * An interface for finding information about conversations and/or creating new ones.
  */
@@ -1363,8 +1363,16 @@ public class Conversation {
         HashSet<Long> threadsOnDisk = new HashSet<Long>();
 
         // Query for all conversations.
-        Cursor c = context.getContentResolver().query(sAllThreadsUri,
-                ALL_THREADS_PROJECTION, null, null, null);
+        Cursor c;
+        try {
+            c = context.getContentResolver().query(sAllThreadsUri,
+                    ALL_THREADS_PROJECTION, null, null, null);
+        } catch (SecurityException e) {
+            // CandyOS: not allowed to read messages yet; PermissionGateActivity runs this
+            // again once it is.
+            Log.w(TAG, "cacheAllThreads: no access to the message store yet");
+            return;
+        }
         try {
             if (c != null) {
                 while (c.moveToNext()) {
@@ -1580,7 +1588,7 @@ public class Conversation {
             LogTag.dumpInternalTables(context);
             return recipientStr;
         }
-        if (PhoneNumberUtils.compareLoosely(recipientStr, address)) {
+        if (PhoneNumberUtils.compare(recipientStr, address)) {
             // Bingo, we've got a match. We're returning the input number because of area
             // codes. We could have a number in the canonical_address name of "232-1012" and
             // assume the user's phone's area code is 650. If the user sends a message to

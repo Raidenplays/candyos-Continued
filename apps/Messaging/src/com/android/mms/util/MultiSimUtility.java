@@ -18,8 +18,9 @@
 
 package com.android.mms.util;
 
+import com.android.mms.compat.MSimTelephonyManager;
+
 import android.app.Service;
-import android.telephony.MSimTelephonyManager;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
@@ -35,8 +36,7 @@ import android.util.Log;
         public static int getCurrentDataSubscription(Context mContext) {
 
             if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
-                MSimTelephonyManager mtmgr = (MSimTelephonyManager)
-                    mContext.getSystemService (Context.MSIM_TELEPHONY_SERVICE);
+                MSimTelephonyManager mtmgr = MSimTelephonyManager.getDefault();
                 return mtmgr.getPreferredDataSubscription();
             } else {
                 return 0;

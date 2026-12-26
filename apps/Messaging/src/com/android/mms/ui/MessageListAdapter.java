@@ -43,7 +43,7 @@ import android.widget.CursorAdapter;
 import android.widget.ListView;
 
 import com.android.mms.R;
-import com.google.android.mms.MmsException;
+import com.android.mms.mmslib.MmsException;
 
 /**
  * The back-end data adapter of a message list.
@@ -60,7 +60,7 @@ public class MessageListAdapter extends CursorAdapter {
         // For SMS
         Sms.ADDRESS,
         Sms.BODY,
-        Sms.SUB_ID,
+        Sms.SUBSCRIPTION_ID,
         Sms.DATE,
         Sms.DATE_SENT,
         Sms.READ,
@@ -316,7 +316,7 @@ public class MessageListAdapter extends CursorAdapter {
         if (isCursorValid(cursor)) {
             if (cursor.moveToFirst()) {
                 do {
-                    long id = cursor.getLong(mRowIDColumn);
+                    long id = cursor.getLong(cursor.getColumnIndexOrThrow("_id")); // CandyOS: hidden mRowIDColumn
                     String type = cursor.getString(mColumnsMap.mColumnMsgType);
                     if ((id == item.mMsgId) && type.equals(item.mType)) {
                         return cursor;
@@ -407,7 +407,7 @@ public class MessageListAdapter extends CursorAdapter {
             }
 
             try {
-                mColumnSubId = cursor.getColumnIndexOrThrow(Sms.SUB_ID);
+                mColumnSubId = cursor.getColumnIndexOrThrow(Sms.SUBSCRIPTION_ID);
             } catch (IllegalArgumentException e) {
                 Log.w("colsMap", e.getMessage());
             }

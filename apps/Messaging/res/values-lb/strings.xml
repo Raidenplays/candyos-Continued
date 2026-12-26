@@ -226,8 +226,7 @@
   <string name="menu_delete_messages">Messagë läschen</string>
   <string name="menu_lock">Spären</string>
   <string name="menu_unlock">Entspären</string>
-  <string name="sim_copy_to_phone_memory" product="tablet">An den Tabletspäicher kopéieren</string>
-  <string name="sim_copy_to_phone_memory" product="default">An den Telefonsspäicher kopéieren</string>
+  <string name="sim_copy_to_phone_memory">An den Telefonsspäicher kopéieren</string>
   <string name="sim_delete">Läschen</string>
   <string name="sim_manage_messages_title">SMSen op der SIM-Kaart</string>
   <string name="sim_view">Ukucken</string>

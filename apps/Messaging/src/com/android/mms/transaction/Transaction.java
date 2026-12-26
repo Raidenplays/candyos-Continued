@@ -26,7 +26,7 @@ import android.net.ConnectivityManager;
 import android.net.Uri;
 
 import com.android.mms.util.SendingProgressTokenManager;
-import com.google.android.mms.MmsException;
+import com.android.mms.mmslib.MmsException;
 
 /**
  * Transaction is an abstract class for notification transaction, send transaction
@@ -170,14 +170,8 @@ public abstract class Transaction extends Observable {
             throw new MmsException();
         }
 
-        ensureRouteToHost(mmscUrl, mTransactionSettings);
-        return HttpUtils.httpConnection(
-                mContext, token,
-                mmscUrl,
-                pdu, HttpUtils.HTTP_POST_METHOD,
-                mTransactionSettings.isProxySet(),
-                mTransactionSettings.getProxyAddress(),
-                mTransactionSettings.getProxyPort());
+        // CandyOS: through the phone service; see MmsTransport.
+        return MmsTransport.send(mContext, pdu, mmscUrl, getMessageSubId());
     }
 
     /**
@@ -190,50 +184,37 @@ public abstract class Transaction extends Observable {
      *         an HTTP error code(>=400) returned from the server.
      */
     protected byte[] getPdu(String url) throws IOException {
-        ensureRouteToHost(url, mTransactionSettings);
-        return HttpUtils.httpConnection(
-                mContext, SendingProgressTokenManager.NO_TOKEN,
-                url, null, HttpUtils.HTTP_GET_METHOD,
-                mTransactionSettings.isProxySet(),
-                mTransactionSettings.getProxyAddress(),
-                mTransactionSettings.getProxyPort());
+        // CandyOS: through the phone service; see MmsTransport.
+        return MmsTransport.download(mContext, url, getMessageSubId());
     }
 
     /**
-     * Make sure that a network route exists to allow us to reach the host in the
-     * supplied URL, and to the MMS proxy host as well, if a proxy is used.
-     * @param url The URL of the MMSC to which we need a route
-     * @param settings Specifies the address of the proxy host, if any
-     * @throws IOException if the host doesn't exist, or adding the route fails.
+     * CandyOS: the message this transaction works on, so its SIM can be found. CM11 switched
+     * mobile data to that SIM first (SelectMmsSubscription); the phone service instead takes
+     * the subscription with each request, and an MMS must be fetched on the SIM it came to.
      */
-    private void ensureRouteToHost(String url, TransactionSettings settings) throws IOException {
-        ConnectivityManager connMgr =
-                (ConnectivityManager) mContext.getSystemService(Context.CONNECTIVITY_SERVICE);
-
-        InetAddress inetAddr;
-        if (settings.isProxySet()) {
-            String proxyAddr = settings.getProxyAddress();
-            try {
-              inetAddr = InetAddress.getByName(proxyAddr);
-            } catch (UnknownHostException e) {
-                throw new IOException("Cannot establish route for " + url +
-                                      ": Unknown proxy " + proxyAddr);
-            }
-            if (!connMgr.requestRouteToHostAddress(ConnectivityManager.TYPE_MOBILE_MMS, inetAddr)) {
-                throw new IOException("Cannot establish route to proxy " + inetAddr);
-            }
-        } else {
-            Uri uri = Uri.parse(url);
-            try {
-                inetAddr = InetAddress.getByName(uri.getHost());
-            } catch (UnknownHostException e) {
-                throw new IOException("Cannot establish route for " + url + ": Unknown host");
-            }
-            if (!connMgr.requestRouteToHostAddress(ConnectivityManager.TYPE_MOBILE_MMS, inetAddr)) {
-                throw new IOException("Cannot establish route to " + inetAddr + " for " + url);
-            }
-        }
+    protected android.net.Uri getMessageUri() {
+        return null;
     }
+
+    /** The subscription id stored with {@link #getMessageUri()}, or -1 for the default SIM. */
+    protected int getMessageSubId() {
+        android.net.Uri uri = getMessageUri();
+        if (uri == null) {
+            return -1;
+        }
+        try (android.database.Cursor c = mContext.getContentResolver().query(uri,
+                new String[] { android.provider.Telephony.Mms.SUBSCRIPTION_ID },
+                null, null, null)) {
+            if (c != null && c.moveToFirst() && !c.isNull(0)) {
+                return c.getInt(0);
+            }
+        } catch (RuntimeException e) {
+            // Fall back to the default SIM.
+        }
+        return -1;
+    }
+
 
     @Override
     public String toString() {

@@ -17,6 +17,7 @@
 
 package com.android.mms.util;
 
+import com.android.mms.MmsApp;
 import android.content.BroadcastReceiver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -25,25 +26,22 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.Uri;
 import android.os.Handler;
-import android.os.SystemProperties;
 import android.preference.PreferenceManager;
 import android.provider.Telephony.Mms;
 import android.telephony.ServiceState;
 import android.util.Log;
 import android.widget.Toast;
 
-import com.android.internal.telephony.TelephonyIntents;
-import com.android.internal.telephony.TelephonyProperties;
 import com.android.mms.R;
 import com.android.mms.data.Contact;
 import com.android.mms.ui.MessagingPreferenceActivity;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.NotificationInd;
-import com.google.android.mms.pdu.PduPersister;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.NotificationInd;
+import com.android.mms.mmslib.pdu.PduPersister;
 
 public class DownloadManager {
     private static final String TAG = "DownloadManager";
@@ -87,13 +85,13 @@ public class DownloadManager {
         new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (TelephonyIntents.ACTION_SERVICE_STATE_CHANGED.equals(intent.getAction())) {
+            if (TelephonyCompat.ACTION_SERVICE_STATE_CHANGED.equals(intent.getAction())) {
                 if (LOCAL_LOGV) {
                     Log.v(TAG, "Service state changed: " + intent.getExtras());
                 }
 
-                ServiceState state = ServiceState.newFromBundle(intent.getExtras());
-                boolean isRoaming = state.getRoaming();
+                // CandyOS: ServiceState.newFromBundle() is hidden; ask TelephonyManager.
+                boolean isRoaming = TelephonyCompat.isNetworkRoaming(context);
                 if (LOCAL_LOGV) {
                     Log.v(TAG, "roaming ------> " + isRoaming);
                 }
@@ -117,7 +115,7 @@ public class DownloadManager {
 
         context.registerReceiver(
                 mRoamingStateListener,
-                new IntentFilter(TelephonyIntents.ACTION_SERVICE_STATE_CHANGED));
+                new IntentFilter(TelephonyCompat.ACTION_SERVICE_STATE_CHANGED));
 
         mAutoDownload = getAutoDownloadState(mPreferences);
         if (LOCAL_LOGV) {
@@ -176,8 +174,8 @@ public class DownloadManager {
 
     static boolean isRoaming() {
         // TODO: fix and put in Telephony layer
-        String roaming = SystemProperties.get(
-                TelephonyProperties.PROPERTY_OPERATOR_ISROAMING, null);
+        // CandyOS: the gsm.operator.isroaming property is no longer readable by apps.
+        String roaming = String.valueOf(TelephonyCompat.isNetworkRoaming(MmsApp.getApplication()));
         if (LOCAL_LOGV) {
             Log.v(TAG, "roaming ------> " + roaming);
         }

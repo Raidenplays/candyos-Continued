@@ -18,11 +18,14 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.compat.SystemPropertiesCompat;
+
+import com.android.mms.compat.MSimTelephonyManager;
+
 import com.android.mms.R;
 import com.android.mms.util.MultiSimUtility;
 import com.android.mms.transaction.TransactionService;
 
-import com.android.internal.telephony.MSimConstants;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
@@ -38,11 +41,9 @@ import android.net.NetworkInfo;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.os.SystemProperties;
 import android.provider.Telephony.Mms;
 
 import android.telephony.TelephonyManager;
-import android.telephony.MSimTelephonyManager;
 
 import android.util.Log;
 import android.widget.Toast;
@@ -148,7 +149,7 @@ public class SelectMmsSubscription extends Service {
 
             Intent src = new Intent();
             src.putExtra("TRIGGER_SWITCH_ONLY", 1);
-            src.putExtra(Mms.SUB_ID, req.originSub); /* since it is abort, we want to switch
+            src.putExtra(Mms.SUBSCRIPTION_ID, req.originSub); /* since it is abort, we want to switch
                                                  to where we came from.*/
             src.putExtra(MultiSimUtility.ORIGIN_SUB_ID, -1); /* since it is trigger_switch_only,
                                                  origin is irrelevant.*/
@@ -158,8 +159,12 @@ public class SelectMmsSubscription extends Service {
             notificationIntent.putExtras(src);
             PendingIntent contentIntent = PendingIntent.getService(mContext, 0,
                     notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT);
-            notification.setLatestEventInfo(mContext, mContext.getString(R.string.abort_mms),
-                    mContext.getString(R.string.abort_mms_text), contentIntent);
+            notification = new Notification.Builder(mContext,
+                    com.android.mms.transaction.NotificationCompat2.CHANNEL_MESSAGES)
+                    .setSmallIcon(icon).setWhen(when)
+                    .setContentTitle(mContext.getString(R.string.abort_mms))
+                    .setContentText(mContext.getString(R.string.abort_mms_text))
+                    .setContentIntent(contentIntent).build(); // CandyOS: setLatestEventInfo removed
 
             mNotificationManager.notify("ABORT", 2, notification); //ID=2 for the abort.
 
@@ -187,8 +192,12 @@ public class SelectMmsSubscription extends Service {
             PendingIntent contentIntent = PendingIntent.getService(mContext, 0,
                     notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 
-            notification.setLatestEventInfo(mContext, mContext.getString(R.string.progress_mms),
-                    mContext.getString(R.string.progress_mms_text), contentIntent);
+            notification = new Notification.Builder(mContext,
+                    com.android.mms.transaction.NotificationCompat2.CHANNEL_MESSAGES)
+                    .setSmallIcon(icon).setWhen(when)
+                    .setContentTitle(mContext.getString(R.string.progress_mms))
+                    .setContentText(mContext.getString(R.string.progress_mms_text))
+                    .setContentIntent(contentIntent).build(); // CandyOS: setLatestEventInfo removed
 
             mNotificationManager.notify(req.destSub, notification);
 
@@ -211,9 +220,10 @@ public class SelectMmsSubscription extends Service {
                     mContext.getSystemService(Context.TELEPHONY_SERVICE);
             if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
                 Log.d(TAG, "DSDS enabled");
-                MSimTelephonyManager mtmgr = (MSimTelephonyManager)
-                    mContext.getSystemService (Context.MSIM_TELEPHONY_SERVICE);
-                int result = (mtmgr.setPreferredDataSubscription(req.destSub))? 1: 0;
+                MSimTelephonyManager mtmgr = MSimTelephonyManager.getDefault();
+                // CandyOS: apps can't switch the data SIM now, and the platform MMS service
+                // doesn't need it; report success so the transaction goes ahead.
+                int result = 1;
                 if (result == 1) { //Success.
                     Log.d(TAG, "Subscription switch done.");
 
@@ -340,7 +350,7 @@ public class SelectMmsSubscription extends Service {
         AlarmManager am = (AlarmManager) mContext.getSystemService(
                 Context.ALARM_SERVICE);
 
-        long delay = SystemProperties.getInt("msim.switch.delay", 30*1000);
+        long delay = SystemPropertiesCompat.getInt("msim.switch.delay", 30*1000);
         Log.d(TAG, "setAlarm for =" + delay);
         delay = System.currentTimeMillis() + delay;
         am.set(AlarmManager.RTC, delay, operation);
@@ -445,7 +455,7 @@ public class SelectMmsSubscription extends Service {
 
         int currentDds = MultiSimUtility.getCurrentDataSubscription(mContext);
 
-        int destSub = intent.getIntExtra(Mms.SUB_ID, currentDds);
+        int destSub = intent.getIntExtra(Mms.SUBSCRIPTION_ID, currentDds);
         int originSub = intent.getIntExtra(MultiSimUtility.ORIGIN_SUB_ID, currentDds);
         int triggerSwitchOnly = intent.getIntExtra("TRIGGER_SWITCH_ONLY", 0);
 

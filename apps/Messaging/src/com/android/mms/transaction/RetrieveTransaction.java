@@ -22,7 +22,7 @@ import java.io.IOException;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.Uri;
 import android.provider.Telephony.Mms;
 import android.provider.Telephony.Mms.Inbox;
@@ -35,14 +35,14 @@ import com.android.mms.ui.MessagingPreferenceActivity;
 import com.android.mms.util.DownloadManager;
 import com.android.mms.util.Recycler;
 import com.android.mms.widget.MmsWidgetProvider;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.AcknowledgeInd;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.PduComposer;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduParser;
-import com.google.android.mms.pdu.PduPersister;
-import com.google.android.mms.pdu.RetrieveConf;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.AcknowledgeInd;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.PduComposer;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduParser;
+import com.android.mms.mmslib.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.RetrieveConf;
 
 /**
  * The RetrieveTransaction is responsible for retrieving multimedia
@@ -166,9 +166,9 @@ public class RetrieveTransaction extends Transaction implements Runnable {
                 if (c != null) {
                     try {
                         if (c.moveToFirst()) {
-                            int subId = c.getInt(c.getColumnIndex(Mms.SUB_ID));
+                            int subId = c.getInt(c.getColumnIndex(Mms.SUBSCRIPTION_ID));
                             Log.d(TAG, "RetrieveTransaction: subId value is " + subId);
-                            values.put(Mms.SUB_ID, subId);
+                            values.put(Mms.SUBSCRIPTION_ID, subId);
                         }
                     } finally {
                         c.close();
@@ -319,5 +319,10 @@ public class RetrieveTransaction extends Transaction implements Runnable {
     @Override
     public int getType() {
         return RETRIEVE_TRANSACTION;
+    }
+
+    @Override
+    protected Uri getMessageUri() {
+        return mUri; // CandyOS: see Transaction.getMessageUri()
     }
 }

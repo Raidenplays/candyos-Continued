@@ -20,8 +20,10 @@
 
 package com.android.mms.transaction;
 
-import static com.google.android.mms.pdu.PduHeaders.MESSAGE_TYPE_NOTIFICATION_IND;
-import static com.google.android.mms.pdu.PduHeaders.MESSAGE_TYPE_RETRIEVE_CONF;
+import com.android.mms.compat.MSimTelephonyManager;
+
+import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_NOTIFICATION_IND;
+import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_RETRIEVE_CONF;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -43,7 +45,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
@@ -56,8 +58,6 @@ import android.os.Parcelable;
 import android.preference.PreferenceManager;
 import android.provider.Telephony.Mms;
 import android.provider.Telephony.Sms;
-import android.telephony.MSimSmsManager;
-import android.telephony.MSimTelephonyManager;
 import android.telephony.TelephonyManager;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -85,12 +85,12 @@ import com.android.mms.ui.MessagingPreferenceActivity;
 import com.android.mms.util.AddressUtils;
 import com.android.mms.util.DownloadManager;
 import com.android.mms.widget.MmsWidgetProvider;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.GenericPdu;
-import com.google.android.mms.pdu.MultimediaMessagePdu;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduPersister;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.GenericPdu;
+import com.android.mms.mmslib.pdu.MultimediaMessagePdu;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduPersister;
 
 /**
  * This class is used to update the notification indicator. It will check whether
@@ -113,11 +113,11 @@ public class MessagingNotification {
 
     // This must be consistent with the column constants below.
     private static final String[] MMS_STATUS_PROJECTION = new String[] {
-        Mms.THREAD_ID, Mms.DATE, Mms._ID, Mms.SUBJECT, Mms.SUBJECT_CHARSET, Mms.SUB_ID };
+        Mms.THREAD_ID, Mms.DATE, Mms._ID, Mms.SUBJECT, Mms.SUBJECT_CHARSET, Mms.SUBSCRIPTION_ID };
 
     // This must be consistent with the column constants below.
     private static final String[] SMS_STATUS_PROJECTION = new String[] {
-        Sms.THREAD_ID, Sms.DATE, Sms.ADDRESS, Sms.SUBJECT, Sms.BODY, Sms.SUB_ID };
+        Sms.THREAD_ID, Sms.DATE, Sms.ADDRESS, Sms.SUBJECT, Sms.BODY, Sms.SUBSCRIPTION_ID };
 
     // These must be consistent with MMS_STATUS_PROJECTION and
     // SMS_STATUS_PROJECTION.
@@ -190,6 +190,9 @@ public class MessagingNotification {
     }
 
     public static void init(Context context) {
+        // CandyOS: notification channels (Android 8+).
+        NotificationCompat2.createChannels(context);
+
         // set up the intent filter for notification deleted action
         IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction(NOTIFICATION_DELETED_ACTION);
@@ -529,7 +532,7 @@ public class MessagingNotification {
             arg0.writeParcelable(mClickIntent, 0);
             arg0.writeString(mMessage);
             arg0.writeString(mSubject);
-            arg0.writeCharSequence(mTicker);
+            android.text.TextUtils.writeToParcel(mTicker, arg0, 0); // CandyOS: hidden writeCharSequence
             arg0.writeLong(mTimeMillis);
             arg0.writeString(mTitle);
             arg0.writeParcelable(mAttachmentBitmap, 0);
@@ -543,7 +546,7 @@ public class MessagingNotification {
             mClickIntent = in.readParcelable(Intent.class.getClassLoader());
             mMessage = in.readString();
             mSubject = in.readString();
-            mTicker = in.readCharSequence();
+            mTicker = android.text.TextUtils.CHAR_SEQUENCE_CREATOR.createFromParcel(in); // CandyOS
             mTimeMillis = in.readLong();
             mTitle = in.readString();
             mAttachmentBitmap = in.readParcelable(Bitmap.class.getClassLoader());
@@ -900,7 +903,7 @@ public class MessagingNotification {
         final int messageCount = notificationSet.size();
         NotificationInfo mostRecentNotification = notificationSet.first();
 
-        final Notification.Builder noti = new Notification.Builder(context)
+        final Notification.Builder noti = new Notification.Builder(context, NotificationCompat2.CHANNEL_MESSAGES)
                 .setWhen(mostRecentNotification.mTimeMillis).setAutoCancel(true);
 
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
@@ -991,7 +994,7 @@ public class MessagingNotification {
         // Update the notification.
         noti.setContentTitle(title)
             .setContentIntent(pendingIntent)
-            .addKind(Notification.KIND_MESSAGE)
+            .setCategory(Notification.CATEGORY_MESSAGE)
             .setPriority(Notification.PRIORITY_DEFAULT);     // TODO: set based on contact coming
                                                              // from a favorite.
 
@@ -1184,7 +1187,17 @@ public class MessagingNotification {
                 boolean callIsActive = tm.getCallState() != TelephonyManager.CALL_STATE_IDLE;
                 if (!callIsActive && !ConversationList.mIsRunning && !ComposeMessageActivity.mIsRunning) {
                     // Show the popup
-                    context.startActivity(qmIntent);
+                    // CandyOS: since Android 10, starting an activity from the background is
+                    // silently dropped unless the app may display over other apps. Without
+                    // that, hand the pop-up to the notification as its full-screen intent,
+                    // which the system opens itself when the screen is off or locked.
+                    if (android.provider.Settings.canDrawOverlays(context)) {
+                        context.startActivity(qmIntent);
+                    } else {
+                        notification.fullScreenIntent = PendingIntent.getActivity(context, 1,
+                                qmIntent, PendingIntent.FLAG_UPDATE_CURRENT
+                                        | PendingIntent.FLAG_IMMUTABLE);
+                    }
                 }
             }
         } else {
@@ -1315,7 +1328,7 @@ public class MessagingNotification {
 
         notification.tickerText = title;
 
-        notification.setLatestEventInfo(context, title, description,
+        notification = NotificationCompat2.setLatestEventInfo(notification, context, title, description,
                 taskStackBuilder.getPendingIntent(0,  PendingIntent.FLAG_UPDATE_CURRENT));
 
         if (noisy) {

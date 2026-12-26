@@ -14,6 +14,7 @@
 */
 package com.android.mms.transaction;
 
+import com.android.mms.util.ServiceStarter;
 import com.android.mms.LogTag;
 
 import android.content.BroadcastReceiver;
@@ -40,7 +41,7 @@ public class MmsPushOutboxMessages extends BroadcastReceiver {
         String action = intent.getAction();
         if(action.equalsIgnoreCase(INTENT_MMS_SEND_OUTBOX_MSG)){
             Log.d(TAG,"Now waking up the MMS service");
-            context.startService(new Intent(context, TransactionService.class));
+            ServiceStarter.start(context, new Intent(context, TransactionService.class));
         }
     }
 

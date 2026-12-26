@@ -17,19 +17,17 @@
 
 package com.android.mms;
 
+import com.android.mms.compat.MSimTelephonyManager;
+
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.drm.DrmManagerClient;
-import android.location.Country;
-import android.location.CountryDetector;
-import android.location.CountryListener;
 import android.os.StrictMode;
 import android.preference.PreferenceManager;
 import android.provider.SearchRecentSuggestions;
 import android.telephony.TelephonyManager;
-import android.telephony.MSimTelephonyManager;
 import android.util.Log;
 
 import com.android.mms.data.Contact;
@@ -52,8 +50,6 @@ public class MmsApp extends Application {
     private SearchRecentSuggestions mRecentSuggestions;
     private TelephonyManager mTelephonyManager;
     private MSimTelephonyManager mSimTelephonyManager;
-    private CountryDetector mCountryDetector;
-    private CountryListener mCountryListener;
     private String mCountryIso;
     private static MmsApp sMmsApp = null;
     private PduLoaderManager mPduLoaderManager;
@@ -78,14 +74,9 @@ public class MmsApp extends Application {
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
 
         // Figure out the country *before* loading contacts and formatting numbers
-        mCountryDetector = (CountryDetector) getSystemService(Context.COUNTRY_DETECTOR);
-        mCountryListener = new CountryListener() {
-            @Override
-            public synchronized void onCountryDetected(Country country) {
-                mCountryIso = country.getCountryIso();
-            }
-        };
-        mCountryDetector.addCountryListener(mCountryListener, getMainLooper());
+        // CandyOS: the framework CountryDetector is hidden from apps now; the country comes
+        // from the SIM, then the network, then the locale (see getCurrentCountryIso()).
+        mCountryIso = null;
 
         Context context = getApplicationContext();
         mPduLoaderManager = new PduLoaderManager(context);
@@ -125,7 +116,6 @@ public class MmsApp extends Application {
 
     @Override
     public void onTerminate() {
-        mCountryDetector.removeCountryListener(mCountryListener);
     }
 
     @Override
@@ -161,8 +151,7 @@ public class MmsApp extends Application {
     }
     public MSimTelephonyManager getMSimTelephonyManager() {
         if (mSimTelephonyManager == null) {
-            mSimTelephonyManager = (MSimTelephonyManager)getApplicationContext()
-                    .getSystemService(Context.MSIM_TELEPHONY_SERVICE);
+            mSimTelephonyManager = MSimTelephonyManager.getDefault();
         }
         return mSimTelephonyManager;
     }
@@ -184,10 +173,7 @@ public class MmsApp extends Application {
     // This function CAN return null.
     public String getCurrentCountryIso() {
         if (mCountryIso == null) {
-            Country country = mCountryDetector.detectCountry();
-            if (country != null) {
-                mCountryIso = country.getCountryIso();
-            }
+            mCountryIso = com.android.mms.util.TelephonyCompat.detectCountryIso(this);
         }
         return mCountryIso;
     }

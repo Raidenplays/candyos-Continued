@@ -17,6 +17,8 @@
 
 package com.android.mms.transaction;
 
+import com.android.mms.compat.MSimTelephonyManager;
+
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.ContentResolver;
@@ -25,14 +27,13 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
 import android.provider.Telephony.Mms;
 import android.provider.Telephony.MmsSms;
 import android.provider.Telephony.MmsSms.PendingMessages;
-import android.telephony.MSimTelephonyManager;
 import android.database.DatabaseUtils;
 import android.util.Log;
 
@@ -40,8 +41,8 @@ import com.android.mms.util.MultiSimUtility;
 import com.android.mms.LogTag;
 import com.android.mms.R;
 import com.android.mms.util.DownloadManager;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduPersister;
 
 public class RetryScheduler implements Observer {
     private static final String TAG = "RetryScheduler";
@@ -298,7 +299,7 @@ public class RetryScheduler implements Observer {
                         service = new Intent(TransactionService.ACTION_ONALARM,
                                         null, context,
                                         com.android.mms.ui.SelectMmsSubscription.class);
-                        service.putExtra(Mms.SUB_ID, destSubId); //destination sub id
+                        service.putExtra(Mms.SUBSCRIPTION_ID, destSubId); //destination sub id
                         service.putExtra(MultiSimUtility.ORIGIN_SUB_ID,
                                 MultiSimUtility.getCurrentDataSubscription(context));
                     } else {
@@ -330,7 +331,7 @@ public class RetryScheduler implements Observer {
         if (c != null) {
             try {
                 if (c.moveToFirst()) {
-                    subId = c.getInt(c.getColumnIndex(Mms.SUB_ID));
+                    subId = c.getInt(c.getColumnIndex(Mms.SUBSCRIPTION_ID));
                     Log.d(TAG, "subId in db="+subId );
                     return subId;
                 }

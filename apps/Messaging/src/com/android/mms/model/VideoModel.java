@@ -23,7 +23,7 @@ import org.w3c.dom.smil.ElementTime;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.Uri;
 import android.provider.MediaStore.Images;
 import android.text.TextUtils;
@@ -38,8 +38,8 @@ import com.android.mms.dom.smil.SmilMediaElementImpl;
 import com.android.mms.util.ItemLoadedCallback;
 import com.android.mms.util.ItemLoadedFuture;
 import com.android.mms.util.ThumbnailManager;
-import com.google.android.mms.ContentType;
-import com.google.android.mms.MmsException;
+import com.android.mms.mmslib.ContentType;
+import com.android.mms.mmslib.MmsException;
 
 public class VideoModel extends RegionMediaModel {
     private static final String TAG = MediaModel.TAG;

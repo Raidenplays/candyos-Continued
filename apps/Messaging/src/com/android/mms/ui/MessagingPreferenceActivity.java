@@ -17,6 +17,11 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.compat.MSimTelephonyManager;
+
+import com.android.mms.compat.MSimSmsManager;
+
+import com.android.mms.util.ServiceStarter;
 import android.app.ActionBar;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -39,14 +44,12 @@ import android.preference.PreferenceScreen;
 import android.preference.RingtonePreference;
 import android.preference.Preference.OnPreferenceClickListener;
 import android.provider.SearchRecentSuggestions;
-import android.telephony.MSimSmsManager;
-import android.telephony.MSimTelephonyManager;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
 
-import com.android.internal.telephony.util.BlacklistUtils;
+import com.android.mms.compat.BlacklistUtils;
 import com.android.mms.MmsApp;
 import com.android.mms.MmsConfig;
 import com.android.mms.R;
@@ -232,6 +235,15 @@ public class MessagingPreferenceActivity extends PreferenceActivity
         addPreferencesFromResource(R.xml.preferences);
 
         mSmsDisabledPref = findPreference("pref_key_sms_disabled");
+        // CandyOS: ask for the SMS role (see preferences.xml).
+        mSmsDisabledPref.setOnPreferenceClickListener(
+                new Preference.OnPreferenceClickListener() {
+                    @Override
+                    public boolean onPreferenceClick(Preference preference) {
+                        MmsConfig.requestDefaultSmsApp(MessagingPreferenceActivity.this, 0);
+                        return true;
+                    }
+                });
         mSmsEnabledPref = findPreference("pref_key_sms_enabled");
 
         mStoragePrefCategory = (PreferenceCategory)findPreference("pref_key_storage_settings");
@@ -569,6 +581,21 @@ public class MessagingPreferenceActivity extends PreferenceActivity
         } else if (preference == mEnableQuickMessagePref) {
             // Update the actual "enable quickmessage" value that is stored in secure settings.
             enableQuickMessage(mEnableQuickMessagePref.isChecked(), this);
+            // CandyOS: Android 10 and later only let an app open the pop-up over other apps if
+            // it may "Display over other apps". Without it the pop-up still shows when the
+            // screen is off, as a full-screen notification; offer the setting for the rest.
+            if (mEnableQuickMessagePref.isChecked()
+                    && !android.provider.Settings.canDrawOverlays(this)) {
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle(R.string.pref_quickmessage_title)
+                        .setMessage(R.string.candyos_qm_overlay_needed)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.candyos_qm_overlay_allow,
+                                (d, w) -> startActivity(new Intent(
+                                        android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                        Uri.parse("package:" + getPackageName()))))
+                        .show();
+            }
 
         } else if (preference == mEnableQmLockscreenPref) {
             // Update the actual "enable quickmessage on lockscreen" value that is stored in secure settings.
@@ -595,7 +622,7 @@ public class MessagingPreferenceActivity extends PreferenceActivity
      * Trigger the TransactionService to download any outstanding messages.
      */
     private void startMmsDownload() {
-        startService(new Intent(TransactionService.ACTION_ENABLE_AUTO_RETRIEVE, null, this,
+        ServiceStarter.start(this, new Intent(TransactionService.ACTION_ENABLE_AUTO_RETRIEVE, null, this,
                 TransactionService.class));
     }
 

@@ -20,8 +20,6 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextUtils;
 
-import com.android.internal.telephony.GsmAlphabet;
-import com.android.internal.telephony.EncodeException;
 
 import java.text.Normalizer;
 import java.util.regex.Pattern;
@@ -50,12 +48,10 @@ public class UnicodeFilter {
             char c = source.charAt(i);
             boolean canEncodeInGsm;
 
-            try {
-                GsmAlphabet.charToGsm(c, true);
-                canEncodeInGsm = true;
-            } catch (EncodeException e) {
-                canEncodeInGsm = false;
-            }
+            // CandyOS: GsmAlphabet.charToGsm() is hidden; SmsMessage.calculateLength() reports
+            // whether the character fits the 7-bit GSM alphabet (including its extension table).
+            canEncodeInGsm = android.telephony.SmsMessage.calculateLength(
+                    String.valueOf(c), false)[3] == android.telephony.SmsMessage.ENCODING_7BIT;
 
             // Character requires Unicode, try to replace it
             if (!mStripNonDecodableOnly || !canEncodeInGsm) {

@@ -40,8 +40,12 @@ public class ConversationListAdapter extends CursorAdapter implements AbsListVie
     private final LayoutInflater mFactory;
     private OnContentChangedListener mOnContentChangedListener;
 
+    // CandyOS: CursorAdapter's own mContext is hidden now.
+    private final Context mContext;
+
     public ConversationListAdapter(Context context, Cursor cursor) {
         super(context, cursor, false /* auto-requery */);
+        mContext = context;
         mFactory = LayoutInflater.from(context);
     }
 
@@ -78,7 +82,7 @@ public class ConversationListAdapter extends CursorAdapter implements AbsListVie
 
     @Override
     protected void onContentChanged() {
-        if (mCursor != null && !mCursor.isClosed()) {
+        if (getCursor() != null && !getCursor().isClosed()) {
             if (mOnContentChangedListener != null) {
                 mOnContentChangedListener.onContentChanged(this);
             }

@@ -93,6 +93,12 @@ public class SuggestionsProvider extends android.content.ContentProvider {
         ArrayList<Row> mRows = new ArrayList<Row>();
         String mQuery;
 
+        // CandyOS: Cursor gained setExtras() after 4.4.
+        @Override
+        public void setExtras(android.os.Bundle extras) {
+            mDatabaseCursor.setExtras(extras);
+        }
+
         public SuggestionsCursor(Cursor cursor, String query) {
             mDatabaseCursor = cursor;
             mQuery = query;

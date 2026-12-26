@@ -77,12 +77,12 @@ import com.android.mms.R;
 import com.android.mms.util.AddressUtils;
 
 import com.android.mms.transaction.MessagingNotification;
-import com.google.android.mms.MmsException;
-import com.google.android.mms.pdu.EncodedStringValue;
-import com.google.android.mms.pdu.MultimediaMessagePdu;
-import com.google.android.mms.pdu.PduPersister;
-import com.google.android.mms.pdu.SendReq;
-import com.google.android.mms.util.SqliteWrapper;
+import com.android.mms.mmslib.MmsException;
+import com.android.mms.mmslib.pdu.EncodedStringValue;
+import com.android.mms.mmslib.pdu.MultimediaMessagePdu;
+import com.android.mms.mmslib.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.SendReq;
+import com.android.mms.mmslib.util.SqliteWrapper;
 
 public class MobilePaperShowActivity extends Activity {
     private static final String TAG = "MobilePaperShowActivity";

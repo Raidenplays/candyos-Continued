@@ -19,6 +19,10 @@
 
 package com.android.mms.transaction;
 
+import android.database.DatabaseUtils;
+
+import com.android.mms.compat.SystemPropertiesCompat;
+
 import android.app.NotificationManager;
 import android.app.Notification;
 import android.app.Service;
@@ -29,8 +33,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.Cursor;
-import android.database.sqlite.SqliteWrapper;
-import android.database.DatabaseUtils;
+import com.android.mms.mmslib.util.SqliteWrapper;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -41,31 +44,26 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.Message;
 import android.os.PowerManager;
-import android.os.SystemProperties;
 import android.provider.Telephony.Mms;
 import android.provider.Telephony.MmsSms;
 import android.provider.Telephony.Mms.Sent;
 import android.provider.Telephony.MmsSms.PendingMessages;
-import android.telephony.MSimTelephonyManager;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
-import com.android.internal.telephony.Phone;
-import com.android.internal.telephony.PhoneConstants;
-import com.android.internal.telephony.TelephonyProperties;
 import com.android.mms.LogTag;
 import com.android.mms.MmsConfig;
 import com.android.mms.R;
 import com.android.mms.util.DownloadManager;
 import com.android.mms.util.MultiSimUtility;
 import com.android.mms.util.RateController;
-import com.google.android.mms.pdu.GenericPdu;
-import com.google.android.mms.pdu.NotificationInd;
-import com.google.android.mms.pdu.PduHeaders;
-import com.google.android.mms.pdu.PduParser;
-import com.google.android.mms.pdu.PduPersister;
+import com.android.mms.mmslib.pdu.GenericPdu;
+import com.android.mms.mmslib.pdu.NotificationInd;
+import com.android.mms.mmslib.pdu.PduHeaders;
+import com.android.mms.mmslib.pdu.PduParser;
+import com.android.mms.mmslib.pdu.PduPersister;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -98,6 +96,7 @@ import java.util.ArrayList;
  * </ul>
  */
 public class TransactionService extends Service implements Observer {
+    private static TransactionService sInstance;
     private static final String TAG = "TransactionService";
 
     /**
@@ -150,17 +149,23 @@ public class TransactionService extends Service implements Observer {
     // is still being processed.
     private static final int APN_EXTENSION_WAIT = 30 * 1000;
 
+    // CandyOS: the values of the hidden PhoneConstants results 4.4 checked.
+    private static final int APN_ALREADY_ACTIVE = 0;
+    private static final int APN_REQUEST_STARTED = 1;
+
     private ServiceHandler mServiceHandler;
     private Looper mServiceLooper;
     private final ArrayList<Transaction> mProcessing  = new ArrayList<Transaction>();
     private final ArrayList<Transaction> mPending  = new ArrayList<Transaction>();
     private ConnectivityManager mConnMgr;
-    private ConnectivityBroadcastReceiver mReceiver;
-    private static TransactionService sInstance;
 
     private PowerManager.WakeLock mWakeLock;
 
     private Integer mRef = 0;
+    // CandyOS: CM11 locked on mRef itself, but mRef++ swaps in a new Integer, so two threads
+    // could hold "the lock" at once (and Android 17 warns that locking on an Integer will throw
+    // in a future release). Lock on a fixed object instead.
+    private final Object mRefLock = new Object();
     private int launchRetryAttempt;
     private final int maxLaunchRetryAttempts = 5;
     private ArrayList<TxnRequest> mTxnSubIdMap = new ArrayList();
@@ -190,7 +195,7 @@ public class TransactionService extends Service implements Observer {
     }
 
     public boolean isIdle() {
-        synchronized (mRef) {
+        synchronized (mRefLock) {
             Log.d(TAG, "isIdle mRef=" + mRef);
             if (mRef > 0) {
                 return false;
@@ -216,10 +221,9 @@ public class TransactionService extends Service implements Observer {
         mServiceLooper = thread.getLooper();
         mServiceHandler = new ServiceHandler(mServiceLooper);
 
-        mReceiver = new ConnectivityBroadcastReceiver();
-        IntentFilter intentFilter = new IntentFilter();
-        intentFilter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
-        registerReceiver(mReceiver, intentFilter);
+        // CandyOS: 4.4 listened here for the MMS data connection it had asked for. The
+        // phone service now brings that connection up itself for each message (see
+        // MmsTransport), so there is nothing to wait for.
     }
 
     class TxnRequest {
@@ -276,7 +280,7 @@ public class TransactionService extends Service implements Observer {
         if (c != null) {
             try {
                 if (c.moveToFirst()) {
-                    subId = c.getInt(c.getColumnIndex(Mms.SUB_ID));
+                    subId = c.getInt(c.getColumnIndex(Mms.SUBSCRIPTION_ID));
                     Log.d(TAG, "subId in db="+subId );
                     c.close();
                     c = null;
@@ -394,7 +398,7 @@ public class TransactionService extends Service implements Observer {
     }
 
     private void decRefCount() {
-        synchronized (mRef) {
+        synchronized (mRefLock) {
             Log.d(TAG, "decRefCount() mRef=" + --mRef);
             if (mRef < 0) {
                 Log.d(TAG, "BUG, mRef IS NEGATIVE !!!");
@@ -404,36 +408,35 @@ public class TransactionService extends Service implements Observer {
     }
 
     private void decRefCountN(int n) {
-        synchronized (mRef) {
+        synchronized (mRefLock) {
             mRef = mRef - n;
             Log.d(TAG, "decRefCountN() mRef=" + mRef);
         }
     }
 
     private void incRefCount() {
-        synchronized (mRef) {
+        synchronized (mRefLock) {
             Log.d(TAG, "incRefCount() mRef=" + ++mRef);
         }
     }
 
     private void incRefCountN(int n) {
-        synchronized (mRef) {
+        synchronized (mRefLock) {
             mRef = mRef + n;
             Log.d(TAG, "incRefCountN() mRef=" + mRef);
         }
     }
 
     public void onNewIntent(Intent intent, int serviceId) {
-        mConnMgr = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-        if (mConnMgr == null || !mConnMgr.getMobileDataEnabled()
-                || !MmsConfig.isSmsEnabled(getApplicationContext())) {
+        // CandyOS: 4.4 also stopped here when mobile data was off, and checked whether the
+        // MMS network was available. Apps can no longer see either; the phone service
+        // decides, and reports failures back to MmsTransport.
+        if (!MmsConfig.isSmsEnabled(getApplicationContext())) {
             endMmsConnectivity();
             decRefCount();
             return;
         }
-
-        NetworkInfo ni = mConnMgr.getNetworkInfo(ConnectivityManager.TYPE_MOBILE_MMS);
-        boolean noNetwork = ni == null || !ni.isAvailable();
+        boolean noNetwork = false;
 
         Log.d(TAG, "onNewIntent: serviceId: " + serviceId + ": " + intent.getExtras() +
                 " intent=" + intent);
@@ -541,15 +544,13 @@ public class TransactionService extends Service implements Observer {
                                 int subId = getSubIdFromDb(uri);
                                 Log.d(TAG, "SubId from DB= "+subId);
 
-                                if(subId != MultiSimUtility.getCurrentDataSubscription
-                                        (getApplicationContext())) {
-                                    Log.d(TAG, "This MMS transaction can not be done"+
-                                         "on current sub. Ignore it. uri="+uri);
-                                    decRefCount();
-                                    break;
-                                }
+                                // CandyOS: CodeAurora skipped messages for the SIM that didn't
+                                // have mobile data, after switching data to it. The platform MMS
+                                // service sends and fetches on the message's own SIM (see
+                                // Transaction.getMessageUri()), so every pending message can go.
+                                // (CM also compared a subscription id with a slot number here.)
 
-                                int destSub = intent.getIntExtra(Mms.SUB_ID, -1);
+                                int destSub = intent.getIntExtra(Mms.SUBSCRIPTION_ID, -1);
                                 int originSub = intent.getIntExtra(
                                         MultiSimUtility.ORIGIN_SUB_ID, -1);
 
@@ -582,7 +583,7 @@ public class TransactionService extends Service implements Observer {
                 Log.v(TAG, "onNewIntent: launch transaction...");
             }
             String uriStr = intent.getStringExtra("uri");
-            int destSub = intent.getIntExtra(Mms.SUB_ID, -1);
+            int destSub = intent.getIntExtra(Mms.SUBSCRIPTION_ID, -1);
             int originSub = intent.getIntExtra(MultiSimUtility.ORIGIN_SUB_ID, -1);
 
             Uri uri = Uri.parse(uriStr);
@@ -600,7 +601,7 @@ public class TransactionService extends Service implements Observer {
             Log.d(TAG, "Origin Sub = "+originSub);
 
             if (noNetwork) {
-                synchronized (mRef) {
+                synchronized (mRefLock) {
                     Log.e(TAG, "No network during MT operation");
                     decRefCount();
                 }
@@ -648,7 +649,7 @@ public class TransactionService extends Service implements Observer {
 
                 boolean isSilent = true; //default, silent enabled.
                 if ("prompt".equals(
-                            SystemProperties.get(TelephonyProperties.PROPERTY_MMS_TRANSACTION))) {
+                            SystemPropertiesCompat.get("persist.radio.mms.transaction" /* CandyOS: CodeAurora TelephonyProperties */))) {
                     isSilent = false;
                 }
 
@@ -657,7 +658,7 @@ public class TransactionService extends Service implements Observer {
                     Log.d(TAG, "MMS silent transaction finished for sub=" + nextSub);
                     Intent silentIntent = new Intent(getApplicationContext(),
                             com.android.mms.ui.SelectMmsSubscription.class);
-                    silentIntent.putExtra(Mms.SUB_ID, nextSub);
+                    silentIntent.putExtra(Mms.SUBSCRIPTION_ID, nextSub);
                     /*since it is trigger_switch_only, origin is irrelevant.*/
                     silentIntent.putExtra(MultiSimUtility.ORIGIN_SUB_ID, -1);
                     silentIntent.putExtra("TRIGGER_SWITCH_ONLY", 1);
@@ -760,8 +761,6 @@ public class TransactionService extends Service implements Observer {
         }
 
         releaseWakeLock();
-
-        unregisterReceiver(mReceiver);
 
         mServiceHandler.sendEmptyMessage(EVENT_QUIT);
     }
@@ -896,21 +895,10 @@ public class TransactionService extends Service implements Observer {
         // Take a wake lock so we don't fall asleep before the message is downloaded.
         createWakeLock();
 
-        int result = mConnMgr.startUsingNetworkFeature(
-                ConnectivityManager.TYPE_MOBILE, Phone.FEATURE_ENABLE_MMS);
-
-        if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
-            Log.v(TAG, "beginMmsConnectivity: result=" + result);
-        }
-
-        switch (result) {
-            case PhoneConstants.APN_ALREADY_ACTIVE:
-            case PhoneConstants.APN_REQUEST_STARTED:
-                acquireWakeLock();
-                return result;
-        }
-
-        throw new IOException("Cannot establish MMS connectivity");
+        // CandyOS: 4.4 asked for the MMS APN here (startUsingNetworkFeature) and waited for
+        // it. The phone service now does that per message, so report it as up.
+        acquireWakeLock();
+        return APN_ALREADY_ACTIVE;
     }
 
     protected void endMmsConnectivity() {
@@ -921,11 +909,6 @@ public class TransactionService extends Service implements Observer {
 
             // cancel timer for renewal of lease
             mServiceHandler.removeMessages(EVENT_CONTINUE_MMS_CONNECTIVITY);
-            if (mConnMgr != null) {
-                mConnMgr.stopUsingNetworkFeature(
-                        ConnectivityManager.TYPE_MOBILE,
-                        Phone.FEATURE_ENABLE_MMS);
-            }
         } finally {
             releaseWakeLock();
         }
@@ -997,7 +980,7 @@ public class TransactionService extends Service implements Observer {
 
                     try {
                         int result = beginMmsConnectivity();
-                        if (result != PhoneConstants.APN_ALREADY_ACTIVE) {
+                        if (result != APN_ALREADY_ACTIVE) {
                             Log.v(TAG, "Extending MMS connectivity returned " + result +
                                     " instead of APN_ALREADY_ACTIVE");
                             // Just wait for connectivity startup without
@@ -1265,7 +1248,7 @@ public class TransactionService extends Service implements Observer {
                 Log.d(TAG, "processTransaction: call beginMmsConnectivity...");
 
                 int connectivityResult = beginMmsConnectivity();
-                if (connectivityResult == PhoneConstants.APN_REQUEST_STARTED) {
+                if (connectivityResult == APN_REQUEST_STARTED) {
                     mPending.add(transaction);
                     if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
                         Log.v(TAG, "processTransaction: connResult=APN_REQUEST_STARTED, " +
@@ -1299,87 +1282,5 @@ public class TransactionService extends Service implements Observer {
                 mServiceHandler.obtainMessage(EVENT_CONTINUE_MMS_CONNECTIVITY),
                            APN_EXTENSION_WAIT);
     }
-
-    private class ConnectivityBroadcastReceiver extends BroadcastReceiver {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            String action = intent.getAction();
-            if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
-                Log.w(TAG, "ConnectivityBroadcastReceiver.onReceive() action: " + action);
-            }
-
-            if (!action.equals(ConnectivityManager.CONNECTIVITY_ACTION)) {
-                return;
-            }
-
-            NetworkInfo mmsNetworkInfo = null;
-
-            if (mConnMgr != null && mConnMgr.getMobileDataEnabled()) {
-                mmsNetworkInfo = mConnMgr.getNetworkInfo(ConnectivityManager.TYPE_MOBILE_MMS);
-            } else {
-                if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
-                    Log.v(TAG, "mConnMgr is null, bail");
-                }
-            }
-
-            /*
-             * If we are being informed that connectivity has been established
-             * to allow MMS traffic, then proceed with processing the pending
-             * transaction, if any.
-             */
-
-            if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
-                Log.v(TAG, "Handle ConnectivityBroadcastReceiver.onReceive(): " + mmsNetworkInfo);
-            }
-
-            // Check availability of the mobile network.
-            if (mmsNetworkInfo == null) {
-                if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
-                    Log.v(TAG, "mms type is null or mobile data is turned off, bail");
-                }
-            } else {
-                // This is a very specific fix to handle the case where the phone receives an
-                // incoming call during the time we're trying to setup the mms connection.
-                // When the call ends, restart the process of mms connectivity.
-                if (Phone.REASON_VOICE_CALL_ENDED.equals(mmsNetworkInfo.getReason())) {
-                    if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
-                        Log.v(TAG, "   reason is " + Phone.REASON_VOICE_CALL_ENDED +
-                                ", retrying mms connectivity");
-                    }
-                    renewMmsConnectivity();
-                    return;
-                }
-
-                if (mmsNetworkInfo.isConnected()) {
-                    TransactionSettings settings = new TransactionSettings(
-                            TransactionService.this, mmsNetworkInfo.getExtraInfo());
-                    // If this APN doesn't have an MMSC, mark everything as failed and bail.
-                    if (TextUtils.isEmpty(settings.getMmscUrl())) {
-                        Log.v(TAG, "   empty MMSC url, bail");
-                        mToastHandler.sendEmptyMessage(TOAST_NO_APN);
-                        mServiceHandler.markAllPendingTransactionsAsFailed();
-                        endMmsConnectivity();
-                        return;
-                    }
-
-                    Message msg = mServiceHandler.obtainMessage(
-                            EVENT_HANDLE_NEXT_PENDING_TRANSACTION,
-                            settings);
-                    mServiceHandler.sendMessage(msg);
-                } else {
-                    if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
-                        Log.v(TAG, "   TYPE_MOBILE_MMS not connected, bail");
-                    }
-
-                    // Retry mms connectivity once it's possible to connect
-                    if (mmsNetworkInfo.isAvailable()) {
-                        if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE)) {
-                            Log.v(TAG, "   retrying mms connectivity for it's available");
-                        }
-                        renewMmsConnectivity();
-                    }
-                }
-            }
-        }
-    };
+;
 }

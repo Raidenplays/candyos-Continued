@@ -226,8 +226,7 @@
   <string name="menu_delete_messages">سڕینەوەی نامەکان</string>
   <string name="menu_lock">قوفڵکردن</string>
   <string name="menu_unlock">چالاککردن</string>
-  <string name="sim_copy_to_phone_memory" product="tablet">لەبەرگرتنەوە بۆ بیرگەی تابلێت</string>
-  <string name="sim_copy_to_phone_memory" product="default">لەبەرگرتنەوە بۆ بیرگەی مۆبایل</string>
+  <string name="sim_copy_to_phone_memory">لەبەرگرتنەوە بۆ بیرگەی مۆبایل</string>
   <string name="sim_delete">سڕینه‌وه‌</string>
   <string name="sim_manage_messages_title">خولەکنامەکانی ناو کارتی SIM</string>
   <string name="sim_view">پیشاندان</string>
