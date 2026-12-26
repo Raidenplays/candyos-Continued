@@ -112,7 +112,15 @@ and `docs/` explains all of it.
 
 ## Credits
 
-CandyOS is maintained by:
+This repository is a fork/continuation of CandyOS, maintained by
+**Raiden** ([GitHub](https://github.com/Raidenplays)).
+
+The original CandyOS team below did not work on this fork. Please don't
+blame them if something here is broken — changes made in this fork are
+Raiden's responsibility, so please report problems with this fork here
+instead.
+
+Original CandyOS was maintained by:
 
 - **Undefined**, Lead Designer
   ([GitHub](https://github.com/UndefinedYouTube) ·
