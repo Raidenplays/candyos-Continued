@@ -19,6 +19,7 @@ package com.android.incallui;
 import com.google.common.base.Preconditions;
 
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -315,7 +316,8 @@ public class StatusBarNotifier implements InCallPresenter.InCallStateListener {
         /*
          * Nothing more to check...build and send it.
          */
-        final Notification.Builder builder = getNotificationBuilder();
+        final Notification.Builder builder = getNotificationBuilder(
+                state == Call.State.INCOMING || state == Call.State.CALL_WAITING);
 
         // Set up the main intent to send the user to the in-call screen
         final PendingIntent inCallPendingIntent = createLaunchPendingIntent();
@@ -552,8 +554,29 @@ public class StatusBarNotifier implements InCallPresenter.InCallStateListener {
         }
     }
 
-    private Notification.Builder getNotificationBuilder() {
-        final Notification.Builder builder = new Notification.Builder(mContext);
+    // CandyOS: notifications need a channel since Android 8, or they are dropped. 4.4 used
+    // one notification for both; a ringing call needs a high-importance channel for its
+    // full-screen intent, and Telecom plays the ringtone, so neither channel makes a sound.
+    private static final String CHANNEL_INCOMING = "incoming_call";
+    private static final String CHANNEL_ONGOING = "ongoing_call";
+
+    private void createChannels() {
+        NotificationChannel incoming = new NotificationChannel(CHANNEL_INCOMING,
+                mContext.getString(R.string.notification_channel_incoming_call),
+                NotificationManager.IMPORTANCE_HIGH);
+        incoming.setSound(null, null);
+        incoming.enableVibration(false);
+        NotificationChannel ongoing = new NotificationChannel(CHANNEL_ONGOING,
+                mContext.getString(R.string.notification_channel_ongoing_call),
+                NotificationManager.IMPORTANCE_LOW);
+        mNotificationManager.createNotificationChannel(incoming);
+        mNotificationManager.createNotificationChannel(ongoing);
+    }
+
+    private Notification.Builder getNotificationBuilder(boolean incoming) {
+        createChannels();
+        final Notification.Builder builder = new Notification.Builder(mContext,
+                incoming ? CHANNEL_INCOMING : CHANNEL_ONGOING);
         builder.setOngoing(true);
 
         // Make the notification prioritized over the other normal notifications.

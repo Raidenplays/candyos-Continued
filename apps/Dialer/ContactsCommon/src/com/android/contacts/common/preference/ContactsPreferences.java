@@ -16,13 +16,11 @@
 
 package com.android.contacts.common.preference;
 
-import android.content.ContentResolver;
 import android.content.Context;
 import android.database.ContentObserver;
 import android.os.Handler;
-import android.provider.ContactsContract;
-import android.provider.Settings;
-import android.provider.Settings.SettingNotFoundException;
+import android.content.SharedPreferences;
+import android.preference.PreferenceManager;
 
 import com.android.contacts.common.R;
 
@@ -33,6 +31,16 @@ public final class ContactsPreferences extends ContentObserver {
 
     public static final String PREF_DISPLAY_ONLY_PHONES = "only_phones";
     public static final boolean PREF_DISPLAY_ONLY_PHONES_DEFAULT = false;
+
+    // CandyOS: the values of the hidden ContactsContract.Preferences constants. 4.4 kept
+    // sort and display order in system settings, which apps can no longer write, so they
+    // are kept in this app's preferences under the same keys.
+    public static final String SORT_ORDER = "android.contacts.SORT_ORDER";
+    public static final int SORT_ORDER_PRIMARY = 1;
+    public static final int SORT_ORDER_ALTERNATIVE = 2;
+    public static final String DISPLAY_ORDER = "android.contacts.DISPLAY_ORDER";
+    public static final int DISPLAY_ORDER_PRIMARY = 1;
+    public static final int DISPLAY_ORDER_ALTERNATIVE = 2;
 
     private Context mContext;
     private int mSortOrder = -1;
@@ -46,15 +54,29 @@ public final class ContactsPreferences extends ContentObserver {
         mHandler = new Handler();
     }
 
+    private final SharedPreferences.OnSharedPreferenceChangeListener mPrefListener =
+            new SharedPreferences.OnSharedPreferenceChangeListener() {
+                @Override
+                public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
+                    if (SORT_ORDER.equals(key) || DISPLAY_ORDER.equals(key)) {
+                        onChange(true);
+                    }
+                }
+            };
+
+    private SharedPreferences getPrefs() {
+        return PreferenceManager.getDefaultSharedPreferences(mContext);
+    }
+
     public boolean isSortOrderUserChangeable() {
         return mContext.getResources().getBoolean(R.bool.config_sort_order_user_changeable);
     }
 
     public int getDefaultSortOrder() {
         if (mContext.getResources().getBoolean(R.bool.config_default_sort_order_primary)) {
-            return ContactsContract.Preferences.SORT_ORDER_PRIMARY;
+            return SORT_ORDER_PRIMARY;
         } else {
-            return ContactsContract.Preferences.SORT_ORDER_ALTERNATIVE;
+            return SORT_ORDER_ALTERNATIVE;
         }
     }
 
@@ -64,20 +86,14 @@ public final class ContactsPreferences extends ContentObserver {
         }
 
         if (mSortOrder == -1) {
-            try {
-                mSortOrder = Settings.System.getInt(mContext.getContentResolver(),
-                        ContactsContract.Preferences.SORT_ORDER);
-            } catch (SettingNotFoundException e) {
-                mSortOrder = getDefaultSortOrder();
-            }
+            mSortOrder = getPrefs().getInt(SORT_ORDER, getDefaultSortOrder());
         }
         return mSortOrder;
     }
 
     public void setSortOrder(int sortOrder) {
         mSortOrder = sortOrder;
-        Settings.System.putInt(mContext.getContentResolver(),
-                ContactsContract.Preferences.SORT_ORDER, sortOrder);
+        getPrefs().edit().putInt(SORT_ORDER, sortOrder).apply();
     }
 
     public boolean isDisplayOrderUserChangeable() {
@@ -86,9 +102,9 @@ public final class ContactsPreferences extends ContentObserver {
 
     public int getDefaultDisplayOrder() {
         if (mContext.getResources().getBoolean(R.bool.config_default_display_order_primary)) {
-            return ContactsContract.Preferences.DISPLAY_ORDER_PRIMARY;
+            return DISPLAY_ORDER_PRIMARY;
         } else {
-            return ContactsContract.Preferences.DISPLAY_ORDER_ALTERNATIVE;
+            return DISPLAY_ORDER_ALTERNATIVE;
         }
     }
 
@@ -98,20 +114,14 @@ public final class ContactsPreferences extends ContentObserver {
         }
 
         if (mDisplayOrder == -1) {
-            try {
-                mDisplayOrder = Settings.System.getInt(mContext.getContentResolver(),
-                        ContactsContract.Preferences.DISPLAY_ORDER);
-            } catch (SettingNotFoundException e) {
-                mDisplayOrder = getDefaultDisplayOrder();
-            }
+            mDisplayOrder = getPrefs().getInt(DISPLAY_ORDER, getDefaultDisplayOrder());
         }
         return mDisplayOrder;
     }
 
     public void setDisplayOrder(int displayOrder) {
         mDisplayOrder = displayOrder;
-        Settings.System.putInt(mContext.getContentResolver(),
-                ContactsContract.Preferences.DISPLAY_ORDER, displayOrder);
+        getPrefs().edit().putInt(DISPLAY_ORDER, displayOrder).apply();
     }
 
     public void registerChangeListener(ChangeListener listener) {
@@ -124,18 +134,12 @@ public final class ContactsPreferences extends ContentObserver {
         mDisplayOrder = -1;
         mSortOrder = -1;
 
-        final ContentResolver contentResolver = mContext.getContentResolver();
-        contentResolver.registerContentObserver(
-                Settings.System.getUriFor(
-                        ContactsContract.Preferences.SORT_ORDER), false, this);
-        contentResolver.registerContentObserver(
-                Settings.System.getUriFor(
-                        ContactsContract.Preferences.DISPLAY_ORDER), false, this);
+        getPrefs().registerOnSharedPreferenceChangeListener(mPrefListener);
     }
 
     public void unregisterChangeListener() {
         if (mListener != null) {
-            mContext.getContentResolver().unregisterContentObserver(this);
+            getPrefs().unregisterOnSharedPreferenceChangeListener(mPrefListener);
             mListener = null;
         }
     }

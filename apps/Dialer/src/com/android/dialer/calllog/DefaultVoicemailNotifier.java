@@ -17,6 +17,7 @@
 package com.android.dialer.calllog;
 
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ContentResolver;
@@ -43,6 +44,7 @@ import java.util.Map;
  * status bar.
  */
 public class DefaultVoicemailNotifier implements VoicemailNotifier {
+    private static final String CHANNEL_VOICEMAIL = "voicemail";
     public static final String TAG = "DefaultVoicemailNotifier";
 
     /** The tag used to identify notifications from this class. */
@@ -153,7 +155,13 @@ public class DefaultVoicemailNotifier implements VoicemailNotifier {
         // TODO: Use the photo of contact if all calls are from the same person.
         final int icon = android.R.drawable.stat_notify_voicemail;
 
-        Notification.Builder notificationBuilder = new Notification.Builder(mContext)
+        // CandyOS: notifications need a channel since Android 8.
+        final NotificationChannel channel = new NotificationChannel(CHANNEL_VOICEMAIL,
+                resources.getString(R.string.notification_channel_voicemail),
+                NotificationManager.IMPORTANCE_DEFAULT);
+        mContext.getSystemService(NotificationManager.class).createNotificationChannel(channel);
+        Notification.Builder notificationBuilder = new Notification.Builder(mContext,
+                CHANNEL_VOICEMAIL)
                 .setSmallIcon(icon)
                 .setContentTitle(title)
                 .setContentText(callers)

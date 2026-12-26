@@ -16,6 +16,7 @@
 
 package com.android.dialer.dialpad;
 
+import android.telecom.TelecomManager;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -34,8 +35,6 @@ import android.media.ToneGenerator;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.RemoteException;
-import android.os.ServiceManager;
-import android.os.SystemProperties;
 import android.provider.Contacts.People;
 import android.provider.Contacts.Phones;
 import android.provider.Contacts.PhonesColumns;
@@ -77,7 +76,6 @@ import com.android.dialer.NeededForReflection;
 import com.android.dialer.DialtactsActivity;
 import com.android.dialer.R;
 import com.android.dialer.SpecialCharSequenceMgr;
-import com.android.internal.telephony.ITelephony;
 import com.android.phone.common.CallLogAsync;
 import com.android.phone.common.HapticFeedback;
 import com.google.common.annotations.VisibleForTesting;
@@ -292,10 +290,25 @@ public class DialpadFragment extends Fragment
      * Return an Intent for launching voicemail screen.
      */
     private static Intent getVoicemailIntent() {
-        final Intent intent = new Intent(Intent.ACTION_CALL_PRIVILEGED,
+        final Intent intent = new Intent(Intent.ACTION_CALL,
                 Uri.fromParts("voicemail", "", null));
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return intent;
+    }
+
+    /**
+     * CandyOS: places a call through Telecom. 4.4 started CALL_PRIVILEGED, which apps can no
+     * longer use; TelecomManager.placeCall() also lets the default phone app dial emergency
+     * numbers from the dialpad.
+     */
+    private void placeCall(Intent intent) {
+        try {
+            getActivity().getSystemService(TelecomManager.class)
+                    .placeCall(intent.getData(), intent.getExtras());
+        } catch (SecurityException e) {
+            Log.w(TAG, "placeCall() not allowed, falling back to ACTION_CALL", e);
+            startActivity(intent);
+        }
     }
 
     private TelephonyManager getTelephonyManager() {
@@ -1052,7 +1065,7 @@ public class DialpadFragment extends Fragment
     }
 
     public void callVoicemail() {
-        startActivity(getVoicemailIntent());
+        placeCall(getVoicemailIntent());
         hideAndClearDialpad(false);
     }
 
@@ -1138,7 +1151,9 @@ public class DialpadFragment extends Fragment
             if (number != null
                     && !TextUtils.isEmpty(mProhibitedPhoneNumberRegexp)
                     && number.matches(mProhibitedPhoneNumberRegexp)
-                    && (SystemProperties.getInt("persist.radio.otaspdial", 0) != 1)) {
+                    // CandyOS: the persist.radio.otaspdial override is a hidden system
+                    // property apps cannot read, so it is treated as unset.
+                    ) {
                 Log.i(TAG, "The phone number is prohibited explicitly by a rule.");
                 if (getActivity() != null) {
                     DialogFragment dialogFragment = ErrorDialogFragment.newInstance(
@@ -1152,7 +1167,7 @@ public class DialpadFragment extends Fragment
                 final Intent intent = CallUtil.getCallIntent(number,
                         (getActivity() instanceof DialtactsActivity ?
                                 ((DialtactsActivity) getActivity()).getCallOrigin() : null));
-                startActivity(intent);
+                placeCall(intent);
                 hideAndClearDialpad(false);
             }
         }
@@ -1468,11 +1483,11 @@ public class DialpadFragment extends Fragment
      * or "return to call" from the dialpad chooser.
      */
     private void returnToInCallScreen(boolean showDialpad) {
+        // CandyOS: TelecomManager in place of the private ITelephony.
         try {
-            ITelephony phone = ITelephony.Stub.asInterface(ServiceManager.checkService("phone"));
-            if (phone != null) phone.showCallScreenWithDialpad(showDialpad);
-        } catch (RemoteException e) {
-            Log.w(TAG, "phone.showCallScreenWithDialpad() failed", e);
+            getActivity().getSystemService(TelecomManager.class).showInCallScreen(showDialpad);
+        } catch (SecurityException e) {
+            Log.w(TAG, "showInCallScreen() failed", e);
         }
 
         // Finally, finish() ourselves so that we don't stay on the

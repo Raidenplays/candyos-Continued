@@ -19,8 +19,9 @@ package com.android.services.telephony.common;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import com.android.internal.telephony.PhoneConstants;
-import com.google.android.collect.Sets;
+import android.telecom.TelecomManager;
+import com.google.common.collect.Sets;
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSortedSet;
@@ -159,13 +160,13 @@ public final class Call implements Parcelable {
 
     // Number presentation type for caller id display
     // normal
-    public static int PRESENTATION_ALLOWED = PhoneConstants.PRESENTATION_ALLOWED;
+    public static int PRESENTATION_ALLOWED = TelecomManager.PRESENTATION_ALLOWED;
     // block by user
-    public static int PRESENTATION_RESTRICTED = PhoneConstants.PRESENTATION_RESTRICTED;
+    public static int PRESENTATION_RESTRICTED = TelecomManager.PRESENTATION_RESTRICTED;
     // no specified or unknown by network
-    public static int PRESENTATION_UNKNOWN = PhoneConstants.PRESENTATION_UNKNOWN;
+    public static int PRESENTATION_UNKNOWN = TelecomManager.PRESENTATION_UNKNOWN;
     // show pay phone info
-    public static int PRESENTATION_PAYPHONE = PhoneConstants.PRESENTATION_PAYPHONE;
+    public static int PRESENTATION_PAYPHONE = TelecomManager.PRESENTATION_PAYPHONE;
 
     // Unique identifier for the call
     private int mCallId;
@@ -185,7 +186,7 @@ public final class Call implements Parcelable {
     private long mConnectTime = 0;
 
     // List of call Ids for for this call.  (Used for managing conference calls).
-    private SortedSet<Integer> mChildCallIds = Sets.newSortedSet();
+    private SortedSet<Integer> mChildCallIds = Sets.newTreeSet();
 
     // Gateway number used to dial this call
     private String mGatewayNumber;
@@ -386,7 +387,7 @@ public final class Call implements Parcelable {
 
     @Override
     public String toString() {
-        return Objects.toStringHelper(this)
+        return MoreObjects.toStringHelper(this)
                 .add("mCallId", mCallId)
                 .add("mState", STATE_MAP.get(mState))
                 .add("mDisconnectCause", mDisconnectCause)

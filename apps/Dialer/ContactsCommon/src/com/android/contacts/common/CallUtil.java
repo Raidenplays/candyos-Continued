@@ -34,9 +34,6 @@ public class CallUtil {
     public static final String SCHEME_IMTO = "imto";
     public static final String SCHEME_SIP = "sip";
 
-    public static final ComponentName CALL_INTENT_DESTINATION = new ComponentName(
-            "com.android.phone", "com.android.phone.PrivilegedOutgoingCallBroadcaster");
-
     /**
      * Return an Intent for making a phone call. Scheme (e.g. tel, sip) will be determined
      * automatically.
@@ -66,16 +63,14 @@ public class CallUtil {
      * information about call origin, see comments in Phone package (PhoneApp).
      */
     public static Intent getCallIntent(Uri uri, String callOrigin) {
-        final Intent intent = new Intent(Intent.ACTION_CALL_PRIVILEGED, uri);
+        // CandyOS: 4.4 sent CALL_PRIVILEGED straight to the phone app's outgoing call
+        // broadcaster. Calls now go through Telecom with ACTION_CALL; the dialpad places
+        // its calls with TelecomManager, which also handles emergency numbers.
+        final Intent intent = new Intent(Intent.ACTION_CALL, uri);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (callOrigin != null) {
             intent.putExtra(PhoneConstants.EXTRA_CALL_ORIGIN, callOrigin);
         }
-
-        // Set phone as an explicit component of CALL_PRIVILEGED intent.
-        // Setting destination explicitly prevents other apps from capturing this Intent since,
-        // unlike SendBroadcast, there is no API for specifying a permission on startActivity.
-        intent.setComponent(CALL_INTENT_DESTINATION);
 
         return intent;
     }
@@ -85,9 +80,26 @@ public class CallUtil {
      * numbers.
      */
     public static Uri getCallUri(String number) {
-        if (PhoneNumberUtils.isUriNumber(number)) {
+        if (isUriNumber(number)) {
              return Uri.fromParts(SCHEME_SIP, number, null);
         }
         return Uri.fromParts(SCHEME_TEL, number, null);
      }
+
+    /**
+     * Whether the number is a SIP address rather than a phone number. CandyOS: the hidden
+     * PhoneNumberUtils.isUriNumber(), which 4.4 used for this.
+     */
+    public static boolean isUriNumber(String number) {
+        return number != null && (number.contains("@") || number.contains("%40"));
+    }
+
+    /** The part of a SIP address before the "@". The hidden PhoneNumberUtils method. */
+    public static String getUsernameFromUriNumber(String number) {
+        int at = number.indexOf('@');
+        if (at < 0) {
+            at = number.indexOf("%40");
+        }
+        return at < 0 ? number : number.substring(0, at);
+    }
 }

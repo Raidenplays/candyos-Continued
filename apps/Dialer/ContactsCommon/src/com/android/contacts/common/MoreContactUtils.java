@@ -16,8 +16,8 @@
 
 package com.android.contacts.common;
 
-import com.android.i18n.phonenumbers.NumberParseException;
-import com.android.i18n.phonenumbers.PhoneNumberUtil;
+import com.google.i18n.phonenumbers.NumberParseException;
+import com.google.i18n.phonenumbers.PhoneNumberUtil;
 
 import android.content.Context;
 import android.content.Intent;
@@ -170,7 +170,7 @@ public class MoreContactUtils {
      * {@link android.provider.ContactsContract.QuickContact#showQuickContact}.
      */
     public static Rect getTargetRectFromView(Context context, View view) {
-        final float appScale = context.getResources().getCompatibilityInfo().applicationScale;
+        final float appScale = 1.0f; // CandyOS: compatibility scaling is gone; hidden getCompatibilityInfo()
         final int[] pos = new int[2];
         view.getLocationOnScreen(pos);
 

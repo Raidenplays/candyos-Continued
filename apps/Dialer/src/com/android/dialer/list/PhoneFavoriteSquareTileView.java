@@ -23,7 +23,7 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.widget.ImageButton;
 
-import com.android.contacts.common.R;
+import com.android.dialer.R;
 import com.android.contacts.common.list.ContactEntry;
 
 import java.util.regex.Pattern;

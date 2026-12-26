@@ -24,6 +24,7 @@ import com.android.incallui.AudioModeProvider.AudioModeListener;
 import com.android.incallui.InCallPresenter.InCallState;
 import com.android.incallui.InCallPresenter.InCallStateListener;
 import com.android.services.telephony.common.AudioMode;
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 
 /**
@@ -221,7 +222,7 @@ public class ProximitySensor implements AccelerometerListener.OrientationListene
 
                 Log.v(this, "screenonImmediately: ", screenOnImmediately);
 
-                Log.i(this, Objects.toStringHelper(this)
+                Log.i(this, MoreObjects.toStringHelper(this)
                         .add("keybrd", mIsHardKeyboardOpen ? 1 : 0)
                         .add("dpad", mDialpadVisible ? 1 : 0)
                         .add("offhook", mIsPhoneOffhook ? 1 : 0)
@@ -249,7 +250,7 @@ public class ProximitySensor implements AccelerometerListener.OrientationListene
                         // releasing due to the phone call ending.
                         // Qtherwise, turn screen on immediately
                         int flags =
-                            (screenOnImmediately ? 0 : PowerManager.WAIT_FOR_PROXIMITY_NEGATIVE);
+                            (screenOnImmediately ? 0 : PowerManager.RELEASE_FLAG_WAIT_FOR_NO_PROXIMITY);
                         mProximityWakeLock.release(flags);
                     } else {
                         Log.i(this, logStr + "already released");

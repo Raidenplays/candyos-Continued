@@ -565,7 +565,8 @@ SLuint32 AudioEngine::GetSLChannels() {
   }
 }
 
-SLuint32 AudioEngine::GetChannelCount() {
+// CandyOS: size_t, as declared; the two only matched on 32-bit.
+size_t AudioEngine::GetChannelCount() {
   android::Mutex::Autolock autoLock(callbackLock_);
   return mChannels;
 }
@@ -577,7 +578,8 @@ static void CreateAndRealizeAudioPlayer(SLuint32 slSampleRate,
   // and goes to the output mix.
   SLDataLocator_AndroidSimpleBufferQueue loc_bufq = {
       SL_DATALOCATOR_ANDROIDSIMPLEBUFFERQUEUE, 2 };
-  SLDataFormat_PCM format_pcm = {SL_DATAFORMAT_PCM, channelCount, slSampleRate,
+  SLDataFormat_PCM format_pcm = {SL_DATAFORMAT_PCM, static_cast<SLuint32>(channelCount),
+      slSampleRate,
       SL_PCMSAMPLEFORMAT_FIXED_16, SL_PCMSAMPLEFORMAT_FIXED_16,
       slChannels, SL_BYTEORDER_LITTLEENDIAN};
   SLDataSource playingSrc = {&loc_bufq, &format_pcm};

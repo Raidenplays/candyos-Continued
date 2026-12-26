@@ -1,0 +1,91 @@
+// KitKat UI P16 Tier 3: the Android 4.4 Phone app (com.android.dialer), ported
+// from android-4.4.4_r1 packages/apps/Dialer with InCallUI and ContactsCommon,
+// as the 4.4 build combined them. Donor UI and code, modernized only where the
+// platform requires. See README.md for the list.
+//
+// Module keeps the name Dialer (the dialer los-24 ships, whose project is
+// removed in manifest/candyos.xml) so vendor/lineage PRODUCT_PACKAGES resolves
+// unchanged. Package name, certificate and privileged location are LineageOS
+// Dialer's, so phones updating from it keep its data and the platform's
+// privileged-permission allowlist for com.android.dialer applies.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "Dialer",
+    certificate: "shared",
+    privileged: true,
+    product_specific: true,
+    required: ["privapp_whitelist_com.android.dialer"],
+
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "29",
+
+    srcs: [
+        "src/**/*.java",
+        "InCallUI/src/**/*.java",
+        "ContactsCommon/src/**/*.java",
+        "third_party/PhoneCommon/src/**/*.java",
+        "third_party/telephony-common/src/**/*.java",
+        "third_party/vcard/java/**/*.java",
+        "third_party/android-common/java/**/*.java",
+        "third_party/variablespeed/src/**/*.java",
+    ],
+    // Later directories override earlier ones: the Dialer's own resources win,
+    // as in the 4.4 build.
+    resource_dirs: [
+        "ContactsCommon/res",
+        "InCallUI/res",
+        "res",
+    ],
+    aaptflags: [
+        "--auto-add-overlay",
+        "--extra-packages com.android.contacts.common",
+        "--extra-packages com.android.incallui",
+    ],
+    static_libs: [
+        "androidx.legacy_legacy-support-v13",
+        "androidx.viewpager_viewpager",
+        "guava",
+        "libphonenumber",
+    ],
+    libs: ["jsr305"],
+
+    jni_libs: ["libcandyos_variablespeed"],
+    use_embedded_native_libs: true,
+
+    // Account types and contact list pieces are found by reflection.
+    optimize: {
+        enabled: false,
+    },
+}
+
+// The 4.4 voicemail speed-control engine. jni/CMakeLists.txt builds the same
+// files for the standalone APK.
+cc_library_shared {
+    name: "libcandyos_variablespeed",
+    product_specific: true,
+    sdk_version: "current",
+    min_sdk_version: "29",
+    stl: "c++_static",
+    srcs: [
+        "third_party/variablespeed/jni/variablespeed.cc",
+        "third_party/variablespeed/jni/ring_buffer.cc",
+        "third_party/variablespeed/jni/sola_time_scaler.cc",
+        "third_party/variablespeed/jni/jni_entry.cc",
+        "third_party/variablespeed/jni/decode_buffer.cc",
+    ],
+    local_include_dirs: ["third_party/variablespeed/jni"],
+    cflags: [
+        "-Wall",
+        "-Wno-unused-parameter",
+    ],
+    shared_libs: [
+        "libOpenSLES",
+        "liblog",
+        "libandroid",
+    ],
+    ldflags: ["-Wl,-z,max-page-size=16384"],
+}

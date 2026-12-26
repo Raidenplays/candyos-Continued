@@ -16,17 +16,28 @@
 
 package com.android.incallui;
 
-import android.os.RemoteException;
-
+import android.content.ComponentName;
+import android.content.Intent;
+import android.telecom.VideoProfile;
 
 import com.android.services.telephony.common.AudioMode;
-import com.android.services.telephony.common.ICallCommandService;
 import com.android.services.telephony.common.Call;
 
+import java.util.List;
+
 /**
- * Main interface for phone related commands.
+ * Sends the in-call UI's commands to the phone.
+ *
+ * <p>CandyOS: in 4.4 these went to the phone service over the private ICallCommandService
+ * interface. They now go to the {@link android.telecom.Call} objects and the
+ * {@link android.telecom.InCallService} that {@link CallHandlerService} holds. The methods
+ * and their arguments are the 4.4 ones.
  */
 public class CallCommandClient {
+
+    private static final String DIALER_ACTIVITY = "com.android.dialer.DialtactsActivity";
+    /** The extra the 4.4 phone service set when opening the dialer to add a call. */
+    private static final String ADD_CALL_MODE_KEY = "add_call_mode";
 
     private static CallCommandClient sInstance;
 
@@ -37,210 +48,198 @@ public class CallCommandClient {
         return sInstance;
     }
 
-    private ICallCommandService mCommandService;
-
     private CallCommandClient() {
     }
 
-    public void setService(ICallCommandService service) {
-        mCommandService = service;
+    private static CallHandlerService service() {
+        CallHandlerService service = CallHandlerService.getInstance();
+        if (service == null) {
+            Log.e(CallCommandClient.class, "No call service");
+        }
+        return service;
+    }
+
+    private static android.telecom.Call telecomCall(int callId) {
+        CallHandlerService service = service();
+        android.telecom.Call call = service != null ? service.getTelecomCall(callId) : null;
+        if (call == null) {
+            Log.e(CallCommandClient.class, "No call with id " + callId);
+        }
+        return call;
+    }
+
+    /** The call that has the foreground: active, else dialing, else ringing. */
+    private static android.telecom.Call foregroundCall() {
+        CallHandlerService service = service();
+        if (service == null) {
+            return null;
+        }
+        android.telecom.Call best = null;
+        for (android.telecom.Call call : service.getTelecomCalls()) {
+            if (call.getParent() != null) {
+                continue;
+            }
+            int state = call.getState();
+            if (state == android.telecom.Call.STATE_ACTIVE) {
+                return call;
+            }
+            if (best == null && (state == android.telecom.Call.STATE_DIALING
+                    || state == android.telecom.Call.STATE_CONNECTING)) {
+                best = call;
+            }
+        }
+        return best;
     }
 
     public void answerCall(int callId) {
         Log.i(this, "answerCall: " + callId);
-        if (mCommandService == null) {
-            Log.e(this, "Cannot answer call; CallCommandService == null");
-            return;
-        }
-        try {
-            mCommandService.answerCall(callId);
-        } catch (RemoteException e) {
-            Log.e(this, "Error answering call.", e);
+        android.telecom.Call call = telecomCall(callId);
+        if (call != null) {
+            call.answer(VideoProfile.STATE_AUDIO_ONLY);
         }
     }
 
     public void rejectCall(Call call, boolean rejectWithMessage, String message) {
         Log.i(this, "rejectCall: " + call.getCallId() +
                 ", with rejectMessage? " + rejectWithMessage);
-        if (mCommandService == null) {
-            Log.e(this, "Cannot reject call; CallCommandService == null");
-            return;
-        }
-        try {
-            mCommandService.rejectCall(call, rejectWithMessage, message);
-        } catch (RemoteException e) {
-            Log.e(this, "Error rejecting call.", e);
+        android.telecom.Call telecom = telecomCall(call.getCallId());
+        if (telecom != null) {
+            telecom.reject(rejectWithMessage, message);
         }
     }
 
     public void disconnectCall(int callId) {
         Log.i(this, "disconnect Call: " + callId);
-        if (mCommandService == null) {
-            Log.e(this, "Cannot disconnect call; CallCommandService == null");
-            return;
-        }
-        try {
-            mCommandService.disconnectCall(callId);
-        } catch (RemoteException e) {
-            Log.e(this, "Error disconnecting call.", e);
+        android.telecom.Call call = telecomCall(callId);
+        if (call != null) {
+            call.disconnect();
         }
     }
 
     public void separateCall(int callId) {
         Log.i(this, "separate Call: " + callId);
-        if (mCommandService == null) {
-            Log.e(this, "Cannot separate call; CallCommandService == null");
-            return;
-        }
-        try {
-            mCommandService.separateCall(callId);
-        } catch (RemoteException e) {
-            Log.e(this, "Error separating call.", e);
+        android.telecom.Call call = telecomCall(callId);
+        if (call != null) {
+            call.splitFromConference();
         }
     }
 
     public void mute(boolean onOff) {
         Log.i(this, "mute: " + onOff);
-        if (mCommandService == null) {
-            Log.e(this, "Cannot mute call; CallCommandService == null");
-            return;
-        }
-        try {
-            mCommandService.mute(onOff);
-        } catch (RemoteException e) {
-            Log.e(this, "Error muting phone.", e);
+        CallHandlerService service = service();
+        if (service != null) {
+            service.setMuted(onOff);
         }
     }
 
     public void hold(int callId, boolean onOff) {
         Log.i(this, "hold call(" + onOff + "): " + callId);
-        if (mCommandService == null) {
-            Log.e(this, "Cannot hold call; CallCommandService == null");
+        android.telecom.Call call = telecomCall(callId);
+        if (call == null) {
             return;
         }
-        try {
-            mCommandService.hold(callId, onOff);
-        } catch (RemoteException e) {
-            Log.e(this, "Error holding call.", e);
+        if (onOff) {
+            call.hold();
+        } else {
+            call.unhold();
         }
     }
 
     public void merge() {
         Log.i(this, "merge calls");
-        if (mCommandService == null) {
-            Log.e(this, "Cannot merge call; CallCommandService == null");
+        android.telecom.Call call = foregroundCall();
+        if (call == null) {
             return;
         }
-        try {
-            mCommandService.merge();
-        } catch (RemoteException e) {
-            Log.e(this, "Error merging calls.", e);
+        if (call.getDetails().can(android.telecom.Call.Details.CAPABILITY_MERGE_CONFERENCE)) {
+            call.mergeConference();
+        } else {
+            List<android.telecom.Call> others = call.getConferenceableCalls();
+            if (!others.isEmpty()) {
+                call.conference(others.get(0));
+            }
         }
     }
 
     public void swap() {
         Log.i(this, "swap active/hold calls");
-        if (mCommandService == null) {
-            Log.e(this, "Cannot swap call; CallCommandService == null");
+        android.telecom.Call call = foregroundCall();
+        if (call == null) {
             return;
         }
-        try {
-            mCommandService.swap();
-        } catch (RemoteException e) {
-            Log.e(this, "Error merging calls.", e);
+        if (call.getDetails().can(android.telecom.Call.Details.CAPABILITY_SWAP_CONFERENCE)) {
+            call.swapConference();
+            return;
+        }
+        android.telecom.Call held = service().findHeld(call);
+        if (held != null) {
+            // Taking a call off hold puts the active one on hold.
+            held.unhold();
         }
     }
 
     public void addCall() {
         Log.i(this, "add a new call");
-        if (mCommandService == null) {
-            Log.e(this, "Cannot add call; CallCommandService == null");
+        CallHandlerService service = service();
+        if (service == null) {
             return;
         }
-        try {
-            mCommandService.addCall();
-        } catch (RemoteException e) {
-            Log.e(this, "Error merging calls.", e);
-        }
+        Intent intent = new Intent(Intent.ACTION_DIAL)
+                .setComponent(new ComponentName(service.getPackageName(), DIALER_ACTIVITY))
+                .putExtra(ADD_CALL_MODE_KEY, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        service.startActivity(intent);
     }
 
     public void setAudioMode(int mode) {
         Log.i(this, "Set Audio Mode: " + AudioMode.toString(mode));
-        if (mCommandService == null) {
-            Log.e(this, "Cannot set audio mode; CallCommandService == null");
-            return;
-        }
-        try {
-            mCommandService.setAudioMode(mode);
-        } catch (RemoteException e) {
-            Log.e(this, "Error setting speaker.", e);
+        CallHandlerService service = service();
+        if (service != null) {
+            // The 4.4 AudioMode bits and the route constants have the same values.
+            service.setAudioRoute(mode);
         }
     }
 
     public void playDtmfTone(char digit, boolean timedShortTone) {
-        if (mCommandService == null) {
-            Log.e(this, "Cannot start dtmf tone; CallCommandService == null");
-            return;
+        Log.v(this, "Sending dtmf tone " + digit);
+        android.telecom.Call call = foregroundCall();
+        if (call != null) {
+            call.playDtmfTone(digit);
+            if (timedShortTone) {
+                call.stopDtmfTone();
+            }
         }
-        try {
-            Log.v(this, "Sending dtmf tone " + digit);
-            mCommandService.playDtmfTone(digit, timedShortTone);
-        } catch (RemoteException e) {
-            Log.e(this, "Error setting speaker.", e);
-        }
-
     }
 
     public void stopDtmfTone() {
-        if (mCommandService == null) {
-            Log.e(this, "Cannot stop dtmf tone; CallCommandService == null");
-            return;
-        }
-        try {
-            Log.v(this, "Stop dtmf tone ");
-            mCommandService.stopDtmfTone();
-        } catch (RemoteException e) {
-            Log.e(this, "Error setting speaker.", e);
+        Log.v(this, "Stop dtmf tone ");
+        android.telecom.Call call = foregroundCall();
+        if (call != null) {
+            call.stopDtmfTone();
         }
     }
 
     public void postDialWaitContinue(int callId) {
-        if (mCommandService == null) {
-            Log.e(this, "Cannot postDialWaitContinue(); CallCommandService == null");
-            return;
-        }
-        try {
-            Log.v(this, "postDialWaitContinue()");
-            mCommandService.postDialWaitContinue(callId);
-        } catch (RemoteException e) {
-            Log.e(this, "Error on postDialWaitContinue().", e);
+        Log.v(this, "postDialWaitContinue()");
+        android.telecom.Call call = telecomCall(callId);
+        if (call != null) {
+            call.postDialContinue(true);
         }
     }
 
     public void postDialCancel(int callId) {
-        if (mCommandService == null) {
-            Log.e(this, "Cannot postDialCancel(); CallCommandService == null");
-            return;
-        }
-        try {
-            Log.v(this, "postDialCancel()");
-            mCommandService.postDialCancel(callId);
-        } catch (RemoteException e) {
-            Log.e(this, "Error on postDialCancel().", e);
+        Log.v(this, "postDialCancel()");
+        android.telecom.Call call = telecomCall(callId);
+        if (call != null) {
+            call.postDialContinue(false);
         }
     }
 
+    /**
+     * In 4.4 this disabled the navigation bar while the incoming-call ring was showing. Apps
+     * can no longer do that; the platform's own call handling covers accidental touches.
+     */
     public void setSystemBarNavigationEnabled(boolean enable) {
-        if (mCommandService == null) {
-            Log.e(this, "Cannot setSystemBarNavigationEnabled(); CallCommandService == null");
-            return;
-        }
-        try {
-            Log.v(this, "setSystemBarNavigationEnabled() enabled = " + enable);
-            mCommandService.setSystemBarNavigationEnabled(enable);
-        } catch (RemoteException e) {
-            Log.d(this, "Error on setSystemBarNavigationEnabled().");
-        }
+        Log.v(this, "setSystemBarNavigationEnabled() enabled = " + enable);
     }
-
 }

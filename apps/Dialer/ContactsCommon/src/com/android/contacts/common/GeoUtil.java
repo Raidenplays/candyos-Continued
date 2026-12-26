@@ -17,13 +17,13 @@
 package com.android.contacts.common;
 
 import android.content.Context;
-import android.location.Country;
-import android.location.CountryDetector;
+import android.telephony.TelephonyManager;
+import android.text.TextUtils;
 
-import com.android.i18n.phonenumbers.NumberParseException;
-import com.android.i18n.phonenumbers.PhoneNumberUtil;
-import com.android.i18n.phonenumbers.Phonenumber;
-import com.android.i18n.phonenumbers.geocoding.PhoneNumberOfflineGeocoder;
+import com.google.i18n.phonenumbers.NumberParseException;
+import com.google.i18n.phonenumbers.PhoneNumberUtil;
+import com.google.i18n.phonenumbers.Phonenumber;
+import com.google.i18n.phonenumbers.geocoding.PhoneNumberOfflineGeocoder;
 
 import java.util.Locale;
 
@@ -37,23 +37,21 @@ public class GeoUtil {
      *         is in.
      */
     public static String getCurrentCountryIso(Context context) {
-        final CountryDetector detector =
-                (CountryDetector) context.getSystemService(Context.COUNTRY_DETECTOR);
-        if (detector != null) {
-            final Country country = detector.detectCountry();
-            if (country != null) {
-                return country.getCountryIso();
-            }
+        // CandyOS: CountryDetector is hidden. Network country, else SIM country, else locale.
+        final TelephonyManager tm = context.getSystemService(TelephonyManager.class);
+        String iso = tm != null ? tm.getNetworkCountryIso() : null;
+        if (TextUtils.isEmpty(iso) && tm != null) {
+            iso = tm.getSimCountryIso();
         }
-        // Fallback to Locale if have issues with CountryDetector
-        return Locale.getDefault().getCountry();
+        if (TextUtils.isEmpty(iso)) {
+            iso = Locale.getDefault().getCountry();
+        }
+        return iso.toUpperCase(Locale.US);
     }
 
     public static String getGeocodedLocationFor(Context context,  String phoneNumber) {
         final PhoneNumberOfflineGeocoder geocoder = PhoneNumberOfflineGeocoder.getInstance();
         final PhoneNumberUtil phoneNumberUtil = PhoneNumberUtil.getInstance();
-        final CountryDetector countryDetector =
-                (CountryDetector) context.getSystemService(Context.COUNTRY_DETECTOR);
         try {
             final Phonenumber.PhoneNumber structuredPhoneNumber =
                     phoneNumberUtil.parse(phoneNumber, getCurrentCountryIso(context));

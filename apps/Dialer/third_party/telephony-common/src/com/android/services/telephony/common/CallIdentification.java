@@ -19,7 +19,8 @@ package com.android.services.telephony.common;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import com.android.internal.telephony.PhoneConstants;
+import android.telecom.TelecomManager;
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 
 /**
@@ -137,7 +138,7 @@ public final class CallIdentification implements Parcelable {
 
     @Override
     public String toString() {
-        return Objects.toStringHelper(this)
+        return MoreObjects.toStringHelper(this)
                 .add("mCallId", mCallId)
                 .add("mNumber", MoreStrings.toSafeString(mNumber))
                 .add("mNumberPresentation", mNumberPresentation)

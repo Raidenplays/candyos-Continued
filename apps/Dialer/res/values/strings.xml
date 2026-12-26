@@ -751,4 +751,10 @@
     <!-- The font-family to use for tab text.
          Do not translate. -->
     <string name="tab_font_family">sans-serif</string>
+
+    <!-- CandyOS: name of the voicemail notification channel. Channels are newer than 4.4. -->
+    <string name="notification_channel_voicemail">Voicemail</string>
+    <!-- CandyOS: shown when the user declines the permissions the phone app needs. 4.4
+         granted them at install, so this string is new. -->
+    <string name="candyos_permissions_needed">Phone needs access to your contacts and call history.</string>
 </resources>

@@ -24,7 +24,7 @@
 #include <SLES/OpenSLES_AndroidConfiguration.h>
 
 #include <integral_types.h>
-#include <utils/threads.h>
+#include <candyos_threads.h>  // CandyOS: was <utils/threads.h>
 
 #include <profile_timer.h>
 #include <decode_buffer.h>

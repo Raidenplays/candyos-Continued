@@ -164,7 +164,8 @@ public class DialerPhoneNumberListAdapter extends PhoneNumberListAdapter {
     @Override
     public void setQueryString(String queryString) {
         mFormattedQueryString = PhoneNumberUtils.formatNumber(
-                PhoneNumberUtils.convertAndStrip(queryString), mCountryIso);
+                PhoneNumberUtils.stripSeparators(
+                        PhoneNumberUtils.convertKeypadLettersToDigits(queryString)), mCountryIso);
         super.setQueryString(queryString);
     }
 }

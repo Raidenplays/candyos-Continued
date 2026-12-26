@@ -151,15 +151,10 @@ public class AccountSelectionUtil {
     }
 
     public static void doImport(Context context, int resId, AccountWithDataSet account) {
-        switch (resId) {
-            case R.string.import_from_sim: {
-                doImportFromSim(context, account);
-                break;
-            }
-            case R.string.import_from_sdcard: {
-                doImportFromSdCard(context, account);
-                break;
-            }
+        if (resId == R.string.import_from_sim) {
+            doImportFromSim(context, account);
+        } else if (resId == R.string.import_from_sdcard) {
+            doImportFromSdCard(context, account);
         }
     }
 

@@ -68,7 +68,8 @@ int RingBuffer::overhead() const {
 }
 
 int64 RingBuffer::GetTail() const {
-  return *min_element(readers_.begin(), readers_.end());
+  // CandyOS: qualified; std::min_element made the unqualified call ambiguous.
+  return *::min_element(readers_.begin(), readers_.end());
 }
 
 int64 RingBuffer::Tell(int reader) const {

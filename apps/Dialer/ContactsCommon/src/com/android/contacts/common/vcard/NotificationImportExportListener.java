@@ -18,6 +18,7 @@ package com.android.contacts.common.vcard;
 
 import android.app.Activity;
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ContentUris;
@@ -213,7 +214,7 @@ public class NotificationImportExportListener implements VCardImportExportListen
                 .appendQueryParameter(CancelActivity.TYPE, String.valueOf(type)).build();
         intent.setData(uri);
 
-        final Notification.Builder builder = new Notification.Builder(context);
+        final Notification.Builder builder = newBuilder(context);
         builder.setOngoing(true)
                 .setProgress(totalCount, currentCount, totalCount == - 1)
                 .setTicker(tickerText)
@@ -237,7 +238,7 @@ public class NotificationImportExportListener implements VCardImportExportListen
      */
     /* package */ static Notification constructCancelNotification(
             Context context, String description) {
-        return new Notification.Builder(context)
+        return newBuilder(context)
                 .setAutoCancel(true)
                 .setSmallIcon(android.R.drawable.stat_notify_error)
                 .setContentTitle(description)
@@ -255,7 +256,7 @@ public class NotificationImportExportListener implements VCardImportExportListen
      */
     /* package */ static Notification constructFinishNotification(
             Context context, String title, String description, Intent intent) {
-        return new Notification.Builder(context)
+        return newBuilder(context)
                 .setAutoCancel(true)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentTitle(title)
@@ -273,7 +274,7 @@ public class NotificationImportExportListener implements VCardImportExportListen
      */
     /* package */ static Notification constructImportFailureNotification(
             Context context, String reason) {
-        return new Notification.Builder(context)
+        return newBuilder(context)
                 .setAutoCancel(true)
                 .setSmallIcon(android.R.drawable.stat_notify_error)
                 .setContentTitle(context.getString(R.string.vcard_import_failed))
@@ -286,4 +287,17 @@ public class NotificationImportExportListener implements VCardImportExportListen
     public void onComplete() {
         mContext.finish();
     }
+
+    /**
+     * CandyOS: notifications need a channel since Android 8, or they are dropped.
+     */
+    private static Notification.Builder newBuilder(Context context) {
+        final NotificationChannel channel = new NotificationChannel(CHANNEL_VCARD,
+                context.getString(R.string.notification_channel_vcard),
+                NotificationManager.IMPORTANCE_LOW);
+        context.getSystemService(NotificationManager.class).createNotificationChannel(channel);
+        return new Notification.Builder(context, CHANNEL_VCARD);
+    }
+
+    private static final String CHANNEL_VCARD = "vcard";
 }

@@ -210,44 +210,39 @@ public class ExportVCardActivity extends Activity implements ServiceConnection,
 
     @Override
     protected Dialog onCreateDialog(int id, Bundle bundle) {
-        switch (id) {
-            case R.id.dialog_export_confirmation: {
-                return new AlertDialog.Builder(this)
-                        .setTitle(R.string.confirm_export_title)
-                        .setMessage(getString(R.string.confirm_export_message, mTargetFileName))
-                        .setPositiveButton(android.R.string.ok,
-                                new ExportConfirmationListener(mTargetFileName))
-                        .setNegativeButton(android.R.string.cancel, this)
-                        .setOnCancelListener(this)
-                        .create();
-            }
-            case R.string.fail_reason_too_many_vcard: {
-                mProcessOngoing = false;
-                return new AlertDialog.Builder(this)
-                        .setTitle(R.string.exporting_contact_failed_title)
-                        .setMessage(getString(R.string.exporting_contact_failed_message,
-                                getString(R.string.fail_reason_too_many_vcard)))
-                        .setPositiveButton(android.R.string.ok, this)
-                        .create();
-            }
-            case R.id.dialog_fail_to_export_with_reason: {
-                mProcessOngoing = false;
-                return new AlertDialog.Builder(this)
-                        .setTitle(R.string.exporting_contact_failed_title)
-                        .setMessage(getString(R.string.exporting_contact_failed_message,
-                                mErrorReason != null ? mErrorReason :
-                                        getString(R.string.fail_reason_unknown)))
-                        .setPositiveButton(android.R.string.ok, this)
-                        .setOnCancelListener(this)
-                        .create();
-            }
-            case R.id.dialog_sdcard_not_found: {
-                mProcessOngoing = false;
-                return new AlertDialog.Builder(this)
-                        .setIconAttribute(android.R.attr.alertDialogIcon)
-                        .setMessage(R.string.no_sdcard_message)
-                        .setPositiveButton(android.R.string.ok, this).create();
-            }
+        if (id == R.id.dialog_export_confirmation) {
+            return new AlertDialog.Builder(this)
+                    .setTitle(R.string.confirm_export_title)
+                    .setMessage(getString(R.string.confirm_export_message, mTargetFileName))
+                    .setPositiveButton(android.R.string.ok,
+                            new ExportConfirmationListener(mTargetFileName))
+                    .setNegativeButton(android.R.string.cancel, this)
+                    .setOnCancelListener(this)
+                    .create();
+        } else if (id == R.string.fail_reason_too_many_vcard) {
+            mProcessOngoing = false;
+            return new AlertDialog.Builder(this)
+                    .setTitle(R.string.exporting_contact_failed_title)
+                    .setMessage(getString(R.string.exporting_contact_failed_message,
+                            getString(R.string.fail_reason_too_many_vcard)))
+                    .setPositiveButton(android.R.string.ok, this)
+                    .create();
+        } else if (id == R.id.dialog_fail_to_export_with_reason) {
+            mProcessOngoing = false;
+            return new AlertDialog.Builder(this)
+                    .setTitle(R.string.exporting_contact_failed_title)
+                    .setMessage(getString(R.string.exporting_contact_failed_message,
+                            mErrorReason != null ? mErrorReason :
+                                    getString(R.string.fail_reason_unknown)))
+                    .setPositiveButton(android.R.string.ok, this)
+                    .setOnCancelListener(this)
+                    .create();
+        } else if (id == R.id.dialog_sdcard_not_found) {
+            mProcessOngoing = false;
+            return new AlertDialog.Builder(this)
+                    .setIconAttribute(android.R.attr.alertDialogIcon)
+                    .setMessage(R.string.no_sdcard_message)
+                    .setPositiveButton(android.R.string.ok, this).create();
         }
         return super.onCreateDialog(id, bundle);
     }

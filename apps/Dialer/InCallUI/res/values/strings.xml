@@ -19,7 +19,7 @@
 
     <!-- Official label of the phone app, as seen in "Manage Applications"
          and other settings UIs. -->
-    <string name="phoneAppLabel" product="default">Phone</string>
+    <string name="phoneAppLabel">Phone</string>
 
     <!-- Official label for the in-call UI. DO NOT TRANSLATE. -->
     <string name="inCallLabel" translate="false">InCallUI</string>
@@ -567,4 +567,12 @@
     <string name="dialpad_star_letters"></string>
     <!--  Do not translate. -->
     <string name="dialpad_pound_letters"></string>
+
+    <!-- CandyOS: title of the dialog that asks which SIM to call from. 4.4 had no dual-SIM
+         support, so this string is new. -->
+    <string name="select_phone_account_title">Call with</string>
+    <!-- CandyOS: names of the notification channels, shown in the app's notification
+         settings. Channels are newer than 4.4, so these strings are new. -->
+    <string name="notification_channel_incoming_call">Incoming calls</string>
+    <string name="notification_channel_ongoing_call">Ongoing calls</string>
 </resources>

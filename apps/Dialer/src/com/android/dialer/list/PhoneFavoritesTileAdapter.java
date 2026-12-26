@@ -18,12 +18,16 @@ package com.android.dialer.list;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ComparisonChain;
 
+import android.content.ContentProviderOperation;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.OperationApplicationException;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.RemoteException;
+import android.provider.ContactsContract;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
 import android.provider.ContactsContract.Contacts;
 import android.provider.ContactsContract.PinnedPositions;
@@ -39,7 +43,7 @@ import android.widget.FrameLayout;
 
 import com.android.contacts.common.ContactPhotoManager;
 import com.android.contacts.common.ContactTileLoaderFactory;
-import com.android.contacts.common.R;
+import com.android.dialer.R;
 import com.android.contacts.common.list.ContactEntry;
 import com.android.contacts.common.list.ContactTileAdapter.DisplayType;
 import com.android.contacts.common.list.ContactTileView;
@@ -629,9 +633,8 @@ public class PhoneFavoritesTileAdapter extends BaseAdapter implements
             if (changed && mDropEntryIndex < PIN_LIMIT) {
                 final ContentValues cv = getReflowedPinnedPositions(mContactEntries, mDraggedEntry,
                         mDraggedEntryIndex, mDropEntryIndex);
-                final Uri pinUri = PinnedPositions.UPDATE_URI.buildUpon().build();
                 // update the database here with the new pinned positions
-                mContext.getContentResolver().update(pinUri, cv, null, null);
+                updatePinnedPositions(cv);
             }
             mDraggedEntry = null;
         }
@@ -1146,6 +1149,28 @@ public class PhoneFavoritesTileAdapter extends BaseAdapter implements
         // Any remaining unpinned contacts that weren't in the gaps between the pinned contacts
         // now just get appended to the end of the list.
         toArrange.addAll(unpinnedContacts);
+    }
+
+    /**
+     * CandyOS: writes the pinned positions to each contact's PINNED column. 4.4 sent them all
+     * to the hidden PinnedPositions.UPDATE_URI, which the contacts provider no longer has.
+     *
+     * @param cv contact ids as keys, pinned positions as values
+     */
+    private void updatePinnedPositions(ContentValues cv) {
+        final ArrayList<ContentProviderOperation> operations =
+                new ArrayList<ContentProviderOperation>();
+        for (String key : cv.keySet()) {
+            operations.add(ContentProviderOperation.newUpdate(
+                    Uri.withAppendedPath(Contacts.CONTENT_URI, key))
+                    .withValue(Contacts.PINNED, cv.getAsInteger(key))
+                    .build());
+        }
+        try {
+            mContext.getContentResolver().applyBatch(ContactsContract.AUTHORITY, operations);
+        } catch (RemoteException | OperationApplicationException e) {
+            Log.e(TAG, "Exception thrown when pinning contacts", e);
+        }
     }
 
     /**

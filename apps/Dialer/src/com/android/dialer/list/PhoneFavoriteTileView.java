@@ -233,7 +233,7 @@ public abstract class PhoneFavoriteTileView extends ContactTileView {
                     // Copy "superclass" implementation
                     mListener.onContactSelected(getLookupUri(), MoreContactUtils
                             .getTargetRectFromView(
-                                    mContext, PhoneFavoriteTileView.this));
+                                    getContext(), PhoneFavoriteTileView.this));
                 } else {
                     // When you tap a frequently-called contact, you want to
                     // call them at the number that you usually talk to them

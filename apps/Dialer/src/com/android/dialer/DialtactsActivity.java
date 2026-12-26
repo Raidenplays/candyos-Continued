@@ -16,6 +16,7 @@
 
 package com.android.dialer;
 
+import android.telecom.TelecomManager;
 import android.animation.Animator;
 import android.animation.Animator.AnimatorListener;
 import android.animation.AnimatorListenerAdapter;
@@ -31,11 +32,9 @@ import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.RemoteException;
-import android.os.ServiceManager;
 import android.provider.CallLog.Calls;
 import android.provider.ContactsContract.Contacts;
 import android.provider.ContactsContract.Intents;
-import android.provider.ContactsContract.Intents.UI;
 import android.speech.RecognizerIntent;
 import android.telephony.TelephonyManager;
 import android.text.Editable;
@@ -76,7 +75,6 @@ import com.android.dialer.list.RemoveView;
 import com.android.dialer.list.SearchFragment;
 import com.android.dialer.list.SmartDialSearchFragment;
 import com.android.dialerbind.DatabaseHelperManager;
-import com.android.internal.telephony.ITelephony;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -91,6 +89,12 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
         PhoneFavoriteFragment.OnShowAllContactsListener,
         PhoneFavoriteFragment.HostInterface,
         OnDragDropListener, View.OnLongClickListener {
+    // CandyOS: the values of the hidden ContactsContract.Intents.UI constants.
+    private static final String FILTER_CONTACTS_ACTION =
+            "com.android.contacts.action.FILTER_CONTACTS";
+    private static final String FILTER_TEXT_EXTRA_KEY =
+            "com.android.contacts.extra.FILTER_TEXT";
+
     private static final String TAG = "DialtactsActivity";
 
     public static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
@@ -292,6 +296,14 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // CandyOS: the screens below need contacts and call-log access as soon as they
+        // open; get it first. See PermissionGateActivity.
+        if (PermissionGateActivity.isNeeded(this)) {
+            super.onCreate(null);
+            PermissionGateActivity.start(this);
+            finish();
+            return;
+        }
         super.onCreate(savedInstanceState);
         mFirstLaunch = true;
 
@@ -339,7 +351,7 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
         setupFakeActionBarItems();
         prepareSearchView();
 
-        if (UI.FILTER_CONTACTS_ACTION.equals(intent.getAction())
+        if (FILTER_CONTACTS_ACTION.equals(intent.getAction())
                 && savedInstanceState == null) {
             setupFilterText(intent);
         }
@@ -731,12 +743,14 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
         if (recentCallsRequest) {
             final boolean callKey = intent.getBooleanExtra("call_key", false);
 
+            // CandyOS: ITelephony.showCallScreen() is private; TelecomManager does the same.
             try {
-                ITelephony phone = ITelephony.Stub.asInterface(ServiceManager.checkService("phone"));
-                if (callKey && phone != null && phone.showCallScreen()) {
+                final TelecomManager telecom = getSystemService(TelecomManager.class);
+                if (callKey && telecom.isInCall()) {
+                    telecom.showInCallScreen(false);
                     return true;
                 }
-            } catch (RemoteException e) {
+            } catch (SecurityException e) {
                 Log.e(TAG, "Failed to handle send while in call", e);
             }
         }
@@ -830,7 +844,7 @@ public class DialtactsActivity extends TransactionSafeActivity implements View.O
         if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) {
             return;
         }
-        String filter = intent.getStringExtra(UI.FILTER_TEXT_EXTRA_KEY);
+        String filter = intent.getStringExtra(FILTER_TEXT_EXTRA_KEY);
         if (filter != null && filter.length() > 0) {
             mFilterText = filter;
         }

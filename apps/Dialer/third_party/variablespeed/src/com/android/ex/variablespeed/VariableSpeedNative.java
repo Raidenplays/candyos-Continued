@@ -34,7 +34,8 @@ import java.lang.reflect.Field;
  */
 /*package*/ class VariableSpeedNative {
     /*package*/ static void loadLibrary() throws UnsatisfiedLinkError, SecurityException {
-        System.loadLibrary("variablespeed");
+        // CandyOS: renamed from libvariablespeed so it cannot clash with a system copy.
+        System.loadLibrary("candyos_variablespeed");
     }
 
     /*package*/ static boolean playFromContext(Context context, Uri uri)

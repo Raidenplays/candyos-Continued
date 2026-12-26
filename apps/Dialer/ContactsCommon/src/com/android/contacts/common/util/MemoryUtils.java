@@ -16,7 +16,6 @@
 
 package com.android.contacts.common.util;
 
-import com.android.internal.util.MemInfoReader;
 
 public final class MemoryUtils {
     private MemoryUtils() {
@@ -26,14 +25,24 @@ public final class MemoryUtils {
 
     public static long getTotalMemorySize() {
         if (sTotalMemorySize < 0) {
-            MemInfoReader reader = new MemInfoReader();
-            reader.readMemInfo();
-
-            // getTotalSize() returns the "MemTotal" value from /proc/meminfo.
-            // Because the linux kernel doesn't see all the RAM on the system (e.g. GPU takes some),
-            // this is usually smaller than the actual RAM size.
-            sTotalMemorySize = reader.getTotalSize();
+            // CandyOS: MemInfoReader is hidden. Both read "MemTotal" from /proc/meminfo.
+            sTotalMemorySize = readMemTotal();
         }
         return sTotalMemorySize;
+    }
+
+    private static long readMemTotal() {
+        try (java.io.BufferedReader reader =
+                new java.io.BufferedReader(new java.io.FileReader("/proc/meminfo"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.startsWith("MemTotal:")) {
+                    return Long.parseLong(line.replaceAll("[^0-9]", "")) * 1024;
+                }
+            }
+        } catch (java.io.IOException | NumberFormatException e) {
+            // Fall through.
+        }
+        return Runtime.getRuntime().maxMemory();
     }
 }

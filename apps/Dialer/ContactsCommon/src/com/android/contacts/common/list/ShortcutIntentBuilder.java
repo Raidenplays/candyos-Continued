@@ -351,11 +351,15 @@ public class ShortcutIntentBuilder {
         drawBorder(canvas, dst);
 
         // Now draw the overlay
-        Drawable overlay = mContext.getResources().getDrawableForDensity(
-                com.android.internal.R.drawable.quickcontact_badge_overlay_dark, mIconDensity);
-
-        overlay.setBounds(dst);
-        overlay.draw(canvas);
+        // CandyOS: the overlay is a private framework drawable; look it up by name.
+        int overlayId = Resources.getSystem().getIdentifier(
+                "quickcontact_badge_overlay_dark", "drawable", "android");
+        if (overlayId != 0) {
+            Drawable overlay = Resources.getSystem().getDrawableForDensity(overlayId,
+                    mIconDensity);
+            overlay.setBounds(dst);
+            overlay.draw(canvas);
+        }
         canvas.setBitmap(null);
 
         return icon;
@@ -412,7 +416,7 @@ public class ShortcutIntentBuilder {
 
             final float sidePadding = mBorderWidth;
             overlay = TextUtils.ellipsize(overlay, textPaint, mIconSize - 2 * sidePadding,
-                    TruncateAt.END_SMALL);
+                    TruncateAt.END);
             final float textWidth = textPaint.measureText(overlay, 0, overlay.length());
             canvas.drawText(overlay, 0, overlay.length(), (mIconSize - textWidth) / 2, mIconSize
                     - fmi.descent - textPadding, textPaint);
