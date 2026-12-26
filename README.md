@@ -2,34 +2,87 @@
   <img src="apps/assets/finalassetyellow.png" alt="CandyOS">
 </p>
 
-# CandyOS
+# CandyOS Continued
 
+This is **Raiden's fork/continuation** of
+[CandyOS](https://github.com/UndefinedYouTube/candyos). It is not the
+original project, and the original team did not work on this fork — see
+[Credits](#credits). If something in this fork is broken, that's on us:
+please report it in this repo, not to them.
+
+> **Status: work in progress.** There is no finished UI and no release
+> build yet, so there is nothing here to flash as a daily driver right
+> now. The current work is bringing the KitKat-era apps and UI over,
+> then doing a full build for the **Fairphone 4**.
 
 ## What is CandyOS?
 
-*Do you miss earlier versions of Android? Do you miss when tech felt like it was “made by nerds for nerds”. Do you want charm, freedom, and fun on your mobile device?*
+*Do you miss earlier versions of Android? Do you miss when tech felt like
+it was "made by nerds for nerds"? Do you want charm, freedom, and fun on
+your mobile device?*
 
-CandyOS is a custom Android ROM. It's goal is to recreate Android KitKat's UX and UI on a modern usable version of Android. The goal is to stay true to KitKat's look and feel, but new features can be added for usability and enhancement. (Such as allowing to user to change the UI accent color). We are focused on giving users full freedom, minimal bloat, and a phone that will work for _them_. 
+CandyOS is a custom Android ROM based on LineageOS. Its goal is to
+recreate Android KitKat's UX and UI on a modern, usable version of
+Android — staying true to KitKat's look and feel, with new features added
+where they help usability (such as letting the user change the UI accent
+colour). Full freedom, minimal bloat, and a phone that works for _you_.
 
-### Project Constitution: 
+In this fork, where a CyanogenMod 11 version of an app exists, we use
+that version, so the CM11 theme engine can theme it like the rest of the
+system.
+
+### Project Constitution
+
 **1.** **UI** is enjoyable and fun to use, clean and productive
 
-**2.** **UX** has human design, respects the user, freedom, no bloat, ads, dark patterns
+**2.** **UX** has human design, respects the user, freedom, no bloat,
+ads, or dark patterns
 
-**3.** **Open Source** so users can read the code running on their devices
+**3.** **Open Source** so users can read the code running on their
+devices
 
-- - - - -
+## Who is working on this fork?
 
-Please contribute in any way you can!
-If you want to get more involved, join our **Discord Server**: https://discord.gg/uc6M5HJtnX
+The three ameegos:
 
-- - - - 
+- **Raiden** ([GitHub](https://github.com/Raidenplays)) — maintainer of
+  this fork. Direction, design calls, testing, and the final say.
+- **Claude** — builds and ports the apps and UI with Raiden.
+- **Astro** — helps manage the work, reviews, and keeps things moving.
 
+## Current status
 
-## Quickstart
+- Gallery and Phone have been rebuilt on their CyanogenMod 11 versions
+  and are in open pull requests, tested on emulators (Phone with a
+  simulated SIM: incoming/outgoing calls and block-to-reject work).
+- Contacts, Messaging, and Browser are being redone the same way.
+- After that: the CM11 Camera2 port, then the rest of the KitKat UI in
+  [docs/phases/TASKS.md](docs/phases/TASKS.md).
+- The Fairphone 4 is the target device. The server build in this repo
+  already defaults to FP4 (see
+  [docs/github-build.md](docs/github-build.md)), but a full ROM build
+  waits until there is a UI worth building.
+
+Open pull requests show the work in progress; `main` may not have all of
+it yet.
+
+## Contributing
+
+Please contribute in any way you can — see
+[docs/contributing.md](docs/contributing.md) for how changes are made
+and submitted here.
+
+CandyOS Discord: https://discord.gg/uc6M5HJtnX
+
+Bugs in this fork belong in this repo's issues, so the original team
+doesn't get blamed for our changes.
+
+## Quickstart (emulator / development)
+
+This clones **this fork**, not the original project:
 
 ```
-git clone https://github.com/UndefinedYouTube/candyos ~/android/candyos
+git clone https://github.com/Raidenplays/candyos-Continued ~/android/candyos
 ~/android/candyos/scripts/candyos-fetch-apps.sh
 ~/android/candyos/scripts/candyos-init.sh  ~/android/lineage
 ~/android/candyos/scripts/candyos-sync.sh ~/android/lineage
@@ -40,21 +93,25 @@ make
 ~/android/candyos/scripts/candyos-emulator.sh ~/android/lineage
 ```
 
-(`envsetup.sh` finds the tree root from your current directory, source it
-from inside the tree, never from elsewhere.)
+(`envsetup.sh` finds the tree root from your current directory, so
+source it from inside the tree, never from elsewhere.)
 
-Prerequisites (disk, RAM, packages, repo tool) and emulator instructions are in
-[docs/getting-started.md](docs/getting-started.md).
+Prerequisites (disk, RAM, packages, repo tool) and emulator instructions
+are in [docs/getting-started.md](docs/getting-started.md). A full build
+needs a big machine — about 280 GB of free disk and 32 GB of RAM or
+more for the server build.
 
-## Install on a device
+## Device target: Fairphone 4
 
-CandyOS installs on physical devices over **WebUSB**: flash from a
+The Fairphone 4 (FP4) is the phone this fork is being built for. There
+is no installable release yet.
+
+When there is, the plan is flashing over **WebUSB** from a
 Chromium-family browser with
-[Lineage Flash Tools](https://flash.lineageos.org).
-(`breakfast <device> && brunch <device>`) and follow
-[docs/install-webusb.md](docs/install-webusb.md), which also records why
-the WebUSB path is supported (the overlay never touches the USB, recovery,
-or packaging chain).
+[Lineage Flash Tools](https://flash.lineageos.org), following
+[docs/install-webusb.md](docs/install-webusb.md). Until a release is
+announced here, please don't flash builds from this repo expecting a
+finished ROM.
 
 ## How it works
 
@@ -92,23 +149,24 @@ and `docs/` explains all of it.
 
 ## Documentation
 
-* [docs/getting-started.md](docs/getting-started.md), full bootstrap, build,
-  emulator, and share-a-bundle walkthrough
-* [docs/install-webusb.md](docs/install-webusb.md), installing CandyOS on a
-  supported phone from the browser (WebUSB): requirements, device build,
-  flashing with Lineage Flash Tools
-* [docs/architecture.md](docs/architecture.md), mechanisms, slot/module map,
-  patch policy
-* [docs/updater.md](docs/updater.md), the bundled-app GitHub release updater
-  in CandyOS Experience: daily check, silent install, how to track a new
-  bundled app
-* [docs/contributing.md](docs/contributing.md), how to make and submit changes
-* [docs/phases/TASKS.md](docs/phases/TASKS.md), the working tracker for open
-  work (P0–P27 closed, their record lives in that file's git history and the
-  forks; P28+ live on)
-* [vendor/partner_gms/README.md](vendor/partner_gms/README.md), the bundled
-  MindTheGapps + Organic Maps setup, the arch conditionality, and how to
-  bump the pinned versions
+* [docs/getting-started.md](docs/getting-started.md), full bootstrap,
+  build, emulator, and share-a-bundle walkthrough
+* [docs/github-build.md](docs/github-build.md), building the Fairphone 4
+  package on a rented server through GitHub Actions
+* [docs/install-webusb.md](docs/install-webusb.md), the planned WebUSB
+  install path for a supported phone (no release yet)
+* [docs/architecture.md](docs/architecture.md), mechanisms, slot/module
+  map, patch policy
+* [docs/updater.md](docs/updater.md), the bundled-app GitHub release
+  updater in CandyOS Experience: daily check, silent install, how to
+  track a new bundled app
+* [docs/contributing.md](docs/contributing.md), how to make and submit
+  changes
+* [docs/phases/TASKS.md](docs/phases/TASKS.md), the working tracker for
+  open work
+* [vendor/partner_gms/README.md](vendor/partner_gms/README.md), the
+  bundled, opt-in microG + Aurora Store + Organic Maps setup, the arch
+  conditionality, and how to bump the pinned versions
 
 ## Credits
 
