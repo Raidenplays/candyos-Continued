@@ -33,6 +33,11 @@
       packages/apps/Launcher3      <- apps/CandyLauncher (prebuilt CandyLauncher.apk)
       packages/apps/Twelve         <- apps/Music         (4.4.4_r1 Music)
 
+      The 4.4.4_r1 Gallery2 port takes the Glimpse slot the same way
+      (module Glimpse, package com.android.gallery3d):
+
+      packages/apps/Glimpse        <- apps/Gallery       (4.4.4_r1 Gallery2)
+
     * The SetupWizard slot is removed and filled the same way, by the
       CandyOS Experience app (the first-run onboarding and the "about the
       system" drawer app), keeping the LineageSetupWizard module name so
@@ -51,4 +56,6 @@
        Music port (module Twelve) - see the header comment above. -->
   <remove-project name="LineageOS/android_packages_apps_Launcher3" />
   <remove-project name="LineageOS/android_packages_apps_Twelve" />
+  <!-- P16 Tier 3: stock Glimpse replaced by the 4.4.4_r1 Gallery2 port. -->
+  <remove-project name="LineageOS/android_packages_apps_Glimpse" />
 </manifest>

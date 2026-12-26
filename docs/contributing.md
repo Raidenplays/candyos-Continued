@@ -8,11 +8,21 @@ permissions or special branches to worry about.
 ## Which flow?
 
 * App under `apps/` (Launcher, Calculator, SoundRecorder, Music, DeskClock,
-  Calendar) → **Flow A**
+  Calendar, Gallery) → **Flow A**
 * `frameworks/base`, `packages/apps/Settings`, `packages/inputmethods/LatinIME`
   → **Flow B** (patch series)
 
 ## Flow A — vendored apps
+
+### Porting a KitKat app: start from CyanogenMod 11
+
+A new app port starts from **CyanogenMod 11's version** of the app
+(`cm-11.0` branch of `LineageOS/android_packages_apps_<App>`, the mirror of
+CyanogenMod's repos), not from plain AOSP `android-4.4.4_r1`, wherever CM11
+had one. CandyOS plans to bring back the CM11 theme engine, and CM11's apps
+are the ones it was built around. Keep the usual three steps: import the CM11
+source untouched, make it run on Android 10 to 17, then ship it in its tree
+slot, each change listed in the app's README.
 
 The copies inside the LineageOS tree are generated; **edit the copy in the
 CandyOS repo** or your changes will be wiped on the next sync.
