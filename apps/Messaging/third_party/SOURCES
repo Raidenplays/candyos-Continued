@@ -1,0 +1,8 @@
+All taken unchanged from android-4.4.4_r1:
+  mms-common  platform/frameworks/opt/mms
+  chips       platform/frameworks/ex  chips/
+The parent directory holds platform/packages/apps/Mms.
+
+Mms c1e0826775e7043ba030e063b394d3d9755b0c64
+mms-common ee25d0e52b2d7e6f6604e1e16c7d98c406ca9f41
+ex ce2b95ae200332495b348be07f77fe60b6c23dcc
