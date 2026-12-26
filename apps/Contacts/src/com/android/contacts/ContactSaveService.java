@@ -16,6 +16,7 @@
 
 package com.android.contacts;
 
+import com.android.contacts.util.ContactsContractCompat;
 import android.app.Activity;
 import android.app.IntentService;
 import android.content.ContentProviderOperation;
@@ -524,7 +525,7 @@ public class ContactSaveService extends IntentService {
         final int diffSize = diff.size();
         for (int i = 0; i < diffSize; i++) {
             ContentProviderOperation operation = diff.get(i);
-            if (operation.getType() == ContentProviderOperation.TYPE_INSERT
+            if (operation.isInsert()
                     && operation.getUri().getEncodedPath().contains(
                             RawContacts.CONTENT_URI.getEncodedPath())) {
                 return ContentUris.parseId(results[i].uri);
@@ -829,9 +830,8 @@ public class ContactSaveService extends IntentService {
 
                 // Don't bother undemoting if this contact is the user's profile.
                 if (id < Profile.MIN_ID) {
-                    values.clear();
-                    values.put(String.valueOf(id), PinnedPositions.UNDEMOTE);
-                    getContentResolver().update(PinnedPositions.UPDATE_URI, values, null, null);
+                    // CandyOS: the public undemote() replaces the hidden UPDATE_URI.
+                    PinnedPositions.undemote(getContentResolver(), id);
                 }
             }
         } finally {
@@ -983,7 +983,8 @@ public class ContactSaveService extends IntentService {
         String[] PROJECTION = {
                 RawContacts._ID,
                 RawContacts.CONTACT_ID,
-                RawContacts.NAME_VERIFIED,
+                // CandyOS: 4.4 also read RawContacts.NAME_VERIFIED, which the provider
+                // no longer has; it now picks the joined contact's name itself.
                 RawContacts.DISPLAY_NAME_SOURCE,
         };
 
@@ -991,8 +992,7 @@ public class ContactSaveService extends IntentService {
 
         int _ID = 0;
         int CONTACT_ID = 1;
-        int NAME_VERIFIED = 2;
-        int DISPLAY_NAME_SOURCE = 3;
+        int DISPLAY_NAME_SOURCE = 2;
     }
 
     private void joinContacts(Intent intent) {
@@ -1040,8 +1040,7 @@ public class ContactSaveService extends IntentService {
                     if (c.getLong(JoinContactQuery.CONTACT_ID) == contactId1) {
                         int nameSource = c.getInt(JoinContactQuery.DISPLAY_NAME_SOURCE);
                         if (nameSource == maxDisplayNameSource
-                                && (verifiedNameRawContactId == -1
-                                        || c.getInt(JoinContactQuery.NAME_VERIFIED) != 0)) {
+                                && verifiedNameRawContactId == -1) {
                             verifiedNameRawContactId = c.getLong(JoinContactQuery._ID);
                         }
                     }
@@ -1063,12 +1062,8 @@ public class ContactSaveService extends IntentService {
 
         // Mark the original contact as "name verified" to make sure that the contact
         // display name does not change as a result of the join
-        if (verifiedNameRawContactId != -1) {
-            Builder builder = ContentProviderOperation.newUpdate(
-                    ContentUris.withAppendedId(RawContacts.CONTENT_URI, verifiedNameRawContactId));
-            builder.withValue(RawContacts.NAME_VERIFIED, 1);
-            operations.add(builder.build());
-        }
+        // CandyOS: 4.4 marked verifiedNameRawContactId's name as verified here. The
+        // provider no longer has that column and chooses the display name itself.
 
         boolean success = false;
         // Apply all aggregation exceptions as one batch

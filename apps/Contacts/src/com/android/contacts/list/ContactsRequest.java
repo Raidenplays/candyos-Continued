@@ -16,6 +16,7 @@
 
 package com.android.contacts.list;
 
+import android.text.TextUtils;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Parcel;
@@ -131,7 +132,7 @@ public class ContactsRequest implements Parcelable {
             request.mValid = source.readInt() != 0;
             request.mActionCode = source.readInt();
             request.mRedirectIntent = source.readParcelable(classLoader);
-            request.mTitle = source.readCharSequence();
+            request.mTitle = TextUtils.CHAR_SEQUENCE_CREATOR.createFromParcel(source);
             request.mSearchMode = source.readInt() != 0;
             request.mQueryString = source.readString();
             request.mIncludeProfile = source.readInt() != 0;
@@ -146,7 +147,7 @@ public class ContactsRequest implements Parcelable {
         dest.writeInt(mValid ? 1 : 0);
         dest.writeInt(mActionCode);
         dest.writeParcelable(mRedirectIntent, 0);
-        dest.writeCharSequence(mTitle);
+        TextUtils.writeToParcel(mTitle, dest, flags);
         dest.writeInt(mSearchMode ? 1 : 0);
         dest.writeString(mQueryString);
         dest.writeInt(mIncludeProfile ? 1 : 0);

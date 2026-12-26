@@ -148,6 +148,10 @@ public class ExportVCardActivity extends Activity implements ServiceConnection,
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
 
+        if (!StoragePermission.ensure(this)) {
+            return;
+        }
+
         // Check directory is available.
         if (!Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED)) {
             Log.w(LOG_TAG, "External storage is in state " + Environment.getExternalStorageState() +
@@ -156,7 +160,7 @@ public class ExportVCardActivity extends Activity implements ServiceConnection,
             return;
         }
 
-        final File targetDirectory = Environment.getExternalStorageDirectory();
+        final File targetDirectory = StoragePermission.directory(); // CandyOS: was the top of shared storage
         if (!(targetDirectory.exists() &&
                 targetDirectory.isDirectory() &&
                 targetDirectory.canRead()) &&
@@ -293,5 +297,11 @@ public class ExportVCardActivity extends Activity implements ServiceConnection,
             mConnected = false;
         }
         finish();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            int[] grantResults) {
+        StoragePermission.onResult(this, requestCode);
     }
 }

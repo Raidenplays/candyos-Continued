@@ -149,7 +149,7 @@ public class VCardService extends Service {
     }
 
     private void initExporterParams() {
-        mTargetDirectory = Environment.getExternalStorageDirectory();
+        mTargetDirectory = StoragePermission.directory(); // CandyOS: was the top of shared storage
         mFileNamePrefix = getString(R.string.config_export_file_prefix);
         mFileNameSuffix = getString(R.string.config_export_file_suffix);
         mFileNameExtension = getString(R.string.config_export_file_extension);

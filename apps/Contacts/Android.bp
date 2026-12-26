@@ -1,0 +1,43 @@
+// KitKat UI P16 Tier 3: the Android 4.4 Contacts app ("People",
+// com.android.contacts), ported from android-4.4.4_r1 packages/apps/Contacts.
+// Donor UI and code, modernized only where the platform requires. See README.md.
+//
+// Module keeps the name Contacts (the app los-24 ships, whose project is removed
+// in manifest/candyos.xml), with LineageOS Contacts' package, certificate and
+// privileged location, so phones updating from it keep its data and the
+// platform's privileged-permission allowlist for com.android.contacts applies.
+// ContactsCommon, which 4.4 compiled in, is the CandyContactsCommon library
+// shared with the Phone app (apps/ContactsCommon).
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "Contacts",
+    certificate: "shared",
+    privileged: true,
+    product_specific: true,
+    required: ["privapp_whitelist_com.android.contacts"],
+
+    // Target 29 on purpose: vCard import and export use file paths.
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "29",
+
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    aaptflags: ["--auto-add-overlay"],
+    static_libs: [
+        "CandyContactsCommon",
+        "androidx.core_core",
+        "androidx.legacy_legacy-support-v13",
+        "androidx.viewpager_viewpager",
+        "guava",
+    ],
+    libs: ["jsr305"],
+
+    // Account types and list pieces are found by reflection.
+    optimize: {
+        enabled: false,
+    },
+}

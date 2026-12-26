@@ -48,11 +48,9 @@ public class NfcHandler implements NfcAdapter.CreateNdefMessageCallback {
     private final ContactDetailFragment mContactFragment;
 
     public static void register(Activity activity, ContactDetailFragment contactFragment) {
-        NfcAdapter adapter = NfcAdapter.getDefaultAdapter(activity.getApplicationContext());
-        if (adapter == null) {
-            return;  // NFC not available on this device
-        }
-        adapter.setNdefPushMessageCallback(new NfcHandler(contactFragment), activity);
+        // CandyOS: Android Beam, which sent the contact to another phone held against this
+        // one, is gone from the platform, so there is nothing to register with. Sharing
+        // a contact from the menu still works.
     }
 
     public NfcHandler(ContactDetailFragment contactFragment) {

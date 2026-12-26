@@ -826,6 +826,10 @@ public class ImportVCardActivity extends Activity {
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
 
+        if (!StoragePermission.ensure(this)) {
+            return;
+        }
+
         String accountName = null;
         String accountType = null;
         String dataSet = null;
@@ -992,7 +996,7 @@ if (resId == R.string.import_from_sdcard) {
      */
     private void doScanExternalStorageAndImportVCard() {
         // TODO: should use getExternalStorageState().
-        final File file = Environment.getExternalStorageDirectory();
+        final File file = StoragePermission.directory(); // CandyOS: was the top of shared storage
         if (!file.exists() || !file.isDirectory() || !file.canRead()) {
             showDialog(R.id.dialog_sdcard_not_found);
         } else {
@@ -1017,5 +1021,11 @@ if (resId == R.string.import_from_sdcard) {
                         getString(R.string.vcard_import_failed), Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            int[] grantResults) {
+        StoragePermission.onResult(this, requestCode);
     }
 }

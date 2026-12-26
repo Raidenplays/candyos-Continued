@@ -18,7 +18,7 @@ package com.android.contacts.util;
 
 import android.content.Context;
 import android.database.Cursor;
-import android.provider.ContactsContract.StreamItems;
+import com.android.contacts.util.StreamItemContract.StreamItems;
 import android.text.Html;
 
 import com.android.contacts.detail.ContactDetailDisplayUtils;

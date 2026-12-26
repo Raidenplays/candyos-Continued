@@ -25,7 +25,7 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
-import android.support.v4.content.FileProvider;
+import androidx.core.content.FileProvider;
 import android.util.Log;
 
 import com.google.common.io.Closeables;
@@ -166,7 +166,11 @@ public class ContactPhotoUtils {
             return false;
         } finally {
             Closeables.closeQuietly(inputStream);
-            Closeables.closeQuietly(outputStream);
+            // CandyOS: Guava no longer closes output streams quietly.
+                try {
+                    outputStream.close();
+                } catch (IOException ignored) {
+                }
             if (deleteAfterSave) {
                 context.getContentResolver().delete(inputUri, null, null);
             }

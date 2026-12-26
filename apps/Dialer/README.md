@@ -61,17 +61,15 @@ have the same values, so audio routing passes straight through.
 | Placing calls | The dialpad places calls with `TelecomManager.placeCall()`, which also covers emergency numbers. Other screens use `ACTION_CALL`. 4.4 used `CALL_PRIVILEGED` straight to the phone app. |
 | Phone-service calls | Showing the call screen, MMI and PIN codes, secret codes and clearing the missed-call notification go through `TelecomManager` and `TelephonyManager` instead of the private `ITelephony`. |
 | Default phone app | Asks for the role on first launch, or for permissions if declined. In the ROM it is already the default and nothing is shown. |
-| Notifications | Channels added for incoming calls, ongoing calls, voicemail and contact import/export. Neither call channel makes a sound; Telecom plays the ringtone. |
+| Notifications | Channels added for incoming calls, ongoing calls and voicemail. Neither call channel makes a sound; Telecom plays the ringtone. |
 | Favourites | Pinning writes each contact's `PINNED` column; the private pinned-position URI is gone. |
-| Sort and display order | Kept in the app's preferences. 4.4 kept them in system settings apps can no longer write. |
 | Voicemail speed control | The 4.4 native engine is built again, as `libcandyos_variablespeed`, with a small standard-library stand-in for libutils' locks (`candyos_threads.h`) and two 64-bit type fixes. |
 | GlowPad | Fixed a read from a recycled `TypedArray` that 4.4 tolerated and newer Android throws on. |
-| Hidden APIs | Public replacements for the rest: libphonenumber, country detection, SIP-address checks, Guava for the framework's collection helpers, AndroidX for the support library. Library resource IDs are not constants, so a few `switch` statements became `if`/`else`. |
+| Hidden APIs | Public replacements for the rest: libphonenumber, SIP-address checks, Guava for the framework's collection helpers, AndroidX for the support library. Library resource IDs are not constants, so a few `switch` statements became `if`/`else`. Changes to the shared contacts library are listed in `../ContactsCommon/README.md`. |
 | Permissions | `CALL_PHONE`, full-screen intent and notification permissions added. Platform-only ones the app could never hold are removed. Voicemail uses `READ_VOICEMAIL` and `WRITE_VOICEMAIL`, which the platform's allowlist for `com.android.dialer` grants. |
 
-Removed: the test-only activity in the manifest and `ContactsCommon/TestCommon`, the old
-makefiles and ProGuard files, and the part of `CallLogAsync` that wrote call log entries
-(only the phone service used it).
+Removed: the test-only activity in the manifest, and the old makefiles and ProGuard
+files.
 
 ## Tested
 

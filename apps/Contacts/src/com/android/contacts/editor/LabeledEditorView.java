@@ -275,7 +275,7 @@ public abstract class LabeledEditorView extends LinearLayout implements Editor, 
      * possible custom label string.
      */
     private void rebuildLabel() {
-        mEditTypeAdapter = new EditTypeAdapter(mContext);
+        mEditTypeAdapter = new EditTypeAdapter(getContext());
         mLabel.setAdapter(mEditTypeAdapter);
         if (mEditTypeAdapter.hasCustomSelection()) {
             mLabel.setSelection(mEditTypeAdapter.getPosition(CUSTOM_SELECTION));
@@ -379,7 +379,7 @@ public abstract class LabeledEditorView extends LinearLayout implements Editor, 
      * no empty text is allowed in any custom label.
      */
     private Dialog createCustomDialog() {
-        final AlertDialog.Builder builder = new AlertDialog.Builder(mContext);
+        final AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         final LayoutInflater layoutInflater = LayoutInflater.from(builder.getContext());
         builder.setTitle(R.string.customLabelPickerTitle);
 
@@ -560,7 +560,7 @@ public abstract class LabeledEditorView extends LinearLayout implements Editor, 
                 textView = (TextView) mInflater.inflate(resource, parent, false);
                 textView.setAllCaps(true);
                 textView.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-                textView.setTextAppearance(mContext, android.R.style.TextAppearance_Small);
+                textView.setTextAppearance(getContext(), android.R.style.TextAppearance_Small);
                 textView.setTextColor(mTextColor);
                 textView.setEllipsize(TruncateAt.MIDDLE);
             } else {

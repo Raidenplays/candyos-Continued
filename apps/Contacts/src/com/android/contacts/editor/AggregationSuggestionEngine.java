@@ -16,6 +16,7 @@
 
 package com.android.contacts.editor;
 
+import com.android.contacts.util.ContactsContractCompat;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.database.ContentObserver;
@@ -32,7 +33,6 @@ import android.provider.ContactsContract.CommonDataKinds.Photo;
 import android.provider.ContactsContract.CommonDataKinds.StructuredName;
 import android.provider.ContactsContract.Contacts;
 import android.provider.ContactsContract.Contacts.AggregationSuggestions;
-import android.provider.ContactsContract.Contacts.AggregationSuggestions.Builder;
 import android.provider.ContactsContract.Data;
 import android.provider.ContactsContract.RawContacts;
 import android.text.TextUtils;
@@ -218,20 +218,9 @@ public class AggregationSuggestionEngine extends HandlerThread {
             return null;
         }
 
-        Builder builder = AggregationSuggestions.builder()
-                .setLimit(MAX_SUGGESTION_COUNT)
-                .setContactId(mContactId);
-
-        if (nameSb.length() != 0) {
-            builder.addParameter(AggregationSuggestions.PARAMETER_MATCH_NAME, nameSb.toString());
-        }
-
-        if (phoneticNameSb.length() != 0) {
-            builder.addParameter(
-                    AggregationSuggestions.PARAMETER_MATCH_NAME, phoneticNameSb.toString());
-        }
-
-        return builder.build();
+        // CandyOS: AggregationSuggestions.builder() is hidden; this builds the same URI.
+        return ContactsContractCompat.aggregationSuggestionsUri(mContactId,
+                MAX_SUGGESTION_COUNT, nameSb.toString(), phoneticNameSb.toString());
     }
 
     private void appendValue(StringBuilder sb, ValuesDelta values, String column) {

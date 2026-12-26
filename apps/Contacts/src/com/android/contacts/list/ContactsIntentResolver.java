@@ -33,7 +33,7 @@ import android.provider.ContactsContract.CommonDataKinds.StructuredPostal;
 import android.provider.ContactsContract.Contacts;
 import android.provider.ContactsContract.Intents;
 import android.provider.ContactsContract.Intents.Insert;
-import android.provider.ContactsContract.Intents.UI;
+import com.android.contacts.util.ContactsContractCompat.UI;
 import android.text.TextUtils;
 import android.util.Log;
 

@@ -105,7 +105,7 @@ public class ContactDetailTabCarousel extends HorizontalScrollView implements On
 
         setOnTouchListener(this);
 
-        Resources resources = mContext.getResources();
+        Resources resources = getContext().getResources();
         mTabDisplayLabelHeight = resources.getDimensionPixelSize(
                 R.dimen.detail_tab_carousel_tab_label_height);
         mTabShadowHeight = resources.getDimensionPixelSize(
@@ -121,13 +121,13 @@ public class ContactDetailTabCarousel extends HorizontalScrollView implements On
         super.onFinishInflate();
         mTabAndShadowContainer = findViewById(R.id.tab_and_shadow_container);
         mAboutTab = (CarouselTab) findViewById(R.id.tab_about);
-        mAboutTab.setLabel(mContext.getString(R.string.contactDetailAbout));
+        mAboutTab.setLabel(getContext().getString(R.string.contactDetailAbout));
         mAboutTab.setOverlayOnClickListener(mAboutTabTouchInterceptListener);
 
         mTabDivider = findViewById(R.id.tab_divider);
 
         mUpdatesTab = (CarouselTab) findViewById(R.id.tab_update);
-        mUpdatesTab.setLabel(mContext.getString(R.string.contactDetailUpdates));
+        mUpdatesTab.setLabel(getContext().getString(R.string.contactDetailUpdates));
         mUpdatesTab.setOverlayOnClickListener(mUpdatesTabTouchInterceptListener);
 
         mShadow = findViewById(R.id.shadow);
@@ -471,9 +471,9 @@ public class ContactDetailTabCarousel extends HorizontalScrollView implements On
         // fragment code is more finalized.
         final boolean expandOnClick = contactData.getPhotoUri() != null;
         final OnClickListener listener = mPhotoSetter.setupContactPhotoForClick(
-                mContext, contactData, mPhotoView, expandOnClick);
+                getContext(), contactData, mPhotoView, expandOnClick);
 
-        if (expandOnClick || contactData.isWritableContact(mContext)) {
+        if (expandOnClick || contactData.isWritableContact(getContext())) {
             mPhotoViewOverlay.setOnClickListener(listener);
         } else {
             // Work around framework issue... if we instead use
@@ -482,7 +482,7 @@ public class ContactDetailTabCarousel extends HorizontalScrollView implements On
         }
 
         ContactDetailDisplayUtils.setSocialSnippet(
-                mContext, contactData, mStatusView, mStatusPhotoView);
+                getContext(), contactData, mStatusView, mStatusPhotoView);
     }
 
     /**

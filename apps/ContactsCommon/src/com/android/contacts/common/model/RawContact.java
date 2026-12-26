@@ -257,7 +257,9 @@ final public class RawContact implements Parcelable {
     }
 
     public boolean isNameVerified() {
-        return getValues().getAsBoolean("name_verified" /* hidden RawContacts.NAME_VERIFIED */);
+        // CandyOS: the provider no longer tracks this (hidden RawContacts.NAME_VERIFIED).
+        Boolean verified = getValues().getAsBoolean("name_verified");
+        return verified != null && verified;
     }
 
     public long getContactId() {

@@ -109,8 +109,8 @@ public class DatePickerDialog extends AlertDialog implements OnClickListener,
             int dayOfMonth,
             boolean yearOptional) {
         this(context, context.getApplicationInfo().targetSdkVersion >= Build.VERSION_CODES.HONEYCOMB
-                        ? com.android.internal.R.style.Theme_Holo_Light_Dialog_Alert
-                        : com.android.internal.R.style.Theme_Dialog_Alert,
+                        ? AlertDialog.THEME_HOLO_LIGHT // CandyOS: same theme, public name
+                        : AlertDialog.THEME_TRADITIONAL,
                 callBack, year, monthOfYear, dayOfMonth, yearOptional);
     }
 
@@ -160,7 +160,7 @@ public class DatePickerDialog extends AlertDialog implements OnClickListener,
         mTitleNoYearDateFormat = DateUtils.getLocalizedDateFormatWithoutYear(getContext());
         updateTitle(mInitialYear, mInitialMonth, mInitialDay);
 
-        setButton(BUTTON_POSITIVE, context.getText(com.android.internal.R.string.date_time_set),
+        setButton(BUTTON_POSITIVE, context.getText(frameworkId(context, "date_time_set", "string", android.R.string.ok)),
                 this);
         setButton(BUTTON_NEGATIVE, context.getText(android.R.string.cancel),
                 (OnClickListener) null);
@@ -181,7 +181,7 @@ public class DatePickerDialog extends AlertDialog implements OnClickListener,
          * to be very long, in those cases ensure it doesn't wrap to
          * 2 lines (as that looks jumpy) and ensure we ellipsize the end.
          */
-        TextView title = (TextView) findViewById(com.android.internal.R.id.alertTitle);
+        TextView title = (TextView) findViewById(frameworkId(getContext(), "alertTitle", "id", 0));
         title.setSingleLine();
         title.setEllipsize(TruncateAt.END);
     }
@@ -236,5 +236,14 @@ public class DatePickerDialog extends AlertDialog implements OnClickListener,
         boolean yearOptional = savedInstanceState.getBoolean(YEAR_OPTIONAL);
         mDatePicker.init(year, month, day, yearOptional, this);
         updateTitle(year, month, day);
+    }
+
+    /**
+     * CandyOS: a private framework resource by name, as 4.4 used them directly, or the
+     * fallback if this platform has no such resource.
+     */
+    private static int frameworkId(Context context, String name, String type, int fallback) {
+        int id = context.getResources().getIdentifier(name, type, "android");
+        return id != 0 ? id : fallback;
     }
 }

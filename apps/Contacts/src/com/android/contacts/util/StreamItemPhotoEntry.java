@@ -17,8 +17,8 @@
 package com.android.contacts.util;
 
 import android.database.Cursor;
-import android.provider.ContactsContract.PhotoFiles;
-import android.provider.ContactsContract.StreamItemPhotos;
+import com.android.contacts.util.StreamItemContract.PhotoFiles;
+import com.android.contacts.util.StreamItemContract.StreamItemPhotos;
 
 /**
  * Data object for a photo associated with a social stream item.  These are comparable;

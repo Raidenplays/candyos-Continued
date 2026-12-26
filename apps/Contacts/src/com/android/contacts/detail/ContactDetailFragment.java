@@ -16,6 +16,7 @@
 
 package com.android.contacts.detail;
 
+import com.android.contacts.util.ContactsContractCompat;
 import android.app.Activity;
 import android.app.Fragment;
 import android.app.SearchManager;
@@ -28,7 +29,6 @@ import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.net.ParseException;
 import android.net.Uri;
-import android.net.WebAddress;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.CalendarContract;
@@ -116,6 +116,7 @@ import com.android.contacts.util.PhoneCapabilityTester;
 import com.android.contacts.util.StructuredPostalUtils;
 import com.android.contacts.util.UiClosables;
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.google.common.collect.Iterables;
 
@@ -321,7 +322,7 @@ public class ContactDetailFragment extends Fragment implements FragmentKeyListen
         mListener = value;
     }
 
-    protected Context getContext() {
+    public Context getContext() {
         return mContext;
     }
 
@@ -672,9 +673,8 @@ public class ContactDetailFragment extends Fragment implements FragmentKeyListen
                     // Build Website entries
                     entry.uri = null;
                     try {
-                        WebAddress webAddress = new WebAddress(entry.data);
                         entry.intent = new Intent(Intent.ACTION_VIEW,
-                                Uri.parse(webAddress.toString()));
+                                Uri.parse(ContactsContractCompat.normalizeWebAddress(entry.data)));
                     } catch (ParseException e) {
                         Log.e(TAG, "Couldn't parse website: " + entry.data);
                     }
@@ -1228,7 +1228,7 @@ public class ContactDetailFragment extends Fragment implements FragmentKeyListen
 
         @Override
         public String toString() {
-            return Objects.toStringHelper(this)
+            return MoreObjects.toStringHelper(this)
                     .add("type", type)
                     .add("kind", kind)
                     .add("typeString", typeString)
@@ -1976,7 +1976,7 @@ public class ContactDetailFragment extends Fragment implements FragmentKeyListen
                 if (index != -1) {
                     final DetailViewEntry entry = (DetailViewEntry) mAdapter.getItem(index);
                     if (entry != null && entry.intent != null &&
-                            entry.intent.getAction() == Intent.ACTION_CALL_PRIVILEGED) {
+                            Intent.ACTION_CALL.equals(entry.intent.getAction())) {
                         mContext.startActivity(entry.intent);
                         return true;
                     }

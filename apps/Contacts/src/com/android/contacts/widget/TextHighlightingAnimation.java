@@ -24,7 +24,7 @@ import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 
 import com.android.contacts.common.format.FormatUtils;
-import com.android.internal.R;
+import android.R; // CandyOS: was com.android.internal.R; these attributes are public
 
 /**
  * An animation that alternately dims and brightens the non-highlighted portion of text.

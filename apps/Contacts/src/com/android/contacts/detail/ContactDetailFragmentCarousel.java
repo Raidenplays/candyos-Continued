@@ -91,7 +91,7 @@ public class ContactDetailFragmentCarousel extends HorizontalScrollView implemen
         super(context, attrs, defStyle);
 
         final LayoutInflater inflater =
-                (LayoutInflater) mContext.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+                (LayoutInflater) getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         inflater.inflate(R.layout.contact_detail_fragment_carousel, this);
 
         setOnTouchListener(this);

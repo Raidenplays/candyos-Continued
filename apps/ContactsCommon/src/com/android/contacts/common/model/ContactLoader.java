@@ -141,7 +141,8 @@ public class ContactLoader extends AsyncTaskLoader<Contact> {
                 RawContacts.SYNC3,
                 RawContacts.SYNC4,
                 RawContacts.DELETED,
-                "name_verified", // hidden RawContacts.NAME_VERIFIED
+                // CandyOS: 4.4 also read RawContacts.NAME_VERIFIED here. The contacts
+                // provider no longer has the column, so the indexes below moved up by one.
 
                 Contacts.Entity.DATA_ID,
                 Data.DATA1,
@@ -213,48 +214,47 @@ public class ContactLoader extends AsyncTaskLoader<Contact> {
         public static final int SYNC3 = 24;
         public static final int SYNC4 = 25;
         public static final int DELETED = 26;
-        public static final int NAME_VERIFIED = 27;
 
-        public static final int DATA_ID = 28;
-        public static final int DATA1 = 29;
-        public static final int DATA2 = 30;
-        public static final int DATA3 = 31;
-        public static final int DATA4 = 32;
-        public static final int DATA5 = 33;
-        public static final int DATA6 = 34;
-        public static final int DATA7 = 35;
-        public static final int DATA8 = 36;
-        public static final int DATA9 = 37;
-        public static final int DATA10 = 38;
-        public static final int DATA11 = 39;
-        public static final int DATA12 = 40;
-        public static final int DATA13 = 41;
-        public static final int DATA14 = 42;
-        public static final int DATA15 = 43;
-        public static final int DATA_SYNC1 = 44;
-        public static final int DATA_SYNC2 = 45;
-        public static final int DATA_SYNC3 = 46;
-        public static final int DATA_SYNC4 = 47;
-        public static final int DATA_VERSION = 48;
-        public static final int IS_PRIMARY = 49;
-        public static final int IS_SUPERPRIMARY = 50;
-        public static final int MIMETYPE = 51;
-        public static final int RES_PACKAGE = 52;
+        public static final int DATA_ID = 27;
+        public static final int DATA1 = 28;
+        public static final int DATA2 = 29;
+        public static final int DATA3 = 30;
+        public static final int DATA4 = 31;
+        public static final int DATA5 = 32;
+        public static final int DATA6 = 33;
+        public static final int DATA7 = 34;
+        public static final int DATA8 = 35;
+        public static final int DATA9 = 36;
+        public static final int DATA10 = 37;
+        public static final int DATA11 = 38;
+        public static final int DATA12 = 39;
+        public static final int DATA13 = 40;
+        public static final int DATA14 = 41;
+        public static final int DATA15 = 42;
+        public static final int DATA_SYNC1 = 43;
+        public static final int DATA_SYNC2 = 44;
+        public static final int DATA_SYNC3 = 45;
+        public static final int DATA_SYNC4 = 46;
+        public static final int DATA_VERSION = 47;
+        public static final int IS_PRIMARY = 48;
+        public static final int IS_SUPERPRIMARY = 49;
+        public static final int MIMETYPE = 50;
+        public static final int RES_PACKAGE = 51;
 
-        public static final int GROUP_SOURCE_ID = 53;
+        public static final int GROUP_SOURCE_ID = 52;
 
-        public static final int PRESENCE = 54;
-        public static final int CHAT_CAPABILITY = 55;
-        public static final int STATUS = 56;
-        public static final int STATUS_RES_PACKAGE = 57;
-        public static final int STATUS_ICON = 58;
-        public static final int STATUS_LABEL = 59;
-        public static final int STATUS_TIMESTAMP = 60;
+        public static final int PRESENCE = 53;
+        public static final int CHAT_CAPABILITY = 54;
+        public static final int STATUS = 55;
+        public static final int STATUS_RES_PACKAGE = 56;
+        public static final int STATUS_ICON = 57;
+        public static final int STATUS_LABEL = 58;
+        public static final int STATUS_TIMESTAMP = 59;
 
-        public static final int PHOTO_URI = 61;
-        public static final int SEND_TO_VOICEMAIL = 62;
-        public static final int CUSTOM_RINGTONE = 63;
-        public static final int IS_USER_PROFILE = 64;
+        public static final int PHOTO_URI = 60;
+        public static final int SEND_TO_VOICEMAIL = 61;
+        public static final int CUSTOM_RINGTONE = 62;
+        public static final int IS_USER_PROFILE = 63;
     }
 
     /**
@@ -656,7 +656,6 @@ public class ContactLoader extends AsyncTaskLoader<Contact> {
         cursorColumnToContentValues(cursor, cv, ContactQuery.DELETED);
         cursorColumnToContentValues(cursor, cv, ContactQuery.CONTACT_ID);
         cursorColumnToContentValues(cursor, cv, ContactQuery.STARRED);
-        cursorColumnToContentValues(cursor, cv, ContactQuery.NAME_VERIFIED);
 
         return cv;
     }

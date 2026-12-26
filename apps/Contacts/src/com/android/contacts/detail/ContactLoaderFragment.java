@@ -16,6 +16,7 @@
 
 package com.android.contacts.detail;
 
+import com.android.contacts.util.ContactsContractCompat;
 import android.app.Activity;
 import android.app.Fragment;
 import android.app.LoaderManager;
@@ -392,15 +393,21 @@ public class ContactLoaderFragment extends Fragment implements FragmentKeyListen
      */
     private Uri getPreAuthorizedUri(Uri uri) {
         Bundle uriBundle = new Bundle();
-        uriBundle.putParcelable(ContactsContract.Authorization.KEY_URI_TO_AUTHORIZE, uri);
-        Bundle authResponse = mContext.getContentResolver().call(
-                ContactsContract.AUTHORITY_URI,
-                ContactsContract.Authorization.AUTHORIZATION_METHOD,
-                null,
-                uriBundle);
+        uriBundle.putParcelable(ContactsContractCompat.KEY_URI_TO_AUTHORIZE, uri);
+        Bundle authResponse;
+        try {
+            authResponse = mContext.getContentResolver().call(
+                    ContactsContract.AUTHORITY_URI,
+                    ContactsContractCompat.AUTHORIZATION_METHOD,
+                    null,
+                    uriBundle);
+        } catch (RuntimeException e) {
+            // CandyOS: the provider may refuse; the plain URI still works for us.
+            authResponse = null;
+        }
         if (authResponse != null) {
             return (Uri) authResponse.getParcelable(
-                    ContactsContract.Authorization.KEY_AUTHORIZED_URI);
+                    ContactsContractCompat.KEY_AUTHORIZED_URI);
         } else {
             return uri;
         }

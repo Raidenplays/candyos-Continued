@@ -133,33 +133,33 @@ public class RawContactReadOnlyEditorView extends BaseRawContactEditorView
                 mAccountNameTextView.setVisibility(View.GONE);
                 mAccountTypeTextView.setText(R.string.local_profile_title);
             } else {
-                CharSequence accountType = type.getDisplayLabel(mContext);
-                mAccountTypeTextView.setText(mContext.getString(R.string.external_profile_title,
+                CharSequence accountType = type.getDisplayLabel(getContext());
+                mAccountTypeTextView.setText(getContext().getString(R.string.external_profile_title,
                         accountType));
                 mAccountNameTextView.setText(mAccountName);
             }
         } else {
-            CharSequence accountType = type.getDisplayLabel(mContext);
+            CharSequence accountType = type.getDisplayLabel(getContext());
             if (TextUtils.isEmpty(accountType)) {
-                accountType = mContext.getString(R.string.account_phone);
+                accountType = getContext().getString(R.string.account_phone);
             }
             if (!TextUtils.isEmpty(mAccountName)) {
                 mAccountNameTextView.setVisibility(View.VISIBLE);
                 mAccountNameTextView.setText(
-                        mContext.getString(R.string.from_account_format, mAccountName));
+                        getContext().getString(R.string.from_account_format, mAccountName));
             } else {
                 // Hide this view so the other text view will be centered vertically
                 mAccountNameTextView.setVisibility(View.GONE);
             }
-            mAccountTypeTextView.setText(mContext.getString(R.string.account_type_format,
+            mAccountTypeTextView.setText(getContext().getString(R.string.account_type_format,
                     accountType));
         }
-        mAccountTypeTextView.setTextColor(mContext.getResources().getColor(
+        mAccountTypeTextView.setTextColor(getContext().getResources().getColor(
                 R.color.secondary_text_color));
 
         // TODO: Expose data set in the UI somehow?
 
-        mAccountIcon.setImageDrawable(type.getDisplayIcon(mContext));
+        mAccountIcon.setImageDrawable(type.getDisplayIcon(getContext()));
 
         mRawContactId = state.getRawContactId();
 
@@ -178,7 +178,7 @@ public class RawContactReadOnlyEditorView extends BaseRawContactEditorView
         // Name
         primary = state.getPrimaryEntry(StructuredName.CONTENT_ITEM_TYPE);
         mName.setText(primary != null ? primary.getAsString(StructuredName.DISPLAY_NAME) :
-                mContext.getString(R.string.missing_name));
+                getContext().getString(R.string.missing_name));
 
         if (type.getEditContactActivityClassName() != null) {
             mAccountContainer.setBackgroundDrawable(null);
@@ -188,14 +188,14 @@ public class RawContactReadOnlyEditorView extends BaseRawContactEditorView
             mAccountContainer.setOnClickListener(new OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    Toast.makeText(mContext, mContext.getString(R.string.contact_read_only),
+                    Toast.makeText(getContext(), getContext().getString(R.string.contact_read_only),
                             Toast.LENGTH_SHORT).show();
                 }
             });
             mEditExternallyButton.setVisibility(View.GONE);
         }
 
-        final Resources res = mContext.getResources();
+        final Resources res = getContext().getResources();
         // Phones
         ArrayList<ValuesDelta> phones = state.getMimeEntries(Phone.CONTENT_ITEM_TYPE);
         if (phones != null) {
@@ -213,7 +213,7 @@ public class RawContactReadOnlyEditorView extends BaseRawContactEditorView
                     phoneType = Phone.getTypeLabel(
                             res, phone.getPhoneType(), phone.getPhoneLabel());
                 }
-                bindData(mContext.getText(R.string.phoneLabelsGroup), formattedNumber,
+                bindData(getContext().getText(R.string.phoneLabelsGroup), formattedNumber,
                         phoneType, isFirstPhoneBound, true);
                 isFirstPhoneBound = false;
             }
@@ -233,7 +233,7 @@ public class RawContactReadOnlyEditorView extends BaseRawContactEditorView
                     emailType = Email.getTypeLabel(
                             res, email.getEmailType(), email.getEmailLabel());
                 }
-                bindData(mContext.getText(R.string.emailLabelsGroup), emailAddress, emailType,
+                bindData(getContext().getText(R.string.emailLabelsGroup), emailAddress, emailType,
                         isFirstEmailBound);
                 isFirstEmailBound = false;
             }
