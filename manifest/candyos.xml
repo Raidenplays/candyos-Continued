@@ -75,4 +75,6 @@
   <remove-project name="LineageOS/android_packages_apps_Dialer" />
   <!-- P16 Tier 3: stock Contacts replaced by the 4.4.4_r1 Contacts port. -->
   <remove-project name="LineageOS/android_packages_apps_Contacts" />
+  <!-- P16 Tier 3: stock Messaging replaced by the 4.4.4_r1 Messaging (Mms) port. -->
+  <remove-project name="LineageOS/android_packages_apps_Messaging" />
 </manifest>
