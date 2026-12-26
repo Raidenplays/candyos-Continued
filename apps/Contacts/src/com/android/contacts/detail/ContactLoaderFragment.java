@@ -16,6 +16,11 @@
 
 package com.android.contacts.detail;
 
+import com.android.contacts.common.compat.LocalAccount;
+
+import com.android.contacts.common.compat.MSimTelephonyManager;
+
+import com.android.contacts.util.ContactsContractCompat;
 import android.app.Activity;
 import android.app.Dialog;
 import android.app.DialogFragment;
@@ -44,7 +49,6 @@ import android.provider.ContactsContract.CommonDataKinds.Organization;
 import android.provider.ContactsContract.CommonDataKinds.SipAddress;
 import android.provider.ContactsContract.Contacts;
 import android.provider.ContactsContract.Data;
-import android.telephony.MSimTelephonyManager;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
@@ -396,7 +400,7 @@ public class ContactLoaderFragment extends Fragment implements FragmentKeyListen
                         copyToSim1Menu.setVisible(true);
                     }
                 }
-            } else if (SimContactsConstants.ACCOUNT_TYPE_PHONE.equals(accoutType)) {
+            } else if (LocalAccount.isPhone(accoutType)) {
                 copyToPhoneMenu.setVisible(false);
                 boolean hasPhoneOrEmail = hasPhoneOrEmailDate(mContactData);
                 if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
@@ -411,8 +415,8 @@ public class ContactLoaderFragment extends Fragment implements FragmentKeyListen
                         copyToSim2Menu.setVisible(true);
                     }
                 } else {
-                    if (hasPhoneOrEmail && TelephonyManager.getDefault().hasIccCard()
-                            && TelephonyManager.getDefault().getSimState()
+                    if (hasPhoneOrEmail && MSimTelephonyManager.getDefault().hasIccCard(0)
+                            && MSimTelephonyManager.getDefault().getSimState(0)
                                 == TelephonyManager.SIM_STATE_READY) {
                         copyToSim1Menu.setTitle(getString(R.string.menu_copyTo,
                                 getString(R.string.copy_to_target_sim)));
@@ -728,9 +732,9 @@ public class ContactLoaderFragment extends Fragment implements FragmentKeyListen
                 if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
                     Uri uri;
                     if (mSubId == SUB2) {
-                        uri = Uri.parse("content://iccmsim/adn_sub2");
+                        uri = MSimTelephonyManager.adnUri(1);
                     } else {
-                        uri = Uri.parse("content://iccmsim/adn");
+                        uri = MSimTelephonyManager.adnUri(0);
                     }
                     cr = mContext.getContentResolver().query(
                             uri, null, null, null, null);
@@ -919,15 +923,21 @@ public class ContactLoaderFragment extends Fragment implements FragmentKeyListen
      */
     private Uri getPreAuthorizedUri(Uri uri) {
         Bundle uriBundle = new Bundle();
-        uriBundle.putParcelable(ContactsContract.Authorization.KEY_URI_TO_AUTHORIZE, uri);
-        Bundle authResponse = mContext.getContentResolver().call(
-                ContactsContract.AUTHORITY_URI,
-                ContactsContract.Authorization.AUTHORIZATION_METHOD,
-                null,
-                uriBundle);
+        uriBundle.putParcelable(ContactsContractCompat.KEY_URI_TO_AUTHORIZE, uri);
+        Bundle authResponse;
+        try {
+            authResponse = mContext.getContentResolver().call(
+                    ContactsContract.AUTHORITY_URI,
+                    ContactsContractCompat.AUTHORIZATION_METHOD,
+                    null,
+                    uriBundle);
+        } catch (RuntimeException e) {
+            // CandyOS: the provider may refuse; the plain URI still works for us.
+            authResponse = null;
+        }
         if (authResponse != null) {
             return (Uri) authResponse.getParcelable(
-                    ContactsContract.Authorization.KEY_AUTHORIZED_URI);
+                    ContactsContractCompat.KEY_AUTHORIZED_URI);
         } else {
             return uri;
         }
@@ -1068,8 +1078,8 @@ public class ContactLoaderFragment extends Fragment implements FragmentKeyListen
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE);
         // Allow the user to pick a silent ringtone
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
-        // Set HoloLight theme dialog
-        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_DIALOG_THEME, R.style.Theme_RingtoneDialog);
+        // CandyOS: CM11's framework let the caller theme the ringtone picker
+        // (EXTRA_RINGTONE_DIALOG_THEME); the platform's picker has its own theme.
 
         Uri ringtoneUri;
         if (mCustomRingtone != null) {

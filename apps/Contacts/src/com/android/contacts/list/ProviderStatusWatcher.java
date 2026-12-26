@@ -15,6 +15,7 @@
  */
 package com.android.contacts.list;
 
+import com.android.contacts.util.ContactsContractCompat;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.ContentObserver;
@@ -51,7 +52,7 @@ public class ProviderStatusWatcher extends ContentObserver {
         /** See {@link ProviderStatus#STATUS} */
         public final int status;
 
-        /** See {@link ProviderStatus#DATA1} */
+        /** The 4.4 DATA1 detail; always null now. */
         public final String data;
 
         public Status(int status, String data) {
@@ -62,7 +63,8 @@ public class ProviderStatusWatcher extends ContentObserver {
 
     private static final String[] PROJECTION = new String[] {
         ProviderStatus.STATUS,
-        ProviderStatus.DATA1
+        // CandyOS: 4.4 also read DATA1, the detail for an out-of-memory upgrade. The
+        // provider no longer has that column or that state.
     };
 
     /**
@@ -189,7 +191,7 @@ public class ProviderStatusWatcher extends ContentObserver {
         waitForLoaded();
 
         if (mProviderStatus == null) {
-            return new Status(ProviderStatus.STATUS_UPGRADING, null);
+            return new Status(ContactsContractCompat.STATUS_UPGRADING, null);
         }
 
         return mProviderStatus;
@@ -235,7 +237,7 @@ public class ProviderStatusWatcher extends ContentObserver {
                             // Note here we can't just say "Status", as AsyncTask has the "Status"
                             // enum too.
                             mProviderStatus = new ProviderStatusWatcher.Status(
-                                    cursor.getInt(0), cursor.getString(1));
+                                    cursor.getInt(0), null);
                             return true;
                         }
                     } finally {
@@ -293,7 +295,7 @@ public class ProviderStatusWatcher extends ContentObserver {
             @Override
             protected Void doInBackground(Void... params) {
                 ContentValues values = new ContentValues();
-                values.put(ProviderStatus.STATUS, ProviderStatus.STATUS_UPGRADING);
+                values.put(ProviderStatus.STATUS, ContactsContractCompat.STATUS_UPGRADING);
                 context.getContentResolver().update(ProviderStatus.CONTENT_URI, values,
                         null, null);
                 return null;

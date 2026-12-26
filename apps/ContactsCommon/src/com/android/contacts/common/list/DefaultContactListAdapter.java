@@ -67,12 +67,9 @@ public class DefaultContactListAdapter extends ContactListAdapter {
             return;
         }
 
-        Uri uri = loader.getUri();
-        if (null != uri) {
-            uri = uri.buildUpon().appendQueryParameter(key, value)
-                    .appendQueryParameter(WITHOUT_SIM_FLAG, "true").build();
-            loader.setUri(uri);
-        }
+        // CandyOS: CodeAurora's contacts provider hid SIM contacts when asked ("no_sim"); the
+        // platform's provider reads the account type beside it as "only this account" and
+        // returns nothing. SIM contacts aren't synced into the provider here, so nothing is hidden.
     }
 
     @Override

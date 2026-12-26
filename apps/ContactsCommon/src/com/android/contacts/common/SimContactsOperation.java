@@ -166,9 +166,9 @@ public class SimContactsOperation {
         Uri uri = null;
         if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
             if (subscription == SUB1) {
-                uri = Uri.parse("content://iccmsim/adn");
+                uri = MSimTelephonyManager.adnUri(0);
             } else if (subscription == SUB2) {
-                uri = Uri.parse("content://iccmsim/adn_sub2");
+                uri = MSimTelephonyManager.adnUri(1);
             } else {
                 // we should never reach here.
                 log("invalid mSubscription");

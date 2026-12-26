@@ -16,6 +16,8 @@
 
 package com.android.contacts.common.model;
 
+import com.android.contacts.common.compat.LocalAccount;
+
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Entity;
@@ -257,7 +259,9 @@ final public class RawContact implements Parcelable {
     }
 
     public boolean isNameVerified() {
-        return getValues().getAsBoolean("name_verified" /* hidden RawContacts.NAME_VERIFIED */);
+        // CandyOS: the provider no longer tracks this (hidden RawContacts.NAME_VERIFIED).
+        Boolean verified = getValues().getAsBoolean("name_verified");
+        return verified != null && verified;
     }
 
     public long getContactId() {
@@ -289,6 +293,12 @@ final public class RawContact implements Parcelable {
                 values.putNull(RawContacts.DATA_SET);
                 return;
             }
+        } else if (LocalAccount.isPhone(accountType)) {
+            // CandyOS: CM11's phone account is stored as no account (see LocalAccount).
+            values.putNull(RawContacts.ACCOUNT_NAME);
+            values.putNull(RawContacts.ACCOUNT_TYPE);
+            values.putNull(RawContacts.DATA_SET);
+            return;
         } else {
             if (accountType != null) {
                 // This is a valid account, either with or without a dataSet.

@@ -18,6 +18,8 @@
 
 package com.android.contacts.common.interactions;
 
+import com.android.contacts.common.compat.LocalAccount;
+
 import android.accounts.Account;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -514,8 +516,10 @@ public class ImportExportDialogFragment extends DialogFragment
             new ArrayList<ContentProviderOperation>();
         ContentProviderOperation.Builder builder =
             ContentProviderOperation.newInsert(RawContacts.CONTENT_URI);
-        builder.withValue(RawContacts.ACCOUNT_NAME, accountName);
-        builder.withValue(RawContacts.ACCOUNT_TYPE, accountType);
+        // CandyOS: CM11's phone account is stored as no account (see LocalAccount).
+        builder.withValue(RawContacts.ACCOUNT_NAME,
+                LocalAccount.storedName(accountName, accountType));
+        builder.withValue(RawContacts.ACCOUNT_TYPE, LocalAccount.storedType(accountType));
         builder.withValue(RawContacts.AGGREGATION_MODE, RawContacts.AGGREGATION_MODE_SUSPENDED);
         operationList.add(builder.build());
 
@@ -609,11 +613,11 @@ public class ImportExportDialogFragment extends DialogFragment
             try{
                 if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
                     if (subscription == SimContactsConstants.SUB_1) {
-                        cr = mPeople.getContentResolver().query(Uri.parse("content://iccmsim/adn"),
+                        cr = mPeople.getContentResolver().query(MSimTelephonyManager.adnUri(0),
                             null, null, null, null);
                     } else if (subscription == SimContactsConstants.SUB_2) {
                         cr = mPeople.getContentResolver().query(
-                                Uri.parse("content://iccmsim/adn_sub2"), null, null, null, null);
+                                MSimTelephonyManager.adnUri(1), null, null, null, null);
                     }
                 } else {
                     cr = mPeople.getContentResolver().query(Uri.parse("content://icc/adn"), null,

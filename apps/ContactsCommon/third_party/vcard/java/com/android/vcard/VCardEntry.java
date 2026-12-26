@@ -2547,7 +2547,8 @@ public class VCardEntry {
         // the RawContact is the first operation that gets inserted into the list.
         ContentProviderOperation.Builder builder = ContentProviderOperation
                 .newInsert(RawContacts.CONTENT_URI);
-        if (mAccount != null) {
+        // CandyOS: CM11's phone account is stored as no account (Contacts' LocalAccount).
+        if (mAccount != null && !"com.android.localphone".equals(mAccount.type)) {
             builder.withValue(RawContacts.ACCOUNT_NAME, mAccount.name);
             builder.withValue(RawContacts.ACCOUNT_TYPE, mAccount.type);
         } else {

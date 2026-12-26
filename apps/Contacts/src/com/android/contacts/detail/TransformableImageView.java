@@ -45,13 +45,13 @@ public class TransformableImageView extends ImageView {
         }
         int saveCount = canvas.getSaveCount();
         canvas.save();
-        canvas.translate(mPaddingLeft, mPaddingTop);
+        canvas.translate(getPaddingLeft(), getPaddingTop());
         Matrix drawMatrix = new Matrix();
         int dwidth = getDrawable().getIntrinsicWidth();
         int dheight = getDrawable().getIntrinsicHeight();
 
-        int vwidth = getWidth() - mPaddingLeft - mPaddingRight;
-        int vheight = getHeight() - mPaddingTop - mPaddingBottom;
+        int vwidth = getWidth() - getPaddingLeft() - getPaddingRight();
+        int vheight = getHeight() - getPaddingTop() - getPaddingBottom();
         float scale;
         float dx = 0, dy = 0;
 

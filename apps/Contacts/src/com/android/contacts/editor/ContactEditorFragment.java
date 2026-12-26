@@ -16,6 +16,8 @@
 
 package com.android.contacts.editor;
 
+import com.android.contacts.common.compat.LocalAccount;
+
 import android.accounts.Account;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -421,9 +423,9 @@ public class ContactEditorFragment extends Fragment implements
             } else if (Intent.ACTION_INSERT.equals(mAction)) {
                 mHasNewContact = true;
                 final Account account = mIntentExtras == null ? null :
-                        (Account) mIntentExtras.getParcelable(Intents.Insert.ACCOUNT);
+                        (Account) mIntentExtras.getParcelable(Intents.Insert.EXTRA_ACCOUNT);
                 final String dataSet = mIntentExtras == null ? null :
-                        mIntentExtras.getString(Intents.Insert.DATA_SET);
+                        mIntentExtras.getString(Intents.Insert.EXTRA_DATA_SET);
 
                 if (account != null) {
                     // Account specified in Intent
@@ -598,7 +600,7 @@ public class ContactEditorFragment extends Fragment implements
                 // Try to find a local profile contact
                 String accountType = state.getValues().getAsString(RawContacts.ACCOUNT_TYPE);
                 if (accountType == null
-                        || TextUtils.equals(accountType, PhoneAccountType.ACCOUNT_TYPE)) {
+                        || LocalAccount.isPhone(accountType)) {
                     localProfileExists = true;
                 }
             }
@@ -711,7 +713,7 @@ public class ContactEditorFragment extends Fragment implements
         //Remove photo when change account to Sim.
         if (oldAccountType == null ||
                 oldAccountType.accountType == null ||
-                oldAccountType.accountType.equals(PhoneAccountType.ACCOUNT_TYPE) ||
+                LocalAccount.isPhone(oldAccountType.accountType) ||
                 oldAccountType.accountType.equals(GoogleAccountType.ACCOUNT_TYPE) ||
                 oldAccountType.accountType.equals(ExchangeAccountType.ACCOUNT_TYPE_AOSP) ||
                 oldAccountType.accountType.equals(ExchangeAccountType.ACCOUNT_TYPE_GOOGLE)&&
@@ -1818,7 +1820,7 @@ public class ContactEditorFragment extends Fragment implements
                 }
                 // If there's an account specified, use it.
                 if (data != null) {
-                    AccountWithDataSet account = data.getParcelableExtra(Intents.Insert.ACCOUNT);
+                    AccountWithDataSet account = data.getParcelableExtra(Intents.Insert.EXTRA_ACCOUNT);
                     if (account != null) {
                         createContact(account);
                         return;

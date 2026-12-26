@@ -15,6 +15,7 @@
  */
 package com.android.contacts.list;
 
+import com.android.contacts.util.ContactsContractCompat;
 import android.app.Fragment;
 import android.content.Context;
 import android.os.Bundle;
@@ -94,7 +95,7 @@ public class ContactsUnavailableFragment extends Fragment implements OnClickList
             return;
         }
         switch (providerStatus.status) {
-            case ProviderStatus.STATUS_NO_ACCOUNTS_NO_CONTACTS:
+            case ContactsContractCompat.STATUS_NO_ACCOUNTS_NO_CONTACTS:
                 setMessageText(mNoContactsMsgResId, mNSecNoContactsMsgResId);
                 mCreateContactButton.setVisibility(View.VISIBLE);
                 mAddAccountButton.setVisibility(View.VISIBLE);
@@ -104,7 +105,7 @@ public class ContactsUnavailableFragment extends Fragment implements OnClickList
                 mProgress.setVisibility(View.GONE);
                 break;
 
-            case ProviderStatus.STATUS_CHANGING_LOCALE:
+            case ContactsContractCompat.STATUS_CHANGING_LOCALE:
                 mMessageView.setText(R.string.locale_change_in_progress);
                 mMessageView.setGravity(Gravity.CENTER_HORIZONTAL);
                 mMessageView.setVisibility(View.VISIBLE);
@@ -116,7 +117,7 @@ public class ContactsUnavailableFragment extends Fragment implements OnClickList
                 mProgress.setVisibility(View.VISIBLE);
                 break;
 
-            case ProviderStatus.STATUS_UPGRADING:
+            case ContactsContractCompat.STATUS_UPGRADING:
                 mMessageView.setText(R.string.upgrade_in_progress);
                 mMessageView.setGravity(Gravity.CENTER_HORIZONTAL);
                 mMessageView.setVisibility(View.VISIBLE);
@@ -128,7 +129,7 @@ public class ContactsUnavailableFragment extends Fragment implements OnClickList
                 mProgress.setVisibility(View.VISIBLE);
                 break;
 
-            case ProviderStatus.STATUS_UPGRADE_OUT_OF_MEMORY:
+            case ContactsContractCompat.STATUS_UPGRADE_OUT_OF_MEMORY:
                 String message = getResources().getString(R.string.upgrade_out_of_memory,
                         new Object[] { providerStatus.data});
                 mMessageView.setText(message);
@@ -179,7 +180,7 @@ public class ContactsUnavailableFragment extends Fragment implements OnClickList
         mNoContactsMsgResId = resId;
         mNSecNoContactsMsgResId = secResId;
         if ((mMessageView != null) && (mProviderStatus != null) &&
-                (mProviderStatus.status == ProviderStatus.STATUS_NO_ACCOUNTS_NO_CONTACTS)) {
+                (mProviderStatus.status == ContactsContractCompat.STATUS_NO_ACCOUNTS_NO_CONTACTS)) {
             if (resId != -1) {
                 mMessageView.setText(mNoContactsMsgResId);
                 mMessageView.setGravity(Gravity.CENTER_HORIZONTAL);

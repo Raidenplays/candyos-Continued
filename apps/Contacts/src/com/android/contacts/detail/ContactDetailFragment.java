@@ -16,6 +16,11 @@
 
 package com.android.contacts.detail;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
+import com.android.contacts.common.compat.MSimConstants;
+
+import com.android.contacts.util.ContactsContractCompat;
 import android.app.Activity;
 import android.app.Fragment;
 import android.app.SearchManager;
@@ -24,7 +29,6 @@ import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.net.ParseException;
 import android.net.Uri;
-import android.net.WebAddress;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.CalendarContract;
@@ -33,15 +37,14 @@ import android.provider.ContactsContract.CommonDataKinds.Email;
 import android.provider.ContactsContract.CommonDataKinds.Event;
 import android.provider.ContactsContract.CommonDataKinds.GroupMembership;
 import android.provider.ContactsContract.CommonDataKinds.Im;
-import android.provider.ContactsContract.CommonDataKinds.LocalGroup;
+import com.android.contacts.common.compat.LocalGroup;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
 import android.provider.ContactsContract.Contacts;
 import android.provider.ContactsContract.Data;
 import android.provider.ContactsContract.Directory;
 import android.provider.ContactsContract.DisplayNameSources;
 import android.provider.ContactsContract.StatusUpdates;
-import android.provider.LocalGroups.Group;
-import android.telephony.MSimTelephonyManager;
+import com.android.contacts.common.compat.LocalGroups.Group;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
@@ -116,9 +119,8 @@ import com.android.contacts.common.model.dataitem.WebsiteDataItem;
 import com.android.contacts.util.PhoneCapabilityTester;
 import com.android.contacts.util.StructuredPostalUtils;
 import com.android.contacts.util.UiClosables;
-import com.android.internal.telephony.MSimConstants;
-import com.android.internal.telephony.PhoneConstants;
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.google.common.collect.Iterables;
 
@@ -129,7 +131,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import android.os.SystemProperties;
 
 public class ContactDetailFragment extends Fragment implements FragmentKeyListener,
         SelectAccountDialogFragment.Listener, OnItemClickListener {
@@ -336,7 +337,7 @@ public class ContactDetailFragment extends Fragment implements FragmentKeyListen
         mListener = value;
     }
 
-    protected Context getContext() {
+    public Context getContext() {
         return mContext;
     }
 
@@ -698,9 +699,8 @@ public class ContactDetailFragment extends Fragment implements FragmentKeyListen
                     // Build Website entries
                     entry.uri = null;
                     try {
-                        WebAddress webAddress = new WebAddress(entry.data);
                         entry.intent = new Intent(Intent.ACTION_VIEW,
-                                Uri.parse(webAddress.toString()));
+                                Uri.parse(ContactsContractCompat.normalizeWebAddress(entry.data)));
                     } catch (ParseException e) {
                         Log.e(TAG, "Couldn't parse website: " + entry.data);
                     }
@@ -1268,7 +1268,7 @@ public class ContactDetailFragment extends Fragment implements FragmentKeyListen
 
         @Override
         public String toString() {
-            return Objects.toStringHelper(this)
+            return MoreObjects.toStringHelper(this)
                     .add("type", type)
                     .add("kind", kind)
                     .add("typeString", typeString)
@@ -2040,7 +2040,7 @@ public class ContactDetailFragment extends Fragment implements FragmentKeyListen
             }
         if (Phone.CONTENT_ITEM_TYPE.equals(selectedMimeType)) {
             final boolean isIPPrefixEnabled =
-                    SystemProperties.getBoolean("persist.radio.ipcall.enabled", false);
+                    SystemPropertiesCompat.getBoolean("persist.radio.ipcall.enabled", false);
             // add limit length to show IP call item
             if (isIPPrefixEnabled && selectedEntry.data.length() > MAX_NUM_LENGTH) {
                 if (MoreContactUtils.isMultiSimEnable(mContext, MSimConstants.SUB1)) {
@@ -2130,9 +2130,9 @@ public class ContactDetailFragment extends Fragment implements FragmentKeyListen
     private void ipCallBySlot(int viewEntryPosition, int subscription) {
         if (MoreContactUtils.isIPNumberExist(mContext, subscription)) {
             DetailViewEntry detailViewEntry = (DetailViewEntry) mAllEntries.get(viewEntryPosition);
-            Intent callIntent = new Intent(detailViewEntry.intent);
-            callIntent.putExtra(PhoneConstants.IP_CALL, true);
-            callIntent.putExtra(MSimConstants.SUBSCRIPTION_KEY, subscription);
+            // CandyOS: the app adds the IP-call prefix and picks the SIM (see CallUtil).
+            Intent callIntent = com.android.contacts.common.CallUtil.getIPCallIntent(
+                    detailViewEntry.intent.getData().getSchemeSpecificPart(), subscription);
             mContext.startActivity(callIntent);
         } else {
             MoreContactUtils.showNoIPNumberDialog(mContext, subscription);
@@ -2153,7 +2153,7 @@ public class ContactDetailFragment extends Fragment implements FragmentKeyListen
     }
 
     private boolean isVTSupported(){
-        return SystemProperties.getBoolean("persist.radio.csvt.enabled"
+        return SystemPropertiesCompat.getBoolean("persist.radio.csvt.enabled"
            /* TelephonyProperties.PROPERTY_CSVT_ENABLED*/, false);
     }
 
@@ -2192,7 +2192,7 @@ public class ContactDetailFragment extends Fragment implements FragmentKeyListen
                 if (index != -1) {
                     final DetailViewEntry entry = (DetailViewEntry) mAdapter.getItem(index);
                     if (entry != null && entry.intent != null &&
-                            entry.intent.getAction() == Intent.ACTION_CALL_PRIVILEGED) {
+                            Intent.ACTION_CALL.equals(entry.intent.getAction())) {
                         mContext.startActivity(entry.intent);
                         return true;
                     }

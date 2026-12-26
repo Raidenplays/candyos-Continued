@@ -16,6 +16,8 @@
 
 package com.android.contacts.common.list;
 
+import com.android.contacts.common.compat.LocalAccount;
+
 import android.app.ActionBar;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -588,7 +590,7 @@ public class CustomContactListFilterActivity extends Activity
             final AccountType accountType = mAccountTypes.getAccountType(
                     account.mType, account.mDataSet);
             if (SimAccountType.ACCOUNT_TYPE.equals(account.mType)
-                    || PhoneAccountType.ACCOUNT_TYPE.equals(account.mType)) {
+                    || LocalAccount.isPhone(account.mType)) {
                 text1.setVisibility(View.VISIBLE);
                 text1.setText(accountType.getDisplayLabel(mContext, account.mName));
                 text2.setVisibility(View.GONE);

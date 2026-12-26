@@ -16,6 +16,7 @@
 
 package com.android.contacts.quickcontact;
 
+import com.android.contacts.util.ContactsContractCompat;
 import android.content.ComponentName;
 import android.content.ContentUris;
 import android.content.Context;
@@ -23,7 +24,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.net.WebAddress;
 import android.provider.ContactsContract.CommonDataKinds.Im;
 import android.provider.ContactsContract.Data;
 import android.text.TextUtils;
@@ -176,8 +176,8 @@ public class DataAction implements Action {
             final WebsiteDataItem website = (WebsiteDataItem) item;
             final String url = website.getUrl();
             if (!TextUtils.isEmpty(url)) {
-                WebAddress webAddress = new WebAddress(url);
-                mIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(webAddress.toString()));
+                mIntent = new Intent(Intent.ACTION_VIEW,
+                        Uri.parse(ContactsContractCompat.normalizeWebAddress(url)));
             }
 
         } else if (item instanceof ImDataItem) {

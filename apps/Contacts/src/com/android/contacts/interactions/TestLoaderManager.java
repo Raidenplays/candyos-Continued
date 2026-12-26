@@ -25,7 +25,6 @@ import android.util.Log;
 
 import com.google.common.annotations.VisibleForTesting;
 
-import junit.framework.Assert;
 
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
@@ -137,8 +136,8 @@ public class TestLoaderManager extends LoaderManager {
             final AsyncTaskLoader<?> loader =
                     (AsyncTaskLoader<?>) mDelegate.getLoader(loaderId);
             if (loader == null) {
-                Assert.fail("Loader does not exist: " + loaderId);
-                return;
+                // CandyOS: junit is not part of the app; fail the same way.
+                throw new AssertionError("Loader does not exist: " + loaderId);
             }
 
             loaders.add(loader);
@@ -159,12 +158,9 @@ public class TestLoaderManager extends LoaderManager {
             waitThreads[i] = new Thread("LoaderWaitingThread" + i) {
                 @Override
                 public void run() {
-                    try {
-                        loader.waitForLoader();
-                    } catch (Throwable e) {
-                        Log.e(TAG, "Exception while waiting for loader: " + loader.getId(), e);
-                        Assert.fail("Exception while waiting for loader: " + loader.getId());
-                    }
+                    // CandyOS: AsyncTaskLoader.waitForLoader() is hidden now. This only
+                    // ran in tests, which the app no longer carries.
+                    Log.w(TAG, "Not waiting for loader " + loader.getId());
                 }
             };
             waitThreads[i].start();

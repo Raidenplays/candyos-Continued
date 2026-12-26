@@ -73,8 +73,6 @@
     <item>تەشكىل</item>
     <item>ئىزاھات</item>
   </string-array>
-  <string name="photoPickerNotFoundText" product="tablet">تاختا كومپيۇتېردا رەسىم يوق.</string>
-  <string name="photoPickerNotFoundText" product="default">تېلېفوندا رەسىمى يوق.</string>
   <string name="attach_photo_dialog_title">ئالاقەداش سۈرىتى</string>
   <string name="customLabelPickerTitle">ئۆزلەشتۈرگەن بەلگە ئاتى</string>
   <string name="send_to_voicemail_checkbox">چاقىرىشنى بىۋاسىتە ئۈنخەتكە يوللا</string>

@@ -20,6 +20,8 @@
 
 package com.android.contacts.activities;
 
+import com.android.contacts.common.compat.MSimTelephonyManager;
+
 import android.app.ActionBar;
 import android.content.Context;
 import android.content.ContentResolver;
@@ -30,9 +32,7 @@ import android.os.Handler;
 import android.os.Bundle;
 import android.os.Message;
 import android.os.RemoteException;
-import android.os.ServiceManager;
 import android.provider.ContactsContract.RawContacts;
-import android.telephony.MSimTelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -51,12 +51,8 @@ import com.android.contacts.common.model.account.AccountWithDataSet;
 import com.android.contacts.common.model.AccountTypeManager;
 import com.android.contacts.common.MoreContactUtils;
 import com.android.contacts.common.SimContactsConstants;
-import com.android.internal.telephony.IIccPhoneBook;
-import com.android.internal.telephony.msim.IIccPhoneBookMSim;
-import com.android.internal.telephony.uicc.AdnRecord;
-import com.android.internal.telephony.uicc.IccConstants;
 import com.android.contacts.R;
-import com.google.android.collect.Lists;
+import com.google.common.collect.Lists;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -286,37 +282,17 @@ public class MemoryStatusActivity extends ContactsActivity {
     }
 
     public static int getMSimCardMaxCount(int subscription) {
-        int count = INVALID_COUNT;
-        try {
-            IIccPhoneBookMSim iccIpb = IIccPhoneBookMSim.Stub.asInterface(
-                    ServiceManager.getService("simphonebook_msim"));
-            if (iccIpb != null) {
-                List<AdnRecord> list = iccIpb.getAdnRecordsInEf(IccConstants.EF_ADN, subscription);
-                if (null != list) {
-                    count = list.size();
-                }
-            }
-        } catch (RemoteException ex) {
-            Log.e(TAG, "Failed to IIccPhoneBookMSim", ex);
-        }
-        return count;
+        // CandyOS: CodeAurora read the SIM's phone-book size through the phone service's
+        // private IIccPhoneBook interfaces. Apps have no way to read it now, so it is unknown;
+        // a full SIM shows up as a failed write instead.
+        return INVALID_COUNT;
     }
 
     public static int getSimCardMaxCount() {
-        int count = INVALID_COUNT;
-        try {
-            IIccPhoneBook iccIpb = IIccPhoneBook.Stub.asInterface(
-                    ServiceManager.getService("simphonebook"));
-            if (iccIpb != null) {
-                List<AdnRecord> list = iccIpb.getAdnRecordsInEf(IccConstants.EF_ADN);
-                if (null != list) {
-                    count = list.size();
-                }
-            }
-        } catch (RemoteException ex) {
-            Log.e(TAG, "Failed to IIccPhoneBook", ex);
-        }
-        return count;
+        // CandyOS: CodeAurora read the SIM's phone-book size through the phone service's
+        // private IIccPhoneBook interfaces. Apps have no way to read it now, so it is unknown;
+        // a full SIM shows up as a failed write instead.
+        return INVALID_COUNT;
     }
 
     public static int getAdnCount(int sub) {

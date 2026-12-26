@@ -16,6 +16,8 @@
 
 package com.android.contacts.common.model;
 
+import com.android.contacts.common.compat.LocalAccount;
+
 import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.accounts.AuthenticatorDescription;
@@ -726,6 +728,10 @@ class AccountTypeManagerImpl extends AccountTypeManager
     public AccountType getAccountType(AccountTypeWithDataSet accountTypeWithDataSet) {
         ensureAccountsLoaded();
         synchronized (this) {
+            // CandyOS: contacts with no account are CM11's phone account (see LocalAccount).
+            if (accountTypeWithDataSet.accountType == null) {
+                accountTypeWithDataSet = AccountTypeWithDataSet.get(LocalAccount.TYPE, null);
+            }
             AccountType type = mAccountTypesWithDataSets.get(accountTypeWithDataSet);
             return type != null ? type : mFallbackAccountType;
         }

@@ -16,6 +16,8 @@
 
 package com.android.contacts.quickcontact;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
 import android.app.Activity;
 import android.app.Fragment;
 import android.app.FragmentManager;
@@ -31,7 +33,6 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.SystemProperties;
 import android.provider.ContactsContract.CommonDataKinds.Email;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
 import android.provider.ContactsContract.CommonDataKinds.SipAddress;
@@ -43,10 +44,10 @@ import android.provider.ContactsContract.Intents.Insert;
 import android.provider.ContactsContract.Directory;
 import android.provider.ContactsContract.QuickContact;
 import android.provider.ContactsContract.RawContacts;
-import android.support.v13.app.FragmentPagerAdapter;
-import android.support.v4.view.PagerAdapter;
-import android.support.v4.view.ViewPager;
-import android.support.v4.view.ViewPager.SimpleOnPageChangeListener;
+import androidx.legacy.app.FragmentPagerAdapter;
+import androidx.viewpager.widget.PagerAdapter;
+import androidx.viewpager.widget.ViewPager;
+import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.MotionEvent;
@@ -550,7 +551,7 @@ public class QuickContactActivity extends Activity {
     }
 
     private boolean isVTSupported() {
-        return SystemProperties.getBoolean("persist.radio.csvt.enabled"
+        return SystemPropertiesCompat.getBoolean("persist.radio.csvt.enabled"
         /* TelephonyProperties.PROPERTY_CSVT_ENABLED */, false);
     }
 

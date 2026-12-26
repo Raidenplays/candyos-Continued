@@ -34,7 +34,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.DialogInterface.OnClickListener;
 import android.database.Cursor;
-import android.provider.LocalGroups;
+import com.android.contacts.common.compat.LocalGroups;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.EditText;

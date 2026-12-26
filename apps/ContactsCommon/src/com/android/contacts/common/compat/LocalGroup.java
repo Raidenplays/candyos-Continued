@@ -22,6 +22,8 @@ import android.provider.ContactsContract;
  * CandyOS: CyanogenMod 11 added ContactsContract.CommonDataKinds.LocalGroup, a contact's
  * membership in a phone-only group, to its framework. The platform no longer has it; the
  * data row is an ordinary contacts data row with this mime type, so it keeps working.
+ * The URIs that CodeAurora's contacts provider served under data/local-groups are served
+ * by the Contacts app's LocalGroupsProvider (see {@link LocalGroups}).
  */
 public final class LocalGroup {
     private LocalGroup() {}
@@ -30,4 +32,11 @@ public final class LocalGroup {
     /** The local group's id, in DATA1. */
     public static final String GROUP = ContactsContract.Data.DATA1;
     public static final String DATA = ContactsContract.Data.DATA1;
+    public static final String DATA1 = ContactsContract.Data.DATA1;
+
+    /** A group, as an intent's data: CONTENT_URI/&lt;group id&gt;. */
+    public static final android.net.Uri CONTENT_URI = LocalGroups.CONTENT_URI;
+    /** The contacts in a group: CONTENT_FILTER_URI/&lt;group id&gt;. */
+    public static final android.net.Uri CONTENT_FILTER_URI =
+            android.net.Uri.withAppendedPath(LocalGroups.CONTENT_URI, "filter");
 }

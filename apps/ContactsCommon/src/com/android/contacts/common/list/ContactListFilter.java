@@ -16,6 +16,8 @@
 
 package com.android.contacts.common.list;
 
+import com.android.contacts.common.compat.LocalAccount;
+
 import android.content.SharedPreferences;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -263,6 +265,11 @@ public final class ContactListFilter implements Comparable<ContactListFilter>, P
     public Uri.Builder addAccountQueryParameterToUrl(Uri.Builder uriBuilder) {
         if (filterType != FILTER_TYPE_ACCOUNT) {
             throw new IllegalStateException("filterType must be FILTER_TYPE_ACCOUNT");
+        }
+        // CandyOS: CM11's phone account is stored as no account (see LocalAccount), which the
+        // provider can't be asked for by URI; the phone's contacts are shown with the others.
+        if (LocalAccount.isPhone(accountType)) {
+            return uriBuilder;
         }
         uriBuilder.appendQueryParameter(RawContacts.ACCOUNT_NAME, accountName);
         uriBuilder.appendQueryParameter(RawContacts.ACCOUNT_TYPE, accountType);

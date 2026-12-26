@@ -67,7 +67,7 @@ public class ContactDetailPhotoSetter extends ImageViewDrawableSetter {
             // Find location and bounds of target view, adjusting based on the
             // assumed local density.
             final float appScale =
-                    mContext.getResources().getCompatibilityInfo().applicationScale;
+                    1.0f /* CandyOS: hidden getCompatibilityInfo(); compatibility scaling is gone */;
             final int[] pos = new int[2];
             v.getLocationOnScreen(pos);
 

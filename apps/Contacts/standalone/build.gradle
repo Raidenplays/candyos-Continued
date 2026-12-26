@@ -1,0 +1,39 @@
+// Builds Contacts as an ordinary APK, to try it on a phone without a ROM
+// build: gradle -p apps/Contacts/standalone :assembleRelease
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+def app = file('..')
+
+android {
+    namespace 'com.android.contacts'
+    compileSdk 29
+
+    defaultConfig {
+        applicationId 'com.android.contacts'
+        minSdk 29
+        targetSdk 29
+        versionCode 44400000
+        versionName '4.4.4-candyos'
+    }
+    sourceSets.main {
+        manifest.srcFile "$app/AndroidManifest.xml"
+        java.srcDirs = ["$app/src"]
+        res.srcDirs = ["$app/res"]
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes.release { signingConfig signingConfigs.debug }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+
+dependencies {
+    implementation project(':common')
+    implementation 'androidx.legacy:legacy-support-v13:1.0.0'
+    implementation 'com.google.guava:guava:33.3.1-android'
+}
+
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '2000'] }

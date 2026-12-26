@@ -31,7 +31,7 @@ package com.android.contacts.group.local;
 
 import android.content.Context;
 import android.database.Cursor;
-import android.provider.LocalGroups.Group;
+import com.android.contacts.common.compat.LocalGroups.Group;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -74,7 +74,7 @@ public class LocalGroupListAdapter extends CursorAdapter {
         }
 
         Group group = Group.restoreGroup(cursor);
-        String memberCountString = mContext.getResources().getQuantityString(
+        String memberCountString = context.getResources().getQuantityString(
                 R.plurals.group_list_num_contacts_in_group, group.getCount(),
                 group.getCount());
         groupTitle.setText(group.getTitle());

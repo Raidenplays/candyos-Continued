@@ -73,8 +73,6 @@
     <item>ڕێکخستن</item>
     <item>تێبینی</item>
   </string-array>
-  <string name="photoPickerNotFoundText" product="tablet">هیچ وێنەیەک به‌رده‌ست نییه‌ له‌سه‌ر تابلێته‌که‌.</string>
-  <string name="photoPickerNotFoundText" product="default">هیچ وێنەیەک به‌رده‌ست نییە لەسەر تەلەفۆنەکە.</string>
   <string name="attach_photo_dialog_title">وێنەی ناو</string>
   <string name="customLabelPickerTitle">ناوزه‌دی ئاسایی</string>
   <string name="send_to_voicemail_checkbox">ناردنی تەلەفۆن ڕاستەوخۆ بۆ دەنگەئیمەیڵ</string>

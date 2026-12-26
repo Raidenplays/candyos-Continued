@@ -19,6 +19,7 @@ package com.android.contacts.activities;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.DialogFragment;
+import android.content.res.Resources;
 import android.app.Fragment;
 import android.app.FragmentManager;
 import android.app.FragmentTransaction;
@@ -42,12 +43,12 @@ import android.provider.ContactsContract.Contacts;
 import android.provider.ContactsContract.Intents;
 import android.provider.ContactsContract.ProviderStatus;
 import android.provider.ContactsContract.QuickContact;
-import android.provider.LocalGroups.Group;
+import com.android.contacts.common.compat.LocalGroups.Group;
 import android.provider.Settings;
 import android.preference.PreferenceManager;
-import android.support.v13.app.FragmentPagerAdapter;
-import android.support.v4.view.PagerAdapter;
-import android.support.v4.view.ViewPager;
+import androidx.legacy.app.FragmentPagerAdapter;
+import androidx.viewpager.widget.PagerAdapter;
+import androidx.viewpager.widget.ViewPager;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.KeyCharacterMap;
@@ -311,6 +312,14 @@ public class PeopleActivity extends ContactsActivity
     protected void onCreate(Bundle savedState) {
         if (Log.isLoggable(Constants.PERFORMANCE_TAG, Log.DEBUG)) {
             Log.d(Constants.PERFORMANCE_TAG, "PeopleActivity.onCreate start");
+        }
+        // CandyOS: the list needs contacts access as soon as it opens; get it first.
+        // See PermissionGateActivity.
+        if (PermissionGateActivity.isNeeded(this)) {
+            super.onCreate(null);
+            PermissionGateActivity.start(this);
+            finish();
+            return;
         }
         super.onCreate(savedState);
 
@@ -1149,7 +1158,7 @@ public class PeopleActivity extends ContactsActivity
             //
             // Also check for ability to modify accounts.  In limited user mode, you can't modify
             // accounts so there is no point sending users to account setup activity.
-            final UserManager userManager = UserManager.get(this);
+            final UserManager userManager = getSystemService(UserManager.class);
             final boolean disallowModifyAccounts = userManager.getUserRestrictions().getBoolean(
                     UserManager.DISALLOW_MODIFY_ACCOUNTS);
             if (!disallowModifyAccounts && !areContactWritableAccountsAvailable() &&
@@ -1623,7 +1632,8 @@ public class PeopleActivity extends ContactsActivity
                 // on small screens, this also hides the section selector
                 // Due to b/5045558, this code unfortunately only works properly on phones
                 boolean settingsAreMultiPane = getResources().getBoolean(
-                        com.android.internal.R.bool.preferences_prefer_dual_pane);
+                        Resources.getSystem().getIdentifier( // CandyOS: private framework resource
+                        "preferences_prefer_dual_pane", "bool", "android"));
                 if (!settingsAreMultiPane) {
                     intent.putExtra(PreferenceActivity.EXTRA_SHOW_FRAGMENT,
                             DisplayOptionsPreferenceFragment.class.getName());
@@ -1775,8 +1785,8 @@ public class PeopleActivity extends ContactsActivity
                 AccountWithDataSet account = adapter.getItem(position);
                 final Intent intent = new Intent(PeopleActivity.this, GroupEditorActivity.class);
                 intent.setAction(Intent.ACTION_INSERT);
-                intent.putExtra(Intents.Insert.ACCOUNT, account);
-                intent.putExtra(Intents.Insert.DATA_SET, account.dataSet);
+                intent.putExtra(Intents.Insert.EXTRA_ACCOUNT, account);
+                intent.putExtra(Intents.Insert.EXTRA_DATA_SET, account.dataSet);
                 startActivityForResult(intent, SUBACTIVITY_NEW_GROUP);
             }
         });

@@ -16,6 +16,11 @@
 
 package com.android.contacts;
 
+import com.android.contacts.common.compat.LocalAccount;
+
+import com.android.contacts.common.compat.MSimTelephonyManager;
+
+import com.android.contacts.util.ContactsContractCompat;
 import android.app.Activity;
 import android.app.IntentService;
 import android.content.ContentProviderOperation;
@@ -35,7 +40,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Parcelable;
 import android.os.RemoteException;
-import android.os.ServiceManager;
 import android.provider.ContactsContract;
 import android.provider.ContactsContract.AggregationExceptions;
 import android.provider.ContactsContract.CommonDataKinds.GroupMembership;
@@ -56,7 +60,6 @@ import android.provider.Settings;
 import android.text.TextUtils;
 import android.telephony.PhoneNumberUtils;
 import android.telephony.TelephonyManager;
-import android.telephony.MSimTelephonyManager;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -71,10 +74,6 @@ import com.android.contacts.common.SimContactsOperation;
 import com.android.contacts.common.MoreContactUtils;
 import com.android.contacts.util.CallerInfoCacheUtils;
 import com.android.contacts.util.ContactPhotoUtils;
-import com.android.internal.telephony.uicc.AdnRecord;
-import com.android.internal.telephony.uicc.IccConstants;
-import com.android.internal.telephony.IIccPhoneBook;
-import com.android.internal.telephony.msim.IIccPhoneBookMSim;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 
@@ -164,8 +163,6 @@ public class ContactSaveService extends IntentService {
     );
 
     private static final int PERSIST_TRIES = 3;
-    private static int count = MSimTelephonyManager.getDefault().getPhoneCount();
-    private static int[] mSimMaxCount = new int[count];
 
     public static final int RESULT_UNCHANGED = 0;
     public static final int RESULT_SUCCESS = 1;
@@ -236,46 +233,20 @@ public class ContactSaveService extends IntentService {
      * when isMultiSimEnabled is true,get the maximum how many contacts can save to sim card
      */
     private int getMSimCardMaxCount(int subscription) {
-        if (0 != mSimMaxCount[subscription]) {
-            return mSimMaxCount[subscription];
-        }
-
-        try {
-            IIccPhoneBookMSim iccIpb = IIccPhoneBookMSim.Stub.asInterface(
-                ServiceManager.getService("simphonebook_msim"));
-            if (iccIpb != null) {
-                List<AdnRecord> list = iccIpb.getAdnRecordsInEf(IccConstants.EF_ADN, subscription);
-                if (null != list) {
-                    mSimMaxCount[subscription] = list.size();
-                }
-            }
-        } catch (RemoteException ex) {
-            Log.e(TAG, "Failed to IIccPhoneBookMSim", ex);
-        }
-        return mSimMaxCount[subscription];
+        // CandyOS: CodeAurora read the SIM's phone-book size through the phone service's
+        // private IIccPhoneBook interfaces. Apps have no way to read it now, so it is unknown;
+        // a full SIM shows up as a failed write instead.
+        return -1;
     }
 
     /**
      * when isMultiSimEnabled is false,get the maximum how many contacts can save to sim card
      */
     private int getSimCardMaxCount() {
-        if (0 != mSimMaxCount[SimContactsConstants.SUB_1]) {
-            return mSimMaxCount[SimContactsConstants.SUB_1];
-        }
-
-        try {
-            IIccPhoneBook iccIpb = IIccPhoneBook.Stub.asInterface(
-                ServiceManager.getService("simphonebook"));
-            if (iccIpb != null) {
-                List<AdnRecord> list = iccIpb.getAdnRecordsInEf(IccConstants.EF_ADN);
-                if (null != list) {
-                    mSimMaxCount[SimContactsConstants.SUB_1] = list.size();
-                }
-            }
-        } catch (RemoteException ex) {
-            Log.e(TAG, "Failed to IIccPhoneBook", ex);
-        }
-        return mSimMaxCount[SimContactsConstants.SUB_1];
+        // CandyOS: CodeAurora read the SIM's phone-book size through the phone service's
+        // private IIccPhoneBook interfaces. Apps have no way to read it now, so it is unknown;
+        // a full SIM shows up as a failed write instead.
+        return -1;
     }
 
     @Override
@@ -354,9 +325,10 @@ public class ContactSaveService extends IntentService {
 
         ArrayList<ContentProviderOperation> operations = new ArrayList<ContentProviderOperation>();
         operations.add(ContentProviderOperation.newInsert(RawContacts.CONTENT_URI)
-                .withValue(RawContacts.ACCOUNT_NAME, accountName)
-                .withValue(RawContacts.ACCOUNT_TYPE, accountType)
-                .withValue(RawContacts.DATA_SET, dataSet)
+                // CandyOS: CM11's phone account is stored as no account (see LocalAccount).
+                .withValue(RawContacts.ACCOUNT_NAME, LocalAccount.storedName(accountName, accountType))
+                .withValue(RawContacts.ACCOUNT_TYPE, LocalAccount.storedType(accountType))
+                .withValue(RawContacts.DATA_SET, LocalAccount.isPhone(accountType) ? null : dataSet)
                 .build());
 
         int size = valueList.size();
@@ -732,8 +704,7 @@ public class ContactSaveService extends IntentService {
             if (!MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
                 iccUri = Uri.parse("content://icc/adn");
             } else {
-                iccUri = Uri.parse(subscription == SimContactsConstants.SUB_1 ? "content://iccmsim/adn"
-                        : "content://iccmsim/adn_sub2");
+                iccUri = MSimTelephonyManager.adnUri(subscription);
             }
             try {
                 c = resolver.query(iccUri, null, null, null, null);
@@ -795,7 +766,7 @@ public class ContactSaveService extends IntentService {
         final int diffSize = diff.size();
         for (int i = 0; i < diffSize; i++) {
             ContentProviderOperation operation = diff.get(i);
-            if (operation.getType() == ContentProviderOperation.TYPE_INSERT
+            if (operation.isInsert()
                     && operation.getUri().getEncodedPath().contains(
                             RawContacts.CONTENT_URI.getEncodedPath())) {
                 return ContentUris.parseId(results[i].uri);
@@ -1100,9 +1071,8 @@ public class ContactSaveService extends IntentService {
 
                 // Don't bother undemoting if this contact is the user's profile.
                 if (id < Profile.MIN_ID) {
-                    values.clear();
-                    values.put(String.valueOf(id), PinnedPositions.UNDEMOTE);
-                    getContentResolver().update(PinnedPositions.UPDATE_URI, values, null, null);
+                    // CandyOS: the public undemote() replaces the hidden UPDATE_URI.
+                    PinnedPositions.undemote(getContentResolver(), id);
                 }
             }
         } finally {
@@ -1268,7 +1238,8 @@ public class ContactSaveService extends IntentService {
         String[] PROJECTION = {
                 RawContacts._ID,
                 RawContacts.CONTACT_ID,
-                RawContacts.NAME_VERIFIED,
+                // CandyOS: 4.4 also read RawContacts.NAME_VERIFIED, which the provider
+                // no longer has; it now picks the joined contact's name itself.
                 RawContacts.DISPLAY_NAME_SOURCE,
         };
 
@@ -1276,8 +1247,7 @@ public class ContactSaveService extends IntentService {
 
         int _ID = 0;
         int CONTACT_ID = 1;
-        int NAME_VERIFIED = 2;
-        int DISPLAY_NAME_SOURCE = 3;
+        int DISPLAY_NAME_SOURCE = 2;
     }
 
     private void joinContacts(Intent intent) {
@@ -1325,8 +1295,7 @@ public class ContactSaveService extends IntentService {
                     if (c.getLong(JoinContactQuery.CONTACT_ID) == contactId1) {
                         int nameSource = c.getInt(JoinContactQuery.DISPLAY_NAME_SOURCE);
                         if (nameSource == maxDisplayNameSource
-                                && (verifiedNameRawContactId == -1
-                                        || c.getInt(JoinContactQuery.NAME_VERIFIED) != 0)) {
+                                && verifiedNameRawContactId == -1) {
                             verifiedNameRawContactId = c.getLong(JoinContactQuery._ID);
                         }
                     }
@@ -1348,12 +1317,8 @@ public class ContactSaveService extends IntentService {
 
         // Mark the original contact as "name verified" to make sure that the contact
         // display name does not change as a result of the join
-        if (verifiedNameRawContactId != -1) {
-            Builder builder = ContentProviderOperation.newUpdate(
-                    ContentUris.withAppendedId(RawContacts.CONTENT_URI, verifiedNameRawContactId));
-            builder.withValue(RawContacts.NAME_VERIFIED, 1);
-            operations.add(builder.build());
-        }
+        // CandyOS: 4.4 marked verifiedNameRawContactId's name as verified here. The
+        // provider no longer has that column and chooses the display name itself.
 
         boolean success = false;
         success = applyBatchByBlock(operations, resolver);

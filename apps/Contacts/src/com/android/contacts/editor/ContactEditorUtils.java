@@ -16,6 +16,8 @@
 
 package com.android.contacts.editor;
 
+import com.android.contacts.common.compat.LocalAccount;
+
 import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.app.Activity;
@@ -243,7 +245,7 @@ public class ContactEditorUtils {
         final Set<String> types = Sets.newHashSet();
         for (AccountType type : mAccountTypes.getAccountTypes(true)) {
             if (type.accountType.equals(SimContactsConstants.ACCOUNT_TYPE_SIM)
-                    || type.accountType.equals(SimContactsConstants.ACCOUNT_TYPE_PHONE)) {
+                    || LocalAccount.isPhone(type.accountType)) {
                 continue;
             } else {
                 types.add(type.accountType);

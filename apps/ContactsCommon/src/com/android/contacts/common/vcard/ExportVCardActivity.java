@@ -151,6 +151,10 @@ public class ExportVCardActivity extends Activity implements ServiceConnection,
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
 
+        if (!StoragePermission.ensure(this)) {
+            return;
+        }
+
         // Check directory is available.
         if (!Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED)) {
             Log.w(LOG_TAG, "External storage is in state " + Environment.getExternalStorageState() +
@@ -159,10 +163,11 @@ public class ExportVCardActivity extends Activity implements ServiceConnection,
             return;
         }
 
-        final File targetDirectory = Environment.getExternalStorageDirectory();
+        final File targetDirectory = StoragePermission.directory(); // CandyOS: was the top of shared storage
+        // CandyOS: since Android 11 an app may create files in Downloads without being able
+        // to read the folder itself, so canRead() is no longer asked.
         if (!(targetDirectory.exists() &&
-                targetDirectory.isDirectory() &&
-                targetDirectory.canRead()) &&
+                targetDirectory.isDirectory()) &&
                 !targetDirectory.mkdirs()) {
             showDialog(R.id.dialog_sdcard_not_found);
             return;
@@ -305,5 +310,11 @@ public class ExportVCardActivity extends Activity implements ServiceConnection,
             mConnected = false;
         }
         finish();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            int[] grantResults) {
+        StoragePermission.onResult(this, requestCode);
     }
 }

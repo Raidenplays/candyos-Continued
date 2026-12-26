@@ -73,8 +73,6 @@
     <item>Organización</item>
     <item>Nota</item>
   </string-array>
-  <string name="photoPickerNotFoundText" product="tablet">Nun hai nenguna imaxe disponible na tablet.</string>
-  <string name="photoPickerNotFoundText" product="default">Nun hai nenguna imaxe disponible nel teléfonu.</string>
   <string name="attach_photo_dialog_title">Semeya de contautu</string>
   <string name="customLabelPickerTitle">Nome de campu personalizáu</string>
   <string name="send_to_voicemail_checkbox">Unviar llamaes direutamente al buzón de voz</string>

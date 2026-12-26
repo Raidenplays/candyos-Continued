@@ -154,16 +154,9 @@ public class VCardService extends Service {
     }
 
     private void initExporterParams() {
-        if (mStorage == EXTERNAL_PATH) {
-            String targetDirectory = MoreContactUtils.getSDPath(this);
-            if (targetDirectory != null) {
-                mTargetDirectory = new File(targetDirectory);
-            } else {
-                mTargetDirectory = Environment.getExternalStorageDirectory();
-            }
-        } else {
-            mTargetDirectory = Environment.getExternalStorageDirectory();
-        }
+        // CandyOS: CM11 wrote to the top of internal storage or of the SD card (mStorage).
+        // Apps can only write to Downloads now (see StoragePermission), so both go there.
+        mTargetDirectory = StoragePermission.directory();
         mFileNamePrefix = getString(R.string.config_export_file_prefix);
         mFileNameSuffix = getString(R.string.config_export_file_suffix);
         mFileNameExtension = getString(R.string.config_export_file_extension);

@@ -20,7 +20,6 @@ package com.android.contacts.datepicker;
 // on/off. It uses some private API so that not everything has to be copied.
 
 import android.animation.LayoutTransition;
-import android.annotation.Widget;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.os.Parcel;
@@ -45,7 +44,6 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
-import libcore.icu.ICU;
 
 /**
  * A view for selecting a month / year / day based on a calendar like layout.
@@ -55,7 +53,6 @@ import libcore.icu.ICU;
  *
  * For a dialog using this view, see {@link android.app.DatePickerDialog}.
  */
-@Widget
 public class DatePicker extends FrameLayout {
     /** Magic year that represents "no year" */
     public static int NO_YEAR = 0;
@@ -113,7 +110,7 @@ public class DatePicker extends FrameLayout {
 
         mPickerContainer = (LinearLayout) findViewById(R.id.parent);
         mDayPicker = (NumberPicker) findViewById(R.id.day);
-        mDayPicker.setFormatter(NumberPicker.getTwoDigitFormatter());
+        mDayPicker.setFormatter(TWO_DIGIT_FORMATTER);
         mDayPicker.setOnLongPressUpdateInterval(100);
         mDayPicker.setOnValueChangedListener(new OnValueChangeListener() {
             @Override
@@ -123,7 +120,7 @@ public class DatePicker extends FrameLayout {
             }
         });
         mMonthPicker = (NumberPicker) findViewById(R.id.month);
-        mMonthPicker.setFormatter(NumberPicker.getTwoDigitFormatter());
+        mMonthPicker.setFormatter(TWO_DIGIT_FORMATTER);
         DateFormatSymbols dfs = new DateFormatSymbols();
         String[] months = dfs.getShortMonths();
 
@@ -182,13 +179,15 @@ public class DatePicker extends FrameLayout {
         });
 
         // attributes
-        TypedArray a = context.obtainStyledAttributes(attrs,
-                com.android.internal.R.styleable.DatePicker);
+        // CandyOS: the hidden R.styleable.DatePicker; startYear and endYear are public.
+        final int[] yearAttrs = {android.R.attr.startYear, android.R.attr.endYear};
+        java.util.Arrays.sort(yearAttrs);
+        TypedArray a = context.obtainStyledAttributes(attrs, yearAttrs);
 
-        int mStartYear =
-                a.getInt(com.android.internal.R.styleable.DatePicker_startYear, DEFAULT_START_YEAR);
-        int mEndYear =
-                a.getInt(com.android.internal.R.styleable.DatePicker_endYear, DEFAULT_END_YEAR);
+        int mStartYear = a.getInt(java.util.Arrays.binarySearch(yearAttrs,
+                android.R.attr.startYear), DEFAULT_START_YEAR);
+        int mEndYear = a.getInt(java.util.Arrays.binarySearch(yearAttrs,
+                android.R.attr.endYear), DEFAULT_END_YEAR);
         mYearPicker.setMinValue(mStartYear);
         mYearPicker.setMaxValue(mEndYear);
 
@@ -219,8 +218,10 @@ public class DatePicker extends FrameLayout {
         // We use numeric spinners for year and day, but textual months. Ask icu4c what
         // order the user's locale uses for that combination. http://b/7207103.
         String skeleton = mHasYear ? "yyyyMMMdd" : "MMMdd";
-        String pattern = ICU.getBestDateTimePattern(skeleton, Locale.getDefault().toString());
-        char[] order = ICU.getDateFormatOrder(pattern);
+        // CandyOS: DateFormat in place of the hidden libcore ICU helpers.
+        String pattern = android.text.format.DateFormat.getBestDateTimePattern(
+                Locale.getDefault(), skeleton);
+        char[] order = getDateFormatOrder(pattern);
 
         /* Remove the 3 pickers from their parent and then add them back in the
          * required order.
@@ -448,5 +449,41 @@ public class DatePicker extends FrameLayout {
             int year = (mYearOptional && !mHasYear) ? NO_YEAR : mYear;
             mOnDateChangedListener.onDateChanged(DatePicker.this, year, mMonth, mDay);
         }
+    }
+
+    /**
+     * CandyOS: NumberPicker.getTwoDigitFormatter(), which is hidden now.
+     */
+    private static final NumberPicker.Formatter TWO_DIGIT_FORMATTER =
+            new NumberPicker.Formatter() {
+                @Override
+                public String format(int value) {
+                    return String.format(Locale.getDefault(), "%02d", value);
+                }
+            };
+
+    /**
+     * CandyOS: libcore's ICU.getDateFormatOrder(). The order of day ('d'), month ('M') and
+     * year ('y') in a date pattern, skipping quoted text.
+     */
+    private static char[] getDateFormatOrder(String pattern) {
+        StringBuilder order = new StringBuilder(3);
+        boolean quoted = false;
+        for (int i = 0; i < pattern.length(); i++) {
+            char c = pattern.charAt(i);
+            if (c == '\'') {
+                quoted = !quoted;
+                continue;
+            }
+            if (quoted) {
+                continue;
+            }
+            char field = c == 'L' ? 'M' : c;
+            if ((field == 'd' || field == 'M' || field == 'y')
+                    && order.indexOf(String.valueOf(field)) < 0) {
+                order.append(field);
+            }
+        }
+        return order.toString().toCharArray();
     }
 }

@@ -30,6 +30,14 @@
 
 package com.android.contacts.activities;
 
+import com.android.contacts.common.compat.LocalAccount;
+
+import com.android.contacts.common.CallUtil;
+
+import com.android.contacts.common.compat.MSimConstants;
+
+import com.android.contacts.common.compat.MSimTelephonyManager;
+
 import android.app.ActionBar;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -54,14 +62,12 @@ import android.os.RemoteException;
 import android.provider.CallLog;
 import android.provider.CallLog.Calls;
 import android.provider.ContactsContract;
-import android.provider.ContactsContract.ContactCounts;
 import android.provider.ContactsContract.CommonDataKinds.Email;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
 import android.provider.ContactsContract.CommonDataKinds.StructuredName;
 import android.provider.ContactsContract.Contacts;
 import android.provider.ContactsContract.Data;
 import android.provider.ContactsContract.RawContacts;
-import android.telephony.MSimTelephonyManager;
 import android.telephony.PhoneNumberUtils;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
@@ -96,7 +102,6 @@ import com.android.contacts.common.list.ContactsSectionIndexer;
 import com.android.contacts.common.list.DefaultContactListAdapter;
 import com.android.contacts.common.MoreContactUtils;
 import com.android.contacts.common.model.account.SimAccountType;
-import com.android.internal.telephony.MSimConstants;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -146,7 +151,7 @@ public class MultiPickContactActivity extends ListActivity implements
             Calls.CACHED_NUMBER_TYPE,
             Calls.CACHED_NUMBER_LABEL,
             Calls.GEOCODED_LOCATION,
-            Calls.SUBSCRIPTION
+            Calls.PHONE_ACCOUNT_ID // CandyOS: CM11's SUBSCRIPTION; the SIM's subscription id
     };
 
     static final String CONTACTS_SELECTION = Contacts.IN_VISIBLE_GROUP + "=1";
@@ -756,12 +761,9 @@ public class MultiPickContactActivity extends ListActivity implements
             return builder.build();
         }
 
-        if (!isShowSIM()) {
-            filterUri = filterUri.buildUpon()
-                    .appendQueryParameter(RawContacts.ACCOUNT_TYPE, SimAccountType.ACCOUNT_TYPE)
-                    .appendQueryParameter(DefaultContactListAdapter.WITHOUT_SIM_FLAG, "true")
-                    .build();
-        }
+        // CandyOS: CodeAurora's contacts provider hid SIM contacts when asked ("no_sim"); the
+        // platform's provider reads the account type beside it as "only this account" and
+        // returns nothing. SIM contacts aren't synced into the provider here, so nothing is hidden.
         // No need to consider account info limitation, just return a uri
         // with "filter" path.
         return filterUri;
@@ -790,9 +792,9 @@ public class MultiPickContactActivity extends ListActivity implements
             case MODE_SEARCH_SIM:
                 if (isMultiSimEnabled()) {
                     if (getIntent().getIntExtra(MSimConstants.SUBSCRIPTION_KEY, 0) == SUB2) {
-                        uri = Uri.parse("content://iccmsim/adn_sub2");
+                        uri = MSimTelephonyManager.adnUri(1);
                     } else {
-                        uri = Uri.parse("content://iccmsim/adn");
+                        uri = MSimTelephonyManager.adnUri(0);
                     }
                 } else {
                     uri = Uri.parse("content://icc/adn");
@@ -802,7 +804,7 @@ public class MultiPickContactActivity extends ListActivity implements
                 throw new IllegalArgumentException("getUriToQuery: Incorrect mode: " + mMode);
         }
         return uri.buildUpon()
-                .appendQueryParameter(ContactCounts.ADDRESS_BOOK_INDEX_EXTRAS, "true").build();
+                .appendQueryParameter(Contacts.EXTRA_ADDRESS_BOOK_INDEX, "true").build();
     }
 
     private Uri getFilterUri() {
@@ -871,7 +873,10 @@ public class MultiPickContactActivity extends ListActivity implements
                 // need query both cards.
                 String selection = null;
                 if (MSimConstants.INVALID_SUBSCRIPTION != mSubscription) {
-                    selection = Calls.SUBSCRIPTION + "=" + mSubscription;
+                    // CandyOS: the platform's call log records the SIM's phone account (its
+                    // subscription id), not CM11's slot.
+                    selection = Calls.PHONE_ACCOUNT_ID + "='"
+                            + MSimTelephonyManager.getDefault().subIdForSlot(mSubscription) + "'";
                 }
                 return selection;
             default:
@@ -881,7 +886,7 @@ public class MultiPickContactActivity extends ListActivity implements
 
     private String getSelectionForAccount() {
         @SuppressWarnings("deprecation")
-        ContactListFilter filter = (ContactListFilter) getIntent().getExtra(
+        ContactListFilter filter = (ContactListFilter) getIntent().getParcelableExtra(
                 AccountFilterActivity.KEY_EXTRA_CONTACT_LIST_FILTER);
         if (filter == null) {
             return null;
@@ -923,7 +928,7 @@ public class MultiPickContactActivity extends ListActivity implements
 
     public void startQuery() {
         Uri uri = getUriToQuery();
-        ContactListFilter filter = (ContactListFilter) getIntent().getExtra(
+        ContactListFilter filter = (ContactListFilter) getIntent().getParcelableExtra(
                           AccountFilterActivity.KEY_EXTRA_CONTACT_LIST_FILTER);
         if (filter != null) {
             if (filter.filterType == ContactListFilter.FILTER_TYPE_ACCOUNT) {
@@ -935,14 +940,9 @@ public class MultiPickContactActivity extends ListActivity implements
                                 String.valueOf(ContactsContract.Directory.DEFAULT))
                         .build();
             } else if (filter.filterType == ContactListFilter.FILTER_TYPE_ALL_ACCOUNTS) {
-                // Do not query sim contacts in airplane mode.
-                if (!isShowSIM()) {
-                    uri = uri.buildUpon()
-                        .appendQueryParameter(RawContacts.ACCOUNT_TYPE,
-                                SimAccountType.ACCOUNT_TYPE)
-                        .appendQueryParameter(DefaultContactListAdapter.WITHOUT_SIM_FLAG, "true")
-                        .build();
-                }
+                // CandyOS: CodeAurora's contacts provider hid SIM contacts when asked ("no_sim"); the
+                // platform's provider reads the account type beside it as "only this account" and
+                // returns nothing. SIM contacts aren't synced into the provider here, so nothing is hidden.
             }
         }
         String[] projection = getProjectionForQuery();
@@ -1173,7 +1173,8 @@ public class MultiPickContactActivity extends ListActivity implements
                 int callerNumberType = cursor.getInt(CALLLOG_COLUMN_CALLER_NUMBERTYPE);
                 String callerNumberLabel = cursor.getString(CALLLOG_COLUMN_CALLER_NUMBERLABEL);
                 String geocodedLocation = cursor.getString(CALLLOG_COLUMN_CALLER_LOCATION);
-                int subscription = cursor.getInt(CALLLOG_COLUMN_SUBSCRIPTION);
+                int subscription = Math.max(0, MSimTelephonyManager.getDefault().slotForSubId(
+                        cursor.getInt(CALLLOG_COLUMN_SUBSCRIPTION)));
                 long date = cursor.getLong(CALLLOG_COLUMN_DATE);
                 long duration = cursor.getLong(CALLLOG_COLUMN_DURATION);
                 int type = cursor.getInt(CALLLOG_COLUMN_CALL_TYPE);
@@ -1215,8 +1216,8 @@ public class MultiPickContactActivity extends ListActivity implements
                 }
 
                 CharSequence numberLabel = null;
-                if (callerNumberType != 0 && !PhoneNumberUtils.isUriNumber(cache.number)) {
-                    numberLabel = Phone.getDisplayLabel(context, callerNumberType,
+                if (callerNumberType != 0 && !CallUtil.isUriNumber(cache.number)) {
+                    numberLabel = Phone.getTypeLabel(context.getResources(), callerNumberType,
                             callerNumberLabel);
                 } else {
                     numberLabel = geocodedLocation;
@@ -1276,9 +1277,9 @@ public class MultiPickContactActivity extends ListActivity implements
             int[] counts = null;
             Bundle extras = cursor != null ? cursor.getExtras() : null;
             if (extras != null &&
-                    extras.containsKey(ContactCounts.EXTRA_ADDRESS_BOOK_INDEX_TITLES)) {
-                sections = extras.getStringArray(ContactCounts.EXTRA_ADDRESS_BOOK_INDEX_TITLES);
-                counts = extras.getIntArray(ContactCounts.EXTRA_ADDRESS_BOOK_INDEX_COUNTS);
+                    extras.containsKey(Contacts.EXTRA_ADDRESS_BOOK_INDEX_TITLES)) {
+                sections = extras.getStringArray(Contacts.EXTRA_ADDRESS_BOOK_INDEX_TITLES);
+                counts = extras.getIntArray(Contacts.EXTRA_ADDRESS_BOOK_INDEX_COUNTS);
             } else {
                 sections = new String[0];
                 counts = new int[0];
@@ -1457,8 +1458,10 @@ public class MultiPickContactActivity extends ListActivity implements
                 ContentProviderOperation.newInsert(RawContacts.CONTENT_URI);
         builder.withValue(RawContacts.AGGREGATION_MODE, RawContacts.AGGREGATION_MODE_SUSPENDED);
         if (account != null) {
-            builder.withValue(RawContacts.ACCOUNT_NAME, account.name);
-            builder.withValue(RawContacts.ACCOUNT_TYPE, account.type);
+            // CandyOS: CM11's phone account is stored as no account (see LocalAccount).
+            builder.withValue(RawContacts.ACCOUNT_NAME,
+                    LocalAccount.storedName(account.name, account.type));
+            builder.withValue(RawContacts.ACCOUNT_TYPE, LocalAccount.storedType(account.type));
         }
         operationList.add(builder.build());
 

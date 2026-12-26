@@ -16,6 +16,8 @@
 
 package com.android.contacts.quickcontact;
 
+import com.android.contacts.common.compat.SystemPropertiesCompat;
+
 import android.app.Fragment;
 import android.content.ClipboardManager;
 import android.content.ClipData;
@@ -42,7 +44,6 @@ import com.android.contacts.R;
 
 import java.util.List;
 
-import android.os.SystemProperties;
 
 /** A fragment that shows the list of resolve items below a tab */
 public class QuickContactListFragment extends Fragment {
@@ -265,7 +266,7 @@ public class QuickContactListFragment extends Fragment {
     };
 
     private boolean isVTSupported(){
-            return SystemProperties.getBoolean(
+            return SystemPropertiesCompat.getBoolean(
                     "persist.radio.csvt.enabled"
            /* TelephonyProperties.PROPERTY_CSVT_ENABLED*/, false);
     }

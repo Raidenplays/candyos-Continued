@@ -29,6 +29,8 @@
 
 package com.android.contacts.group.local;
 
+import com.android.contacts.common.compat.LocalAccount;
+
 import android.app.ActionBar;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -57,12 +59,12 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Message;
 import android.provider.ContactsContract;
-import android.provider.ContactsContract.CommonDataKinds.LocalGroup;
+import com.android.contacts.common.compat.LocalGroup;
 import android.provider.ContactsContract.Contacts;
 import android.provider.ContactsContract.Contacts.Photo;
 import android.provider.ContactsContract.Data;
-import android.provider.LocalGroups;
-import android.provider.LocalGroups.GroupColumns;
+import com.android.contacts.common.compat.LocalGroups;
+import com.android.contacts.common.compat.LocalGroups.GroupColumns;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.ActionMode;
@@ -152,6 +154,7 @@ public class MemberListActivity extends Activity implements AdapterView.OnItemCl
             mRemoveSet.clear();
             mAdapter.refresh();
             new LocalGroupCountTask(MemberListActivity.this).execute();
+            startQuery();
         }
     };
 
@@ -379,6 +382,9 @@ public class MemberListActivity extends Activity implements AdapterView.OnItemCl
         @Override
         public void onChange(boolean selfChange) {
             mAdapter.refresh();
+            // CandyOS: the member list comes from LocalGroupsProvider as a fixed cursor, which
+            // can't requery itself as CodeAurora's database cursor did; query again.
+            startQuery();
         }
     };
 
@@ -641,7 +647,7 @@ public class MemberListActivity extends Activity implements AdapterView.OnItemCl
 
     private Bitmap framePhoto(Bitmap photo) {
         final Resources r = getResources();
-        final Drawable frame = r.getDrawable(com.android.internal.R.drawable.ic_contact_picture);
+        final Drawable frame = r.getDrawable(R.drawable.fw_ic_contact_picture);
 
         final int width = r.getDimensionPixelSize(R.dimen.contact_shortcut_frame_width);
         final int height = r.getDimensionPixelSize(R.dimen.contact_shortcut_frame_height);
@@ -688,8 +694,13 @@ public class MemberListActivity extends Activity implements AdapterView.OnItemCl
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra(MultiPickContactActivity.EXTRA_IS_CONTACT, true);
         intent.setClass(this, MultiPickContactActivity.class);
-        ContactListFilter filter = new ContactListFilter(ContactListFilter.FILTER_TYPE_ACCOUNT,
-                PhoneAccountType.ACCOUNT_TYPE, SimContactsConstants.PHONE_NAME, null, null);
+        // CandyOS: CM11 offered only contacts in CodeAurora's on-phone account
+        // (com.android.localphone), which its framework created. On the platform, contacts
+        // kept on the phone have no account at all, so that filter found nobody; all
+        // contacts are offered instead. Membership is a data row the contacts provider keeps
+        // on the phone for any contact.
+        ContactListFilter filter = ContactListFilter.createFilterWithType(
+                ContactListFilter.FILTER_TYPE_ALL_ACCOUNTS);
         intent.putExtra(AccountFilterActivity.KEY_EXTRA_CONTACT_LIST_FILTER, filter);
         startActivityForResult(intent, CODE_PICK_MEMBER);
     }
@@ -892,7 +903,7 @@ public class MemberListActivity extends Activity implements AdapterView.OnItemCl
                     if (c.moveToNext()) {
                         String rawId = String.valueOf(c.getLong(0));
 
-                        if (!PhoneAccountType.ACCOUNT_TYPE.equals(c.getString(1))) {
+                        if (!LocalAccount.isPhone(c.getString(1))) {
                             hasInvalide = true;
                             continue;
                         }

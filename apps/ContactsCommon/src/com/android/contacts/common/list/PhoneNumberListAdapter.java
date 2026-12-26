@@ -180,12 +180,9 @@ public class PhoneNumberListAdapter extends ContactEntryListAdapter {
             // Remove duplicates when it is possible.
             builder.appendQueryParameter(ContactsContract.REMOVE_DUPLICATE_ENTRIES, "true");
 
-            // Do not show contacts in disabled SIM card
-            String disabledSimFilter = MoreContactUtils.getDisabledSimFilter();
-            if (!TextUtils.isEmpty(disabledSimFilter)) {
-                String disabledSimName = getDisabledSimNumber(disabledSimFilter);
-                loader.setSelection(RawContacts.ACCOUNT_NAME+ "<>" + disabledSimName);
-            }
+            // CandyOS: CM11 hid a disabled SIM's contacts here. SIM contacts aren't synced into
+            // the contacts provider on CandyOS (CodeAurora's phone app did that), so there are
+            // none to hide.
             loader.setUri(builder.build());
 
             // TODO a projection that includes the search snippet
@@ -233,9 +230,9 @@ public class PhoneNumberListAdapter extends ContactEntryListAdapter {
                 break;
             }
             case ContactListFilter.FILTER_TYPE_ALL_WITHOUT_SIM: {
-                uriBuilder.appendQueryParameter(RawContacts.ACCOUNT_TYPE,
-                        SimAccountType.ACCOUNT_TYPE).appendQueryParameter(DefaultContactListAdapter
-                        .WITHOUT_SIM_FLAG, "true").build();
+                // CandyOS: CodeAurora's contacts provider hid SIM contacts when asked ("no_sim"); the
+                // platform's provider reads the account type beside it as "only this account" and
+                // returns nothing. SIM contacts aren't synced into the provider here, so nothing is hidden.
                 break;
             }
             case ContactListFilter.FILTER_TYPE_ACCOUNT: {

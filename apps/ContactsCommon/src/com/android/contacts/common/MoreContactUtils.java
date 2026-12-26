@@ -16,6 +16,8 @@
 
 package com.android.contacts.common;
 
+import com.android.contacts.common.compat.LocalAccount;
+
 import com.android.contacts.common.compat.CMSettings;
 
 import android.accounts.Account;
@@ -306,8 +308,10 @@ public class MoreContactUtils {
         builder.withValue(RawContacts.AGGREGATION_MODE, RawContacts.AGGREGATION_MODE_DISABLED);
 
         if (account != null) {
-            builder.withValue(RawContacts.ACCOUNT_NAME, account.name);
-            builder.withValue(RawContacts.ACCOUNT_TYPE, account.type);
+            // CandyOS: CM11's phone account is stored as no account (see LocalAccount).
+            builder.withValue(RawContacts.ACCOUNT_NAME,
+                    LocalAccount.storedName(account.name, account.type));
+            builder.withValue(RawContacts.ACCOUNT_TYPE, LocalAccount.storedType(account.type));
         }
         operationList.add(builder.build());
 

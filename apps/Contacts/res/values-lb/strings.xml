@@ -73,8 +73,6 @@
     <item>Organisatioun</item>
     <item>Note</item>
   </string-array>
-  <string name="photoPickerNotFoundText" product="tablet">Keng Biller sinn um Tablet disponibel.</string>
-  <string name="photoPickerNotFoundText" product="default">Keng Biller sinn um Telefon disponibel.</string>
   <string name="attach_photo_dialog_title">Kontaktfoto</string>
   <string name="customLabelPickerTitle">Eege Bezeechnung</string>
   <string name="send_to_voicemail_checkbox">Uriff direkt un d\'Mailbox schécken</string>

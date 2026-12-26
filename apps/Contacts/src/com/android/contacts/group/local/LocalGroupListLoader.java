@@ -31,8 +31,8 @@ package com.android.contacts.group.local;
 
 import android.content.Context;
 import android.content.CursorLoader;
-import android.provider.LocalGroups;
-import android.provider.LocalGroups.GroupColumns;
+import com.android.contacts.common.compat.LocalGroups;
+import com.android.contacts.common.compat.LocalGroups.GroupColumns;
 
 public final class LocalGroupListLoader extends CursorLoader {
 

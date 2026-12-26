@@ -33,10 +33,10 @@ import android.content.ContentProviderOperation;
 import android.content.Context;
 import android.database.Cursor;
 import android.os.AsyncTask;
-import android.provider.ContactsContract.CommonDataKinds.LocalGroup;
+import com.android.contacts.common.compat.LocalGroup;
 import android.provider.ContactsContract.Data;
-import android.provider.LocalGroups;
-import android.provider.LocalGroups.GroupColumns;
+import com.android.contacts.common.compat.LocalGroups;
+import com.android.contacts.common.compat.LocalGroups.GroupColumns;
 import android.util.Log;
 import com.android.contacts.group.GroupBrowseListFragment;
 

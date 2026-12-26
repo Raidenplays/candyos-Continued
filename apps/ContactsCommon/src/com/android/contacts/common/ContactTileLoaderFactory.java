@@ -96,13 +96,9 @@ public final class ContactTileLoaderFactory {
     public static CursorLoader createStrequentPhoneOnlyLoader(Context context) {
         Uri.Builder builder = Contacts.CONTENT_STREQUENT_URI.buildUpon();
                 builder.appendQueryParameter(ContactsContract.STREQUENT_PHONE_ONLY, "true");
-        // Do not show contacts in disabled SIM card
-        String disabledSimFilter = MoreContactUtils.getDisabledSimFilter();
-        if (!TextUtils.isEmpty(disabledSimFilter)) {
-            builder.appendQueryParameter(RawContacts.ACCOUNT_NAME, disabledSimFilter);
-            builder.appendQueryParameter(DefaultContactListAdapter
-                    .WITHOUT_SIM_FLAG, "true");
-        }
+        // CandyOS: CM11 hid the contacts of a disabled SIM here with CodeAurora's provider
+        // parameters ("no_sim" with the SIM account's name). The platform's provider would read
+        // the account name as "only this account"; SIM contacts aren't in the provider here.
         return new CursorLoader(context, builder.build(), COLUMNS_PHONE_ONLY, null, null, null);
     }
 

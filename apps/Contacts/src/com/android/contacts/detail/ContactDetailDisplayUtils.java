@@ -29,8 +29,8 @@ import android.net.Uri;
 import android.provider.BaseColumns;
 import android.provider.ContactsContract;
 import android.provider.ContactsContract.DisplayNameSources;
-import android.provider.ContactsContract.Preferences;
-import android.provider.ContactsContract.StreamItems;
+import com.android.contacts.common.preference.ContactsPreferences;
+import com.android.contacts.util.StreamItemContract.StreamItems;
 import android.text.Html;
 import android.text.Html.ImageGetter;
 import android.text.TextUtils;
@@ -100,7 +100,7 @@ public class ContactDetailDisplayUtils {
     public static CharSequence getDisplayName(Context context, Contact contactData) {
         ContactsPreferences prefs = new ContactsPreferences(context);
         final CharSequence displayName = contactData.getDisplayName();
-        if (prefs.getDisplayOrder() == Preferences.DISPLAY_ORDER_PRIMARY) {
+        if (prefs.getDisplayOrder() == ContactsPreferences.DISPLAY_ORDER_PRIMARY) {
             if (!TextUtils.isEmpty(displayName)) {
                 return displayName;
             }

@@ -869,6 +869,10 @@ public class ImportVCardActivity extends Activity implements ImportVCardDialogFr
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
 
+        if (!StoragePermission.ensure(this)) {
+            return;
+        }
+
         String accountName = null;
         String accountType = null;
         String dataSet = null;
@@ -1093,23 +1097,9 @@ public class ImportVCardActivity extends Activity implements ImportVCardDialogFr
         Log.i(LOG_TAG,"Import Vcard from path:"+ mSelectedStorage);
         if(mSelectedStorage == VCardService.INVALID_PATH)
             return;
-        File file;
-        switch(mSelectedStorage) {
-            case VCardService.INTERNAL_PATH:
-                file = Environment.getExternalStorageDirectory();
-                break;
-            case VCardService.EXTERNAL_PATH:
-                final String sdcardPath = MoreContactUtils.getSDPath(this);
-                if (sdcardPath != null) {
-                    file = new File(sdcardPath);
-                } else {
-                    file = Environment.getExternalStorageDirectory();
-                }
-                break;
-            default:
-                file = Environment.getExternalStorageDirectory();
-                break;
-            }
+        // CandyOS: CM11 searched the top of internal storage or of the SD card. Apps can only
+        // reach Downloads now (see StoragePermission), so both choices search there.
+        final File file = StoragePermission.directory();
         if (!file.exists() || !file.isDirectory() || !file.canRead()) {
             showDialog(R.id.dialog_sdcard_not_found);
         } else {
@@ -1166,5 +1156,11 @@ public class ImportVCardActivity extends Activity implements ImportVCardDialogFr
 
         // get the vCard name.
         return mUri.substring(mUri.lastIndexOf("/") + 1);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            int[] grantResults) {
+        StoragePermission.onResult(this, requestCode);
     }
 }

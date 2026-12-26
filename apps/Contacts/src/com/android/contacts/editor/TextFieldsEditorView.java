@@ -20,7 +20,7 @@ import android.content.Context;
 import android.graphics.Rect;
 import android.os.Parcel;
 import android.os.Parcelable;
-import android.provider.ContactsContract.CommonDataKinds.LocalGroup;
+import com.android.contacts.common.compat.LocalGroup;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.InputType;
@@ -84,7 +84,7 @@ public class TextFieldsEditorView extends LabeledEditorView {
         setDrawingCacheEnabled(true);
         setAlwaysDrawnWithCacheEnabled(true);
 
-        mMinFieldHeight = mContext.getResources().getDimensionPixelSize(
+        mMinFieldHeight = getContext().getResources().getDimensionPixelSize(
                 R.dimen.editor_min_line_item_height);
         mFields = (ViewGroup) findViewById(R.id.editors);
         mExpansionView = (ImageView) findViewById(R.id.expansion_view);
@@ -212,7 +212,7 @@ public class TextFieldsEditorView extends LabeledEditorView {
             final EditField field = kind.fieldList.get(index);
             if (LocalGroup.CONTENT_ITEM_TYPE.equals(kind.mimeType)) {
                 final LocalGroupsSelector localGroupsSelector = new LocalGroupsSelector(
-                    mContext, entry, field.column);
+                    getContext(), entry, field.column);
                 localGroupsSelector.setOnGroupSelectListener(new OnGroupSelectListener() {
                     @Override
                     public void onGroupChanged() {
@@ -223,7 +223,7 @@ public class TextFieldsEditorView extends LabeledEditorView {
                 localGroupsSelectors[index] = localGroupsSelector;
                 mFields.addView(localGroupsSelector);
             } else {
-                final EditText fieldView = new EditText(mContext);
+                final EditText fieldView = new EditText(getContext());
                 fieldView.setLayoutParams(new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT,
                         field.isMultiLine() ? LayoutParams.WRAP_CONTENT : mMinFieldHeight));
                 // Set the max length of EditText if user provide a value more
@@ -249,7 +249,7 @@ public class TextFieldsEditorView extends LabeledEditorView {
                 int inputType = field.inputType;
                 fieldView.setInputType(inputType);
                 if (inputType == InputType.TYPE_CLASS_PHONE) {
-                    PhoneNumberFormatter.setPhoneNumberFormattingTextWatcher(mContext, fieldView);
+                    PhoneNumberFormatter.setPhoneNumberFormattingTextWatcher(getContext(), fieldView);
                     fieldView.setTextDirection(View.TEXT_DIRECTION_LTR);
                 }
 

@@ -207,6 +207,19 @@ public final class MSimTelephonyManager {
         return null;
     }
 
+    /**
+     * The SIM phone book (ADN) of a slot, from the platform's IccProvider. CodeAurora used
+     * content://iccmsim/adn and adn_sub2 for its dual-SIM phones; the platform's provider
+     * takes the SIM's subscription id instead.
+     */
+    public static android.net.Uri adnUri(int slot) {
+        MSimTelephonyManager m = getDefault();
+        if (!m.isMultiSimEnabled()) {
+            return android.net.Uri.parse("content://icc/adn");
+        }
+        return android.net.Uri.parse("content://icc/adn/subId/" + m.subIdForSlot(slot));
+    }
+
     /** The slot the user chose for calls, or slot 0. */
     public int getPreferredVoiceSubscription() {
         int slot = slotForSubId(SubscriptionManager.getDefaultVoiceSubscriptionId());

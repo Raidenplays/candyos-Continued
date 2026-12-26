@@ -16,6 +16,8 @@
 
 package com.android.contacts.common.util;
 
+import com.android.contacts.common.compat.LocalAccount;
+
 import android.content.Context;
 import android.text.TextUtils.TruncateAt;
 import android.view.LayoutInflater;
@@ -100,7 +102,7 @@ public final class AccountsListAdapter extends BaseAdapter {
             writableAccountList.removeAll(deletedList);
         } else if (accountListFilter == AccountListFilter.ACCOUNTS_CONTACT_WRITABLE_WITHOUT_PHONE) {
             for (AccountWithDataSet account : writableAccountList) {
-                if (PhoneAccountType.ACCOUNT_TYPE.equals(account.type))
+                if (LocalAccount.isPhone(account.type))
                     deletedList.add(account);
             }
             writableAccountList.removeAll(deletedList);
@@ -125,7 +127,7 @@ public final class AccountsListAdapter extends BaseAdapter {
         // For email addresses, we don't want to truncate at end, which might cut off the domain
         // name.
         if (SimAccountType.ACCOUNT_TYPE.equals(account.type)
-                || PhoneAccountType.ACCOUNT_TYPE.equals(account.type)) {
+                || LocalAccount.isPhone(account.type)) {
             text2.setVisibility(View.GONE);
         } else {
             text2.setVisibility(View.VISIBLE);

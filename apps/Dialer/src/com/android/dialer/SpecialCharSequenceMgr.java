@@ -266,7 +266,7 @@ public class SpecialCharSequenceMgr {
                             getPreferredVoiceSubscription();
                     String[] adn = {"adn", "adn_sub2", "adn_sub3"};
 
-                    uri = Uri.parse("content://iccmsim/" + adn[subscription]);
+                    uri = MSimTelephonyManager.adnUri(subscription);
                 } else {
                     uri = Uri.parse("content://icc/adn");
                 }

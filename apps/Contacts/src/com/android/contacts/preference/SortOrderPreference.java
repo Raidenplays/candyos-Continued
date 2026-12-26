@@ -51,8 +51,8 @@ public final class SortOrderPreference extends ListPreference {
                 mContext.getString(R.string.display_options_sort_by_family_name),
         });
         setEntryValues(new String[]{
-                String.valueOf(ContactsContract.Preferences.SORT_ORDER_PRIMARY),
-                String.valueOf(ContactsContract.Preferences.SORT_ORDER_ALTERNATIVE),
+                String.valueOf(ContactsPreferences.SORT_ORDER_PRIMARY),
+                String.valueOf(ContactsPreferences.SORT_ORDER_ALTERNATIVE),
         });
         setValue(String.valueOf(mPreferences.getSortOrder()));
     }
@@ -65,9 +65,9 @@ public final class SortOrderPreference extends ListPreference {
     @Override
     public CharSequence getSummary() {
         switch (mPreferences.getSortOrder()) {
-            case ContactsContract.Preferences.SORT_ORDER_PRIMARY:
+            case ContactsPreferences.SORT_ORDER_PRIMARY:
                 return mContext.getString(R.string.display_options_sort_by_given_name);
-            case ContactsContract.Preferences.SORT_ORDER_ALTERNATIVE:
+            case ContactsPreferences.SORT_ORDER_ALTERNATIVE:
                 return mContext.getString(R.string.display_options_sort_by_family_name);
         }
         return null;

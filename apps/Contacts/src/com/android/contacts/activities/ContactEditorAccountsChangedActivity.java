@@ -41,7 +41,7 @@ import java.util.List;
  * This activity can be shown to the user when creating a new contact to inform the user about
  * which account the contact will be saved in. There is also an option to add an account at
  * this time. The {@link Intent} in the activity result will contain an extra
- * {@link #Intents.Insert.ACCOUNT} that contains the {@link AccountWithDataSet} to create
+ * {@link #Intents.Insert.EXTRA_ACCOUNT} that contains the {@link AccountWithDataSet} to create
  * the new contact in. If the activity result doesn't contain intent data, then there is no
  * account for this contact.
  */
@@ -165,7 +165,7 @@ public class ContactEditorAccountsChangedActivity extends Activity {
 
         // Pass account info in activity result intent
         Intent intent = new Intent();
-        intent.putExtra(Intents.Insert.ACCOUNT, account);
+        intent.putExtra(Intents.Insert.EXTRA_ACCOUNT, account);
         setResult(RESULT_OK, intent);
         finish();
     }
