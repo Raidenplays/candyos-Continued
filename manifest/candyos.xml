@@ -38,6 +38,12 @@
 
       packages/apps/Glimpse        <- apps/Gallery       (4.4.4_r1 Gallery2)
 
+      The 4.4.4_r1 Phone app (Dialer with InCallUI and ContactsCommon)
+      replaces LineageOS Dialer in its own slot (module Dialer, package
+      com.android.dialer):
+
+      packages/apps/Dialer         <- apps/Dialer        (4.4.4_r1 Dialer)
+
     * The SetupWizard slot is removed and filled the same way, by the
       CandyOS Experience app (the first-run onboarding and the "about the
       system" drawer app), keeping the LineageSetupWizard module name so
@@ -58,4 +64,6 @@
   <remove-project name="LineageOS/android_packages_apps_Twelve" />
   <!-- P16 Tier 3: stock Glimpse replaced by the 4.4.4_r1 Gallery2 port. -->
   <remove-project name="LineageOS/android_packages_apps_Glimpse" />
+  <!-- P16 Tier 3: stock Dialer replaced by the 4.4.4_r1 Phone app port. -->
+  <remove-project name="LineageOS/android_packages_apps_Dialer" />
 </manifest>

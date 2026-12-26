@@ -17,7 +17,6 @@ CANDYOS_PATCHED=(
     "permission         packages/modules/Permission"
     # P33 KitKat launcher icons (reference/icons via candyos-gen-icons.py)
     "contacts           packages/apps/Contacts"
-    "dialer             packages/apps/Dialer"
     "messaging          packages/apps/Messaging"
     "jelly              packages/apps/Jelly"
     "documentsui        packages/apps/DocumentsUI"
@@ -37,6 +36,7 @@ CANDYOS_VENDORED=(
     "DeskClock         packages/apps/DeskClock"
     "Calendar          packages/apps/Etar"
     "Gallery           packages/apps/Glimpse"
+    "Dialer            packages/apps/Dialer"
     "CandyExperience   packages/apps/SetupWizard"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
