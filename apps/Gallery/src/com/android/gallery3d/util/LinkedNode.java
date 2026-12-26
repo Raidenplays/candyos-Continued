@@ -56,11 +56,13 @@ public class LinkedNode {
         }
 
         public T nextOf(T node) {
-            return (T) (node.mNext == mHead ? null : node.mNext);
+            LinkedNode next = ((LinkedNode) node).mNext;
+            return (T) (next == mHead ? null : next);
         }
 
         public T previousOf(T node) {
-            return (T) (node.mPrev == mHead ? null : node.mPrev);
+            LinkedNode previous = ((LinkedNode) node).mPrev;
+            return (T) (previous == mHead ? null : previous);
         }
 
     }

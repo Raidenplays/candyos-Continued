@@ -32,7 +32,6 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
-import android.media.Metadata;
 import android.media.audiofx.AudioEffect;
 import android.media.audiofx.Virtualizer;
 import android.net.Uri;
@@ -926,14 +925,9 @@ public class MoviePlayer implements
 
     private void getVideoInfo(MediaPlayer mp) {
         if (!MovieUtils.isLocalFile(mMovieItem.getUri(), mMovieItem.getMimeType())) {
-            Metadata data = mp.getMetadata(MediaPlayer.METADATA_ALL,
-                    MediaPlayer.BYPASS_METADATA_FILTER);
-            if (data != null) {
-                // TODO comments by sunlei
-                mServerTimeoutExt.setVideoInfo(data);
-            } else {
-                Log.w(TAG, "Metadata is null!");
-            }
+            // CandyOS: MediaPlayer.getMetadata() (the stream's server timeout) is hidden;
+            // the default timeout is used, as when a stream has no metadata.
+            Log.w(TAG, "Metadata is null!");
         }
     }
 
@@ -1389,22 +1383,6 @@ public class MoviePlayer implements
                 return true;
             }
             return false;
-        }
-
-        public void setVideoInfo(Metadata data) {
-            mServerTimeout = DEFAULT_SERVER_TIMEOUT;
-            if (data.has(SERVER_TIMEOUT)) {
-                mServerTimeout = data.getInt(SERVER_TIMEOUT);
-                if (mServerTimeout == 0) {
-                    mServerTimeout = DEFAULT_SERVER_TIMEOUT;
-                }
-                if (LOG) {
-                    Log.v(TAG, "get server timeout from metadata. mServerTimeout="
-                            + mServerTimeout);
-                }
-            } else {
-                mServerTimeout = DEFAULT_SERVER_TIMEOUT;
-            }
         }
 
         @Override

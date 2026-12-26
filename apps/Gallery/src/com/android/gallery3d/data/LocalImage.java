@@ -18,7 +18,6 @@ package com.android.gallery3d.data;
 
 import android.annotation.TargetApi;
 import android.content.ContentResolver;
-import android.content.ContentValues;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -38,6 +37,7 @@ import com.android.gallery3d.exif.ExifInterface;
 import com.android.gallery3d.exif.ExifTag;
 import com.android.gallery3d.filtershow.tools.SaveImage;
 import com.android.gallery3d.util.GalleryUtils;
+import com.android.gallery3d.util.MediaStoreUtils;
 import com.android.gallery3d.util.ThreadPool.Job;
 import com.android.gallery3d.util.ThreadPool.JobContext;
 import com.android.gallery3d.util.UpdateHelper;
@@ -101,6 +101,7 @@ public class LocalImage extends LocalMediaItem {
     private final GalleryApp mApplication;
 
     public int rotation;
+    private boolean mLocationLoaded = false;
 
     private PanoramaMetadataSupport mPanoramaMetadata = new PanoramaMetadataSupport(this);
 
@@ -136,7 +137,7 @@ public class LocalImage extends LocalMediaItem {
         mimeType = cursor.getString(INDEX_MIME_TYPE);
         latitude = cursor.getDouble(INDEX_LATITUDE);
         longitude = cursor.getDouble(INDEX_LONGITUDE);
-        dateTakenInMs = cursor.getLong(INDEX_DATE_TAKEN);
+        dateTakenInMs = getDateTaken(cursor, INDEX_DATE_TAKEN, INDEX_DATE_MODIFIED);
         dateAddedInSec = cursor.getLong(INDEX_DATE_ADDED);
         dateModifiedInSec = cursor.getLong(INDEX_DATE_MODIFIED);
         filePath = cursor.getString(INDEX_DATA);
@@ -153,10 +154,12 @@ public class LocalImage extends LocalMediaItem {
         id = uh.update(id, cursor.getInt(INDEX_ID));
         caption = uh.update(caption, cursor.getString(INDEX_CAPTION));
         mimeType = uh.update(mimeType, cursor.getString(INDEX_MIME_TYPE));
-        latitude = uh.update(latitude, cursor.getDouble(INDEX_LATITUDE));
-        longitude = uh.update(longitude, cursor.getDouble(INDEX_LONGITUDE));
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            latitude = uh.update(latitude, cursor.getDouble(INDEX_LATITUDE));
+            longitude = uh.update(longitude, cursor.getDouble(INDEX_LONGITUDE));
+        }
         dateTakenInMs = uh.update(
-                dateTakenInMs, cursor.getLong(INDEX_DATE_TAKEN));
+                dateTakenInMs, getDateTaken(cursor, INDEX_DATE_TAKEN, INDEX_DATE_MODIFIED));
         dateAddedInSec = uh.update(
                 dateAddedInSec, cursor.getLong(INDEX_DATE_ADDED));
         dateModifiedInSec = uh.update(
@@ -272,37 +275,60 @@ public class LocalImage extends LocalMediaItem {
                 new String[]{String.valueOf(id)});
     }
 
+    /**
+     * Reads the location from the file if the library has none. MediaProvider does not
+     * list it since API 29. May block on file I/O the first time.
+     */
+    @Override
+    public void getLatLong(double[] latLong) {
+        loadLocation();
+        super.getLatLong(latLong);
+    }
+
+    private synchronized void loadLocation() {
+        if (mLocationLoaded) return;
+        mLocationLoaded = true;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !MIME_TYPE_JPEG.equals(mimeType)
+                || GalleryUtils.isValidLocation(latitude, longitude)) {
+            return;
+        }
+        ExifInterface exif = new ExifInterface();
+        try {
+            exif.readExif(filePath);
+        } catch (IOException e) {
+            return;
+        }
+        double[] location = exif.getLatLongAsDoubles();
+        if (location != null) {
+            latitude = location[0];
+            longitude = location[1];
+        }
+    }
+
     @Override
     public void rotate(int degrees) {
         GalleryUtils.assertNotInRenderThread();
-        Uri baseUri = Images.Media.EXTERNAL_CONTENT_URI;
-        ContentValues values = new ContentValues();
         int rotation = (this.rotation + degrees) % 360;
         if (rotation < 0) rotation += 360;
 
-        if (mimeType.equalsIgnoreCase("image/jpeg")) {
-            ExifInterface exifInterface = new ExifInterface();
-            ExifTag tag = exifInterface.buildTag(ExifInterface.TAG_ORIENTATION,
-                    ExifInterface.getOrientationValueForRotation(rotation));
-            if(tag != null) {
-                exifInterface.setTag(tag);
-                try {
-                    exifInterface.forceRewriteExif(filePath);
-                    fileSize = new File(filePath).length();
-                    values.put(Images.Media.SIZE, fileSize);
-                } catch (FileNotFoundException e) {
-                    Log.w(TAG, "cannot find file to set exif: " + filePath);
-                } catch (IOException e) {
-                    Log.w(TAG, "cannot set exif data: " + filePath);
-                }
-            } else {
-                Log.w(TAG, "Could not build tag: " + ExifInterface.TAG_ORIENTATION);
-            }
+        // Only JPEG supports this, see getSupportedOperations().
+        ExifInterface exifInterface = new ExifInterface();
+        ExifTag tag = exifInterface.buildTag(ExifInterface.TAG_ORIENTATION,
+                ExifInterface.getOrientationValueForRotation(rotation));
+        if (tag == null) {
+            Log.w(TAG, "Could not build tag: " + ExifInterface.TAG_ORIENTATION);
+            return;
         }
-
-        values.put(Images.Media.ORIENTATION, rotation);
-        mApplication.getContentResolver().update(baseUri, values, "_id=?",
-                new String[]{String.valueOf(id)});
+        exifInterface.setTag(tag);
+        try {
+            exifInterface.forceRewriteExif(filePath);
+        } catch (FileNotFoundException e) {
+            Log.w(TAG, "cannot find file to set exif: " + filePath);
+        } catch (IOException e) {
+            Log.w(TAG, "cannot set exif data: " + filePath);
+        }
+        // MediaProvider takes the orientation from the file, not from us.
+        MediaStoreUtils.scan(mApplication.getAndroidContext(), new File(filePath), mimeType);
     }
 
     @Override
@@ -318,6 +344,7 @@ public class LocalImage extends LocalMediaItem {
 
     @Override
     public MediaDetails getDetails() {
+        loadLocation();
         MediaDetails details = super.getDetails();
         details.addDetail(MediaDetails.INDEX_ORIENTATION, Integer.valueOf(rotation));
         if (MIME_TYPE_JPEG.equals(mimeType)) {

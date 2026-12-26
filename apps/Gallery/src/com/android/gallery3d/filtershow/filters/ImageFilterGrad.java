@@ -21,16 +21,16 @@ import android.graphics.Color;
 import android.graphics.Matrix;
 
 import com.android.gallery3d.R;
+import com.android.gallery3d.filtershow.rs.ScriptC_grad;
 import com.android.gallery3d.filtershow.pipeline.FilterEnvironment;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Matrix;
-import android.support.v8.renderscript.Allocation;
-import android.support.v8.renderscript.Element;
-import android.support.v8.renderscript.RenderScript;
-import android.support.v8.renderscript.Script.LaunchOptions;
-import android.support.v8.renderscript.Type;
+import com.android.gallery3d.filtershow.rs.Allocation;
+import com.android.gallery3d.filtershow.rs.RenderScript;
+import com.android.gallery3d.filtershow.rs.Script.LaunchOptions;
+import com.android.gallery3d.filtershow.rs.ScriptC_grad;
 import android.util.Log;
 
 import com.android.gallery3d.R;
@@ -84,10 +84,7 @@ public class ImageFilterGrad extends ImageFilterRS {
                                 int quality, Allocation in) {
         RenderScript rsCtx = getRenderScriptContext();
 
-        Type.Builder tb_float = new Type.Builder(rsCtx, Element.F32_4(rsCtx));
-        tb_float.setX(in.getType().getX());
-        tb_float.setY(in.getType().getY());
-        mScript = new ScriptC_grad(rsCtx, res, R.raw.grad);
+        mScript = new ScriptC_grad(rsCtx);
     }
 
 
@@ -110,12 +107,7 @@ public class ImageFilterGrad extends ImageFilterRS {
     }
 
     @Override
-    protected void bindScriptValues() {
-        int width = getInPixelsAllocation().getType().getX();
-        int height = getInPixelsAllocation().getType().getY();
-        mScript.set_inputWidth(width);
-        mScript.set_inputHeight(height);
-    }
+    protected void bindScriptValues() {}
 
     @Override
     protected void runFilter() {
@@ -151,7 +143,6 @@ public class ImageFilterGrad extends ImageFilterRS {
         mScript.set_contrast(mParameters.getContrast());
         mScript.set_saturation(mParameters.getSaturation());
 
-        mScript.invoke_setupGradParams();
         runSelectiveAdjust(
                 getInPixelsAllocation(), getOutPixelsAllocation());
 

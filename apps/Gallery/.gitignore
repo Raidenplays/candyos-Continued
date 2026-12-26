@@ -1,0 +1,5 @@
+standalone/.gradle/
+standalone/build/
+standalone/.cxx/
+standalone/local.properties
+jni/.cxx/

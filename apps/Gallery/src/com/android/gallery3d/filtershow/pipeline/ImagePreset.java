@@ -18,7 +18,7 @@ package com.android.gallery3d.filtershow.pipeline;
 
 import android.graphics.Bitmap;
 import android.graphics.Rect;
-import android.support.v8.renderscript.Allocation;
+import com.android.gallery3d.filtershow.rs.Allocation;
 import android.util.JsonReader;
 import android.util.JsonWriter;
 import android.util.Log;

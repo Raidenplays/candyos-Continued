@@ -21,7 +21,6 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
@@ -30,7 +29,6 @@ import android.net.Uri;
 import android.os.ConditionVariable;
 import android.os.Environment;
 import android.os.StatFs;
-import android.preference.PreferenceManager;
 import android.provider.MediaStore;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -38,7 +36,6 @@ import android.view.WindowManager;
 
 import com.android.gallery3d.R;
 import com.android.gallery3d.app.GalleryActivity;
-import com.android.gallery3d.app.PackagesMonitor;
 import com.android.gallery3d.common.ApiHelper;
 import com.android.gallery3d.data.DataManager;
 import com.android.gallery3d.data.MediaItem;
@@ -56,7 +53,6 @@ public class GalleryUtils {
     private static final String TAG = "GalleryUtils";
     private static final String MAPS_PACKAGE_NAME = "com.google.android.apps.maps";
     private static final String MAPS_CLASS_NAME = "com.google.android.maps.MapsActivity";
-    private static final String CAMERA_LAUNCHER_NAME = "com.android.camera.CameraLauncher";
 
     public static final String MIME_TYPE_IMAGE = "image/*";
     public static final String MIME_TYPE_VIDEO = "video/*";
@@ -66,11 +62,7 @@ public class GalleryUtils {
     private static final String DIR_TYPE_IMAGE = "vnd.android.cursor.dir/image";
     private static final String DIR_TYPE_VIDEO = "vnd.android.cursor.dir/video";
 
-    private static final String PREFIX_PHOTO_EDITOR_UPDATE = "editor-update-";
-    private static final String PREFIX_HAS_PHOTO_EDITOR = "has-editor-";
 
-    private static final String KEY_CAMERA_UPDATE = "camera-update";
-    private static final String KEY_HAS_CAMERA = "has-camera";
 
     private static float sPixelDensity = -1f;
     private static boolean sCameraAvailableInitialized = false;
@@ -201,36 +193,15 @@ public class GalleryUtils {
     }
 
     public static boolean isEditorAvailable(Context context, String mimeType) {
-        int version = PackagesMonitor.getPackagesVersion(context);
-
-        String updateKey = PREFIX_PHOTO_EDITOR_UPDATE + mimeType;
-        String hasKey = PREFIX_HAS_PHOTO_EDITOR + mimeType;
-
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        if (prefs.getInt(updateKey, 0) != version) {
-            PackageManager packageManager = context.getPackageManager();
-            List<ResolveInfo> infos = packageManager.queryIntentActivities(
-                    new Intent(Intent.ACTION_EDIT).setType(mimeType), 0);
-            prefs.edit().putInt(updateKey, version)
-                        .putBoolean(hasKey, !infos.isEmpty())
-                        .commit();
-        }
-
-        return prefs.getBoolean(hasKey, true);
+        return hasActivity(context, new Intent(Intent.ACTION_EDIT).setType(mimeType));
     }
 
     public static boolean isAnyCameraAvailable(Context context) {
-        int version = PackagesMonitor.getPackagesVersion(context);
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        if (prefs.getInt(KEY_CAMERA_UPDATE, 0) != version) {
-            PackageManager packageManager = context.getPackageManager();
-            List<ResolveInfo> infos = packageManager.queryIntentActivities(
-                    new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA), 0);
-            prefs.edit().putInt(KEY_CAMERA_UPDATE, version)
-                        .putBoolean(KEY_HAS_CAMERA, !infos.isEmpty())
-                        .commit();
-        }
-        return prefs.getBoolean(KEY_HAS_CAMERA, true);
+        return hasActivity(context, new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA));
+    }
+
+    private static boolean hasActivity(Context context, Intent intent) {
+        return context.getPackageManager().resolveActivity(intent, 0) != null;
     }
 
     public static boolean isCameraAvailable(Context context) {

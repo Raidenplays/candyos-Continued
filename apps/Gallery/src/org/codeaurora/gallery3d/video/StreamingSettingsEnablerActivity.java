@@ -32,7 +32,7 @@ package org.codeaurora.gallery3d.video;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.SystemProperties;
+import com.android.gallery3d.util.SystemPropertiesCompat;
 import android.util.Log;
 
 public class StreamingSettingsEnablerActivity extends Activity {
@@ -78,7 +78,7 @@ public class StreamingSettingsEnablerActivity extends Activity {
         // System property format: "rtpMinPort/rtpMaxPort"
         final String propertyValue = rtpMinPort + "/" + rtpMaxPort;
         Log.v(LOG_TAG, "set system property " + RTP_PORTS_PROPERTY_NAME + " : " + propertyValue);
-        SystemProperties.set(RTP_PORTS_PROPERTY_NAME, propertyValue);
+        SystemPropertiesCompat.set(RTP_PORTS_PROPERTY_NAME, propertyValue);
     }
 
     private void enableCacheSetting(final int cacheMinSize,
@@ -87,6 +87,6 @@ public class StreamingSettingsEnablerActivity extends Activity {
         final String propertyValue = (cacheMinSize / 1024) + "/" +
                 (cacheMaxSize / 1024) + "/" + keepAliveIntervalSec;
         Log.v(LOG_TAG, "set system property " + CACHE_PROPERTY_NAME + " : " + propertyValue);
-        SystemProperties.set(CACHE_PROPERTY_NAME, propertyValue);
+        SystemPropertiesCompat.set(CACHE_PROPERTY_NAME, propertyValue);
     }
 }

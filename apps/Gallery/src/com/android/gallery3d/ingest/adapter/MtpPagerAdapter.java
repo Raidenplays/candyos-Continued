@@ -18,7 +18,7 @@ package com.android.gallery3d.ingest.adapter;
 
 import android.content.Context;
 import android.mtp.MtpObjectInfo;
-import android.support.v4.view.PagerAdapter;
+import androidx.viewpager.widget.PagerAdapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;

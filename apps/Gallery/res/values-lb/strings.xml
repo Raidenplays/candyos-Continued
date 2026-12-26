@@ -216,12 +216,9 @@
   <string name="camera_disabled">D\'Kamera gouf wéinst Sécherheetsriichtlinnen desaktivéiert.</string>
   <string name="camera_label">Fotoapparat</string>
   <string name="wait">Waart w.e.g.\u2026</string>
-  <string name="no_storage" product="nosdcard">Bann den USB-Späicher an ier s de d\'Kamera benotz.</string>
-  <string name="no_storage" product="default">Maach eng SD-Kaart dran ier s du d\'Kamera benotzt.</string>
-  <string name="preparing_sd" product="nosdcard">USB-Späicher gëtt preparéiert\u2026</string>
-  <string name="preparing_sd" product="default">SD-Kaart gëtt preparéiert\u2026</string>
-  <string name="access_sd_fail" product="nosdcard">Keen Zougrëff op den USB-Späicher méiglech.</string>
-  <string name="access_sd_fail" product="default">Keen Zougrëff op d\'SD-Kaart méiglech.</string>
+  <string name="no_storage">Maach eng SD-Kaart dran ier s du d\'Kamera benotzt.</string>
+  <string name="preparing_sd">SD-Kaart gëtt preparéiert\u2026</string>
+  <string name="access_sd_fail">Keen Zougrëff op d\'SD-Kaart méiglech.</string>
   <string name="review_cancel">OFBRIECHEN</string>
   <string name="review_ok">FÄERDEG</string>
   <string name="time_lapse_title">Zäitrafferopnam</string>
@@ -310,8 +307,7 @@
   <string name="pref_camera_id_label_back">VIISCHT KAMERA</string>
   <string name="pref_camera_id_label_front">HËNNESCHT KAMERA</string>
   <string name="dialog_ok">OK</string>
-  <string name="spaceIsLow_content" product="nosdcard">Däin USB-Späicher huet geschwë keng Plaz méi. Änner d\'Qualitéitsastellungen oder läsch e puer Fotoen oder aner Fichieren.</string>
-  <string name="spaceIsLow_content" product="default">Deng SD-Kaart huet geschwë keng Plaz méi. Änner d\'Qualitéitsastellungen oder läsch e puer Fotoen oder Fichieren.</string>
+  <string name="spaceIsLow_content">Deng SD-Kaart huet geschwë keng Plaz méi. Änner d\'Qualitéitsastellungen oder läsch e puer Fotoen oder Fichieren.</string>
   <string name="video_reach_size_limit">Gréisstelimitt ass erreecht.</string>
   <string name="pano_too_fast_prompt">Ze séier</string>
   <string name="pano_dialog_prepare_preview">Panorama gëtt preparéiert</string>

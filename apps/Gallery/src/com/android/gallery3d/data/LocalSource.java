@@ -71,6 +71,11 @@ class LocalSource extends MediaSource {
                 "external/images/media/#", LOCAL_IMAGE_ITEM);
         mUriMatcher.addURI(MediaStore.AUTHORITY,
                 "external/video/media/#", LOCAL_VIDEO_ITEM);
+        // Other apps may name the volume, which MediaStore does since API 29.
+        mUriMatcher.addURI(MediaStore.AUTHORITY,
+                "external_primary/images/media/#", LOCAL_IMAGE_ITEM);
+        mUriMatcher.addURI(MediaStore.AUTHORITY,
+                "external_primary/video/media/#", LOCAL_VIDEO_ITEM);
         mUriMatcher.addURI(MediaStore.AUTHORITY,
                 "external/images/media", LOCAL_IMAGE_ALBUM);
         mUriMatcher.addURI(MediaStore.AUTHORITY,

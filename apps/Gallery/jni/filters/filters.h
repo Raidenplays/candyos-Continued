@@ -18,6 +18,7 @@
 #define FILTERS_H
 
 #include <jni.h>
+#include <stdlib.h>
 #include <string.h>
 #include <android/log.h>
 #include <android/bitmap.h>

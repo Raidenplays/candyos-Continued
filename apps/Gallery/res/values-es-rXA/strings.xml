@@ -216,12 +216,9 @@
   <string name="camera_disabled">Inhabilitóse la cámara por polítiques de seguridá.</string>
   <string name="camera_label">Cámara</string>
   <string name="wait">Por favor, espera...</string>
-  <string name="no_storage" product="nosdcard">Pa poder usar la cámara, activa l\'almacenamientu USB.</string>
-  <string name="no_storage" product="default">Pa poder usar la cámara, inxerta una tarxeta SD.</string>
-  <string name="preparing_sd" product="nosdcard">Tresnando almacenamientu USB…</string>
-  <string name="preparing_sd" product="default">Tresnando tarxeta SD…</string>
-  <string name="access_sd_fail" product="nosdcard">Nun pudo accedese al almacenamientu USB.</string>
-  <string name="access_sd_fail" product="default">Nun pudo accedese a la tarxeta SD.</string>
+  <string name="no_storage">Pa poder usar la cámara, inxerta una tarxeta SD.</string>
+  <string name="preparing_sd">Tresnando tarxeta SD…</string>
+  <string name="access_sd_fail">Nun pudo accedese a la tarxeta SD.</string>
   <string name="review_cancel">ENCABOXAR</string>
   <string name="review_ok">FECHO</string>
   <string name="time_lapse_title">Grabación a intervalos de tiempu</string>
@@ -310,8 +307,7 @@
   <string name="pref_camera_id_label_back">CÁMARA FRONTAL</string>
   <string name="pref_camera_id_label_front">CÁMARA TRASERA</string>
   <string name="dialog_ok">Aceutar</string>
-  <string name="spaceIsLow_content" product="nosdcard">Nun hai espaciu nel almacenamientu USB. Cambia la configuración de calidá o desanicia dalgunes imáxenes o otros ficheros.</string>
-  <string name="spaceIsLow_content" product="default">Nun hai espaciu na tarxeta SD. Cambia la configuración de calidá o desanicia dalgunes imáxenes o otros ficheros.</string>
+  <string name="spaceIsLow_content">Nun hai espaciu na tarxeta SD. Cambia la configuración de calidá o desanicia dalgunes imáxenes o otros ficheros.</string>
   <string name="video_reach_size_limit">Algamóse la llende de tamañu.</string>
   <string name="pano_too_fast_prompt">Mui rápidu</string>
   <string name="pano_dialog_prepare_preview">Preparando mou panorámicu</string>

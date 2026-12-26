@@ -1,0 +1,86 @@
+// KitKat UI P16 Tier 3: the Android 4.4 Gallery (com.android.gallery3d),
+// ported from android-4.4.4_r1 packages/apps/Gallery2. Donor UI and code,
+// modernized only where the platform requires. See README.md for the list.
+//
+// Module keeps the name Glimpse (the gallery los-24 ships, whose project is
+// removed in manifest/candyos.xml) so vendor/lineage PRODUCT_PACKAGES resolves
+// unchanged. The package name is AOSP's default config_systemGallery, so the
+// app holds the system gallery role without an overlay.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "Glimpse",
+    product_specific: true,
+    overrides: [
+        "Gallery",
+        "Gallery2",
+        "Gallery3D",
+        "GalleryNew3D",
+    ],
+
+    // Target 29 on purpose, like the Music port: legacy external storage.
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "29",
+
+    srcs: [
+        "src/**/*.java",
+        "src_pd/**/*.java",
+        "gallerycommon/src/**/*.java",
+        "third_party/xmp_toolkit/src/**/*.java",
+        "third_party/mp4parser/src/**/*.java",
+    ],
+    resource_dirs: ["res"],
+    java_resource_dirs: ["third_party/mp4parser/resources"],
+    static_libs: [
+        "androidx.fragment_fragment",
+        "androidx.legacy_legacy-support-v13",
+        "androidx.print_print",
+        "androidx.viewpager_viewpager",
+    ],
+    optional_uses_libs: ["com.google.android.media.effects"],
+
+    jni_libs: ["libcandyos_gallery_filters"],
+    use_embedded_native_libs: true,
+
+    // The editor finds its filters, and mp4parser its boxes, by reflection.
+    optimize: {
+        enabled: false,
+    },
+}
+
+// The photo editor's native filters. jni/CMakeLists.txt builds the same files
+// for the standalone APK.
+cc_library_shared {
+    name: "libcandyos_gallery_filters",
+    product_specific: true,
+    sdk_version: "current",
+    min_sdk_version: "29",
+    srcs: [
+        "jni/filters/*.c",
+        "jni/filters/*.cc",
+    ],
+    cflags: [
+        "-O3",
+        "-ffast-math",
+        "-funroll-loops",
+        // Pixel values in "char" assume ARM's unsigned char.
+        "-funsigned-char",
+        // Donor code.
+        "-Wno-error",
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
+    ],
+    conlyflags: ["-fgnu89-inline"],
+    stl: "none",
+    shared_libs: [
+        "libjnigraphics",
+        "liblog",
+    ],
+    system_shared_libs: [
+        "libc",
+        "libm",
+    ],
+}

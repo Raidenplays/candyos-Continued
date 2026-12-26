@@ -118,7 +118,8 @@ public class PhotoAppWidgetProvider extends AppWidgetProvider {
                 Intent clickIntent = new Intent(context, WidgetClickHandler.class)
                         .setData(uri);
                 PendingIntent pendingClickIntent = PendingIntent.getActivity(context, 0,
-                        clickIntent, PendingIntent.FLAG_CANCEL_CURRENT);
+                        clickIntent,
+                        PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                 views.setOnClickPendingIntent(R.id.photo, pendingClickIntent);
             } catch (Throwable t) {
                 Log.w(TAG, "cannot load widget uri: " + appWidgetId, t);

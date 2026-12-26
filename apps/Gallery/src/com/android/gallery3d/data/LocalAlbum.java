@@ -20,6 +20,8 @@ import android.content.ContentResolver;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.MediaStore.Images;
@@ -41,7 +43,12 @@ import java.util.ArrayList;
 // The media items need to be all images or all videos, but not both.
 public class LocalAlbum extends MediaSet {
     private static final String TAG = "LocalAlbum";
-    private static final String[] COUNT_PROJECTION = { "count(*)" };
+    // Files without a capture date of their own have no DATE_TAKEN any more.
+    private static final String DATE_ORDER = "IFNULL(" + ImageColumns.DATE_TAKEN + ", "
+            + ImageColumns.DATE_MODIFIED + " * 1000)";
+
+    // MediaProvider no longer allows "count(*)" here.
+    private static final String[] COUNT_PROJECTION = { "_id" };
 
     private static final int INVALID_COUNT = -1;
     private final String mWhereClause;
@@ -69,14 +76,14 @@ public class LocalAlbum extends MediaSet {
 
         if (isImage) {
             mWhereClause = ImageColumns.BUCKET_ID + " = ?";
-            mOrderClause = ImageColumns.DATE_TAKEN + " DESC, "
+            mOrderClause = DATE_ORDER + " DESC, "
                     + ImageColumns._ID + " DESC";
             mBaseUri = Images.Media.EXTERNAL_CONTENT_URI;
             mProjection = LocalImage.PROJECTION;
             mItemPath = LocalImage.ITEM_PATH;
         } else {
             mWhereClause = VideoColumns.BUCKET_ID + " = ?";
-            mOrderClause = VideoColumns.DATE_TAKEN + " DESC, "
+            mOrderClause = DATE_ORDER + " DESC, "
                     + VideoColumns._ID + " DESC";
             mBaseUri = Video.Media.EXTERNAL_CONTENT_URI;
             mProjection = LocalVideo.PROJECTION;
@@ -114,16 +121,11 @@ public class LocalAlbum extends MediaSet {
     @Override
     public ArrayList<MediaItem> getMediaItem(int start, int count) {
         DataManager dataManager = mApplication.getDataManager();
-        Uri uri = mBaseUri.buildUpon()
-                .appendQueryParameter("limit", start + "," + count).build();
         ArrayList<MediaItem> list = new ArrayList<MediaItem>();
         GalleryUtils.assertNotInRenderThread();
-        Cursor cursor = mResolver.query(
-                uri, mProjection, mWhereClause,
-                new String[]{String.valueOf(mBucketId)},
-                mOrderClause);
+        Cursor cursor = queryItems(start, count);
         if (cursor == null) {
-            Log.w(TAG, "query fail: " + uri);
+            Log.w(TAG, "query fail: " + mBaseUri);
             return list;
         }
 
@@ -139,6 +141,22 @@ public class LocalAlbum extends MediaSet {
             cursor.close();
         }
         return list;
+    }
+
+    private Cursor queryItems(int start, int count) {
+        String[] args = {String.valueOf(mBucketId)};
+        if (Build.VERSION.SDK_INT < 30) {
+            return mResolver.query(mBaseUri.buildUpon()
+                    .appendQueryParameter("limit", start + "," + count).build(),
+                    mProjection, mWhereClause, args, mOrderClause);
+        }
+        Bundle query = new Bundle();
+        query.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, mWhereClause);
+        query.putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, args);
+        query.putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, mOrderClause);
+        query.putInt(ContentResolver.QUERY_ARG_OFFSET, start);
+        query.putInt(ContentResolver.QUERY_ARG_LIMIT, count);
+        return mResolver.query(mBaseUri, mProjection, query, null);
     }
 
     private static MediaItem loadOrUpdateItem(Path path, Cursor cursor,
@@ -237,8 +255,7 @@ public class LocalAlbum extends MediaSet {
                 return 0;
             }
             try {
-                Utils.assertTrue(cursor.moveToNext());
-                mCachedCount = cursor.getInt(0);
+                mCachedCount = cursor.getCount();
             } finally {
                 cursor.close();
             }

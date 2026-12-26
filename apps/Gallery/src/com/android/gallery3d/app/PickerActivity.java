@@ -26,6 +26,7 @@ import android.view.Window;
 
 import com.android.gallery3d.R;
 import com.android.gallery3d.ui.GLRootView;
+import com.android.gallery3d.util.StoragePermission;
 
 public class PickerActivity extends AbstractGalleryActivity
         implements OnClickListener {
@@ -33,8 +34,16 @@ public class PickerActivity extends AbstractGalleryActivity
     public static final String KEY_ALBUM_PATH = "album-path";
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (StoragePermission.onResult(this, requestCode)) recreate();
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        StoragePermission.request(this);
 
         // We show the picker in two ways. One smaller screen we use a full
         // screen window with an action bar. On larger screen we use a dialog.

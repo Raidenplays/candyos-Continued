@@ -218,12 +218,9 @@
   <string name="camera_disabled">کامێرا بە هۆکاری پلانی پاراستنەوە  نەتوانا کراوە.</string>
   <string name="camera_label">کامێرا</string>
   <string name="wait">تکایە چاوەڕێ بکە\u2026</string>
-  <string name="no_storage" product="nosdcard">ده‌رکردنی بیرگه‌ی USB پێش به‌کارهێنانی کامێرا.</string>
-  <string name="no_storage" product="default">پێش بەکارهێنانی کامێرا بیرگەی دەرەکی تێبخە.</string>
-  <string name="preparing_sd" product="nosdcard">ئاماده‌کردنی بیرگه‌ی USB\u2026</string>
-  <string name="preparing_sd" product="default">ئامادەکردنی بیرگەی دەرەکی\u2026</string>
-  <string name="access_sd_fail" product="nosdcard">ده‌سته‌ڵات نه‌شكێنرایه‌وه‌ به‌سه‌ر بیرگه‌ی USB.</string>
-  <string name="access_sd_fail" product="default">نەتوانرا دەست بگەیەنێتە بیرگەی دەرەکی.</string>
+  <string name="no_storage">پێش بەکارهێنانی کامێرا بیرگەی دەرەکی تێبخە.</string>
+  <string name="preparing_sd">ئامادەکردنی بیرگەی دەرەکی\u2026</string>
+  <string name="access_sd_fail">نەتوانرا دەست بگەیەنێتە بیرگەی دەرەکی.</string>
   <string name="review_cancel">لابردن</string>
   <string name="review_ok">ته‌واوبوو</string>
   <string name="time_lapse_title">تۆمارکردنی تێپەڕبوونی کات</string>
@@ -312,8 +309,7 @@
   <string name="pref_camera_id_label_back">کامێرای پێشەوە</string>
   <string name="pref_camera_id_label_front">کامێرای دواوە</string>
   <string name="dialog_ok">باشه‌</string>
-  <string name="spaceIsLow_content" product="nosdcard">بیرگەکەت پڕ بوە تکایە لەپێشدا کەمێك زانیاری بسڕەوە و پاشان هەوڵ بدەرەوە.</string>
-  <string name="spaceIsLow_content" product="default">بۆشاییی بیرگەی دەرەکیت بەرەو تەواوبوون دەڕوات. ڕێکخستنەکانی جۆرێتی بگۆڕە یان هەندێک وێنە یان دیکەی پەڕگەکان بسڕەوە.</string>
+  <string name="spaceIsLow_content">بۆشاییی بیرگەی دەرەکیت بەرەو تەواوبوون دەڕوات. ڕێکخستنەکانی جۆرێتی بگۆڕە یان هەندێک وێنە یان دیکەی پەڕگەکان بسڕەوە.</string>
   <string name="video_reach_size_limit">قەبارە گەیشتۆتە سنوور.</string>
   <string name="pano_too_fast_prompt">زۆر خێرا</string>
   <string name="pano_dialog_prepare_preview">ئامادەکردنی پانۆراما</string>

@@ -17,9 +17,8 @@
 package com.android.gallery3d.util;
 
 import android.content.ContentResolver;
-import android.content.ContentValues;
+import android.content.Context;
 import android.database.Cursor;
-import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore.Video;
@@ -85,70 +84,8 @@ public class SaveVideoFileUtils {
     }
 
 
-    /**
-     * Insert the content (saved file) with proper video properties.
-     */
-    public static Uri insertContent(SaveVideoFileInfo mDstFileInfo,
-            ContentResolver contentResolver, Uri uri ) {
-        long nowInMs = System.currentTimeMillis();
-        long nowInSec = nowInMs / 1000;
-        final ContentValues values = new ContentValues(13);
-        values.put(Video.Media.TITLE, mDstFileInfo.mFileName);
-        values.put(Video.Media.DISPLAY_NAME, mDstFileInfo.mFile.getName());
-        values.put(Video.Media.MIME_TYPE, "video/mp4");
-        values.put(Video.Media.DATE_TAKEN, nowInMs);
-        values.put(Video.Media.DATE_MODIFIED, nowInSec);
-        values.put(Video.Media.DATE_ADDED, nowInSec);
-        values.put(Video.Media.DATA, mDstFileInfo.mFile.getAbsolutePath());
-        values.put(Video.Media.SIZE, mDstFileInfo.mFile.length());
-        int durationMs = retriveVideoDurationMs(mDstFileInfo.mFile.getPath());
-        values.put(Video.Media.DURATION, durationMs);
-        // Copy the data taken and location info from src.
-        String[] projection = new String[] {
-                VideoColumns.DATE_TAKEN,
-                VideoColumns.LATITUDE,
-                VideoColumns.LONGITUDE,
-                VideoColumns.RESOLUTION,
-        };
-
-        // Copy some info from the source file.
-        querySource(contentResolver, uri, projection,
-                new ContentResolverQueryCallback() {
-                @Override
-                    public void onCursorResult(Cursor cursor) {
-                        long timeTaken = cursor.getLong(0);
-                        if (timeTaken > 0) {
-                            values.put(Video.Media.DATE_TAKEN, timeTaken);
-                        }
-                        double latitude = cursor.getDouble(1);
-                        double longitude = cursor.getDouble(2);
-                        // TODO: Change || to && after the default location
-                        // issue is
-                        // fixed.
-                        if ((latitude != 0f) || (longitude != 0f)) {
-                            values.put(Video.Media.LATITUDE, latitude);
-                            values.put(Video.Media.LONGITUDE, longitude);
-                        }
-                        values.put(Video.Media.RESOLUTION, cursor.getString(3));
-
-                    }
-                });
-
-        return contentResolver.insert(Video.Media.EXTERNAL_CONTENT_URI, values);
+    /** Adds the saved file to the media library. */
+    public static Uri insertContent(SaveVideoFileInfo dstFileInfo, Context context) {
+        return MediaStoreUtils.scan(context, dstFileInfo.mFile, "video/mp4");
     }
-
-    public static int retriveVideoDurationMs(String path) {
-        int durationMs = 0;
-        // Calculate the duration of the destination file.
-        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
-        retriever.setDataSource(path);
-        String duration = retriever.extractMetadata(
-                MediaMetadataRetriever.METADATA_KEY_DURATION);
-        if (duration != null) {
-            durationMs = Integer.parseInt(duration);
-        }
-        retriever.release();
-        return durationMs;
-    }
-
 }

@@ -365,7 +365,7 @@
     <skip />
     <!-- no translation found for preparing_sd (6104019983528341353) -->
     <skip />
-    <string name="preparing_sd" product="default" msgid="2914969119574812666">"Preparar la carta SD..."</string>
+    <string name="preparing_sd" msgid="2914969119574812666">"Preparar la carta SD..."</string>
     <!-- no translation found for access_sd_fail (8147993984037859354) -->
     <skip />
     <!-- no translation found for access_sd_fail (1584968646870054352) -->

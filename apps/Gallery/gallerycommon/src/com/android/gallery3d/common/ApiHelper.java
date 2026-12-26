@@ -63,9 +63,6 @@ public class ApiHelper {
     public static final boolean HAS_REUSING_BITMAP_IN_BITMAP_FACTORY =
             Build.VERSION.SDK_INT >= VERSION_CODES.HONEYCOMB;
 
-    public static final boolean HAS_SET_BEAM_PUSH_URIS =
-            Build.VERSION.SDK_INT >= VERSION_CODES.JELLY_BEAN;
-
     public static final boolean HAS_SET_DEFALT_BUFFER_SIZE = hasMethod(
             "android.graphics.SurfaceTexture", "setDefaultBufferSize",
             int.class, int.class);

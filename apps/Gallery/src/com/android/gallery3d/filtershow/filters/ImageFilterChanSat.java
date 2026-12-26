@@ -18,11 +18,11 @@ package com.android.gallery3d.filtershow.filters;
 
 import android.graphics.Bitmap;
 import android.graphics.Matrix;
-import android.support.v8.renderscript.Allocation;
-import android.support.v8.renderscript.Element;
-import android.support.v8.renderscript.RenderScript;
-import android.support.v8.renderscript.Script.LaunchOptions;
-import android.support.v8.renderscript.Type;
+import com.android.gallery3d.filtershow.rs.ScriptC_saturation;
+import com.android.gallery3d.filtershow.rs.Allocation;
+import com.android.gallery3d.filtershow.rs.RenderScript;
+import com.android.gallery3d.filtershow.rs.Script.LaunchOptions;
+import com.android.gallery3d.filtershow.rs.ScriptC_saturation;
 
 import com.android.gallery3d.R;
 import com.android.gallery3d.filtershow.pipeline.FilterEnvironment;
@@ -74,10 +74,7 @@ public class ImageFilterChanSat extends ImageFilterRS {
                                 int quality, Allocation in) {
         RenderScript rsCtx = getRenderScriptContext();
 
-        Type.Builder tb_float = new Type.Builder(rsCtx, Element.F32_4(rsCtx));
-        tb_float.setX(in.getType().getX());
-        tb_float.setY(in.getType().getY());
-        mScript = new ScriptC_saturation(rsCtx, res, R.raw.saturation);
+        mScript = new ScriptC_saturation(rsCtx);
     }
 
 
@@ -122,7 +119,6 @@ public class ImageFilterChanSat extends ImageFilterRS {
 
         mScript.set_saturation(sat);
 
-        mScript.invoke_setupGradParams();
         runSelectiveAdjust(
                 getInPixelsAllocation(), getOutPixelsAllocation());
 

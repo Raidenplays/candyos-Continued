@@ -27,7 +27,6 @@ import android.os.Handler;
 import android.provider.MediaStore.Images.Media;
 
 import com.android.gallery3d.app.GalleryApp;
-import com.android.gallery3d.common.Utils;
 import com.android.gallery3d.data.ContentListener;
 import com.android.gallery3d.data.DataManager;
 import com.android.gallery3d.data.MediaItem;
@@ -50,7 +49,8 @@ public class LocalPhotoSource implements WidgetSource {
     private static final Uri CONTENT_URI = Media.EXTERNAL_CONTENT_URI;
     private static final String DATE_TAKEN = Media.DATE_TAKEN;
     private static final String[] PROJECTION = {Media._ID};
-    private static final String[] COUNT_PROJECTION = {"count(*)"};
+    // MediaProvider no longer allows "count(*)" here.
+    private static final String[] COUNT_PROJECTION = { "_id" };
     /* We don't want to include the download directory */
     private static final String SELECTION =
             String.format("%s != %s", Media.BUCKET_ID, getDownloadBucketId());
@@ -125,8 +125,7 @@ public class LocalPhotoSource implements WidgetSource {
                 CONTENT_URI, COUNT_PROJECTION, SELECTION, null, null);
         if (cursor == null) return 0;
         try {
-            Utils.assertTrue(cursor.moveToNext());
-            return cursor.getInt(0);
+            return cursor.getCount();
         } finally {
             cursor.close();
         }
@@ -147,8 +146,7 @@ public class LocalPhotoSource implements WidgetSource {
                 null, null);
         if (cursor == null) return false;
         try {
-            Utils.assertTrue(cursor.moveToNext());
-            return cursor.getInt(0) == mPhotos.size();
+            return cursor.getCount() == mPhotos.size();
         } finally {
             cursor.close();
         }

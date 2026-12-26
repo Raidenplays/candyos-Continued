@@ -36,30 +36,42 @@ public class DmReceiver extends BroadcastReceiver {
             String rtpMaxport = mPref.getString(SettingsActivity.PREFERENCE_RTP_MAXPORT, "65535");
             String rtpMinport = mPref.getString(SettingsActivity.PREFERENCE_RTP_MINPORT, "8192");
             String apn = mPref.getString(SettingsActivity.PREFERENCE_APN, "CMWAP");
-            System.putString(context.getContentResolver(),
+            putSystemSetting(context.getContentResolver(),
                     "streaming_max_udp_port", rtpMaxport);
-            System.putString(context.getContentResolver(),
+            putSystemSetting(context.getContentResolver(),
                     "streaming_min_udp_port", rtpMinport);
-            System.putString(context.getContentResolver(), "apn", apn);
+            putSystemSetting(context.getContentResolver(), "apn", apn);
         } else if (WRITE_SETTING_ACTION.equals(intent.getAction())) {
             int valueType = intent.getIntExtra("type", 0);
             String value = intent.getStringExtra("value");
             if (valueType == STREAMING_MAX_UDP_PORT_IO_HANDLER_TYPE) {
                 mPref.edit().putString(SettingsActivity.PREFERENCE_RTP_MAXPORT,
                         value).commit();
-                System.putString(context.getContentResolver(),
+                putSystemSetting(context.getContentResolver(),
                         "streaming_max_udp_port", value);
             } else if (valueType == STREAMING_MIN_UDP_PORT_IO_HANDLER_TYPE) {
                 mPref.edit().putString(SettingsActivity.PREFERENCE_RTP_MINPORT,
                         value).commit();
-                System.putString(context.getContentResolver(),
+                putSystemSetting(context.getContentResolver(),
                         "streaming_min_udp_port", value);
             } else if (valueType == STREAMING_CONNPROFILE_IO_HANDLER_TYPE) {
                 mPref.edit().putString(SettingsActivity.PREFERENCE_APN,
                         value).commit();
-                System.putString(context.getContentResolver(),
+                putSystemSetting(context.getContentResolver(),
                         "apn", value);
             }
+        }
+    }
+
+    // CandyOS: these keys were for Qualcomm's media framework, which read them from the
+    // system settings table. Apps may no longer write keys of their own there (it throws
+    // and crashed this receiver at boot); the values stay in the app's preferences.
+    private static void putSystemSetting(android.content.ContentResolver cr, String key,
+            String value) {
+        try {
+            System.putString(cr, key, value);
+        } catch (RuntimeException e) {
+            android.util.Log.w(TAG, "Not allowed to write " + key);
         }
     }
 }

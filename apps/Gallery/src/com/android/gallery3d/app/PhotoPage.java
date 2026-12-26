@@ -16,7 +16,6 @@
 
 package com.android.gallery3d.app;
 
-import android.annotation.TargetApi;
 import android.app.ActionBar.OnMenuVisibilityListener;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
@@ -26,9 +25,6 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.net.Uri;
-import android.nfc.NfcAdapter;
-import android.nfc.NfcAdapter.CreateBeamUrisCallback;
-import android.nfc.NfcEvent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
@@ -39,7 +35,6 @@ import android.view.View;
 import android.widget.RelativeLayout;
 import android.widget.ShareActionProvider;
 import android.widget.Toast;
-import android.media.MediaFile;
 
 import com.android.gallery3d.R;
 import com.android.gallery3d.common.ApiHelper;
@@ -181,7 +176,6 @@ public abstract class PhotoPage extends ActivityState implements
     private Path mDeletePath;
     private boolean mDeleteIsFocus;  // whether the deleted item was in focus
 
-    private Uri[] mNfcPushUris = new Uri[1];
 
     private final MyMenuVisibilityListener mMenuVisibilityListener =
             new MyMenuVisibilityListener();
@@ -366,7 +360,6 @@ public abstract class PhotoPage extends ActivityState implements
                             Intent shareIntent = createShareIntent(mCurrentPhoto);
 
                             mActionBar.setShareIntents(panoramaIntent, shareIntent, PhotoPage.this);
-                            setNfcBeamPushUri(contentUri);
                         }
                         break;
                     }
@@ -385,7 +378,6 @@ public abstract class PhotoPage extends ActivityState implements
         mSetPathString = data.getString(KEY_MEDIA_SET_PATH);
         mReadOnlyView = data.getBoolean(KEY_READONLY);
         mOriginalSetPathString = mSetPathString;
-        setupNfcBeamPush();
         String itemPathString = data.getString(KEY_MEDIA_ITEM_PATH);
         Path itemPath = itemPathString != null ?
                 Path.fromString(data.getString(KEY_MEDIA_ITEM_PATH)) :
@@ -545,7 +537,7 @@ public abstract class PhotoPage extends ActivityState implements
 
         mPhotoView.setFilmMode(mStartInFilmstrip && mMediaSet.getMediaItemCount() > 1);
         RelativeLayout galleryRoot = (RelativeLayout) ((Activity) mActivity)
-                .findViewById(mAppBridge != null ? R.id.content : R.id.gallery_root);
+                .findViewById(R.id.gallery_root);
         if (galleryRoot != null) {
             if (mSecureAlbum == null) {
                 mBottomControls = new PhotoPageBottomControls(this, mActivity, galleryRoot);
@@ -617,26 +609,6 @@ public abstract class PhotoPage extends ActivityState implements
             default:
                 return;
         }
-    }
-
-    @TargetApi(ApiHelper.VERSION_CODES.JELLY_BEAN)
-    private void setupNfcBeamPush() {
-        if (!ApiHelper.HAS_SET_BEAM_PUSH_URIS) return;
-
-        NfcAdapter adapter = NfcAdapter.getDefaultAdapter(mActivity);
-        if (adapter != null) {
-            adapter.setBeamPushUris(null, mActivity);
-            adapter.setBeamPushUrisCallback(new CreateBeamUrisCallback() {
-                @Override
-                public Uri[] createBeamUris(NfcEvent event) {
-                    return mNfcPushUris;
-                }
-            }, mActivity);
-        }
-    }
-
-    private void setNfcBeamPushUri(Uri uri) {
-        mNfcPushUris[0] = uri;
     }
 
     private static Intent createShareIntent(MediaObject mediaObject) {
@@ -1069,7 +1041,7 @@ public abstract class PhotoPage extends ActivityState implements
                 Intent intent = new Intent(mActivity, TrimVideo.class);
                 intent.setData(manager.getContentUri(path));
                 // We need the file path to wrap this into a RandomAccessFile.
-                String str = MediaFile.getMimeTypeForFile(current.getFilePath());
+                String str = mimeTypeForFile(current.getFilePath());
                 if ("video/mp4".equals(str) || "video/mpeg4".equals(str)
                             || "video/3gpp".equals(str) || "video/3gpp2".equals(str)) {
                     intent.putExtra(KEY_MEDIA_ITEM_PATH, current.getFilePath());
@@ -1081,7 +1053,7 @@ public abstract class PhotoPage extends ActivityState implements
                 return true;
             }
             case R.id.action_mute: {
-                final String mime = MediaFile.getMimeTypeForFile(current.getFilePath());
+                final String mime = mimeTypeForFile(current.getFilePath());
                 // Can only mute mp4, mpeg4 and 3gp
                 if ("video/mp4".equals(mime) || "video/mpeg4".equals(mime)
                             || "video/3gpp".equals(mime) || "video/3gpp2".equals(mime)) {
@@ -1565,5 +1537,17 @@ public abstract class PhotoPage extends ActivityState implements
         Intent intent = new Intent(ViewGifImage.VIEW_GIF_ACTION);
         intent.setDataAndType(uri, MediaItem.MIME_TYPE_GIF);
         activity.startActivity(intent);
+    }
+
+    // CandyOS: android.media.MediaFile is hidden; the extension gives the same answer.
+    private static String mimeTypeForFile(String path) {
+        if (path == null) return null;
+        String ext = android.webkit.MimeTypeMap.getFileExtensionFromUrl(path);
+        if (ext == null || ext.isEmpty()) {
+            int dot = path.lastIndexOf('.');
+            ext = dot >= 0 ? path.substring(dot + 1) : "";
+        }
+        return android.webkit.MimeTypeMap.getSingleton()
+                .getMimeTypeFromExtension(ext.toLowerCase(java.util.Locale.US));
     }
 }

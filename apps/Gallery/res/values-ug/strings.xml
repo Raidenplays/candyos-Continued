@@ -206,12 +206,9 @@
   <string name="camera_disabled">بىخەتەرلىك تەدبىرى سەۋەبىدىن كامېرا چەكلەندى.</string>
   <string name="camera_label">كامېرا</string>
   <string name="wait">سەل كۈتۈڭ…</string>
-  <string name="no_storage" product="nosdcard">كامېرانى ئىشلىتىشتىن ئىلگىرى USB ساقلىغۇچنى ئېگەرلەڭ.</string>
-  <string name="no_storage" product="default">كامېرا ئىشلىتىشتىن ئىلگىرى SD كارتا قىستۇرۇڭ.</string>
-  <string name="preparing_sd" product="nosdcard">USB ساقلىغۇچنى تەييارلاۋاتىدۇ…</string>
-  <string name="preparing_sd" product="default">SD كارتا تەييارلاۋاتىدۇ…</string>
-  <string name="access_sd_fail" product="nosdcard">USB ساقلىغۇچنى زىيارەت قىلالمايدۇ.</string>
-  <string name="access_sd_fail" product="default">SD كارتىنى زىيارەت قىلالمايدۇ.</string>
+  <string name="no_storage">كامېرا ئىشلىتىشتىن ئىلگىرى SD كارتا قىستۇرۇڭ.</string>
+  <string name="preparing_sd">SD كارتا تەييارلاۋاتىدۇ…</string>
+  <string name="access_sd_fail">SD كارتىنى زىيارەت قىلالمايدۇ.</string>
   <string name="review_cancel">ۋاز كەچ</string>
   <string name="review_ok">تامام</string>
   <string name="time_lapse_title">ۋاقىت بەلگىلەپ خاتىرىلەش</string>
@@ -293,8 +290,7 @@
   <string name="pref_camera_id_label_back">ئالدى كامېرا</string>
   <string name="pref_camera_id_label_front">كەينى كامېرا</string>
   <string name="dialog_ok">جەزملە</string>
-  <string name="spaceIsLow_content" product="nosdcard">USB ساقلىغۇچ بوشلۇقىڭىز توشاي دېدى. سۈپەت تەڭشەكنى ئۆزگەرتىڭ ياكى بەزى سۈرەتلەرنى ياكى باشقا ھۆججەتلەرنى ئۆچۈرۈڭ.</string>
-  <string name="spaceIsLow_content" product="default">SD كارتا بوشلۇقىڭىز توشاي دېدى. سۈپەت تەڭشەكنى ئۆزگەرتىڭ ياكى بەزى سۈرەتلەرنى ياكى باشقا ھۆججەتلەرنى ئۆچۈرۈڭ.</string>
+  <string name="spaceIsLow_content">SD كارتا بوشلۇقىڭىز توشاي دېدى. سۈپەت تەڭشەكنى ئۆزگەرتىڭ ياكى بەزى سۈرەتلەرنى ياكى باشقا ھۆججەتلەرنى ئۆچۈرۈڭ.</string>
   <string name="video_reach_size_limit">چوڭلۇق چېكىگە يەتتى.</string>
   <string name="pano_too_fast_prompt">بەك تېز</string>
   <string name="pano_dialog_prepare_preview">پۈتۈن مەنزىرە تەييارلاۋاتىدۇ</string>

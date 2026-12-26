@@ -39,7 +39,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.media.AudioManager;
-import android.media.AudioSystem;
 import android.os.Bundle;
 
 import com.android.gallery3d.R;
@@ -168,16 +167,14 @@ public class SpeakerHooker extends MovieHooker {
             initAudioManager();
         }
         mAudioManager.setSpeakerphoneOn(true);
-        AudioSystem.setForceUse(AudioSystem.FOR_MEDIA,
-                AudioSystem.FORCE_SPEAKER);
+        // CandyOS: AudioSystem.setForceUse() (forcing media to the speaker while a
+        // headset is plugged in) is hidden from apps; only the speakerphone switch is left.
     }
 
     private void turnSpeakerOff() {
         if (mAudioManager == null) {
             initAudioManager();
         }
-        AudioSystem.setForceUse(AudioSystem.FOR_MEDIA,
-                AudioSystem.FORCE_NONE);
         mAudioManager.setSpeakerphoneOn(false);
     }
 

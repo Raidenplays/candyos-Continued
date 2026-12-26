@@ -26,6 +26,7 @@ import android.graphics.Bitmap;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Binder;
+import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 import com.android.gallery3d.R;
@@ -34,6 +35,7 @@ import com.android.gallery3d.filtershow.filters.FiltersManager;
 import com.android.gallery3d.filtershow.filters.ImageFilter;
 import com.android.gallery3d.filtershow.imageshow.MasterImage;
 import com.android.gallery3d.filtershow.tools.SaveImage;
+import com.android.gallery3d.util.NotificationChannels;
 
 import java.io.File;
 
@@ -243,6 +245,10 @@ public class ProcessingService extends Service {
                         .setSmallIcon(R.drawable.filtershow_button_fx)
                         .setContentTitle(getString(R.string.filtershow_notification_label))
                         .setContentText(getString(R.string.filtershow_notification_message));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannels.create(this);
+            mBuilder.setChannelId(NotificationChannels.PROGRESS);
+        }
 
         startForeground(mNotificationId, mBuilder.build());
 
@@ -322,6 +328,6 @@ public class ProcessingService extends Service {
     }
 
     static {
-        System.loadLibrary("jni_filtershow_filters");
+        System.loadLibrary("candyos_gallery_filters");
     }
 }

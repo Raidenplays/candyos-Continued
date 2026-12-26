@@ -38,7 +38,7 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.SystemProperties;
+import com.android.gallery3d.util.SystemPropertiesCompat;
 import android.preference.CheckBoxPreference;
 import android.preference.EditTextPreference;
 import android.preference.ListPreference;
@@ -50,7 +50,6 @@ import android.preference.PreferenceScreen;
 import android.provider.ContactsContract;
 import android.provider.Settings.System;
 import android.provider.Telephony;
-import android.telephony.MSimTelephonyManager;
 import android.telephony.TelephonyManager;
 import android.text.method.DigitsKeyListener;
 import android.util.Log;
@@ -95,7 +94,7 @@ public class SettingsActivity extends PreferenceActivity {
     private static final int    COLUMN_ID_INDEX = 0;
     private static final int    NAME_INDEX = 1;
 
-    private boolean mUseNvOperatorForEhrpd = SystemProperties.getBoolean(
+    private boolean mUseNvOperatorForEhrpd = SystemPropertiesCompat.getBoolean(
             "persist.radio.use_nv_for_ehrpd", false);
 
     @Override
@@ -120,26 +119,28 @@ public class SettingsActivity extends PreferenceActivity {
         ab.setTitle(R.string.setting);
     }
     
+    // CandyOS: the APN tables are closed to apps now; see queryApn().
     private String getApnKey() {
         // to find default key
         String key = null;
-        Cursor cursor = getContentResolver().query(PREFERAPN_URI, new String[] {
+        Cursor cursor = queryApn(PREFERAPN_URI, new String[] {
                 "_id"
         }, null, null, Telephony.Carriers.DEFAULT_SORT_ORDER);
-        if (cursor.getCount() > 0 && cursor.moveToFirst()) {
+        if (cursor != null && cursor.getCount() > 0 && cursor.moveToFirst()) {
             key = cursor.getString(COLUMN_ID_INDEX);
             Log.v("settingActivty", "default apn key = " + key);
         }
-        cursor.close();
+        if (cursor != null) cursor.close();
         return key;
     }
     
+    // CandyOS: the APN tables are closed to apps now; see queryApn().
     private String getApnName(String key) {
         String name = null;
         // to find default proxy
         String where = getOperatorNumericSelection();
 
-        Cursor cursor = getContentResolver().query(Telephony.Carriers.CONTENT_URI, new String[] {
+        Cursor cursor = queryApn(Telephony.Carriers.CONTENT_URI, new String[] {
                 "_id", "name", "apn", "type"
         }, where, null, Telephony.Carriers.DEFAULT_SORT_ORDER);
 
@@ -164,17 +165,18 @@ public class SettingsActivity extends PreferenceActivity {
         return getApnName(getApnKey());
     }
 
+    // CandyOS: the APN tables are closed to apps now; see queryApn().
     private String getSelectedApnKey() {
         String key = null;
 
-        Cursor cursor = getContentResolver().query(PREFERAPN_URI, new String[] {
+        Cursor cursor = queryApn(PREFERAPN_URI, new String[] {
                 "_id", "name"
         }, null, null, null);
-        if (cursor.getCount() > 0) {
+        if (cursor != null && cursor.getCount() > 0) {
             cursor.moveToFirst();
             key = cursor.getString(NAME_INDEX);
         }
-        cursor.close();
+        if (cursor != null) cursor.close();
 
         Log.w("rtsp", "getSelectedApnKey key = " + key);
         if (null == key)
@@ -214,13 +216,14 @@ public class SettingsActivity extends PreferenceActivity {
         ArrayList<String> result = new ArrayList<String>();
         String mccMncFromSim = null;
         if (mUseNvOperatorForEhrpd) {
-            String mccMncForEhrpd = SystemProperties.get("ro.cdma.home.operator.numeric", null);
+            String mccMncForEhrpd = SystemPropertiesCompat.get("ro.cdma.home.operator.numeric", null);
             if (mccMncForEhrpd != null && mccMncForEhrpd.length() > 0) {
                 result.add(mccMncForEhrpd);
             }
         }
 
-        mccMncFromSim = TelephonyManager.getDefault().getSimOperator();
+        mccMncFromSim = ((TelephonyManager) getSystemService(TELEPHONY_SERVICE))
+                .getSimOperator(); // CandyOS: getDefault() is hidden
 
         if (mccMncFromSim != null && mccMncFromSim.length() > 0) {
             result.add(mccMncFromSim);
@@ -311,7 +314,12 @@ public class SettingsActivity extends PreferenceActivity {
                 etp.setText(summary);
                 Log.d(LOG_TAG, "z66/z82 summary = " + summary);
                 if(which == RTP_MIN_PORT || which == RTP_MAX_PORT) {
-                    System.putString(getContentResolver(), summaryString, summary);
+                    // CandyOS: see DmReceiver.putSystemSetting(); the preference keeps it.
+                    try {
+                        System.putString(getContentResolver(), summaryString, summary);
+                    } catch (RuntimeException e) {
+                        Log.w(LOG_TAG, "Not allowed to write " + summaryString);
+                    }
                     enableRtpPortSetting();
                 } else {
                     enableBufferSetting();
@@ -335,4 +343,16 @@ public class SettingsActivity extends PreferenceActivity {
         });
     }
 
+
+    // CandyOS: reading the APN tables needs a permission only the system has now. The
+    // streaming settings then show no APN, as on a phone without one.
+    private Cursor queryApn(android.net.Uri uri, String[] projection, String where,
+            String[] args, String sort) {
+        try {
+            return getContentResolver().query(uri, projection, where, args, sort);
+        } catch (SecurityException e) {
+            Log.w(LOG_TAG, "No access to " + uri);
+            return null;
+        }
+    }
 }

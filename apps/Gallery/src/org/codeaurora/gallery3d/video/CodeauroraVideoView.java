@@ -9,7 +9,6 @@ import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.MediaPlayer.OnBufferingUpdateListener;
 import android.media.MediaPlayer.OnVideoSizeChangedListener;
-import android.media.Metadata;
 import android.media.MediaPlayer.OnCompletionListener;
 import android.media.MediaPlayer.OnErrorListener;
 import android.media.MediaPlayer.OnInfoListener;
@@ -221,17 +220,12 @@ public class CodeauroraVideoView extends SurfaceView implements MediaPlayerContr
                 }
                 //Here we can get meta data from mediaplayer.
                 // Get the capabilities of the player for this stream
-                final Metadata data = mp.getMetadata(MediaPlayer.METADATA_ALL,
-                                          MediaPlayer.BYPASS_METADATA_FILTER);
+                final Object data = null; // CandyOS: MediaPlayer metadata is hidden; as with none, all allowed
                 if (data != null) {
-                    mCanPause = !data.has(Metadata.PAUSE_AVAILABLE)
-                            || data.getBoolean(Metadata.PAUSE_AVAILABLE);
-                    mCanSeekBack = !data.has(Metadata.SEEK_BACKWARD_AVAILABLE)
-                            || data.getBoolean(Metadata.SEEK_BACKWARD_AVAILABLE);
-                    mCanSeekForward = !data.has(Metadata.SEEK_FORWARD_AVAILABLE)
-                            || data.getBoolean(Metadata.SEEK_FORWARD_AVAILABLE);
-                    mCanSeek = !data.has(Metadata.SEEK_AVAILABLE)
-                            || data.getBoolean(Metadata.SEEK_AVAILABLE);
+                    mCanPause = true;
+                    mCanSeekBack = true;
+                    mCanSeekForward = true;
+                    mCanSeek = true;
                 } else {
                     mCanPause = true;
                     mCanSeekBack = true;
@@ -277,17 +271,17 @@ public class CodeauroraVideoView extends SurfaceView implements MediaPlayerContr
                  * longer have a window, don't bother showing the user an error.
                  */
                 if (getWindowToken() != null) {
-                    final Resources r = mContext.getResources();
+                    final Resources r = getContext().getResources();
                     int messageId;
 
                     if (frameworkErr == MediaPlayer.MEDIA_ERROR_NOT_VALID_FOR_PROGRESSIVE_PLAYBACK) {
-                        messageId = com.android.internal.R.string.VideoView_error_text_invalid_progressive_playback;
+                        messageId = frameworkString("VideoView_error_text_invalid_progressive_playback");
                     } else {
-                        messageId = com.android.internal.R.string.VideoView_error_text_unknown;
+                        messageId = frameworkString("VideoView_error_text_unknown");
                     }
-                     new AlertDialog.Builder(mContext)
+                     new AlertDialog.Builder(getContext())
                         .setMessage(messageId)
-                        .setPositiveButton(com.android.internal.R.string.VideoView_error_button,
+                        .setPositiveButton(frameworkString("VideoView_error_button"),
                                 new DialogInterface.OnClickListener() {
                                     public void onClick(DialogInterface dialog, int whichButton) {
                                         /* If we get here, there is no onError listener, so
@@ -460,7 +454,7 @@ public class CodeauroraVideoView extends SurfaceView implements MediaPlayerContr
             mMediaPlayer.setOnInfoListener(mOnInfoListener);
             mMediaPlayer.setOnBufferingUpdateListener(mBufferingUpdateListener);
             mCurrentBufferPercentage = 0;
-            mMediaPlayer.setDataSource(mContext, mUri, mHeaders);
+            mMediaPlayer.setDataSource(getContext(), mUri, mHeaders);
             mMediaPlayer.setDisplay(mSurfaceHolder);
             mMediaPlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
             mMediaPlayer.setScreenOnWhilePlaying(true);
@@ -992,5 +986,12 @@ public class CodeauroraVideoView extends SurfaceView implements MediaPlayerContr
         if (LOG) {
             Log.v(TAG, "setOnBufferingUpdateListener(" + l + ")");
         }
+    }
+
+    // CandyOS: the VideoView error strings are framework-internal; look them up by name.
+    private int frameworkString(String name) {
+        int id = android.content.res.Resources.getSystem().getIdentifier(name, "string",
+                "android");
+        return id != 0 ? id : android.R.string.unknownName;
     }
 }
