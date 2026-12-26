@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">Sissetulevad kõned telefoninumbritelt mustas nimekirjas blokeeritakse</string>
+    <string name="blacklist_summary_disabled">Keelatud</string>
+    <string name="blacklist_title">Must nimekiri</string>
+    <string name="system_call_settings" msgid="6112441768261754562">"Kõneseaded"</string>
+    <string name="choose_forward_lookup_provider_title">Järgmine otsingupakkuja</string>
+    <string name="choose_lookup_providers">Vali otsingu pakkujad</string>
+    <string name="choose_people_lookup_provider_title">Inimeste otsingupakkuja</string>
+    <string name="choose_reverse_lookup_provider_title">Võta tagasi otsingupakkuja</string>
+    <string name="cyngn_reverse_lookup_provider_name">Cyngn Chinese (CN)</string>
+    <string name="enable_forward_lookup_summary">Näita lähedalasuvaid kohti, kui otsin midagi numbrivalimisrežiimis</string>
+    <string name="enable_forward_lookup_title">Järgmine</string>
+    <string name="enable_people_lookup_summary">Numbrivalimisrežiimis näita kontaktide valikut jooksvalt</string>
+    <string name="enable_people_lookup_title">Kontaktiotsing</string>
+    <string name="enable_reverse_lookup_summary">Leia teavet isiku või koha kohta, kui kõne tuleb tundmatult numbrilt</string>
+    <string name="enable_reverse_lookup_title">Tühista otsing</string>
+    <string name="incoming_call_style_classic">Klassikaline</string>
+    <string name="incoming_call_style_fullscreen_photo">Täisekraanil helistaja foto</string>
+    <string name="incoming_call_style_title">Sissetuleva kõne ekraani stiil</string>
+    <string name="number_lookup">Numbriotsing</string>
+    <string name="other_settings" msgid="3672912580359716394">"Muud kõneseaded"</string>
+    <string name="preference_category_t9_dialpad_search">Numbrilaua T9 otsing</string>
+    <string name="t9_search_input_locale">T9 otsingu sisend</string>
+    <string name="t9_search_input_locale_default">Vaikimisi</string>
+</resources>

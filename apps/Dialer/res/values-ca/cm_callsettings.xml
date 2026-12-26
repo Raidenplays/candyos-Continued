@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">Les trucades entrants de números de telèfon dins la llista negra seran bloquejades</string>
+    <string name="blacklist_summary_disabled">Desactivada</string>
+    <string name="blacklist_title">Llista negra</string>
+    <string name="call_recording_format">Format de gravació de trucades</string>
+    <string name="system_call_settings" msgid="6112441768261754562">"Configuració de trucada"</string>
+    <string name="choose_forward_lookup_provider_title">Proveïdor de cerca de llocs</string>
+    <string name="choose_lookup_providers">Tria el proveïdor de cerca</string>
+    <string name="choose_people_lookup_provider_title">Proveïdor de cerca de persones</string>
+    <string name="choose_reverse_lookup_provider_title">Proveïdor de cerca inversa</string>
+    <string name="cyngn_reverse_lookup_provider_name">Xinès Cyngn (CN)</string>
+    <string name="enable_forward_lookup_summary">Mostra resultats de llocs propers quan es busqui al marcador</string>
+    <string name="enable_forward_lookup_title">Cerca de llocs</string>
+    <string name="enable_people_lookup_summary">Mostra resultats en línia per a les persones en buscar al marcador</string>
+    <string name="enable_people_lookup_title">Cerca de persones</string>
+    <string name="enable_reverse_lookup_summary">Busca informació sobre la persona o lloc per a números desconeguts en les trucades entrants</string>
+    <string name="enable_reverse_lookup_title">Recerca inversa</string>
+    <string name="incoming_call_style_classic">Clàssica</string>
+    <string name="incoming_call_style_fullscreen_photo">Foto de la trucada en pantalla sencera</string>
+    <string name="incoming_call_style_title">Estil de la pantalla de trucada entrant</string>
+    <string name="number_lookup">Cerca de número de telèfon</string>
+    <string name="other_settings" msgid="3672912580359716394">"Altres opcions de trucades"</string>
+    <string name="preference_category_t9_dialpad_search">Cerca Dialpad T9</string>
+    <string name="t9_search_input_locale">Entrada cerca T9</string>
+    <string name="t9_search_input_locale_default">Predeterminat</string>
+</resources>

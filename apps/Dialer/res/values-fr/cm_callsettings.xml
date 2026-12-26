@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">Les appels entrants des numéros de téléphone présents dans la liste noire seront bloqués</string>
+    <string name="blacklist_summary_disabled">Désactivé</string>
+    <string name="blacklist_title">Liste noire</string>
+    <string name="call_recording_format">Format enregistrement d\'appel</string>
+    <string name="system_call_settings" msgid="6112441768261754562">"Paramètres d\'appel"</string>
+    <string name="choose_forward_lookup_provider_title">Fournisseur direct de données</string>
+    <string name="choose_lookup_providers">Choisir les fournisseurs de données</string>
+    <string name="choose_people_lookup_provider_title">Fournisseur de données sur les appelants</string>
+    <string name="choose_reverse_lookup_provider_title">Changer le fournisseur de données</string>
+    <string name="cyngn_reverse_lookup_provider_name">Cyngn chinois (CN)</string>
+    <string name="enable_forward_lookup_summary">Afficher les lieux à proximité lors de la recherche dans le composeur</string>
+    <string name="enable_forward_lookup_title">Recherche directe</string>
+    <string name="enable_people_lookup_summary">Afficher les résultats provenants d\'internet pour les personnes lors de la recherche dans le composeur</string>
+    <string name="enable_people_lookup_title">Recherche de personnes</string>
+    <string name="enable_reverse_lookup_summary">Rechercher des informations sur la personne ou sur le lieu lors d\'un appels entrants d\'un numéro inconnu au répertoire</string>
+    <string name="enable_reverse_lookup_title">Recherche inversée</string>
+    <string name="incoming_call_style_classic">Classique</string>
+    <string name="incoming_call_style_fullscreen_photo">Photo du correspondant en plein écran</string>
+    <string name="incoming_call_style_title">Style de l\'écran d\'appel entrant</string>
+    <string name="number_lookup">Recherche de numéro de téléphone</string>
+    <string name="other_settings" msgid="3672912580359716394">"Autres paramètres d\'appel"</string>
+    <string name="preference_category_t9_dialpad_search">Recherche clavier T9</string>
+    <string name="t9_search_input_locale">Champ de recherche T9</string>
+    <string name="t9_search_input_locale_default">Défaut</string>
+</resources>

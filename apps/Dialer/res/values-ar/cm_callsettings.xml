@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">سيتم حظر المكالمات الواردة من أرقام الهاتف في القائمة السوداء</string>
+    <string name="blacklist_summary_disabled">معطل</string>
+    <string name="blacklist_title">القائمة السوداء</string>
+    <string name="system_call_settings" msgid="6112441768261754562">"إعدادات الاتصال"</string>
+    <string name="choose_forward_lookup_provider_title">موفر بحث إلى الأمام</string>
+    <string name="choose_lookup_providers">اختر موفري بحث</string>
+    <string name="choose_people_lookup_provider_title">موفر بحث الناس</string>
+    <string name="choose_reverse_lookup_provider_title">موفر البحث العكسي</string>
+    <string name="cyngn_reverse_lookup_provider_name">Cyngn الصينية (CN)</string>
+    <string name="enable_forward_lookup_summary">تظهر الأماكن القريبة عند البحث في المتصل</string>
+    <string name="enable_forward_lookup_title">بحث إلى الأمام</string>
+    <string name="enable_people_lookup_summary">إظهار النتائج على الإنترنت للناس عند البحث في المسجل</string>
+    <string name="enable_people_lookup_title">بحث عن الناس</string>
+    <string name="enable_reverse_lookup_summary">البحث عن معلومات حول شخص أو مكان لأرقام غير معروف على المكالمات الواردة</string>
+    <string name="enable_reverse_lookup_title">بحث عكسي</string>
+    <string name="incoming_call_style_classic">الافتراضي</string>
+    <string name="incoming_call_style_fullscreen_photo">صور المتصل تملء الشاشة</string>
+    <string name="incoming_call_style_title">نمط الشاشة مكالمة واردة</string>
+    <string name="number_lookup">البحث عن رقم الهاتف</string>
+    <string name="other_settings" msgid="3672912580359716394">"اعدادات المكالمات الاخرى"</string>
+    <string name="preference_category_t9_dialpad_search">إنشاء بحث T9</string>
+    <string name="t9_search_input_locale">إدخال بحث T9</string>
+    <string name="t9_search_input_locale_default">الافتراضي</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary_disabled">已停用</string>
+    <string name="blacklist_title">黑名單</string>
+    <string name="system_call_settings" msgid="6112441768261754562">"通話設定"</string>
+    <string name="cyngn_reverse_lookup_provider_name">Cyngn 中國（CN）</string>
+    <string name="enable_forward_lookup_summary">在撥號器中搜索時顯示附近的地點</string>
+    <string name="enable_people_lookup_summary">在撥號器中搜索時，即時顯示搜索聯絡人結果</string>
+    <string name="enable_people_lookup_title">聯絡人查詢</string>
+    <string name="enable_reverse_lookup_summary">為未知來電號碼查詢聯絡人或地點資料</string>
+    <string name="incoming_call_style_classic">預設</string>
+    <string name="incoming_call_style_fullscreen_photo">全螢幕來電者相片</string>
+    <string name="other_settings" msgid="3672912580359716394">"其他通話設定"</string>
+    <string name="t9_search_input_locale_default">預設</string>
+</resources>

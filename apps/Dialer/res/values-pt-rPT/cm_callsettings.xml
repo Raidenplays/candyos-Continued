@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">Chamadas recebidas de números de telefone na lista negra serão bloqueadas</string>
+    <string name="blacklist_summary_disabled">Desativado</string>
+    <string name="blacklist_title">Lista Negra</string>
+    <string name="call_recording_format">Formato de gravação de chamada</string>
+    <string name="system_call_settings" msgid="6112441768261754562">"Definições de chamada"</string>
+    <string name="choose_forward_lookup_provider_title">Fornecedor de pesquisa direta</string>
+    <string name="choose_lookup_providers">Escolha do fornecedor de pesquisa</string>
+    <string name="choose_people_lookup_provider_title">Fornecedor de pesquisa de pessoas</string>
+    <string name="choose_reverse_lookup_provider_title">Fornecedor de pesquisa inversa</string>
+    <string name="cyngn_reverse_lookup_provider_name">Chinês Cyngn (CN)</string>
+    <string name="enable_forward_lookup_summary">Mostrar lugares próximos ao pesquisar no discador</string>
+    <string name="enable_forward_lookup_title">Pesquisa direta</string>
+    <string name="enable_people_lookup_summary">Mostrar resultados para as pessoas on-line, ao pesquisar no discador</string>
+    <string name="enable_people_lookup_title">Pesquisa de pessoas</string>
+    <string name="enable_reverse_lookup_summary">Procurar informações sobre a pessoa ou lugar para números desconhecidos de chamadas recebidas</string>
+    <string name="enable_reverse_lookup_title">Pesquisa inversa</string>
+    <string name="incoming_call_style_classic">Padrão</string>
+    <string name="incoming_call_style_fullscreen_photo">Foto de contacto no ecrã inteiro</string>
+    <string name="incoming_call_style_title">Estilo de ecrã de chamada recebida</string>
+    <string name="number_lookup">Pesquisa de números de telefone</string>
+    <string name="other_settings" msgid="3672912580359716394">"Outras definições de chamada"</string>
+    <string name="preference_category_t9_dialpad_search">Pesquisa no teclado T9</string>
+    <string name="t9_search_input_locale">Pesquisar entrada no teclado T9</string>
+    <string name="t9_search_input_locale_default">Padrão</string>
+</resources>

@@ -597,9 +597,15 @@ mark (already period-styled; user direction).
 * Gallery (P16 Tier 3): PORTED 2026-12-18, moved to CyanogenMod 11's
   Gallery2 2026-12-26 - the Gallery is
   vendored as apps/Gallery in the Glimpse slot; patches/glimpse (33.2)
-  is retired with it, so there are 14 patch series from here on. Still
+  is retired with it. Still
   open: the first Soong build of it, and on-device QA. What was tested
   and what was not is in apps/Gallery/README.md.
+* Phone (P16 Tier 3): PORTED 2026-12-26 - CyanogenMod 11's Dialer, with
+  InCallUI and ContactsCommon, is vendored as apps/Dialer in the Dialer
+  slot; patches/dialer (33.2) is retired with it, leaving 13 patch
+  series. The in-call screen runs as an InCallService. Still open: the
+  first Soong build, a real SIM, and the items listed as untested in
+  apps/Dialer/README.md.
 * Camera (P16 Tier 3): camera1 legacy-mode spike; needs a working
   capture HAL (the emulator camera HAL is unreliable for capture) —
   real hardware or a dedicated AVD. Modern Aperture rides the cascade.

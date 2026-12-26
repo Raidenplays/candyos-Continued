@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">අපලේඛණයේ ඇති දුරකථන අංක මගින් පැමිණෙන ඇමතුම් අවහිර කෙරේ</string>
+    <string name="blacklist_summary_disabled">අබලයි</string>
+    <string name="blacklist_title">අපලේඛණය</string>
+    <string name="call_recording_format">ඇමතුම් පටිගතකරණ ආකෘතිය</string>
+    <string name="choose_forward_lookup_provider_title">ඉදිරියට සෙවීමේ ප්‍රතිපාදක තෝරන්න</string>
+    <string name="choose_lookup_providers">සෙවීමේ ප්‍රතිපාදක තෝරන්න</string>
+    <string name="choose_people_lookup_provider_title">ප්‍රජාව සෙවීමේ ප්‍රතිපාදක තෝරන්න</string>
+    <string name="choose_reverse_lookup_provider_title">පසුපසට සෙවීමේ ප්‍රතිපාදක තෝරන්න</string>
+    <string name="cyngn_reverse_lookup_provider_name">චීන Cyngn (CN)</string>
+    <string name="enable_forward_lookup_summary">අංකිත මුහුණේ සෙවීමේදී අවට ස්ථාන පෙන්වන්න</string>
+    <string name="enable_forward_lookup_title">ඉදිරියට සෙවීම</string>
+    <string name="enable_people_lookup_summary">අංකිත මුහුණේ සෙවීමේදී ප්‍රජාව සඳහා සබැඳි ප්‍රතිඵල පෙන්වන්න</string>
+    <string name="enable_people_lookup_title">ප්‍රජාව සෙවීම</string>
+    <string name="enable_reverse_lookup_summary">පැමිණෙන ඇමතුම් වලදී නොදන්නා අංක සඳහා පුද්ගලයා හෝ ස්ථාන පිලිබඳ තොරතුරු සොයන්න</string>
+    <string name="enable_reverse_lookup_title">පසුපසට සෙවීම</string>
+    <string name="incoming_call_style_classic">සම්භාව්‍ය</string>
+    <string name="incoming_call_style_fullscreen_photo">අමතන්නාගේ පුන්තිර ඡායාව</string>
+    <string name="incoming_call_style_title">පැමිණෙන ඇමතුම් තිරයේ විලාසය</string>
+    <string name="number_lookup">ඇමතුම් අංක සෙවීම</string>
+    <string name="preference_category_t9_dialpad_search">අංකිත මුහුණේ T9 සෙවීම</string>
+    <string name="t9_search_input_locale">T9 සෙවීම අදානය</string>
+    <string name="t9_search_input_locale_default">පෙරනිමි</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: from CyanogenMod 11's Phone app (packages/services/Telephony, cm-11.0),
+     for the CM11 call settings that now live in the Phone app's own settings. -->
+<resources>
+    <string name="blacklist_summary">Вхідні дзвінки від номерів доданих в чорний список, будуть заблоковані</string>
+    <string name="blacklist_summary_disabled">Вимкнено</string>
+    <string name="blacklist_title">Чорний список</string>
+    <string name="call_recording_format">Формат запису виклику</string>
+    <string name="system_call_settings" msgid="6112441768261754562">"Виклики"</string>
+    <string name="choose_forward_lookup_provider_title">Постачальник прямого пошуку</string>
+    <string name="choose_lookup_providers">Вибір постачальників пошуку</string>
+    <string name="choose_people_lookup_provider_title">Постачальник пошуку даних про людей</string>
+    <string name="choose_reverse_lookup_provider_title">Постачальник зворотного пошуку</string>
+    <string name="cyngn_reverse_lookup_provider_name">Cyngn Китай (CN)</string>
+    <string name="enable_forward_lookup_summary">Показувати найближчі організації при пошуку в номеронабирачі</string>
+    <string name="enable_forward_lookup_title">Прямий пошук</string>
+    <string name="enable_people_lookup_summary">Показувати результати з мережі при пошуку в номеронабирачі</string>
+    <string name="enable_people_lookup_title">Пошук контактів</string>
+    <string name="enable_reverse_lookup_summary">Пошук інформації про людину або місці для вхідних з невідомих номерів</string>
+    <string name="enable_reverse_lookup_title">Зворотній пошук</string>
+    <string name="incoming_call_style_classic">Класичний</string>
+    <string name="incoming_call_style_fullscreen_photo">Повноекранне фото обонента</string>
+    <string name="incoming_call_style_title">Стиль екрану вхідного виклику</string>
+    <string name="number_lookup">Пошук номерів телефону</string>
+    <string name="other_settings" msgid="3672912580359716394">"Інші налаштування виклику"</string>
+    <string name="preference_category_t9_dialpad_search">T9-пошук в номеронабирачі</string>
+    <string name="t9_search_input_locale">Мова пошуку</string>
+    <string name="t9_search_input_locale_default">Мова системи</string>
+</resources>

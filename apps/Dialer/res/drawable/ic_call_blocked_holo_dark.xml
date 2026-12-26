@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: call log icon for calls the platform blocked (CM11 didn't log blocked calls).
+     Same size as the 4.4 call type arrows. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="10.5dp"
+    android:height="10.5dp"
+    android:viewportWidth="21"
+    android:viewportHeight="21">
+    <path
+        android:strokeColor="#FF9E9E9E"
+        android:strokeWidth="2.2"
+        android:fillColor="#00000000"
+        android:pathData="M10.5,2.5a8,8 0 1,0 0.001,0zM4.9,4.9L16.1,16.1" />
+</vector>

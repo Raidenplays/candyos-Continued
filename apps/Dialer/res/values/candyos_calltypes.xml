@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: names for the platform's call log types that 4.4 and CM11 didn't have. -->
+<resources>
+    <string name="type_rejected">Declined call</string>
+    <string name="type_blocked">Blocked call</string>
+    <string name="type_answered_externally">Call answered on another device</string>
+</resources>
