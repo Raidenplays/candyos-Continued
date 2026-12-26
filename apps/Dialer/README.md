@@ -9,7 +9,7 @@ In 4.4 the app was three projects built as one, and it still is:
 |---|---|---|
 | `.` (`src/`, `res/`) | `packages/apps/Dialer` | Speed dial, dialpad, call history and statistics, search, number lookup |
 | `InCallUI/` | `packages/apps/InCallUI` | The in-call screen, including the GlowPad answer ring |
-| `ContactsCommon/` | `packages/apps/ContactsCommon` | Contact lists, photos, SIM contacts and vCard import/export shared with Contacts |
+| `../ContactsCommon/` | `packages/apps/ContactsCommon` | Contact lists, photos, SIM contacts and vCard import/export, shared with Contacts as a library |
 | `third_party/` | see `third_party/SOURCES` | Libraries the app was built with |
 
 It replaces LineageOS's Dialer: `candyos-sync.sh` copies this directory to
@@ -90,7 +90,7 @@ the platform's blocked type, which gets its own icon in the call history.
 |---|---|
 | In-call connection | `CallHandlerService` and `CallCommandClient`, as above. `setSystemBarNavigationEnabled` does nothing: apps can no longer turn off the navigation bar. |
 | Incoming calls | The ringing screen opens directly, as 4.4's full-screen notification did. Full-screen notifications now only open on a locked or off screen. |
-| Dual SIM | CodeAurora's `MSimTelephonyManager`, `MSimConstants` and the multi-SIM settings are rebuilt on `SubscriptionManager` and `TelephonyManager` (`compat/`). Calls on a chosen SIM carry that SIM's Telecom phone account; `SelectPhoneAccountActivity` asks when no default is set. |
+| Dual SIM | CodeAurora's `MSimTelephonyManager`, `MSimConstants` and the multi-SIM settings are rebuilt on `SubscriptionManager` and `TelephonyManager` (`ContactsCommon`'s `compat/`). Calls on a chosen SIM carry that SIM's Telecom phone account; `SelectPhoneAccountActivity` asks when no default is set. |
 | Call log | CM11's subscription and duration-type columns: the SIM comes from the call's phone account, and every call shows its connected time (CM11's default). CodeAurora's video-call log types used numbers the platform now gives to declined, blocked and answered-elsewhere calls; those are moved out of the way and the platform's types shown. |
 | Placing calls | The dialpad places calls with `TelecomManager.placeCall()`, which also covers emergency numbers. Other screens use `ACTION_CALL`. IP calls get their prefix from the app, as the phone service no longer adds it. |
 | Phone-service calls | Showing the call screen, MMI and PIN codes, secret codes and clearing the missed-call notification go through `TelecomManager` and `TelephonyManager` instead of the private `ITelephony`. |

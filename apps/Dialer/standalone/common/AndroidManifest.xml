@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Empty: the app manifest (apps/Dialer/AndroidManifest.xml) declares everything, as in
-     the 4.4 build, which never merged library manifests. -->
-<manifest />
