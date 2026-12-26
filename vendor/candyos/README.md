@@ -26,7 +26,8 @@ higher priority) and ships:
   and a runtime-enabled mode overlay beats this static overlay.
   P16 Tier 3: `config_defaultSms = com.android.mms`, so the 4.4 Messaging port
   (`apps/Messaging`) is the default SMS app on first boot; the user can still
-  pick another in Default apps.
+  pick another in Default apps. Likewise `config_defaultBrowser = com.android.browser`
+  for the 4.4 Browser port (`apps/Browser`).
 
 Every image in `assets/wallpapers/` (the default included) is additionally
 bundled into the CandyOS Experience app (`apps/CandyExperience/res/`,

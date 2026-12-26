@@ -77,4 +77,6 @@
   <remove-project name="LineageOS/android_packages_apps_Contacts" />
   <!-- P16 Tier 3: stock Messaging replaced by the 4.4.4_r1 Messaging (Mms) port. -->
   <remove-project name="LineageOS/android_packages_apps_Messaging" />
+  <!-- P16 Tier 3: stock Jelly replaced by the 4.4.4_r1 Browser port (module Jelly). -->
+  <remove-project name="LineageOS/android_packages_apps_Jelly" />
 </manifest>
