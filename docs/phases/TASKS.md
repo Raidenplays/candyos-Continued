@@ -601,10 +601,15 @@ mark (already period-styled; user direction).
   and what was not is in apps/Gallery/README.md.
 * Phone (P16 Tier 3): PORTED 2026-12-26 - the 4.4.4_r1 Dialer, with
   InCallUI and ContactsCommon, is vendored as apps/Dialer in the Dialer
-  slot; patches/dialer (33.2) is retired with it, leaving 13 patch
-  series. The in-call screen runs as an InCallService. Still open: the
+  slot; patches/dialer (33.2) is retired with it. The in-call screen runs as an InCallService. Still open: the
   first Soong build, a real SIM, and the items listed as untested in
   apps/Dialer/README.md.
+* Contacts (P16 Tier 3): PORTED 2026-12-26 - the 4.4.4_r1 Contacts app
+  is vendored as apps/Contacts in the Contacts slot, and ContactsCommon
+  moved out of apps/Dialer into apps/ContactsCommon, a library both apps
+  link (fresh slot packages/apps/ContactsCommon). patches/contacts (33.2)
+  is retired, leaving 12 patch series. Still open: the first Soong build,
+  synced accounts, and the items listed as untested in apps/Contacts/README.md.
 * Camera (P16 Tier 3): camera1 legacy-mode spike; needs a working
   capture HAL (the emulator camera HAL is unreliable for capture) —
   real hardware or a dedicated AVD. Modern Aperture rides the cascade.

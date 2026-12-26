@@ -19,7 +19,6 @@ Regenerates (never hand-edit):
 
 With a LineageOS tree argument the in-tree copies are ALSO refreshed:
 
-  packages/apps/Contacts        reference People.png
   packages/apps/Messaging       reference Messaging.png
   packages/apps/Jelly           reference Browser.png
   packages/apps/DocumentsUI     reference Downloads.png
@@ -66,7 +65,6 @@ DENSITY = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 #   master source: ref:<Reference.png> | donor:<settings|latinime> |
 #                  synth:<audiofx|stk>
 TREE_APPS = [
-    ("contacts",    "packages/apps/Contacts",        "res",                  "mipmap",   "ic_launcher.png",        "ref:People.png"),
     ("messaging",   "packages/apps/Messaging",        "res",                  "mipmap",   "ic_launcher.png",        "ref:Messaging.png"),
     ("jelly",       "packages/apps/Jelly",            "app/src/main/res",     "mipmap",   "ic_launcher.png",        "ref:Browser.png"),
     ("documentsui", "packages/apps/DocumentsUI",      "res",                  "mipmap",   "ic_launcher.png",        "ref:Downloads.png"),
@@ -79,8 +77,6 @@ TREE_APPS = [
 
 # adaptive-icon machinery each swap removes (relative to the res root).
 TREE_REMOVE = {
-    "contacts":    ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",
-                    "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
     "messaging":   ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",
                     "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
     "jelly":       ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",

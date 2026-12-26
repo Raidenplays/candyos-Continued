@@ -16,7 +16,6 @@ CANDYOS_PATCHED=(
     "lineage-sdk        lineage-sdk"
     "permission         packages/modules/Permission"
     # P33 KitKat launcher icons (reference/icons via candyos-gen-icons.py)
-    "contacts           packages/apps/Contacts"
     "messaging          packages/apps/Messaging"
     "jelly              packages/apps/Jelly"
     "documentsui        packages/apps/DocumentsUI"
@@ -37,6 +36,10 @@ CANDYOS_VENDORED=(
     "Calendar          packages/apps/Etar"
     "Gallery           packages/apps/Glimpse"
     "Dialer            packages/apps/Dialer"
+    "Contacts          packages/apps/Contacts"
+    # ContactsCommon is a library both apps above link (CandyContactsCommon).
+    # LineageOS has no project at this path, so it is a fresh slot.
+    "ContactsCommon    packages/apps/ContactsCommon"
     "CandyExperience   packages/apps/SetupWizard"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and

@@ -44,6 +44,13 @@
 
       packages/apps/Dialer         <- apps/Dialer        (4.4.4_r1 Dialer)
 
+      The 4.4.4_r1 Contacts app replaces LineageOS Contacts the same way;
+      ContactsCommon, which both apps link, gets a fresh slot (no project
+      to remove):
+
+      packages/apps/Contacts       <- apps/Contacts      (4.4.4_r1 Contacts)
+      packages/apps/ContactsCommon <- apps/ContactsCommon (4.4.4_r1 ContactsCommon)
+
     * The SetupWizard slot is removed and filled the same way, by the
       CandyOS Experience app (the first-run onboarding and the "about the
       system" drawer app), keeping the LineageSetupWizard module name so
@@ -66,4 +73,6 @@
   <remove-project name="LineageOS/android_packages_apps_Glimpse" />
   <!-- P16 Tier 3: stock Dialer replaced by the 4.4.4_r1 Phone app port. -->
   <remove-project name="LineageOS/android_packages_apps_Dialer" />
+  <!-- P16 Tier 3: stock Contacts replaced by the 4.4.4_r1 Contacts port. -->
+  <remove-project name="LineageOS/android_packages_apps_Contacts" />
 </manifest>
