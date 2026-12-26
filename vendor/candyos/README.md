@@ -19,12 +19,14 @@ higher priority) and ships:
   only the three drawable buckets, nothing else under `overlay/`.
 
 * `frameworks/base/core/res/res/values/candyos_defaults.xml` — **hand-maintained
-  framework defaults** (not touched by the generator). Currently one pin,
-  P39.1: `config_navBarInteractionMode = 0` — KitKat-style 3-button
+  framework defaults** (not touched by the generator). P39.1: `config_navBarInteractionMode = 0` — KitKat-style 3-button
   navigation is the system DEFAULT, not a lock; the CandyOS Experience wizard
   step and menu screen switch modes at runtime by enabling the
   `com.android.internal.systemui.navbar.*` mode overlays (what Settings does),
   and a runtime-enabled mode overlay beats this static overlay.
+  P16 Tier 3: `config_defaultSms = com.android.mms`, so the CyanogenMod 11 Messaging port
+  (`apps/Messaging`) is the default SMS app on first boot; the user can still
+  pick another in Default apps.
 
 Every image in `assets/wallpapers/` (the default included) is additionally
 bundled into the CandyOS Experience app (`apps/CandyExperience/res/`,
