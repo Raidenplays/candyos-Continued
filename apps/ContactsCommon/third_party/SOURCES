@@ -1,0 +1,10 @@
+All taken unchanged from android-4.4.4_r1:
+  PhoneCommon       platform/packages/apps/PhoneCommon
+  vcard             platform/frameworks/opt/vcard
+  android-common    platform/frameworks/ex  common/  (only the three files the apps use)
+The parent directory holds platform/packages/apps/ContactsCommon.
+
+ContactsCommon b2e8cd6ea7087cc279942230e96121f3a0840dbc
+PhoneCommon 16f62c5ab5c21981e63d678187ad4b44e686332b
+vcard 5f55ee296e26d5278fd0d91657edddc92766459e
+ex ce2b95ae200332495b348be07f77fe60b6c23dcc

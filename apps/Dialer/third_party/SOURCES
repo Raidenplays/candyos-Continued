@@ -1,16 +1,11 @@
 All taken unchanged from android-4.4.4_r1:
-  PhoneCommon       platform/packages/apps/PhoneCommon
   telephony-common  platform/packages/services/Telephony  common/
-  vcard             platform/frameworks/opt/vcard
   variablespeed     platform/frameworks/ex  variablespeed/
-  android-common    platform/frameworks/ex  common/  (only the three files the Dialer uses)
-The parent directory holds platform/packages/apps/Dialer, with InCallUI/ and
-ContactsCommon/ from platform/packages/apps/InCallUI and ContactsCommon.
+The parent directory holds platform/packages/apps/Dialer, with InCallUI/ from
+platform/packages/apps/InCallUI. ContactsCommon, which 4.4 also compiled into
+the Dialer, is shared with Contacts in apps/ContactsCommon.
 
 Dialer 97794b6c991a71d9bd1b490a17f7f199f06c5a1f
 InCallUI 45ab8271320237aefe1c172908a99007007c98d3
-ContactsCommon b2e8cd6ea7087cc279942230e96121f3a0840dbc
-PhoneCommon 16f62c5ab5c21981e63d678187ad4b44e686332b
-vcard 5f55ee296e26d5278fd0d91657edddc92766459e
 ex ce2b95ae200332495b348be07f77fe60b6c23dcc
 Telephony 7e09c536edc36e50b561c5b633f5413948e5280f

@@ -1,6 +1,6 @@
 // KitKat UI P16 Tier 3: the Android 4.4 Phone app (com.android.dialer), ported
-// from android-4.4.4_r1 packages/apps/Dialer with InCallUI and ContactsCommon,
-// as the 4.4 build combined them. Donor UI and code, modernized only where the
+// from android-4.4.4_r1 packages/apps/Dialer with InCallUI, as the 4.4 build
+// combined them, and ContactsCommon (apps/ContactsCommon, shared with Contacts). Donor UI and code, modernized only where the
 // platform requires. See README.md for the list.
 //
 // Module keeps the name Dialer (the dialer los-24 ships, whose project is
@@ -26,26 +26,21 @@ android_app {
     srcs: [
         "src/**/*.java",
         "InCallUI/src/**/*.java",
-        "ContactsCommon/src/**/*.java",
-        "third_party/PhoneCommon/src/**/*.java",
         "third_party/telephony-common/src/**/*.java",
-        "third_party/vcard/java/**/*.java",
-        "third_party/android-common/java/**/*.java",
         "third_party/variablespeed/src/**/*.java",
     ],
     // Later directories override earlier ones: the Dialer's own resources win,
-    // as in the 4.4 build.
+    // as in the 4.4 build. ContactsCommon's come from its library, below.
     resource_dirs: [
-        "ContactsCommon/res",
         "InCallUI/res",
         "res",
     ],
     aaptflags: [
         "--auto-add-overlay",
-        "--extra-packages com.android.contacts.common",
         "--extra-packages com.android.incallui",
     ],
     static_libs: [
+        "CandyContactsCommon",
         "androidx.legacy_legacy-support-v13",
         "androidx.viewpager_viewpager",
         "guava",

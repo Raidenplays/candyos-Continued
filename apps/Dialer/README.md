@@ -7,7 +7,7 @@ three projects built as one app, and it still is:
 |---|---|---|
 | `.` (`src/`, `res/`) | `packages/apps/Dialer` | Speed dial, dialpad, call history, search |
 | `InCallUI/` | `packages/apps/InCallUI` | The in-call screen, including the GlowPad answer ring |
-| `ContactsCommon/` | `packages/apps/ContactsCommon` | Contact lists, photos and vCard import/export shared with Contacts |
+| `../ContactsCommon/` | `packages/apps/ContactsCommon` | Contact lists, photos and vCard import/export, shared with Contacts as a library |
 | `third_party/` | see `third_party/SOURCES` | 4.4 libraries the app was built with |
 
 It replaces LineageOS's Dialer: `candyos-sync.sh` copies this directory to

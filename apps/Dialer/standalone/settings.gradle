@@ -6,3 +6,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = 'CandyDialer'
 include ':common', ':incallui'
+// ContactsCommon is shared with Contacts and lives in apps/ContactsCommon.
+project(':common').projectDir = file('../../ContactsCommon/standalone')

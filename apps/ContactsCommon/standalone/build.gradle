@@ -1,16 +1,18 @@
+// ContactsCommon as a Gradle library module, for the apps' standalone builds
+// (apps/Dialer/standalone and apps/Contacts/standalone include it as :common).
 plugins { id 'com.android.library' }
 
-def app = file('../..')
+def lib = file('..')
 
 android {
     namespace 'com.android.contacts.common'
     compileSdk 29
     defaultConfig { minSdk 29 }
     sourceSets.main {
-        manifest.srcFile "AndroidManifest.xml"
-        java.srcDirs = ["$app/ContactsCommon/src", "$app/third_party/vcard/java",
-                "$app/third_party/android-common/java", "$app/third_party/PhoneCommon/src"]
-        res.srcDirs = ["$app/ContactsCommon/res"]
+        manifest.srcFile "$lib/AndroidManifest.xml"
+        java.srcDirs = ["$lib/src", "$lib/third_party/vcard/java",
+                "$lib/third_party/android-common/java", "$lib/third_party/PhoneCommon/src"]
+        res.srcDirs = ["$lib/res"]
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -25,4 +27,3 @@ dependencies {
     api 'com.googlecode.libphonenumber:libphonenumber:8.13.52'
     api 'com.googlecode.libphonenumber:geocoder:2.248'
 }
-
