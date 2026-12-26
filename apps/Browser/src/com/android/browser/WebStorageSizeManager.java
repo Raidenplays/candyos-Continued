@@ -406,8 +406,19 @@ public class WebStorageSizeManager {
                     WebsiteSettingsFragment.class.getName());
             PendingIntent contentIntent =
                 PendingIntent.getActivity(mContext, 0, intent, 0);
-            Notification notification = new Notification(icon, title, when);
-            notification.setLatestEventInfo(mContext, title, text, contentIntent);
+            // CandyOS: setLatestEventInfo() is gone and notifications need a channel.
+            NotificationManager channels =
+                    (NotificationManager) mContext.getSystemService(Context.NOTIFICATION_SERVICE);
+            channels.createNotificationChannel(new android.app.NotificationChannel("storage",
+                    title, NotificationManager.IMPORTANCE_DEFAULT));
+            Notification notification = new Notification.Builder(mContext, "storage")
+                    .setSmallIcon(icon)
+                    .setTicker(title)
+                    .setWhen(when)
+                    .setContentTitle(title)
+                    .setContentText(text)
+                    .setContentIntent(contentIntent)
+                    .build();
             notification.flags |= Notification.FLAG_AUTO_CANCEL;
             // Fire away.
             String ns = Context.NOTIFICATION_SERVICE;

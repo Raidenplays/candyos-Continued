@@ -46,7 +46,7 @@ import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewStub;
-import android.webkit.BrowserDownloadListener;
+import android.webkit.DownloadListener;
 import android.webkit.ConsoleMessage;
 import android.webkit.GeolocationPermissions;
 import android.webkit.HttpAuthHandler;
@@ -54,7 +54,6 @@ import android.webkit.SslErrorHandler;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebBackForwardList;
-import android.webkit.WebBackForwardListClient;
 import android.webkit.WebChromeClient;
 import android.webkit.WebHistoryItem;
 import android.webkit.WebResourceResponse;
@@ -172,9 +171,8 @@ class Tab implements PictureListener {
     private ErrorConsoleView mErrorConsole;
     // The listener that gets invoked when a download is started from the
     // mMainView
-    private final BrowserDownloadListener mDownloadListener;
+    private final DownloadListener mDownloadListener;
     // Listener used to know when we move forward or back in the history list.
-    private final WebBackForwardListClient mWebBackForwardListClient;
     private DataController mDataController;
     // State of the auto-login request.
     private DeviceAccountLogin mDeviceAccountLogin;
@@ -325,6 +323,17 @@ class Tab implements PictureListener {
     // -------------------------------------------------------------------------
 
     private final WebViewClient mWebViewClient = new WebViewClient() {
+
+        // CandyOS: the WebView's renderer is its own process now and can die (low memory,
+        // a crash). Unless the app says it has dealt with that, the whole Browser is
+        // killed. 4.4's WebView rendered in-process, so it had nothing for this. The
+        // tab gets a fresh WebView and reloads its page.
+        @Override
+        public boolean onRenderProcessGone(WebView view,
+                android.webkit.RenderProcessGoneDetail detail) {
+            onRendererGone(view);
+            return true;
+        }
         private Message mDontResend;
         private Message mResend;
 
@@ -500,6 +509,7 @@ class Tab implements PictureListener {
         @Override
         public void doUpdateVisitedHistory(WebView view, String url,
                 boolean isReload) {
+            onNewHistoryItem(url);
             mWebViewController.doUpdateVisitedHistory(Tab.this, isReload);
         }
 
@@ -786,6 +796,9 @@ class Tab implements PictureListener {
         @Override
         public void onReceivedTouchIconUrl(WebView view, String url,
                 boolean precomposed) {
+            if (view instanceof BrowserWebView) {
+                ((BrowserWebView) view).setTouchIconUrl(url);
+            }
             final ContentResolver cr = mContext.getContentResolver();
             // Let precomposed icons take precedence over non-composed
             // icons.
@@ -853,7 +866,7 @@ class Tab implements PictureListener {
          *            be executed at some point to ensure that the sleeping
          *            WebCore thread is woken up.
          */
-        @Override
+        // CandyOS: no longer called (no @Override): the application cache is gone.
         public void onReachedMaxAppCacheSize(long spaceNeeded,
                 long totalUsedQuota, WebStorage.QuotaUpdater quotaUpdater) {
             mSettings.getWebStorageSizeManager()
@@ -959,7 +972,31 @@ class Tab implements PictureListener {
             return null;
         }
 
+        // CandyOS: WebChromeClient.openFileChooser() was hidden and is no longer called;
+        // onShowFileChooser() replaces it. The 4.4 upload code still takes one file and an
+        // accept type with a capture hint, so the new request is translated into that.
         @Override
+        public boolean onShowFileChooser(WebView webView,
+                final ValueCallback<Uri[]> filePathCallback, FileChooserParams params) {
+            ValueCallback<Uri> single = new ValueCallback<Uri>() {
+                @Override
+                public void onReceiveValue(Uri uri) {
+                    filePathCallback.onReceiveValue(uri == null ? null : new Uri[] { uri });
+                }
+            };
+            String[] types = params.getAcceptTypes();
+            String acceptType = (types != null && types.length > 0 && types[0] != null)
+                    ? types[0] : "";
+            String capture = "";
+            if (params.isCaptureEnabled()) {
+                if (acceptType.startsWith("image/")) capture = "camera";
+                else if (acceptType.startsWith("video/")) capture = "camcorder";
+                else if (acceptType.startsWith("audio/")) capture = "microphone";
+            }
+            openFileChooser(single, acceptType, capture);
+            return true;
+        }
+
         public void openFileChooser(ValueCallback<Uri> uploadMsg, String acceptType, String capture) {
             if (mInForeground) {
                 mWebViewController.openFileChooser(uploadMsg, acceptType, capture);
@@ -992,6 +1029,12 @@ class Tab implements PictureListener {
         SubWindowClient(WebViewClient client, WebViewController controller) {
             mClient = client;
             mController = controller;
+        }
+        // CandyOS: forwarded so a dead sub window renderer closes the sub window.
+        @Override
+        public boolean onRenderProcessGone(WebView view,
+                android.webkit.RenderProcessGoneDetail detail) {
+            return mClient.onRenderProcessGone(view, detail);
         }
         @Override
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
@@ -1091,32 +1134,14 @@ class Tab implements PictureListener {
         mInPageLoad = false;
         mInForeground = false;
 
-        mDownloadListener = new BrowserDownloadListener() {
+        // CandyOS: the hidden BrowserDownloadListener also passed the referrer; the public
+        // DownloadListener does not, so the referrer is the page the tab is showing.
+        mDownloadListener = new DownloadListener() {
             public void onDownloadStart(String url, String userAgent,
-                    String contentDisposition, String mimetype, String referer,
-                    long contentLength) {
+                    String contentDisposition, String mimetype, long contentLength) {
+                String referer = mMainView != null ? mMainView.getUrl() : null;
                 mWebViewController.onDownloadStart(Tab.this, url, userAgent, contentDisposition,
                         mimetype, referer, contentLength);
-            }
-        };
-        mWebBackForwardListClient = new WebBackForwardListClient() {
-            @Override
-            public void onNewHistoryItem(WebHistoryItem item) {
-                if (mClearHistoryUrlPattern != null) {
-                    boolean match =
-                        mClearHistoryUrlPattern.matcher(item.getOriginalUrl()).matches();
-                    if (LOGD_ENABLED) {
-                        Log.d(LOGTAG, "onNewHistoryItem: match=" + match + "\n\t"
-                                + item.getUrl() + "\n\t"
-                                + mClearHistoryUrlPattern);
-                    }
-                    if (match) {
-                        if (mMainView != null) {
-                            mMainView.clearHistory();
-                        }
-                    }
-                    mClearHistoryUrlPattern = null;
-                }
             }
         };
 
@@ -1284,10 +1309,10 @@ class Tab implements PictureListener {
                     mWebChromeClient));
             // Set a different DownloadListener for the mSubView, since it will
             // just need to dismiss the mSubView, rather than close the Tab
-            mSubView.setDownloadListener(new BrowserDownloadListener() {
+            mSubView.setDownloadListener(new DownloadListener() {
                 public void onDownloadStart(String url, String userAgent,
-                        String contentDisposition, String mimetype, String referer,
-                        long contentLength) {
+                        String contentDisposition, String mimetype, long contentLength) {
+                    String referer = mMainView != null ? mMainView.getUrl() : null;
                     mWebViewController.onDownloadStart(Tab.this, url, userAgent,
                             contentDisposition, mimetype, referer, contentLength);
                     if (mSubView.copyBackForwardList().getSize() == 0) {
@@ -1765,8 +1790,78 @@ class Tab implements PictureListener {
             mInPageLoad = true;
             mCurrentState = new PageState(mContext, false, url, null);
             mWebViewController.onPageStarted(this, mMainView, null);
-            mMainView.loadUrl(url, headers);
+            if (INCOGNITO_URL.equals(url)) {
+                loadIncognitoStartPage();
+            } else {
+                mMainView.loadUrl(url, headers);
+            }
         }
+    }
+
+    // CandyOS: the old WebKit WebView answered "browser:incognito" with the framework's
+    // incognito start page. That page is now the Browser's own (res/raw*/), in all of
+    // 4.4's languages, and loaded here under the same address.
+    static final String INCOGNITO_URL = "browser:incognito";
+
+    private void loadIncognitoStartPage() {
+        String html;
+        try (java.io.InputStream in = mContext.getResources().openRawResource(
+                R.raw.incognito_mode_start_page)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+            html = out.toString("UTF-8");
+        } catch (java.io.IOException e) {
+            html = "";
+        }
+        mMainView.loadDataWithBaseURL(null, html, "text/html", "utf-8", INCOGNITO_URL);
+    }
+
+    /**
+     * CandyOS: 4.4 did this in a hidden WebBackForwardListClient that the WebView no
+     * longer calls; doUpdateVisitedHistory() reports each new history entry instead.
+     */
+    private void onNewHistoryItem(String url) {
+        if (mClearHistoryUrlPattern != null) {
+            boolean match =
+                mClearHistoryUrlPattern.matcher(url).matches();
+            if (LOGD_ENABLED) {
+                Log.d(LOGTAG, "onNewHistoryItem: match=" + match + "\n\t"
+                        + url + "\n\t"
+                        + mClearHistoryUrlPattern);
+            }
+            if (match) {
+                if (mMainView != null) {
+                    mMainView.clearHistory();
+                }
+            }
+            mClearHistoryUrlPattern = null;
+        }
+    }
+
+    /** CandyOS: see onRenderProcessGone() in mWebViewClient. */
+    void onRendererGone(final WebView view) {
+        new Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                if (view == mSubView) {
+                    mWebViewController.dismissSubWindow(Tab.this);
+                    return;
+                }
+                if (view != mMainView) {
+                    view.destroy();
+                    return;
+                }
+                String url = mCurrentState != null ? mCurrentState.mUrl : null;
+                TabControl tc = mWebViewController.getTabControl();
+                if (tc != null) {
+                    tc.recreateWebView(Tab.this);
+                }
+                if (url != null && mMainView != null) {
+                    loadUrl(url, null);
+                }
+            }
+        });
     }
 
     public void disableUrlOverridingForLoad() {
@@ -1775,12 +1870,12 @@ class Tab implements PictureListener {
 
     protected void capture() {
         if (mMainView == null || mCapture == null) return;
-        if (mMainView.getContentWidth() <= 0 || mMainView.getContentHeight() <= 0) {
+        if (WebViewCompat.getContentWidth(mMainView) <= 0 || mMainView.getContentHeight() <= 0) {
             return;
         }
         Canvas c = new Canvas(mCapture);
         final int left = mMainView.getScrollX();
-        final int top = mMainView.getScrollY() + mMainView.getVisibleTitleHeight();
+        final int top = mMainView.getScrollY() + WebViewCompat.getVisibleTitleHeight(mMainView);
         int state = c.save();
         c.translate(-left, -top);
         float scale = mCaptureWidth / (float) mMainView.getWidth();

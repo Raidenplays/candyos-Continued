@@ -17,7 +17,6 @@
 package com.android.browser.preferences;
 
 import android.content.Context;
-import android.preference.SeekBarPreference;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.View;

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Ortak ad:"</string>
+    <string name="fw_expires_on">"Sona erme tarihi:"</string>
+    <string name="fw_fingerprints">"Parmak izleri:"</string>
+    <string name="fw_issued_by">"Sertifikayı veren:"</string>
+    <string name="fw_issued_on">"Yayınlanma tarihi:"</string>
+    <string name="fw_issued_to">"Verilen:"</string>
+    <string name="fw_org_name">"Kuruluş:"</string>
+    <string name="fw_org_unit">"Kuruluş birimi:"</string>
+    <string name="fw_serial_number">"Seri numara:"</string>
+    <string name="fw_sha1_fingerprint">"SHA-1 parmak izi:"</string>
+    <string name="fw_sha256_fingerprint">"SHA-256 parmak izi:"</string>
+    <string name="fw_validity_period">"Geçerlilik:"</string>
+    <string name="fw_ssl_certificate">"Güvenlik sertifikası"</string>
+    <string name="fw_ssl_certificate_is_valid">"Bu sertifika geçerli."</string>
+    <string name="fw_sendText">"Kısa mesaj için bir işlem seçin"</string>
+    <string name="fw_find_on_page">"Sayfada bul"</string>
+</resources>

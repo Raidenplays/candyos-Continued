@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"ชื่อทั่วไป:"</string>
+    <string name="fw_expires_on">"หมดอายุวันที่:"</string>
+    <string name="fw_fingerprints">"ลายนิ้วมือ"</string>
+    <string name="fw_issued_by">"ออกโดย:"</string>
+    <string name="fw_issued_on">"ออกเมื่อ:"</string>
+    <string name="fw_issued_to">"ออกให้แก่:"</string>
+    <string name="fw_org_name">"องค์กร:"</string>
+    <string name="fw_org_unit">"หน่วยองค์กร:"</string>
+    <string name="fw_serial_number">"หมายเลขซีเรียล:"</string>
+    <string name="fw_sha1_fingerprint">"ลายนิ้วมือ SHA-1"</string>
+    <string name="fw_sha256_fingerprint">"ลายนิ้วมือ SHA-256"</string>
+    <string name="fw_validity_period">"อายุการใช้งาน:"</string>
+    <string name="fw_ssl_certificate">"ใบรับรองความปลอดภัย"</string>
+    <string name="fw_ssl_certificate_is_valid">"ใบรับรองนี้ใช้งานได้"</string>
+    <string name="fw_sendText">"เลือกการทำงานกับข้อความ"</string>
+    <string name="fw_find_on_page">"ค้นหาบนหน้า"</string>
+</resources>

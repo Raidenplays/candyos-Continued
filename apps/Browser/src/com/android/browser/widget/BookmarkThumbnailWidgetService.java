@@ -29,8 +29,8 @@ import android.graphics.BitmapFactory;
 import android.graphics.BitmapFactory.Options;
 import android.net.Uri;
 import android.os.Binder;
-import android.provider.BrowserContract;
-import android.provider.BrowserContract.Bookmarks;
+import com.android.browser.platformsupport.BrowserContract;
+import com.android.browser.platformsupport.BrowserContract.Bookmarks;
 import android.text.TextUtils;
 import android.util.Log;
 import android.widget.RemoteViews;
@@ -89,13 +89,18 @@ public class BookmarkThumbnailWidgetService extends RemoteViewsService {
     }
 
     static void deleteWidgetState(Context context, int widgetId) {
-        File file = context.getSharedPrefsFile(
-                String.format("widgetState-%d", widgetId));
+        File file = sharedPrefsFile(context, String.format("widgetState-%d", widgetId));
         if (file.exists()) {
             if (!file.delete()) {
                 file.deleteOnExit();
             }
         }
+    }
+
+    // CandyOS: Context.getSharedPrefsFile() is hidden; the files sit in shared_prefs/.
+    private static File sharedPrefsFile(Context context, String name) {
+        return new File(new File(context.getApplicationInfo().dataDir, "shared_prefs"),
+                name + ".xml");
     }
 
     static void changeFolder(Context context, Intent intent) {
@@ -121,7 +126,7 @@ public class BookmarkThumbnailWidgetService extends RemoteViewsService {
      *  Checks for any state files that may have not received onDeleted
      */
     static void removeOrphanedStates(Context context, int[] widgetIds) {
-        File prefsDirectory = context.getSharedPrefsFile("null").getParentFile();
+        File prefsDirectory = sharedPrefsFile(context, "null").getParentFile();
         File[] widgetStates = prefsDirectory.listFiles(new StateFilter(widgetIds));
         if (widgetStates != null) {
             for (File f : widgetStates) {
@@ -247,14 +252,16 @@ public class BookmarkThumbnailWidgetService extends RemoteViewsService {
                     views.setImageViewResource(R.id.thumb, R.drawable.thumb_bookmark_widget_folder_holo);
                 }
                 views.setImageViewResource(R.id.favicon, R.drawable.ic_bookmark_widget_bookmark_holo_dark);
-                views.setDrawableParameters(R.id.thumb, true, 0, -1, null, -1);
+                // CandyOS: RemoteViews.setDrawableParameters() is hidden; drop the frame instead.
+                views.setInt(R.id.thumb, "setBackgroundResource", 0);
             } else {
                 // RemoteViews require a valid bitmap config
                 Options options = new Options();
                 options.inPreferredConfig = Config.ARGB_8888;
                 Bitmap thumbnail = null, favicon = null;
                 byte[] blob = mBookmarks.getBlob(BOOKMARK_INDEX_THUMBNAIL);
-                views.setDrawableParameters(R.id.thumb, true, 255, -1, null, -1);
+                views.setInt(R.id.thumb, "setBackgroundResource",
+                        R.drawable.border_thumb_bookmarks_widget_holo);
                 if (blob != null && blob.length > 0) {
                     thumbnail = BitmapFactory.decodeByteArray(
                             blob, 0, blob.length, options);

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Ordinært navn:"</string>
+    <string name="fw_expires_on">"Utløper den:"</string>
+    <string name="fw_fingerprints">"Fingeravtrykk"</string>
+    <string name="fw_issued_by">"Utstedt av:"</string>
+    <string name="fw_issued_on">"Utstedt den:"</string>
+    <string name="fw_issued_to">"Utstedt til:"</string>
+    <string name="fw_org_name">"Organisasjon:"</string>
+    <string name="fw_org_unit">"Organisasjonsenhet:"</string>
+    <string name="fw_serial_number">"Serienummer:"</string>
+    <string name="fw_sha1_fingerprint">"SHA-1-fingeravtrykk"</string>
+    <string name="fw_sha256_fingerprint">"SHA-256-fingeravtrykk"</string>
+    <string name="fw_validity_period">"Gyldighet:"</string>
+    <string name="fw_ssl_certificate">"Sikkerhetssertifikat"</string>
+    <string name="fw_ssl_certificate_is_valid">"Sertifikatet er gyldig."</string>
+    <string name="fw_sendText">"Velg handling for tekst"</string>
+    <string name="fw_find_on_page">"Finn på side"</string>
+</resources>

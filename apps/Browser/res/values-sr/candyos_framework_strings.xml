@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Уобичајени назив:"</string>
+    <string name="fw_expires_on">"Истиче:"</string>
+    <string name="fw_fingerprints">"Дигитални отисци:"</string>
+    <string name="fw_issued_by">"Издао/ла:"</string>
+    <string name="fw_issued_on">"Издато:"</string>
+    <string name="fw_issued_to">"Издато за:"</string>
+    <string name="fw_org_name">"Организација:"</string>
+    <string name="fw_org_unit">"Организациона јединица:"</string>
+    <string name="fw_serial_number">"Серијски број:"</string>
+    <string name="fw_sha1_fingerprint">"SHA-1 дигитални отисак:"</string>
+    <string name="fw_sha256_fingerprint">"SHA-256 дигитални отисак:"</string>
+    <string name="fw_validity_period">"Важност:"</string>
+    <string name="fw_ssl_certificate">"Безбедносни сертификат"</string>
+    <string name="fw_ssl_certificate_is_valid">"Овај сертификат је важећи."</string>
+    <string name="fw_sendText">"Изаберите радњу за текст"</string>
+    <string name="fw_find_on_page">"Пронађи на страници"</string>
+</resources>

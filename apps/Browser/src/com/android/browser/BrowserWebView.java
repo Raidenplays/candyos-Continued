@@ -42,6 +42,31 @@ public class BrowserWebView extends WebView {
     private WebChromeClient mWebChromeClient;
     private WebViewClient mWebViewClient;
 
+    // CandyOS: state the WebView itself used to keep (see WebViewCompat).
+    private boolean mPrivateBrowsing;
+    private String mTouchIconUrl;
+
+    /**
+     * Whether this is an incognito tab's WebView. The WebView no longer has a private
+     * browsing mode; the Browser keeps incognito tabs out of history and storage itself.
+     */
+    public boolean isPrivateBrowsingEnabled() {
+        return mPrivateBrowsing;
+    }
+
+    int getContentWidthCss() {
+        float scale = getScale();
+        return scale > 0 ? (int) (computeHorizontalScrollRange() / scale) : 0;
+    }
+
+    String getTouchIconUrl() {
+        return mTouchIconUrl;
+    }
+
+    void setTouchIconUrl(String url) {
+        mTouchIconUrl = url;
+    }
+
     /**
      * @param context
      * @param attrs
@@ -50,7 +75,16 @@ public class BrowserWebView extends WebView {
      */
     public BrowserWebView(Context context, AttributeSet attrs, int defStyle,
             Map<String, Object> javascriptInterfaces, boolean privateBrowsing) {
-        super(context, attrs, defStyle, javascriptInterfaces, privateBrowsing);
+        // CandyOS: the WebView constructors taking JavaScript interfaces and private
+        // browsing are gone. The interfaces are added afterwards; private browsing is
+        // remembered here (see isPrivateBrowsingEnabled()).
+        super(context, attrs, defStyle);
+        mPrivateBrowsing = privateBrowsing;
+        if (javascriptInterfaces != null) {
+            for (Map.Entry<String, Object> e : javascriptInterfaces.entrySet()) {
+                addJavascriptInterface(e.getValue(), e.getKey());
+            }
+        }
     }
 
     /**
@@ -60,7 +94,8 @@ public class BrowserWebView extends WebView {
      */
     public BrowserWebView(
             Context context, AttributeSet attrs, int defStyle, boolean privateBrowsing) {
-        super(context, attrs, defStyle, privateBrowsing);
+        super(context, attrs, defStyle);
+        mPrivateBrowsing = privateBrowsing;
     }
 
     /**

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Tên chung:"</string>
+    <string name="fw_expires_on">"Hết hạn vào:"</string>
+    <string name="fw_fingerprints">"Tệp tham chiếu:"</string>
+    <string name="fw_issued_by">"Cấp bởi:"</string>
+    <string name="fw_issued_on">"Cấp vào:"</string>
+    <string name="fw_issued_to">"Cấp cho:"</string>
+    <string name="fw_org_name">"Tổ chức:"</string>
+    <string name="fw_org_unit">"Đơn vị tổ chức:"</string>
+    <string name="fw_serial_number">"Số sê-ri:"</string>
+    <string name="fw_sha1_fingerprint">"Tệp tham chiếu SHA-1:"</string>
+    <string name="fw_sha256_fingerprint">"Tệp tham chiếu SHA-256:"</string>
+    <string name="fw_validity_period">"Tính hợp lệ:"</string>
+    <string name="fw_ssl_certificate">"Chứng chỉ bảo mật"</string>
+    <string name="fw_ssl_certificate_is_valid">"Chứng chỉ này hợp lệ."</string>
+    <string name="fw_sendText">"Chọn một tác vụ cho văn bản"</string>
+    <string name="fw_find_on_page">"Tìm kiếm trên trang"</string>
+</resources>

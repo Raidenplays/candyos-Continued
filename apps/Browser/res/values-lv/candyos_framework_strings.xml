@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Kopējais nosaukums:"</string>
+    <string name="fw_expires_on">"Derīguma termiņš:"</string>
+    <string name="fw_fingerprints">"Identifikatori"</string>
+    <string name="fw_issued_by">"Izsniedzējs:"</string>
+    <string name="fw_issued_on">"Izsniegšanas datums:"</string>
+    <string name="fw_issued_to">"Izdots:"</string>
+    <string name="fw_org_name">"Organizācija:"</string>
+    <string name="fw_org_unit">"Organizatoriskā vienība:"</string>
+    <string name="fw_serial_number">"Sērijas numurs:"</string>
+    <string name="fw_sha1_fingerprint">"SHA-1 identifikators:"</string>
+    <string name="fw_sha256_fingerprint">"SHA-256 identifikators"</string>
+    <string name="fw_validity_period">"Derīgums:"</string>
+    <string name="fw_ssl_certificate">"Drošības sertifikāts"</string>
+    <string name="fw_ssl_certificate_is_valid">"Sertifikāts ir derīgs."</string>
+    <string name="fw_sendText">"Izvēlieties darbību tekstam"</string>
+    <string name="fw_find_on_page">"Atrast lapā"</string>
+</resources>

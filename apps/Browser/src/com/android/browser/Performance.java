@@ -16,7 +16,7 @@
 
 package com.android.browser;
 
-import android.net.WebAddress;
+import com.android.browser.platformsupport.WebAddress;
 import android.os.Debug;
 import android.os.Process;
 import android.os.SystemClock;
@@ -35,16 +35,24 @@ public class Performance {
     private static boolean mInTrace;
 
     // Performance probe
-    private static final int[] SYSTEM_CPU_FORMAT = new int[] {
-            Process.PROC_SPACE_TERM | Process.PROC_COMBINE,
-            Process.PROC_SPACE_TERM | Process.PROC_OUT_LONG, // 1: user time
-            Process.PROC_SPACE_TERM | Process.PROC_OUT_LONG, // 2: nice time
-            Process.PROC_SPACE_TERM | Process.PROC_OUT_LONG, // 3: sys time
-            Process.PROC_SPACE_TERM | Process.PROC_OUT_LONG, // 4: idle time
-            Process.PROC_SPACE_TERM | Process.PROC_OUT_LONG, // 5: iowait time
-            Process.PROC_SPACE_TERM | Process.PROC_OUT_LONG, // 6: irq time
-            Process.PROC_SPACE_TERM | Process.PROC_OUT_LONG  // 7: softirq time
-    };
+    // CandyOS: 4.4 read /proc/stat with the hidden Process.readProcFile(). Apps may no
+    // longer read it; readSystemCpu() reads it when allowed and reports false otherwise,
+    // so the debug probe logs only the browser's own times.
+    private static boolean readSystemCpu(long[] out) {
+        java.io.BufferedReader r = null;
+        try {
+            r = new java.io.BufferedReader(new java.io.FileReader("/proc/stat"));
+            String[] f = r.readLine().trim().split("\\s+");
+            for (int i = 0; i < out.length && i + 1 < f.length; i++) {
+                out[i] = Long.parseLong(f[i + 1]);
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            if (r != null) try { r.close(); } catch (java.io.IOException e) { }
+        }
+    }
 
     private static long mStart;
     private static long mProcessStart;
@@ -61,7 +69,7 @@ public class Performance {
             try {
                 WebAddress uri = new WebAddress(url);
                 host = uri.getHost();
-            } catch (android.net.ParseException ex) {
+            } catch (com.android.browser.platformsupport.ParseException ex) {
                 host = "browser";
             }
             host = host.replace('.', '_');
@@ -82,7 +90,7 @@ public class Performance {
         mStart = SystemClock.uptimeMillis();
         mProcessStart = Process.getElapsedCpuTime();
         long[] sysCpu = new long[7];
-        if (Process.readProcFile("/proc/stat", SYSTEM_CPU_FORMAT, null, sysCpu, null)) {
+        if (readSystemCpu(sysCpu)) {
             mUserStart = sysCpu[0] + sysCpu[1];
             mSystemStart = sysCpu[2];
             mIdleStart = sysCpu[3];
@@ -93,7 +101,7 @@ public class Performance {
 
     static void onPageFinished(String url) {
         long[] sysCpu = new long[7];
-        if (Process.readProcFile("/proc/stat", SYSTEM_CPU_FORMAT, null, sysCpu, null)) {
+        if (readSystemCpu(sysCpu)) {
             String uiInfo =
                     "UI thread used " + (SystemClock.currentThreadTimeMillis() - mUiStart) + " ms";
             if (LOGD_ENABLED) {

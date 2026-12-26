@@ -36,8 +36,8 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.net.Uri;
 import android.os.Process;
 import android.preference.PreferenceManager;
-import android.provider.Browser;
-import android.provider.Browser.BookmarkColumns;
+import com.android.browser.platformsupport.Browser;
+import com.android.browser.platformsupport.Browser.BookmarkColumns;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Patterns;
@@ -125,17 +125,17 @@ public class BrowserProvider extends ContentProvider {
 
     static {
         URI_MATCHER = new UriMatcher(UriMatcher.NO_MATCH);
-        URI_MATCHER.addURI("browser", TABLE_NAMES[URI_MATCH_BOOKMARKS],
+        URI_MATCHER.addURI(BrowserProvider2.LEGACY_AUTHORITY, TABLE_NAMES[URI_MATCH_BOOKMARKS],
                 URI_MATCH_BOOKMARKS);
-        URI_MATCHER.addURI("browser", TABLE_NAMES[URI_MATCH_BOOKMARKS] + "/#",
+        URI_MATCHER.addURI(BrowserProvider2.LEGACY_AUTHORITY, TABLE_NAMES[URI_MATCH_BOOKMARKS] + "/#",
                 URI_MATCH_BOOKMARKS_ID);
-        URI_MATCHER.addURI("browser", TABLE_NAMES[URI_MATCH_SEARCHES],
+        URI_MATCHER.addURI(BrowserProvider2.LEGACY_AUTHORITY, TABLE_NAMES[URI_MATCH_SEARCHES],
                 URI_MATCH_SEARCHES);
-        URI_MATCHER.addURI("browser", TABLE_NAMES[URI_MATCH_SEARCHES] + "/#",
+        URI_MATCHER.addURI(BrowserProvider2.LEGACY_AUTHORITY, TABLE_NAMES[URI_MATCH_SEARCHES] + "/#",
                 URI_MATCH_SEARCHES_ID);
-        URI_MATCHER.addURI("browser", SearchManager.SUGGEST_URI_PATH_QUERY,
+        URI_MATCHER.addURI(BrowserProvider2.LEGACY_AUTHORITY, SearchManager.SUGGEST_URI_PATH_QUERY,
                 URI_MATCH_SUGGEST);
-        URI_MATCHER.addURI("browser",
+        URI_MATCHER.addURI(BrowserProvider2.LEGACY_AUTHORITY,
                 TABLE_NAMES[URI_MATCH_BOOKMARKS] + "/" + SearchManager.SUGGEST_URI_PATH_QUERY,
                 URI_MATCH_BOOKMARKS_SUGGEST);
     }
@@ -1032,7 +1032,8 @@ public class BrowserProvider extends ContentProvider {
     }
 
     public static Cursor getBookmarksSuggestions(ContentResolver cr, String constraint) {
-        Uri uri = Uri.parse("content://browser/" + SearchManager.SUGGEST_URI_PATH_QUERY);
+        Uri uri = Uri.parse("content://" + BrowserProvider2.LEGACY_AUTHORITY + "/"
+                + SearchManager.SUGGEST_URI_PATH_QUERY);
         return cr.query(uri, SUGGEST_PROJECTION, SUGGEST_SELECTION,
             new String[] { constraint }, ORDER_BY);
     }
