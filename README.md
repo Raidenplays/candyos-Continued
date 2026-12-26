@@ -53,8 +53,8 @@ The three ameegos:
 ## Current status
 
 - Gallery and Phone have been rebuilt on their CyanogenMod 11 versions
-  and are in open pull requests, tested on emulators (Phone with a
-  simulated SIM: incoming/outgoing calls and block-to-reject work).
+  and merged into `main`, tested on emulators (Phone with a simulated
+  SIM: incoming/outgoing calls and block-to-reject work).
 - Contacts, Messaging, and Browser are being redone the same way.
 - After that: the CM11 Camera2 port, then the rest of the KitKat UI in
   [docs/phases/TASKS.md](docs/phases/TASKS.md).
