@@ -114,9 +114,42 @@ public class PermissionGateActivity extends Activity {
         if (missingPermissions(this).isEmpty()) {
             continueToDialer();
         } else {
-            Toast.makeText(this, R.string.candyos_permissions_needed, Toast.LENGTH_LONG).show();
-            finish();
+            showPermissionsNeeded();
         }
+    }
+
+    /**
+     * Android 13 and later block some permissions (call log among them) for apps installed
+     * from a file, without asking; the request just fails. Say so, and offer the app's info
+     * page, where "Allow restricted settings" (in its menu) lifts the block.
+     */
+    private void showPermissionsNeeded() {
+        new android.app.AlertDialog.Builder(this, android.app.AlertDialog.THEME_HOLO_LIGHT)
+                .setMessage(R.string.candyos_permissions_restricted)
+                .setPositiveButton(R.string.candyos_open_app_info,
+                        new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        startActivity(new Intent(
+                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.fromParts("package", getPackageName(), null)));
+                        finish();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel,
+                        new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        finish();
+                    }
+                })
+                .setOnCancelListener(new android.content.DialogInterface.OnCancelListener() {
+                    @Override
+                    public void onCancel(android.content.DialogInterface d) {
+                        finish();
+                    }
+                })
+                .show();
     }
 
     private void continueToDialer() {

@@ -74,6 +74,14 @@ public class CallLogNotificationsService extends IntentService {
             Log.d(TAG, "onHandleIntent: could not handle null intent");
             return;
         }
+        // CandyOS: 4.4 held the call-log permission from install. It can now be missing (not
+        // the default phone app, or Android blocked it for a sideloaded app); the
+        // notifications are refreshed again once it is granted.
+        if (checkSelfPermission(android.Manifest.permission.READ_CALL_LOG)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            Log.w(TAG, "No call log permission; not updating notifications");
+            return;
+        }
         if (ACTION_MARK_NEW_VOICEMAILS_AS_OLD.equals(intent.getAction())) {
             mCallLogQueryHandler.markNewVoicemailsAsOld();
         } else if (ACTION_UPDATE_NOTIFICATIONS.equals(intent.getAction())) {

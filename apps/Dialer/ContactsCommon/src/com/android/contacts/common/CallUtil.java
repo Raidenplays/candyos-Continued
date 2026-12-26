@@ -73,8 +73,40 @@ public class CallUtil {
         if (callOrigin != null) {
             intent.putExtra(PhoneConstants.EXTRA_CALL_ORIGIN, callOrigin);
         }
-
+        // CandyOS: other apps (Zoom, Skype...) also take ACTION_CALL, so a bare intent makes
+        // Android ask which app to call with. 4.4's CALL_PRIVILEGED only reached the phone
+        // app; send this one only to the system's own call handler (Telecom) the same way.
+        String telecom = systemCallHandler();
+        if (telecom != null && "tel".equals(uri.getScheme())) {
+            intent.setPackage(telecom);
+        }
         return intent;
+    }
+
+    private static String sSystemCallHandler;
+
+    /** The package of the system app that handles ACTION_CALL (Telecom), or null. */
+    private static synchronized String systemCallHandler() {
+        if (sSystemCallHandler != null) {
+            return sSystemCallHandler;
+        }
+        try {
+            android.content.Context c = (android.content.Context) Class
+                    .forName("android.app.ActivityThread")
+                    .getMethod("currentApplication").invoke(null);
+            for (android.content.pm.ResolveInfo ri : c.getPackageManager().queryIntentActivities(
+                    new Intent(Intent.ACTION_CALL, Uri.parse("tel:123")),
+                    android.content.pm.PackageManager.MATCH_SYSTEM_ONLY)) {
+                if (ri.activityInfo == null) continue;
+                String pkg = ri.activityInfo.packageName;
+                if (sSystemCallHandler == null || pkg.contains("telecom")) {
+                    sSystemCallHandler = pkg;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // Leave the intent open to any app, as before.
+        }
+        return sSystemCallHandler;
     }
 
     public static Intent getSlotIntent(String number, int subscription) {

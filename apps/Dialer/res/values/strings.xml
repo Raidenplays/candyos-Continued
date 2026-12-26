@@ -756,5 +756,7 @@
     <!-- CandyOS: shown when the user declines the permissions the phone app needs. 4.4
          granted them at install, so this string is new. -->
     <string name="candyos_permissions_needed">Phone needs access to your contacts and call history.</string>
+    <string name="candyos_permissions_restricted">Phone needs access to your contacts and call history. If Android didn\'t ask, it has blocked them because Phone was installed from a file: open App info, tap the menu, choose Allow restricted settings, then allow the permissions.</string>
+    <string name="candyos_open_app_info">App info</string>
     <string name="call_settings">Settings</string>
 </resources>
