@@ -17,6 +17,7 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.util.ServiceStarter;
 import com.android.mms.util.TelephonyCompat;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -246,7 +247,7 @@ public class MessageListItem extends LinearLayout implements
                         intent.putExtra(TransactionBundle.URI, mMessageItem.mMessageUri.toString());
                         intent.putExtra(TransactionBundle.TRANSACTION_TYPE,
                                 Transaction.RETRIEVE_TRANSACTION);
-                        getContext().startService(intent);
+                        ServiceStarter.start(getContext(), intent);
 
                         DownloadManager.getInstance().markState(
                                     mMessageItem.mMessageUri, DownloadManager.STATE_PRE_DOWNLOADING);

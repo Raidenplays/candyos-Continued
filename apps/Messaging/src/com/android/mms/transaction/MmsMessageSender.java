@@ -17,6 +17,7 @@
 
 package com.android.mms.transaction;
 
+import com.android.mms.util.ServiceStarter;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
@@ -121,7 +122,7 @@ public class MmsMessageSender implements MessageSender {
 
         // Start MMS transaction service
         SendingProgressTokenManager.put(messageId, token);
-        mContext.startService(new Intent(mContext, TransactionService.class));
+        ServiceStarter.start(mContext, new Intent(mContext, TransactionService.class));
 
         return true;
     }
@@ -164,7 +165,7 @@ public class MmsMessageSender implements MessageSender {
 
             PduPersister.getPduPersister(context).persist(readRec, Mms.Outbox.CONTENT_URI, true,
                     MessagingPreferenceActivity.getIsGroupMmsEnabled(context), null);
-            context.startService(new Intent(context, TransactionService.class));
+            ServiceStarter.start(context, new Intent(context, TransactionService.class));
         } catch (InvalidHeaderValueException e) {
             Log.e(TAG, "Invalide header value", e);
         } catch (MmsException e) {

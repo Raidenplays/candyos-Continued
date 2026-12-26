@@ -40,6 +40,7 @@ This needs the Android SDK (platform 29). The APK lands in
 | Permissions | The SMS role grants them; anything still missing is asked for. Android 13 notification permission added. Before access is granted, a refused message-store read is treated like 4.4 treated a database error, and the start-up caches are filled once access comes. |
 | Notifications | Channels for messages and alerts. Messages keep 4.4's own ringtone and vibration settings, so the channel itself is silent. `setLatestEventInfo` notifications (failed messages, SIM full, rejected) are rebuilt with `Notification.Builder`. |
 | Telephony hidden APIs | `TelephonyCompat` holds 4.4's own versions of the hidden `Telephony` helpers (email and phone address checks, moving messages between folders, adding to the inbox or sent box) and the constants that were hidden. Service state, roaming and country come from `TelephonyManager`. Emergency-callback mode cannot be read by apps; the phone itself still blocks sending in it. |
+| Background starts | Android 12 and later refuse to let a background app start a service, which 4.4 did from anywhere (including when its process started in the background). `ServiceStarter` skips a refused start instead of crashing; the queued work runs the next time a message arrives or the app opens. |
 | Storage warning | 4.4 drew it with the framework's internal `AlertController`; it is the same Holo alert as a public `AlertDialog`. |
 | Other | `getContext()` for hidden `View` fields, Google's libphonenumber for the address check, framework resources looked up by name, `MediaMetadataRetriever.release()`'s new checked exception. |
 
@@ -53,8 +54,9 @@ it back, receiving a text from another number with the app closed (notification,
 the conversation from it), the conversation list, deleting a conversation, settings, the
 link to Default apps, and SIM messages.
 
-On the Android 17 emulator: the first-launch default SMS app prompt, the conversation
-list and banner, a new message with recipient suggestions from Contacts, and sending.
+On the Android 17 emulator with a simulated SIM: receiving texts from two numbers
+(unread count, opening the conversations) and sending. Without a SIM: the first-launch
+default SMS app prompt and a new message with recipient suggestions from Contacts.
 
 Not tested: MMS of any kind (the emulator has no MMSC; this is the part most changed),
 delivery reports, the widget, search, dual SIM, a real phone and carrier, and the ROM

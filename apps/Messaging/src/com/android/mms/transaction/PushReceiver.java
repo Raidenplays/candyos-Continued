@@ -17,6 +17,7 @@
 
 package com.android.mms.transaction;
 
+import com.android.mms.util.ServiceStarter;
 import static android.provider.Telephony.Sms.Intents.WAP_PUSH_DELIVER_ACTION;
 import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_DELIVERY_IND;
 import static com.android.mms.mmslib.pdu.PduHeaders.MESSAGE_TYPE_NOTIFICATION_IND;
@@ -132,7 +133,7 @@ public class PushReceiver extends BroadcastReceiver {
                             svc.putExtra(TransactionBundle.URI, uri.toString());
                             svc.putExtra(TransactionBundle.TRANSACTION_TYPE,
                                     Transaction.NOTIFICATION_TRANSACTION);
-                            mContext.startService(svc);
+                            ServiceStarter.start(mContext, svc);
                         } else if (LOCAL_LOGV) {
                             Log.v(TAG, "Skip downloading duplicate message: "
                                     + new String(nInd.getContentLocation()));

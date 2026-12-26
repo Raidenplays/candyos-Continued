@@ -17,6 +17,7 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.util.ServiceStarter;
 import android.app.ActionBar;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -343,7 +344,7 @@ public class MessagingPreferenceActivity extends PreferenceActivity
      * Trigger the TransactionService to download any outstanding messages.
      */
     private void startMmsDownload() {
-        startService(new Intent(TransactionService.ACTION_ENABLE_AUTO_RETRIEVE, null, this,
+        ServiceStarter.start(this, new Intent(TransactionService.ACTION_ENABLE_AUTO_RETRIEVE, null, this,
                 TransactionService.class));
     }
 

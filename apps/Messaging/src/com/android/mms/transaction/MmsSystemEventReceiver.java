@@ -17,6 +17,7 @@
 
 package com.android.mms.transaction;
 
+import com.android.mms.util.ServiceStarter;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -49,7 +50,7 @@ public class MmsSystemEventReceiver extends BroadcastReceiver {
             Log.v(TAG, "wakeUpService: start transaction service ...");
         }
 
-        context.startService(new Intent(context, TransactionService.class));
+        ServiceStarter.start(context, new Intent(context, TransactionService.class));
     }
 
     @Override
