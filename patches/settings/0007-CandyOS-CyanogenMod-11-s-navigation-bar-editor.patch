@@ -1,0 +1,1502 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 00:01:35 -0400
+Subject: [PATCH] CandyOS: CyanogenMod 11's navigation bar editor
+
+CM11's Buttons -> Navigation bar -> "Buttons and layout": a preview of
+the bar's six slots (a small one at each end, four main ones) with CM11's
+own button icons. Tap a slot to pick its button from CM11's "Choose
+action to assign" list - Back, Search, Recents, a big Menu in the main
+slots; Menu (autoHide or alwaysShow), Back, Search, Recents at the ends;
+buttons used elsewhere greyed out. Long-press a main slot and drag it
+onto another to swap them. Home can be moved but not removed, and empty
+main slots close up, as on CM11. Reset returns to CM11's default.
+
+The slots are kept in CM11's format (Settings.Secure
+candyos_navbar_buttons) and written to SystemUI's nav bar layout
+(sysui_nav_bar), which the CandyOS SystemUI applies in 3-button mode;
+unchanged, both are cleared so SystemUI keeps its own default.
+Opened from LineageParts' Buttons screen through
+org.candyos.settings.NAVBAR_EDITOR (Settings$CandyNavBarEditorActivity).
+---
+ AndroidManifest.xml                           |  14 +
+ res/drawable-hdpi/candyos_navbar_add.png      | Bin 0 -> 200 bytes
+ res/drawable-hdpi/candyos_navbar_back.png     | Bin 0 -> 2157 bytes
+ res/drawable-hdpi/candyos_navbar_home.png     | Bin 0 -> 2180 bytes
+ res/drawable-hdpi/candyos_navbar_menu.png     | Bin 0 -> 1244 bytes
+ res/drawable-hdpi/candyos_navbar_menu_big.png | Bin 0 -> 1180 bytes
+ res/drawable-hdpi/candyos_navbar_recent.png   | Bin 0 -> 1496 bytes
+ res/drawable-hdpi/candyos_navbar_search.png   | Bin 0 -> 1846 bytes
+ res/drawable-mdpi/candyos_navbar_add.png      | Bin 0 -> 199 bytes
+ res/drawable-mdpi/candyos_navbar_back.png     | Bin 0 -> 1464 bytes
+ res/drawable-mdpi/candyos_navbar_home.png     | Bin 0 -> 1542 bytes
+ res/drawable-mdpi/candyos_navbar_menu.png     | Bin 0 -> 713 bytes
+ res/drawable-mdpi/candyos_navbar_menu_big.png | Bin 0 -> 1095 bytes
+ res/drawable-mdpi/candyos_navbar_recent.png   | Bin 0 -> 1135 bytes
+ res/drawable-mdpi/candyos_navbar_search.png   | Bin 0 -> 1449 bytes
+ res/drawable-xhdpi/candyos_navbar_add.png     | Bin 0 -> 469 bytes
+ res/drawable-xhdpi/candyos_navbar_back.png    | Bin 0 -> 2864 bytes
+ res/drawable-xhdpi/candyos_navbar_home.png    | Bin 0 -> 2821 bytes
+ res/drawable-xhdpi/candyos_navbar_menu.png    | Bin 0 -> 1122 bytes
+ .../candyos_navbar_menu_big.png               | Bin 0 -> 1138 bytes
+ res/drawable-xhdpi/candyos_navbar_recent.png  | Bin 0 -> 1415 bytes
+ res/drawable-xhdpi/candyos_navbar_search.png  | Bin 0 -> 2256 bytes
+ res/drawable-xxhdpi/candyos_navbar_back.png   | Bin 0 -> 2811 bytes
+ res/drawable-xxhdpi/candyos_navbar_home.png   | Bin 0 -> 2229 bytes
+ res/drawable-xxhdpi/candyos_navbar_menu.png   | Bin 0 -> 1623 bytes
+ res/drawable-xxhdpi/candyos_navbar_recent.png | Bin 0 -> 1517 bytes
+ res/layout/candyos_navbar_editor.xml          |  39 +++
+ res/values/candyos_navbar.xml                 |  35 ++
+ src/com/android/settings/Settings.java        |   2 +
+ .../settings/candyos/CandyNavBarEditor.java   | 319 ++++++++++++++++++
+ .../core/gateway/SettingsGateway.java         |   1 +
+ 31 files changed, 410 insertions(+)
+ create mode 100644 res/drawable-hdpi/candyos_navbar_add.png
+ create mode 100644 res/drawable-hdpi/candyos_navbar_back.png
+ create mode 100644 res/drawable-hdpi/candyos_navbar_home.png
+ create mode 100644 res/drawable-hdpi/candyos_navbar_menu.png
+ create mode 100644 res/drawable-hdpi/candyos_navbar_menu_big.png
+ create mode 100644 res/drawable-hdpi/candyos_navbar_recent.png
+ create mode 100644 res/drawable-hdpi/candyos_navbar_search.png
+ create mode 100644 res/drawable-mdpi/candyos_navbar_add.png
+ create mode 100644 res/drawable-mdpi/candyos_navbar_back.png
+ create mode 100644 res/drawable-mdpi/candyos_navbar_home.png
+ create mode 100644 res/drawable-mdpi/candyos_navbar_menu.png
+ create mode 100644 res/drawable-mdpi/candyos_navbar_menu_big.png
+ create mode 100644 res/drawable-mdpi/candyos_navbar_recent.png
+ create mode 100644 res/drawable-mdpi/candyos_navbar_search.png
+ create mode 100644 res/drawable-xhdpi/candyos_navbar_add.png
+ create mode 100644 res/drawable-xhdpi/candyos_navbar_back.png
+ create mode 100644 res/drawable-xhdpi/candyos_navbar_home.png
+ create mode 100644 res/drawable-xhdpi/candyos_navbar_menu.png
+ create mode 100644 res/drawable-xhdpi/candyos_navbar_menu_big.png
+ create mode 100644 res/drawable-xhdpi/candyos_navbar_recent.png
+ create mode 100644 res/drawable-xhdpi/candyos_navbar_search.png
+ create mode 100644 res/drawable-xxhdpi/candyos_navbar_back.png
+ create mode 100644 res/drawable-xxhdpi/candyos_navbar_home.png
+ create mode 100644 res/drawable-xxhdpi/candyos_navbar_menu.png
+ create mode 100644 res/drawable-xxhdpi/candyos_navbar_recent.png
+ create mode 100644 res/layout/candyos_navbar_editor.xml
+ create mode 100644 res/values/candyos_navbar.xml
+ create mode 100644 src/com/android/settings/candyos/CandyNavBarEditor.java
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index e45bc1b..9492b1e 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -2891,6 +2891,20 @@
+                 android:value="true" />
+         </activity>
+ 
++        <!-- KitKat UI Project (CM11 nav bar editor): CyanogenMod 11's navigation bar
++             editor, opened from Buttons -> Navigation bar. -->
++        <activity
++            android:name="Settings$CandyNavBarEditorActivity"
++            android:exported="true"
++            android:label="@string/candyos_navbar_title">
++            <intent-filter>
++                <action android:name="org.candyos.settings.NAVBAR_EDITOR" />
++                <category android:name="android.intent.category.DEFAULT" />
++            </intent-filter>
++            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
++                android:value="com.android.settings.candyos.CandyNavBarEditor" />
++        </activity>
++
+         <activity
+             android:name="Settings$TextToSpeechSettingsActivity"
+             android:exported="true"
+diff --git a/res/drawable-hdpi/candyos_navbar_add.png b/res/drawable-hdpi/candyos_navbar_add.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..83d42e767739c120bd2c4d37052b0b2c9075f1cc
+GIT binary patch
+literal 200
+zcmeAS@N?(olHy`uVBq!ia0y~yV5neVVDR8zVPIgGF8=ci0|NtNage(c!@6@aFBupZ
+zI14-?iy0WWg+Q3`(%rg03=9nHC7!;n>~|Q&83m+gJZ^l!z`zjY>EaktaqI2%jl2vB
+z91M;H|L1PJ$hfBCVIJe33ke|885nvuC1+ffyk}7BdwWB|!6sI2F`bAF5A^e2RvX*f
+pYvo34Ncf*94HAP$@__XCY-3z2$YvJ#^7kqb*VEO{Wt~$(69BuBJ-q+`
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-hdpi/candyos_navbar_back.png b/res/drawable-hdpi/candyos_navbar_back.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..873ca7e066eeb2a287ace27922b3f7021f0df4bf
+GIT binary patch
+literal 2157
+zcmZ{lX*3iJAI1M;teLDSYnBR4)}dr9StiR^Vv-Uy$j%sBwi-O5mngC{S)U}Nnvi`N
+zv`|v^<&iC^P+6KXV;Q`skMB9pd+xdS)9;@9@h02Zn(y8vxeEYxTUy`<01ycP7QEa5
+zV6a~^763TCjctqps?zw`Zd?F>2ql=Cz|$V-1ptt{WI?b2h*kuMO90pafVg>p%NhXR
+zTmi6m0rmyuH`(h00Jpo9ISzLI=pMZ+69D*vESy3C_(lF0F)$g!2H=sf#2Gt8epviK
+zwB9o=!?UuitJU1i_?zp27}Kvxk<;$9ao@Q3HA05jprUwY?wYI3j+y@;!}aO=_oU@3
+z#2==4n;wJ58h4k|PHnLi{P6BWyR34x%^FgQ7)q6u&F@gnS9&T0wNj)$IPU~?qo$^n
+zbaMh+XCivYJvq8<5^<WH;+InYEvj@1SM=g`5|i*J@D;Qj@woHLNxWfauZqswAGWNF
+z%d=x4m420Qg+IV&__r676Jf;@9>XJGi?&ye@_c$gK7exwxE?WKisMs2N0N?FyXlKt
+z)@o{M8#0(HPKUa(r>g!+GD}iEiIY8Cl2Ke-jKn1r6&0mV|9p1VF2iL;<^b-up2Az9
+zer;jZo2jWToPB+hlNWf5CR(CI`+bI%`^HiNECPd>+xbb3wIi~^{fxD>wM_`GtFPC=
+z726|0DMC-#GH~HCYck_=sgjaXEaD^W)~#DI6beOAIJvP=*Is!~LIfee(>aYwZ@>OI
+zcj~7UE{l2R%a@#-96`j@9_{!4v{E)x;T4*G4*B;FqaUg*&u@eF1g)<Eo*;O=F*&g=
+z4M8(_Y(b%vq~zP*ES6qe^FF4VKMtg`_MB^J=<@$-ym)iJO|V(JO<;x4CsPoE5U?(B
+z*lYA$1NCxK=EPyx;aCxGp9VHxI|oO;$Mk`pUgRpmDi0uocvMk3MQ#lp0&SVj2b14$
+zf;>*7T^+$jE#0WT7|f5)prpC)Y;TE6Nr}Sz(quE8PN%mCB$^zJG`w~;`Jr5b#!P5N
+zq7VTualQG4a>X#L9f>0&?sCa7*7Xra$EBHCE;?RqNM&s7_SN}~)$g}wW@ai-0s`9(
+zcuTMzugj#WU1-8!Fd4UA&$^A*tvdD!$a6B*^%tk;dIO`QtQ^z-2-Mcr)~=p8b4CWz
+z5q+E=(|~)X$5lRo_tgdJGM_-A$(y-fAlKB?<R_~iDbz~YWR4Y^r?v98bK5o6)P&X3
+z>01L66Vld$+Pf0t$y#F?C<O&t?bC+Xo$b-4rl!{25w*St?=SPq8-nY(J0)l|n!W$x
+zjwq_3W7l|{y`!TdYiZJ%YH?5@8TZNE+k5V$!g*nnq4Bz{JO+cYyk9R|1#4h%(^|2*
+zL{L15x77EokG3Snrdp-I*8J<&uOlMKuUJ?;y*6Y-V@!VUTpFJ|<GLF!S<D^!`ugGw
+zt}ySFmv;q_NF>gck)fd>9$XglhK!R!w6|$NboZ<_$`sONWMu5&CK8F{k$x?4;C>Ws
+z^~vmUvOle;_D<dwk(^&zs`&f&?|XE*fy<dQwWj#>^|7%rDO}C{THEN3v<gvSOirq<
+zzCKFf#hW*8?sQ6|y+(j{Z{baNNMZgMyR3lsrBP*GuX|Pb%(5c62f8wqjB)czOKQlz
+z$WO15k=@<h^(_c%Kbm(ofr#$;9B}NrRX&MC`tCWru&}_QXR7-<jfmN<@J}=ZBOz#Q
+zWhMml)QGL@likm@ZE*s^V^hU1w+FsNKbFxA@i2JK&(D8?Ss3X_rBYL<!qfOiB^*(A
+z3JfWdI8OP5;mJvoOLO>Qu$5JJnr#7gSUsWAz3T208f|jnxPY0t`RdQv*Y(=1IXM#6
+zwzeD>?Tep13sIWLQz1DyJ}NEkT$V=})?*g@e0&}rv#FLaN*TRzprJ$uQzE!mr8{GG
+zb~cjn*^*B1OHKNkO{k7on$Wc;#H?PBtFx3XYoKt*IXgQaL8H;=U+XQ}HksCgHTw;s
+zv$*fg{ybi2NZF8`o~{gw6`_b7vO)IY%UP(GYlygf()cMX7TbzFdbHLE$1eQmh)Cr2
+zw<igLN^{riZQj<5EDQC=k3{DtVFYCj+44{wNfL-Rx_IqG=f+?zb^FCHV*zAR%Qu#l
+zPXjekJg)Zz<z=WHZ~sM=S1Kwh?Ddb&ueH%0Kh{bVvQ^%bI@(cpI-Xb`%he#rF@@CF
+z$)zYRUvUFZ+#arvyz&9^xJ5RbP3$SqV~IjIkx1Mgp*gSkZ!)L3Ki(|MdZdjiMl2O9
+zeP>2(WymGiL3;O>!pY_c^4hx`tu~^QljY)v+HQOa0lhcH&DXbUIS`pQ|0CQO(%*ai
+z8Xg`_IsbjgpXr1y!Qjh>UDT*f=g;Tn-n}c{9KHH&D>*rNePbh9ETv<h%VWS&F*6+_
+zq|*l+G5fYGSF6g($_|MnYtMx=o{bSYh0{PG%N_9VdwcgeIyy2EP29xdG6-)Y^#i@D
+z$Fe&*I*!7@l7tcCD4m(X+pc`~B$sRkyvp`k9=;qJT8&m$Cpx>h)DX&tatU}6V|jb}
+zs-#G2XJ=<+*1*KOcZ@nSNf@iUP^n@?&Cb3(dpss0?cd&qbYzEnE!abEr+Us90K~#h
+zo(nS#@pKFGB?rnm_>w$9Q(aR_T~l+r|7ipO9Qp%zxP^IQFa4oB0i&U*rK+K;s;T9G
+z(ZFJKu$o6zHFU5V8uX=j|NkkF$R564QUAa2t{OWE0MdUJPLsXDBHThe!PtZB?kQ*H
+f8{!#34)G6_Gd+E5zU5ge0D$F5TijC<*ZBVe+j-v0
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-hdpi/candyos_navbar_home.png b/res/drawable-hdpi/candyos_navbar_home.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..266d34db12f652a99caf1867b979beffac56f219
+GIT binary patch
+literal 2180
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-hdpi/candyos_navbar_menu.png b/res/drawable-hdpi/candyos_navbar_menu.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..91e2edfb9bc5594f779b37076c04c472c6ba46fe
+GIT binary patch
+literal 1244
+zcmZ{kYgEz)9EN{*M|4>l5?WruW*#X-D=??!4G=H&*JXJ_L*~rL5-7uFoXC}O8b&xp
+zW$4tIQCf%0*0OnK+MHc&i_}=n3nrBs*viz{>C?_W?7ZiBzdaw{w{%-P&Cwoj4*-q~
+zdL#k>GytI6*#JPJ{`qeJV3o5qZY#hgDP|$d8URo{gcc61cikrez>`f!;sAs`03tEK
+zoEbng2_PT=7%~BZs{mZ{WvrfP0I=E3q(y@HW9mAa&j0{=KYbSu0OR}-6jayZ04yIc
+zBDW?L4!wGOkGVPrXFD@}+kcQybF)`qE!iOnJ9l~KOGeT5a>Se1WNWruJ0QL<iJHmq
+zot@$=`7WksxXjnCb5OiIvOY!gC{EpSpcL=SCMyoz_>7`yAE<aWC99N8SguF+G4*}U
+zYfQIYox<(Bj{jSQN(Y^F`K+q?PYbZvcCRdGR^HN1-Gm<vZQf`h#Pey%Y&o(&-SvlD
+zd<Od(5Wor*Vl!hWa_rjgeq#O6Mzfd9Ggl~8$rhB^eW_8hr)REDbha(dw)trVj!iCd
+z<P_nk*WnmrskYIDQ8T8^;Q4C>ti?L>={bYP>jH;vQryGiqm*fjLQEG`1g-G`=Pjql
+z>N=E*i;L|K-JkaKl(4$*B%X+A$!U8vJ)PXSk$Y!wczASZ2(O=*P|5qpBOpt*TvpbI
+z@s#&v7ytcsqJWy-v_qAJ`{2RN<Z#9%F-=C>zGEGCrBbPf&$7~Z=xt{fb5GtH{c_Kq
+za2kz<>#9jiOjPaNyZ4AjqcQ15Mn;l}MB+5+?DUHlfyDj+q~QuP+tX=_KQ<y%)!}`b
+z9#V7X>jN8RRshbyW`*=t!oVbd>HSSUd4ZcZV`R8ht8N66NHftv_^+JotnjI+snee>
+zE4`@o<qHIp>)NkfpR+CrM-c)jl#@E0j_y}+E|tYv(uk~0%gDfgxKSN3U^Xt5Jr#C8
+zW6Q#13(w!Xq$kP|ZH=kCF@hXnJUO<aubB`w>z2fGCNqM+F`-2FPz&g~W9qZsww`n&
+z^QigVyTZ5)w@40_;{`vi>Pk;bZ;4G?M5ltgR^ah&zOu41ubFy<+mPh<*RyAJ&#&zp
+z%qx@pEMBKh@>9;uYX;A^BI<mhaL6O=dqu3?cKtbu@lok0CBYSo4K=NnRM+rA>g((4
+z-=66k>yBwMsu4qn$z)RL_4;0TqN=L8kNq`wo{D#KTWViY-akHtwJ*6kN_i_RDstO>
+zsj4D&4Mq{G55k|qmi3G%IJ+)$Q<GbSg(k^^Cr{k><>%*rVk2JpEl031DCoLQr_(_f
+ze&x!jgaqjn@<yRhylz9PYHM#A41T@6y|*u1AhLNp=i%Yu6vM#5lyTEx*y8I#_V4!=
+z9fBhcp2yu#MWL!3f9%80_q<_r6=Tqk^Sw~>m~zn~i{4c%aYa9-MMo1dPguP)&(?}`
+zZ}RMI#OK@E!l)r3zhf`v{nVo2x+#^)vubrBlgVu6a=8Zy%g~l2Ia1Nk&=4N1T&FeY
+zuKqhHr?x*>xP)JD;uNbQ0Px{Q?c`@?@j1cl0!|j617uP_Ady5Nk^_?h0)qpn!9ipq
+mX;UzXWZZu6{eJ{*es=B`hyPy?JKX*FGQfz6k8BOkJoXRrQXMD&
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-hdpi/candyos_navbar_menu_big.png b/res/drawable-hdpi/candyos_navbar_menu_big.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3a44e09250fad150dd4b745dfbd61520391c98dc
+GIT binary patch
+literal 1180
+zcmZwBe>~F(9LMnwUz4A?Rcx!fkRR*H{MuAP%*d8#W)5X6-v=VvN}4TO+rAG<>aJXf
+zJtUoVqQZI9-L>q#Vm+!yhsqVY(mLIbTq6CNX!me`-s9en$LsNU{`oHF#>Y6?Ewuvx
+zM-DrR2LQzYz_zghfEtqNH2~O(*{Ov9_KW7Txcf*k3xJSwSu8GhhiI>;aED0j#$mDC
+z#Ct^9x%pWD#UrRtc<RZYPseU~;y9Pf=Z!5NBU6YJEv`7FI;yHw&CfmH#~<(jH~iqd
+z{lfjKES&uV{Y!M$@f$dfi&G!mG2E<DG4Q%HF8>;ii<K%>_e!rz>uOahqdkJKWKs^(
+z7C}%41i{$6egE2G-uu|c=m>(^Bgo<{oV;jT1VOMu1v4ulTeh)W-Kf=S)#xS#uO(8P
+zwVRW-t3#cWzDJS3R3v0_^6U@<8C+;>ZEc-iGrNfJuJ?8*!2?OMUWFaHv65h8PuyS=
+zV8!;Ot-=;~AsAqmm<5KgfVF}Z)?-=rjf046pa{sZlw|+M=pxiEvku>@N<A4|DRrM-
+z<`P@IuzK5h+4&3S-wpW;pY4#NPC27LH}>8!OqJ4)Pg~Y_JaE|+H$e#Hg(gZ%i>Xt#
+z({aDm7&ClMd$h9#k|qyxTLzqr=|tz_U1yAEGJ3tsmz8H6Z$5V7>rn41KN?LQd3N&`
+zg16Oa4Oc5>T}v+<F5M*CB&vGQvZT4L`6EB1`LUMRa<0k599O>etmg|>hcUa7XJQ;&
+z$oH2T$PepoXaY5QhEAxzms$SIs&)N%nr7X@h>+y{I~SlapHYKyyhwy(=~{v$%c*FK
+zz;Cf=nX6<}_>+}+Ryl*0Gh;DHX_|wa(znE&l<VwF6cFk3eOrFTtS(1AYHA-VI}vnl
+z?Y-bYpFn!&@7Wo*v-&&x+g1+o-(O78dA9CN8rIm&-KuO61Rc4QUX(cQy5@P%FN}tQ
+zs-3Iz!$&@Ulr$*6l6<MH!#okC;dD~X^-IHFOgbE`o$J*1b58D;=}l^FMU>0;zNX7Q
+zg{H15_tyBf-KjcJ*R!$$&E_?t;k@q(J}hjl{~*y#1nd0r%@`JZP_aBW+*?s%;EX5!
+z(dXGPSERTb{USD|%`<&YBJYdSY?Hhk98J_8c)I;D+Clx$kfr}bDxEC)xXmOXZD7a)
+z=VqUet6v(!35xoedo%r0<^$jePK=rADFFbup=@3pfXoX(i2<0*0Ls4riu?hd3jx-j
+z1R#kjGYlI6;3FrB$uA!Hd$_~#T7*NyodzI89$_+7y_OWrD@92oV`T-W8?zVK*m!YS
+z(Z)}yufmjC>gaHeV5%u2VMR*2uv<;Ack%fTzOC3E@nsk~;%PXS`V3CdIad1OrUN`9
+z&4X8x;2dgM`M%bBC}dWUpCY!`_ek!W)FeI;9ecq@FT5z`+;j^?uM1??8SjI617fky
+zu$Dm0+uEh;328YL@T!AGo4z29ja^(fMcJKs1#xY}YN{Vr3bwWv4!s$8Gud#zX9CZO
+oAMAdjEa}_+fA{ELkpRGKMqq7%ul(xkI4J-CCptdrVx&<050r!Wh5!Hn
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-hdpi/candyos_navbar_recent.png b/res/drawable-hdpi/candyos_navbar_recent.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f2915b57e8f68bb5642263f7f04b7da28e641e1
+GIT binary patch
+literal 1496
+zcmZ{kc{CIV9LImI$$e#o6{amr>zGNZk(n4{n8AdVT;&+_9Bs-tN1GjyAy<ToMsgI5
+zb6q*oDr{pMt436V#KuHYVdQ0Bf9`wj`@YZjzt6uPmNV5(K~_r^02IjfL{|Wa1ps?#
+z1OVW4Fc$zo@|3lcH9&oq+@`-20Ek7p+7X~;P<tK#^l0|3P5|+H01}e`L|Xuf^8it3
+zfCWDQi$Z`MXRi1@CIJ8<z`>3PTi;gFS(ys}G7<KkkpObrzaa+Ki!=Zvd1RusTkOQ*
+zi=z(OWDUgfKZ^@X^8@;ggQ?iv*>4e2*3R+|ZLFO8QL4{tl|5E_-rTP<k`Mth`xnLZ
+z?4H;s{-vq`^oyI=R90i}?ip%))%~hfG&Ncyz|kkS%2S}5s>sCiX~$xsP~94|%b4Ep
+z-SaJ-HpK{S{=`zjEukelCkn5(z`YgRCFJ^6*Jx@>tp8vo-rYL*Y!76MuS+CKzT{1H
+z8F^615S|~Dyqg>fX^^LML`g*kR1!P)J6(|NS;j$HY5&(g)AL5Z3&pS|9P|AAd;(lg
+zRZ|Jl=|I6@IO!QCRMN3jrl2%tem(m^gqU^aa=CiDUUo9Z<du{PuDVuE$FiFF6NYK8
+z>+9>;EW>(!$`JdAQms!L(=e@Qc7e-06&!5AJyGprvW1w+<65@)WO{Mjqi1?E{_JF|
+zsi*eexH^)~WHjU0otdGWk?;d&=LR$#snmr8ylz>@#;a4cc`LNHJ|=cTp>X5fc%wk=
+z#kB21Tuh;Fq}i^KuDQ15`T^ls?dWa0tWO;87HwN>(GIB?o}YO3rEM`icD9INNx%1#
+z53;I{*SdC|w8OL4LaGtnxy%uhr{e2kR#M$rZ{ua(TvP5o42`f_d!n7h3m%QC7)ptv
+zhAGhGo12@N)6>&po8EO1#hinCCuk(olO587>?2Av$M?94$2$yL$HNJzWJ<Z}iPi|D
+z9Mejy{|~-G!Ygx;_bwz+yjzRbKq*%>HZp?5(eq0#9flrZ3LJB-3{v9ixt*b$wKIYa
+zkwcT$D_so@=_WokO`S0OqUB5@x4@L$b^c4Vr!)o<wK7O0P0={I-Ad_{&GW^@#RoSn
+z<5o;EXX+T<E4asJ9bKQid)XF=+VphlDr}M3uA;B6FEBPS>C)2FWC=RrW&$G|%2iK?
+zhu>kbSY4JYADjK4l|KLXrQ+h9nzlK6)zhi6HP1rJ@)}~6UW%sTEi-%C4NTt!#^I8_
+zBsZz^CkFFT5+$6bYnWcqfiyY17(v=2Or;N_;v!?kN>%Q|$RL#^m((dH>yr0493)xQ
+zt@;@D;K4OUeo!)6e)4$rF)R+pGi#mX4GymA_|A>|=KgAL0XMN{@#>hA9P-Yy&|A)i
+z*?BANx<$I1=7`1j@4b<a4A$(emHp^+wPb?WQ8u2}+uLhTxjS>H!i$rik(FgbVfAI{
+z9@eyB%Qcs~l7B8=-uN8G`0(1+pmA!JTQKZ(+ih=1LV&(3vaYRdJnpW$yL)sy{&dx|
+zs`Tf&A|JGZqM|y9MEcsyC-Fy;2fQ4JWjApQ_wIt7wD`|{6E~Rc8;#JQCr#xI4Q<JE
+z-%nsZ6$w6m{758L4&!GVaMwC#ogNaOY7W%p3jMg#$w}d!2ENBn*2cNiVGv$n_9*|$
+zAyAUE4Ix054r`2NyAr|_kO_wymi`i201ONa=#f?L)zr*YR#cEi_w#xtbAO~<DQjzJ
+zXux8z<Bp?hO1gM@@%(aKjl?JW;jgC2kD{`FDuY!;0fU#$yp)onY^xF-6O$BBUpVT;
+z$PuCm((NrRV_MqU`zffW!l<#F?^VQOa(!FP3CVL__XH>a*h9DVpa=TXgDhz0g8b=0
+zun&zfGe#dW-e=~9F|)v6E%xs-Mjy05qgPy_H~u4>J`)%c9QXf1lKkMe!UEZrN~|IH
+GG5-ZB9GVXR
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-hdpi/candyos_navbar_search.png b/res/drawable-hdpi/candyos_navbar_search.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..096e775348b77c1babba3c99ee1252bb1b543baa
+GIT binary patch
+literal 1846
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/candyos_navbar_add.png b/res/drawable-mdpi/candyos_navbar_add.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..459cf56f78b7f70cc0fd552fb516f4a75520873b
+GIT binary patch
+literal 199
+zcmeAS@N?(olHy`uVBq!ia0y~yU<hDfU@+idVPIg;d1G3`z`(#*9OUlAu<o49O9lo8
+zrX+877l!}s{b%+wFfecyctjR6FmMZjFyp1Wb$=Kb7}!fZeO=k_Fmp1SifHP-wqamk
+z@b+|Z42d}W_S!{W1_2%i$F2X*eLc)Dsjcn~Z-Bms1arf+MP)J1<f6^W%kDciGO==r
+yXnZ&wU32fw>!*hVxxdJlu!DpG6c|37W7-_WW>#(VL7#zvfx*+&&t;ucLK6Uog*<@(
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/candyos_navbar_back.png b/res/drawable-mdpi/candyos_navbar_back.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..225d924d6719d35326ca6a2f5ed7e76d02fbdf7e
+GIT binary patch
+literal 1464
+zcmZ{jdo&XY9LIkOL)_#lib|_kjBT{M%WPuTd$t}##wNpBv4@h&O?BxZk7`sNb+fW;
+z#f_U{bah(NbSaN0dMJ-biK%AX<DC1)y?@;EJ>T>F=kq<^zrI;P0p13BEA#-sfb2t}
+z06-7`V0E+s;MhC$GyrJsA@~yjDo-z(p=$wvMiRx_6Qr%?!vJ6r?L+YgIA{rwegxn<
+z0HhBA@UQ?QkpM0Q04Dn`-U)UC0PQGWZxYPStF-=VJ^<+M^VyjMu*hiM8tpHCo&nHg
+zkVyn;Y~NTxV65?Wb9qBU;b_HqX*uqtZ&WDWQ(}nHbc;P{am4V1@XX<*fu28jV#?g7
+zkncr7nI_REf-cmwBYig5YLen=gdQ0_sBj-^U+)#sc$Pe7k6?C2=3Y>F;#xJ&3OBL&
+zQvp4O-!QIX_SN;Lq~D9gn(Aw3{1fzVIq!^+->`}_yGK>LGAY{k#%iNgzjT;|+HUJv
+zQ2knq-~rFE`bpyNM$PEvo;~{2>t5&FI+yJ){*G^Urm5S%)Zqo=eO`u|*XL*zj`-JE
+zVm)#gZHra8Y<!NZ9DN>;ca3UoS%)asy`daa<uFV&?_t)iU8{ypW4)vL<ie5?lf0?e
+zWV_9}_^qR5Z&mATf{klUFcF8$JVZOtJsXCa^F-CV=py?=;tp$bc_pCIi4d^xnqNRb
+z@yN)?_wFxsSYgZ2jyPIEuT<FNq_d#EhV7EQa0z*Ge7QgCLEyXHWXqy)txsC%kp5tQ
+zU2JbnJ@-a&&w^6DQqlwh1~tyW4&>$Qc8wM~6;9baI{gx+<VjjwFJIH+H`Ig%gLI|u
+z?Qvv#<j&5m@BwbaX22d#DGQBTBQko`*a&vJZbxS6$mR0WAN%T6w=;*HJ$vR|R8&+l
+zH9gIlbi;^$U9*H>F7Lj@3gP$5QYERWsr76&8vzWBI;~e>P?LF|mF$1iJw+L*QjVFf
+zTE&L}Y4~0K#VaQA&x)u@Cl8|wj-0*PH)RoustS=(sWgCz{QP`5c^h>~6;+9njT33x
+z18b=$<Buha4Gf$iG$tk{Ab*k^VfB2<BkM~;bzXm<pI<tIxaop|FAy|P?1X9SYJ=>A
+zyB9YZ1{;^jM#MH&fyH&4n|JTJE-K~m`AVC-OXArI@k(;$)L*Xq-;gfv$-O@_GlL=@
+zES}y<p-8xvbA@efZTHW>L#0wFJE&5QjZ>!tH1#n?G^N2^vaOu@)2)O&l(3~FXFwA6
+z#}8MQM-tC#tlE6Ylt?7{%1k%n@#;JAT~a|<XlTTX+N8lZvuaiDlR=!jdup2gmZ;tj
+z<Q%NNq(zAFmPjO+gx;DlJWbuidwD^jP~1evPuT@#uXH_T=D4?!7tV^04?~oaNu8In
+z?-KT#6KS?IFJrIqT>WJxCW|1^l|S0p-Mzy)|Dl7UgIDmGi_-Ol1cm6sS__a@RTx0T
+zvRoo^LL?sf`t@sDeadt(!s67aQ)pp}4I7gh*ZJhCPirnZ@8YbGUo?Pjwk98=J0%Ub
+zmkD5CS64Meww$vqpLFctym}f`PPNZ|yD=vLKHb*!@X-!7R=-!xc2LT>yyWEM(HFHz
+zAsHDN9T|wlao*ktv`vxq`$Drno7c5Jefo3_@&K(v?v6ozO5GjaC23VC)Ls)${49So
+zcTT*&diio)jaQG(+6)a3?_|Zdw1&F9wkDA}7d~Xayi@)8aiK#%m1FW?YtdQdzt7#2
+zB=08->uf+oaEAb3Dc5TUmzc<;b6K3d7E~6S2{;VS0fWQMwn+s5uznt3(78;P=y{3>
+z_E?;QE!No<=Rmc`y4X9q;PAFsM;9!%{^Q~J{}k991}o;k{}&$r?$QMS=JN|7oEWZv
+op2!3OgA>KH*vd*|3OI@JNfyMAO+$56CjkJ+UI8SjXXN3(0ljL3X#fBK
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/candyos_navbar_home.png b/res/drawable-mdpi/candyos_navbar_home.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e70a0743ddb7b349f49de32571efe0496f4ed64
+GIT binary patch
+literal 1542
+zcmZ{kYdF&j9LIm;5;M0sNIJBTWQ<KN>0<uw3`?OLR@!P9xowhjTA{WsY7H6PP_0hI
+z5=x<UT^F}Dx-IIVL^PFC3*kJSSLeJq&-eK}-&dcvA6^7G0Ih4G3jpY#K!gGS5deUn
+zs|5gi-c73jKx2zfm=D0^L#Q7cH32{^lM+CJnhwih0I*IBq=W(F+5&L$0VZYvIKu$h
+zcz_R70IxCtv$P`#_xu4sYg0%70<%ANszoFK0G(}tv6%oU%um#y{Fpg_##9jE6ScMP
+zV_9b!Ccs2`lMr9)t2bX86H;tb%BAQdH6Hb+efaCUL)M;GGqDxLU2FJY)U9iwe{RLX
+z8CXg&ICpfNCQ1L?r9VyGlKc#G3`Iw9_sILjkuUeueeVA*Rqj|JUWU>&>ko@_v0^lg
+zSS=rG-$G}dFpaP`(JdrZ{&W5BNGWXf`M28UFJ8LdxwrJ;&^(5${h;?roz(;3m#~=|
+zuH^WaOA;dwEbb?&Qf_RieO`LF3CCa2f8xmfHY$DY!hYz}-1e&EE1Hw0_I8C#T}ksD
+zWN}~BaXVwHir!E4LXo<MU4gk)SN>u`_?%DLgjqeRh2#)C^_HpU<PN3^LldgK$C~_+
+zQI;4jsi>)E!(Vf{$|juU#5E`sYE{sZdlHF6v0%XhorQ=Q$AP0q*lF;_g7X@pg!3qm
+zCJ&?vZD&X_@4eJPAUvj=*TAY91z~d!a_x9S(e%deE(W;A*M-4noK7rfE6dI@rpwQM
+z<WrP7g{0aOt9H)hIFwx98v8VizN~l0K7<&8SYe*{&`qnWtG_;%9mF+zHV``>2x{;i
+zMRTzGFi*6RtmDGjbj@Oil3<65cCxMDAy27PYH-SmU1bWzjm)H^;BY%ZZg_Ync?nIM
+z6T@b+vBFTYBMuj~)}h3NP<w+p9fmx!lzIjswa**T()4E6*=XaD>edRbKW`|6J|htF
+zgvpJ}_qv6*pULHND>NFtKua9`>}$t1kLHol7gs7Lr_V>}UQO*y3iQYv47In^ACqOb
+zU?hE&m6dm*YvZTI5%zgB1*=HNboVdfwpv%IgfBh~cFS_^GTQQX3FU2ZG`d~Yl)<mw
+z-&0wvZ*m@wR}Hzol@X$1nYoqK>&TO~BJ%N<+e&kGCel4uu59%UW)zSr$<UIRn3&dk
+zEqy@H)6+9jH1LYOg;ppu6HXA=o>#x=IhyXjO$>WGK0(GlB8=ZGrA=qN?>LSU2n35r
+z+?mzZhMH78ef`GH&dy}#y8337qmxroK#?Uwo2rq2%bwFJ7lq$+cXwB9zZ`RnHn<mw
+ziiwRKb~N3e^Vd-1h|>N=%DU5XMq67O!n03Qu#|Usm^9#8>@ng=2bMekcHQJ6yEV#z
+z=|yjfOMTFsH<2N(t#wW@_t%gp`F#E}rlP|rl1``Fm6JvMc6x<Fgdz_UPNf@0w)mDC
+z?$*}Q(v7Z(+rG8jZq6yi)in2pi(8YEljGixPrQ`LC}@re=}lLqud2{+bS1^2so|o;
+zE8geMojW7K(EG9R@upL%G1a2D{NJa(sX<1QrAW?b-Jw!W`g^)zh6AemBArTtzq;N(
+zs-J?i<gHIg`##Pb|K#`Pae?u*pggm4jB>FfiXVtv%dQ#=urW3&rTNH-uR}}|+>I7$
+zNH@8NE?hvp%McbCZlK)jyTLZN9HU2?EA1^TOsL>GtM_UzBV6gq?&V4c-X%3yT<l5O
+zfIZADs2OpS6VY_jRHxRvU;L<ea}y{iu3N+p`~h&iX3B1KyN$693|V94?dOMyYpK&{
+zE>kh;(NVs9(pYgd)`;VVU7wk`o2jTs?G9NJV9O7*Hk?b%&UVXsBiWVTlhkmqu?}9r
+zk~7`eEyo^i{^O8;^)J$Nu~^(y|84r^85<6(o-9Nl_*3(j=zk@L^m)?{?NXi6s&vi4
+zw*X+9<rkB+d1DsMD=~w%F^dMScozZ=?}2kAM7a>WTs*yqt~k8A7asp5k~R4sftj|M
+XLErxWLcU(d&mKdN9~r43QFs3hPGqK7
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/candyos_navbar_menu.png b/res/drawable-mdpi/candyos_navbar_menu.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5bbf3feeb15151654b6acdd84fb6a067ce0cd3fe
+GIT binary patch
+literal 713
+zcmeAS@N?(olHy`uVBq!ia0y~yV9;k^U@+idV_;xtT(10xfq{V~-O<;Pfnj4m_n$;o
+z1_lPk;vjb?hIQv;UNSH+C?tCX`7$t6sWLD$G&3;#{LjG9@REU{)PRBERRRNp)eHs(
+z@%%~gN8K107}%1$-CY>|gW!U_%O^81FmM)lL>4nJa0`PlBg3pY5)2HC`#fD7Lo)8Y
+zo#xnmD?y;`z9ehxrD)NVz%`atS^AHz)=%s{{%!u7`5FEH1m4HZnyfC^ti!TJTya54
+z`m*+8u4UedH}kj4J!^EB^m9g~u-!bC0-585GRF(&Tz68OJ@e*M)%Y*w48JU<9O_xS
+zKd@pKPj%t>xGNuQ4~OS}k@>{kus-x9d&B(vj|>L`Lc>B=WL-ZKmR7c=Z)!)0E6b`=
+z3!kxOvoN?EabXdZoPATbp_<`)TG{GV$!TnYtg|IcZp-ko8ymm*{=3FNf<v&Dfx&q4
+z*|f>qZ|4eJEX|w!vZU(T3Ex@E%2OlPo!S($G_#8R!LyUI!i7Vo&h=y88pV4i=6>Gx
+zw<l9RaWXvn{Bzm$*Kb3<I=W1F{_|^V{QBz}T})@wCQm!9x=6!_L8Ggw?XY6s@x`uz
+zEf#(2^=qD19+N*_&-P)hRxSI4dD#o?f*b=w#RNM}7>BOP+J5Q9*Hx2dE?jj!L{lkQ
+zX;)q7yRzLjeaYcZ_ZNiDD-8Xo|7ZOt);+VeHtU>@UOR2|C!c~)Gbvt%73q=R3QeTG
+zGA3+{Ncmg$U%a9H@=Fn)sg5(xru9GfoMbY?GU=Iy=cHrzuUYgxw&;7z^341TQ_1IN
+z1wQc%3=FCzt`Q|Ei6yC4$wjG&C8-QX28PDE1{S(T#vz8rR)&^VCPumj=2iv<p90H%
+ep=ij>PsvQH#I2#3=Nu?WF?hQAxvX<aXaWHEt{<QP
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/candyos_navbar_menu_big.png b/res/drawable-mdpi/candyos_navbar_menu_big.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..f21a8e80985d84fb0e20df29335ad6fb8e7cd129
+GIT binary patch
+literal 1095
+zcmV-N1i1T&P)<h;3K|Lk000e1NJLTq002+`001xu1ONa4EbKLW00009a7bBm000XT
+z000XT0n*)m`~Uz07->U8P*7-ZbZ>KLZ*U+<Lqi~Na&Km7Y-Iodc-muNV4mRU;^fLC
+zz`#&YR8r&~<QN$d8KuB}o`H>lnSp_Ufq@}0xwybFAi#%#fq@|}KQEO56)-X|e7nZL
+z$iTqBa9P*U#mSX{G{Bl%P*lRez;J+pfx##xwK$o9f#C}S14DXwNkIt%17i#W1A|CX
+zc0maP17iUL1A|C*NRTrF17iyV0~1e4YDEbH0|SF|enDkXW_m`6f}y3QrGjHhep0GJ
+zaAk2xYHqQDXI^rCQ9*uDVo7QW0|Nup4h9AW240u^5(W3f%sd4n162kpgNVo|1qcff
+zJ_s=cNG>fZg9jx8g8+j9g8_pBLjXe}Lp{R+hNBE`7{wV~7)u#fFy3PlV+vxLz;uCG
+zm^qSpA@ds+OO_6nTdaDlt*rOhEZL^9ePa)2-_4=K(Z%tFGm-NGmm}8}ZcXk5JW@PU
+zd4+f<@d@)y<Co!IETAK>L(o<5icqT158+-B6_LH7;i6x}CW#w~Uy-Pgl#@Irl`kzV
+zeL|*8R$ca%T%Wv){2zs_iiJvgN^h0dsuZZ2sQy$tsNSU!s;Q*;LF<6_B%M@UD?LHI
+zSNcZ`78uqV#TeU~$eS{ozBIdFzSClf<pirb>s*^S+dw;4dus<{M;#|MXC)T}S9v!D
+zcV!QCPhBq)ZyO(X-(bH4|NMaZz==UigLj2o41F2S6d@OB6%`R(5i>J(Puzn9wnW{e
+zu;hl6HK{k#IWjCVGqdJqU(99Cv(K+6*i`tgSi2;vbXD1#3jNBGs$DgVwO(~o>mN4i
+zHPtkqZIx>)Y(Ls5-Br|mx>vQYvH$Kwn@O`L|D75??eGkZnf<fA&q<hjdcOIBrHe!s
+zw=Vg%EOYt2l_9H6uW?zsZ@uM)ZJSIsZ`o?HZTk+Zo%?sY?m4?JZ2yCUIfs58X+I`@
+ze8oxYQ|HbkpZ#@y(nak{N3SGa{daxNO`BVH@6_K@zJKCj-ea*R`=4dL5P5m<b^crV
+zcNac1eKP(0>g$5<;Xeg_o%+-I&+-3%01W^SH2RkDT>t<8AY({UO#lFTB>(_`g8%^e
+z{{R4h=>PzAFaQARU;qF*m;eA5Z<1fdMgRZ+sYygZRCwC#*TD(GFaU+&KiZ?<6i(pH
+z2|7?$aF5<yptsK95~84Bp-|5~CdE+WpL0S!9(f@N6YCxu1PT-=P@q780tNmvu!@@9
+zv1eSo<Ab`O1Vhx5e@9^HA0aUD{1$NaXK+4_oEQ>n`KHa2V8fYvLL@g1c@pet5)-7L
+zGg#O~ZAmPNC9xz~OLFDHD|*#7<}G7M1PT-=P@q78zYhEW009600{}L~D;dM_XyO0>
+N002ovPDHLkV1kmf&}aYv
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/candyos_navbar_recent.png b/res/drawable-mdpi/candyos_navbar_recent.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..f8e549a690805d65db730bfd8ad92d8bad3adf7f
+GIT binary patch
+literal 1135
+zcmZ{jTQu7T9LIm|x6rg~!q6OT7jcctQKF-<e@HTdRIPF-X~d;UsVH@sxYi}c(8jfH
+zqce?i)S+ul=&;VMo2oiWSx%*5<6tOl*zwSZJ?wnX_k5o|Z{JUzH{D%RU0)plG^rGX
+z0RY|rKu}c%fSfn79RN@aBYBblI*K$tu#^BmE{@^u3T@*C%K(67Qy88ANv8mKnE<;7
+z0K8>@cmjYl7=Ty~pnJ6>XwVG+lrMedj=;fT>U!^%0)Sc!#Xk-}L;J9DP+5%uPza$S
+zB;WA)zstwyC){<iCxp^f{;w~ahx^S4C8t%%8(PU;eviq<oJE|g>u-(7Q+;zQC`6lJ
+zf48wIxKJ3ycWUc1f4hwirF?ph6XsJJ(q+-T_u`BAl{;<nXN-!5#p{V5XC%|_=yObG
+zzO{MAG2zLm3BiS@z9vl~i~=xdsge9x`){$TsuNQ?<v~Kfg&%LneCMktS_5Z5YYnl1
+z0C-+1Xaj;Qwcgpw2-eH!U0Pk$V$lA1FRPo2zKQ&@86xyDkvzV_uNRBOF>!I)q~OyW
+zocz9k%6%00fNAl7DZEQ-+Gs@oX?W3Y_dW^FagdZXx4fF2H8V6cl*x-w$_l2pXt@n<
+z53CkijW(MJI2=xoR|Gv{)i0)}mlqdFf32;h35Idwju<w1txI=QI;lSBd>$*8c!c+T
+zS*==xV|~MYx}~M12xChv@z6~pCdJ22DHMdvE4<S@YoM5(<21=EALJ5ctb~MwS1VhD
+zsxjxe;Cs76E-}UnGFd9?80*p8{#j&&*3wamx~AUg;No&bx<woyaP^|owdHW7YD=4r
+z%9(N%VQw{ai6pw)DNpR+P4ma!>>j-o6*czLtmS!8LwD?WdWxff*5pF>@;cy)9XuwV
+z=ksC>&Q&(oRwzkc&6EV@^OUSU+v)G`e=xaxCYwbmbbCU(-g~hq3%#_xz5RN0prwSa
+zl;W?{IfJ6LG?)tOx^fuOf>08YT~1n`RWh5&>&eN*X7S4Y2p0|mw#kl$r{IM{%t{^!
+z{Y)%Ap<k#xBlUW+SR5T4?eR@;dtHDfJ2FyZD=9T8G4Y)?1Ox_pwoaK|(R;~IG{3ER
+zw1O#Ywzs!0=2UcaRjlp2|6%Gf)|iY8VZKDN%twmTbg3l)OWg%0srMv3e4}u_wGP?m
+zMsl)K)r6!TJ&@01M&>tA_->8YVh7m#bhP~R^fc71r|{pP?#kz|D3ELI7hzx3C*S^a
+zg$ggUQw=^5ZkZH4w5wJ%X+q}P3mKQIzg8J>v3v$Y%#{wa&O{Ad=hPMZe#hY$hYz7)
+zVUqW|Df{$DVc_Qj7`BfNM<5U!Z=I3`(eTwZH4jm0B3YiDLc4OptsQ;M1$<x9$Il-c
+z5G#7kO)9EVsoq5az$q^I0yl)k<q+A|I4mv)YzWr276b<i8(Uv%TcWii(ay$#aGFRU
+hZ1`N?`wtLxH6$YR#{UDEsPRMbfl8($ZLYx?{{jw|<w*bl
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/candyos_navbar_search.png b/res/drawable-mdpi/candyos_navbar_search.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..59e6572c8a54c63293c77992867472d8c918f1d1
+GIT binary patch
+literal 1449
+zcmV;a1y=frP)<h;3K|Lk000e1NJLTq002+`001xu1ONa4EbKLW00009a7bBm000XT
+z000XT0n*)m`~Uz07->U8P*7-ZbZ>KLZ*U+<Lqi~Na&Km7Y-Iodc-muNV4mRU;^fLC
+zz`#&YR8r&~<QN$d8KuB}o`H>lnSp_Ufq@}0xwybFAi#%#fq@|}KQEO56)-X|e7nZL
+z$iTqBa9P*U#mSX{G{Bl%P*lRez;J+pfx##xwK$o9f#C}S14DXwNkIt%17i#W1A|CX
+zc0maP17iUL1A|C*NRTrF17iyV0~1e4YDEbH0|SF|enDkXW_m`6f}y3QrGjHhep0GJ
+zaAk2xYHqQDXI^rCQ9*uDVo7QW0|Nup4h9AW240u^5(W3f%sd4n162kpgNVo|1qcff
+zJ_s=cNG>fZg9jx8g8+j9g8_pBLjXe}Lp{R+hNBE`7{wV~7)u#fFy3PlV+vxLz;uCG
+zm^qSpA@ds+OO_6nTdaDlt*rOhEZL^9ePa)2-_4=K(Z%tFGm-NGmm}8}ZcXk5JW@PU
+zd4+f<@d@)y<Co!IETAK>L(o<5icqT158+-B6_LH7;i6x}CW#w~Uy-Pgl#@Irl`kzV
+zeL|*8R$ca%T%Wv){2zs_iiJvgN^h0dsuZZ2sQy$tsNSU!s;Q*;LF<6_B%M@UD?LHI
+zSNcZ`78uqV#TeU~$eS{ozBIdFzSClf<pirb>s*^S+dw;4dus<{M;#|MXC)T}S9v!D
+zcV!QCPhBq)ZyO(X-(bH4|NMaZz==UigLj2o41F2S6d@OB6%`R(5i>J(Puzn9wnW{e
+zu;hl6HK{k#IWjCVGqdJqU(99Cv(K+6*i`tgSi2;vbXD1#3jNBGs$DgVwO(~o>mN4i
+zHPtkqZIx>)Y(Ls5-Br|mx>vQYvH$Kwn@O`L|D75??eGkZnf<fA&q<hjdcOIBrHe!s
+zw=Vg%EOYt2l_9H6uW?zsZ@uM)ZJSIsZ`o?HZTk+Zo%?sY?m4?JZ2yCUIfs58X+I`@
+ze8oxYQ|HbkpZ#@y(nak{N3SGa{daxNO`BVH@6_K@zJKCj-ea*R`=4dL5P5m<b^crV
+zcNac1eKP(0>g$5<;Xeg_o%+-I&+-3%01W^SH2RkDT>t<8AY({UO#lFTB>(_`g8%^e
+z{{R4h=>PzAFaQARU;qF*m;eA5Z<1fdMgRZ;3rR#lRCwC#*iA@OQ53-O|5$2HgQK)+
+zqtQ^h=?fwV2T7uWsD%}6B4}aDAcT-yw5nAtjG{%f3u@CQq6{H~QiFmZX;Ts{CX>n-
+z#{5?Jw<w|yXUJjjO1yJ-_ni0maTf2~cVn`=ql^d`0V7}pjDQjFzXq->!8_tqGedSc
+z0u!WZViUE@@|s?H_*!zI#jco#?eq5-u+=gt<%(Hs=g-qlId8bnAY&wGq?sn*8fO^`
+z-NBgW)HyF&_sedjCmdC88!uf4i+ilaDW^QSKxVI>)y}ZMRrabKd9rQJ`^m<Tzys<F
+zSLex=+oQIZ3RujCdOy(3M4s#%w}56=gqkEtHUfhMDqb-|12v(5H6)?n+?ZgTHB^TJ
+zPA~~n794$5Ofw$}_=O>0LxGBV;$#>N1(bf^AQgElT7Yh*!X39Bkzp6d@?^Jh6qunr
+z<f!XZ-@9XhOubKj931YM4mawOK2(R?^T&SLr)r<aeXP!U#Z(v|uJwUB>2+J(V#)^h
+zdDWcy(ye0BQ@&G&J!3Ki5aV_@qH5NRA61?9rt5!J)OpEq^|?o^Sb890qZjOV#GD@-
+z@UpxAf^7GWs(0NP0{Fd?DL0!kk+<TI&(vwVTo(fPFRRwmX4JQ~EyZbO@sXvAG&jgC
+z{s<9U!Ykk^>KR__e_t%RqmF<PFak!v2p9o_#<u|gz0*el7j0>D00000NkvXXu0mjf
+Ds8fQ%
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/candyos_navbar_add.png b/res/drawable-xhdpi/candyos_navbar_add.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c205e7bc8c1257cd8754a3128487bc3d03676e9
+GIT binary patch
+literal 469
+zcmeAS@N?(olHy`uVBq!ia0y~yU|7Jwz>vVf!oa{_ptn(ofq{XsILO_JVcj{ImkbOH
+zOiAAEE)4(M`_JrWU|`@Z@Q5sCVBi)4Va7{$>;5n>FtC?+`ns~;Vdi8u;+m7}FoS`C
+zG1Ak;F{I+w+uM#_haDJNADa6v5!w3oTq}3K!o7p7-#>7yvz?-F&yhuZ-Q5mx4Y9Rm
+zv!1)nQcyD$dwb;1eWd`dlONL67W!&4G9Up5Yl|(JTLSs6Mc<mN`qkum?unTpzRYqr
+z&;8B%eeUp%<F~qtLOPc$aJi)LZL)0ofuxJ)IDecMoY26cqQL0rz$7%GK_Nk%sqXRb
+zeVHFuTG*`Fvps(5zrTvjcdu_ec1ml~nUW0^hF?}LyS3uRRfp>j_cUL=mu$Z?F7DPf
+z%h%6LFU-=Jy=-ajT=zVsJ1%ual2<Zb%IIz@HM=fr5PLe%I5s2v{M7gFGX5)n>DHSX
+zI`3I->_)bIv+CNrXCK-7Tj$}kNtcrRId|MzA;eT9&c?{;;lR`cao7Pq7M*#GJt9B-
+z&prOL?y;MC)#NEzizGMiS$Ljb>-N{}>_{QN;PO~@-;AE-BY}~&AYo5eKbLh*2~7aj
+C8@=8D
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/candyos_navbar_back.png b/res/drawable-xhdpi/candyos_navbar_back.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2bb50ad226552ff2b46865d9e3fe6680c0e1878
+GIT binary patch
+literal 2864
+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
+Y#0{;~f4-@D1ONc0#ui3p1}-uG0tL@0b^rhX
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/candyos_navbar_home.png b/res/drawable-xhdpi/candyos_navbar_home.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..ddee461c981f8f27cc529359ff0c5b876118b9d8
+GIT binary patch
+literal 2821
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/candyos_navbar_menu.png b/res/drawable-xhdpi/candyos_navbar_menu.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..9f200c25f95adb768883ae41b763037bb6ba1722
+GIT binary patch
+literal 1122
+zcmZ{jeNfT|9LB$dk@JNl+jP#F(F>`mfSx*>nu(%@sN}YM*L(>p(^E8GSYp(&7xnCC
+z&Qx&c3+WMIrnN+TnPs8T4n1S(nK-RRzMk5sC9?C+?zYc!&!3;W=bz_ND1&BdWMu>Z
+zrhx%eCIG|&K)fLa04nMq-30)H<37PY0C&oa*Ag}Z04j?~I|R3%S!)2mCNY2+43NJU
+zfXf5;pa<Y;0J4byZ{q<dRR9+0*Ww=e0|4gOVHy?m8~H_c69ItFG6Ev90F2Eyih}A|
+zO91o_fmEOH+_Cv_Qpos0ON?6Uc#p{>kjib$(Z<aFiVLT9yf@eRKD~8HhmPpn)s?iV
+z<;cFa?ETH#>d`L3BK1r+*7JVq*d|>28UMxI5!lBTnxUId+TvmW|6k+_DrPZX?81iz
+z`B1lm=SU9_gKXs|Id2LtRu(_i9?06;bL*oQr$>7C^-lu564iPlt`42+9XI`PNk+h%
+z;gWw3#^u@LkK;2>mN`qG*NU5HZT;tq4_tcUfqQ@}55X@hch=2~c|@Tnw@6~#mdx<=
+z^B+vPX`G&RILO-iM@L!|I`OKiPBHsBGpL2LBtcayzk0E)!109@ODtPI73=0Eik0+R
+zHe_f`i^v1b`Lc!1iGt6Qm&n#w($2DU6n(L|ru6aj_*91B+F7aQdcDa@=v69}Ufi$1
+zr`vT!550=1sj2n3g1>N713rTQtz=7+9KV?>#hiQh%a8y4?&s<0=@_u*GYIM!h54oW
+zfIr>+MWbVfuO$(JN45@B-65sa3N;sbJRV=6P{`a%aen2KM`%8R=#^NWP4kzD#}etS
+zU0u;pQBlSy^~}s3X;+u^2{9pZc1WH?KL1Ab{x_Cu4VYC9z4C8R9^KN4QeXFUwJI6N
+ze-M2d4AaD_%c~`{CT1VY#i(I_WMoXtk1ZWoRIeq%ud6GRb#`{%4!3*3a><-{yP}-W
+zQ7&qgv+u&C6OM|9hGw|-@p-01bwqde>xt8<Y^m1np_^Baue^<(DsBq5Llp)PZjRVq
+zCE1zy3XzZ^P2+AlVTT+U@EewYt6aUVQs`L2`%11fB6;;1dr3{rccRfM2E`_|n#^bS
+z0ylW)4aT|?{+w9sAVeI)MWY@g@;!l7jCE10zLFsj2vRI8Ea(LNW+8$l@!4EWBbrXw
+zkwDQHjs((vJu{43;ImofGNdC?v9WDXZ87F?Lujl1fSe4&=+*4u1&Kiw!|SE5mVw2f
+zg-FPJw+soqHrF00mbsUPiNDtgC`QXO)!IS!FiMCx*67wn3!%0h+YS1R*EqR@`w)3a
+zakPCCc~Y`?un*&{(x!X2Y;kg;e#+_`2VHPE^Lf7Hf*b($vi**-lM>j;l*G*B1a>lz
+zi6mzSqPqjxIh^E7A$>z}Av+M=C`96NSk6D62x;j_sVRB?FYrvBZG0U9{TS5ShvLuu
+E3;*lqn*aa+
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/candyos_navbar_menu_big.png b/res/drawable-xhdpi/candyos_navbar_menu_big.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c264e0833eed44df7ea5351d8ded95d94ca61a5b
+GIT binary patch
+literal 1138
+zcmZ|JX-ty`90u_J+qcDXQ_4-$A|OmbZWTpoDM-tq<&qI8R0;|Rw#re;@!IlQTxDj;
+z<ZKXhU=UDb4Cm}%uL#B&2cm2OP8be%a0rA1Ems%zWuNvWPxAZrJWAf-U_(6{JpeG|
+zasnd(pdJ7OR5Ad#?`k&%09`RBE(<{4bfd_NH`powYL&)j^LVMEY*ALKNX+1}*$nYn
+z(TTK-6o9-@p+Io$x4+&_K6M}n9xpm_a?7NZHO;z_z^=(J$*biXvGe%uKH<S2E^OG%
+z->n=mclUHJR6i!35CkEPdo|eiW4YX$sEOxA_Yj0wCYL{ScI@0+EtgN|qbNIH%4O-I
+zsL%jKaZY6JzeYBk%em}@qC$NXr61v@2kD|Hif3W0l!z1ghm^(F8yg#og&|mEbAUMI
+z3^)CBd-2JHvseTRi%8<8>!Bz*WTc~`qmxj%YD)Rg`^=AGkH+Ziz(0H9Orh%24pKeH
+zoL#Ov@J)^=4mb%%aFh+~ZR`V&NF`qxh^+do`BtIUvF>9+Q=wi`4UsL6tMV<A+AZ2z
+zgjN_;9Ba*Qz1{j@*k$Bqdy&xi<oHk5dk6a#6kb;rNtO1mEKY~Nr}#zsMM)KTP7At=
+z;lEc-B)Zhw-(^3KnZL+uer`OGKr_G6bz|a2V()gPtupaS)8(sQ`fV?Fb9F5WxEXeo
+zzf=)l_kHQ=R>kd$ije#eQTeN8v!<G+_2~UgV~w=tTMZi4v~0<tHk!Zl0IMr@IoQC$
+z>KB_ntJgJ8RGzACZ?&NNWs>q8xn<vUylU@j=Kk1%Q=5dro1J`4I$Ba<rF$rn6yuyD
+zd^fttcB^Du@B>-9DqAL$tWaE{h&L#*?l-fuOfxs9@o8ROxkrA*$@c=^G~Asmx$1Lk
+z&r4rV7f-K_KTae*OBv`GXmcKp{&?q8wL?pG%!o>F?P*yv-{<qrgq*19t-Ggue)g`*
+zEI+j~!+-RXH!(v+4`Msp+O_WkRoo6IZLN*}?7YFH>a~vU0d7@6ez&H$u{6-)+g+M_
+zE?Jtca=VtpZD-=tqONx(nX0heqLK8kGgpjSYF8xc_r7Yk3@wiPUck1b`ESPx`?%9l
+zfA%}nt>s`Zf@VX5+Z+<sBt`w<s$-J5q4B8hb8nB23EQ1k>QcH*q|*7E^<x@|<w5Tv
+z&$ZR5>EgKwe+pK+{Bn6<L3<7i!PtAbVu23;3?U~n93bBjK!yWov;eZd0dm{{rUU@{
+zssJoSWr=-<0APq4$coMzof&<ot6&;1S@splTJzy3ztZ3lpFt_5P&}M!flc0Ux=jTV
+znaTr%M0S<|LNa5@0MTPGWk4}uFl8jF34@7{sV4PzG9O_Y=cNWUJ@q^?b@XE;Huwd{
+ztl+tK&zSts{dMM=&b-3s^|sl~R36<jt)RZuV@wXn)9~b(@MKeg&2eO=knYh#8qPRh
+x%S5v2X=3^r5<>ds@m~3V8~<}<e3}fP)uIqaHR*|%d*BEFzzsSacqc$m{15tN%zXd=
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/candyos_navbar_recent.png b/res/drawable-xhdpi/candyos_navbar_recent.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c0ba824b919870213b0273f98439176c262aeff
+GIT binary patch
+literal 1415
+zcma)+X*kpg9LIkcL*pn7u~cR&M`4VcvCef(?qeiN&0q@CED7OZ_m8&KGK*$&)mYk<
+z)-lSC)Ows@B4?UKh9NpMj>#&@wNEei#qP78&+~oxdHcQM<K?P=QO5v)0?EzE4*<#l
+zfFg?qfD)bLVgNv$b?|fmxSK1tNtFfwi3@(Nj=&k%KMw%7a5q0sfD|nNBopAn4gfL_
+zkU#)<LjfQb0jS1YJ>BI30O&AxS0~u{WLa}13jlV-x}CfLAcy@l2`IUt27pQ>IXMI*
+zJzEsCd%a0gMvIq~eK>hVecdHcS9X0vQkyd=xNl;cvHX0%%zGMp+qz%B(=FtWA?c#N
+z15bUQl~<hI$NfQ(MZZR}da<F^$uxT9ZRhoPXH3%Re}S^E$K&LxFiPoFFBj8%z>tnD
+z-lD1ej;FZ19^FBub%)4^mzEUu^z?-FobX=yN<HUu=J@jPjucr%$(Ou^p1ufVD4$vT
+z(kNQn8(Oln3Tuo+9pBJSS(i!LSB~WK`Fsq5SwQ=U)$QYn><9%DO<Rbq$K%|2Jl?FP
+zefEqLGBc+41(9gX5Aaa2X4D2&bDNtNuViHoOK@HG^G-Smq{;lK#)*oW?Bn5hDYY2y
+zN88)m({pokuC2nl+f~JiLAuIiRldIr>uMf6Xnuf~{Nd1xjTV!8-NhD#5+3U<nrt?E
+zOB$Ea>>s<jx@y|lM7PmvckfF8=Og;pj+a&`QgxB8FeR#*%e$0GkN%wp1vPT(IY&K>
+z<I~b?7809s9rpCir3a7&LSb$l7JO<0hehvh2G^Ri5-O?22sSnPaXCL)!Ddh+rBsGj
+z+^ir$?wXo9SkkXuP+0g@ECzV}E(KsTL5f}}So4sHRcGaNbvf(n>qj*IL_#4;3k&Q0
+zXZ$soXuP4JaI<4$ATpm17+^kJs~~mjC)(zCnwwi#v`UEw1_vvG^pC-PPWIQ0*Atlj
+zR5N6jm2+$gJ(TiQk>$9qGR9EU>%I=Nth}UAyUvLyB;l5hMpW^skfureZ&ldclhSZg
+zcZJd@SMu|@Uunijk40<5sNG8^-#G?@u_zD-)(<_G|K40ZtW;Ygs#u;9*5NQ*U0wZ3
+zBof&!gr1rUtIsc(2QR<6(dLPX30~OU*O#b8309g{D|=ktG@K1><MN{$csSYZ+kw?y
+z^;B!ois`tU-U$h1rTZKWkgd72`_X8`VFUUosWl>*NO|ynus0O29MPFjM?9T<Pk<hJ
+z!fo@b9Vw`$w<Tjw8xoTkM}BOeyP=2f5agAdeeHI!tKQe1v(ZwsZ<?E)ZnL(r*&1G6
+z(}O!)?rQ4!^E2&3b~FNV`9n)x_!<}5Oma|$?V!F-IPxTSIVwGC^8m^rGRj)#qA+8&
+zy(K7B1@oP$JDIG2&TJ3ggR;xSty`(dA0(S0<@ll|#j(Z29kZdvLmV5XY+dDPR-9@Z
+zlgY$@zjs#3iH(pRe>kjkba`p1v@KFbFgdBBbTs@aKkj0(DXCOa7WU*<)X>)*7m>IA
+z(ZRQ*EUA0*WCq5(FR++g4;k^~5nK%W;a$sdx5q0y_udzAGzO!Vx;P)G8GIwFo5j=+
+zuJtnr-zKq7s*1aw6~gA_VXT)y9c^z{Wc^zm#5PXdex#C8?cMkhr;?xE(Bl&P=k5}z
+zG9)!^*JrBK_{@|kPRy08|KL&HxA0d7wdsM3st^FQ;+=!yBdGB-Vt5>l8czdbf{}><
+z!P3CkB*4goXk<k+H8vnv5DA18-^7pq2pBODQD>6>J;;<F_;iRsa`tlKI8rkH2B!gU
+A>Hq)$
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/candyos_navbar_search.png b/res/drawable-xhdpi/candyos_navbar_search.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..205a571edd9b5f53bbae0d1bf76ef00deabb303f
+GIT binary patch
+literal 2256
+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
+UVO}h09{>Q5NzOLaR<wlw0_zg>X#fBK
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xxhdpi/candyos_navbar_back.png b/res/drawable-xxhdpi/candyos_navbar_back.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..79cfcee70c4b8c451e9df859f47ca72b2fa86057
+GIT binary patch
+literal 2811
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xxhdpi/candyos_navbar_home.png b/res/drawable-xxhdpi/candyos_navbar_home.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..64f6a22fe65b514d80294326231b599586560a08
+GIT binary patch
+literal 2229
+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
+Yn5{^U_PcpL3;+O-_HK3z8+6t`0Ig~R2mk;8
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xxhdpi/candyos_navbar_menu.png b/res/drawable-xxhdpi/candyos_navbar_menu.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f30e54961293072c970d2045a50bada7e97be71
+GIT binary patch
+literal 1623
+zcma))c{tR09LK->nB1D=tlijLo0~zUSVov!lOs9C$gF#qsi84s7?Wdasnj@T3~C!O
+zM3a?}*=f<?si>)(u{vzX_1I)wvyb-Z-~Bw#=kvUt&+~fTpMO3Kw2!;8f{p?JKpExX
+z>IVQQ003N&lK}u!?$S*F0LT+Pf=K`<s%^FuV3lhD0BOY`k!W-*A(=pmB@lH{NTe?D
+zBq2Hu9|b__5H2F3;`a}4-u37Ug=lnu-@9+$X=%f?xk73Mt$<cW+blh+);mHgU18oP
+zTR2%TrPM90El;=K7d{jUg~Z_gXWfsOG=z{9h7R~mC?salX!nc_n)jB`Xyb|ygiNEL
+zoaG@1rvyQC55H4iSZb3`d0eo8Ae<rusrjPf56MFiL?=<5qmD$UxiPY@aJk%U++nI8
+z&xIIu0u`Uc&yEQ{Nj>6BJraqESAZbsg$fJ?gN2u@ZIk`n_4t77ZYU78ho1k?SXNFE
+z?kHy^<6&;LhrY!Cq64}#U5XAN0rETK!A|MipOpw&-P#x}PwgPfQQS71LL^I=ObagE
+zS47cU+@axFtWq3WpH_dP{_}w8U^PDjry4W%<Vx4G?u8tii;L1FyZbegyk}((_#N=4
+z<fIxc$S-=oEg8p}R_(rt><gSfi{|yIj)%k5FLqoVzl!ZLWb9yIFV<YReCdE8)56Rw
+z!=>8mC}ycRtn%);wOu(k&gL9WJ4|5q^S0NpYBmBKYDT$mUhOrp^K{mdJ|_TUa?rUW
+zXvJMgL+h1Jx7IN0A={cQK(t2)M3Id5GIjf>!`OR=e{cv&PuPNU|HjBR#z0dxh+;2G
+zj#5qW#aO5jcI+aLMf@rwS<6}xGMqi><eV_24DF}e^)%zu)!`Vpjm;_F5xUH6*Vor>
+zzRSIATWc@cXKiY2(=-u{eH_)>)Z1u05U|{EtX;n@IdG7zu-;R|!`S}R9G>Doy~}RO
+z_9db+k(pqEcN+Tsb>NGPwxH%lzGT*wjcPKIaCDqz=9LP{)|&*qsM7Q_fjFCc&Q+tu
+zTzuP<B<^79)%i4@2yQ2Iyw6Q!d)W~N<8LLds?>2-$?dcI+AZ)BI(=Ur_1icnL+a^n
+z)U^K}PxUL;Q>f1m&3L*u>W8nBGoE_0L&<Y5#{31DZ;p@R_(rRhQG%@$%6!U3sF<wj
+zh{&*BUz?iFo*Q?PrE*q8E4>SnOrQ)@5i7+D7yy7S&cn|efHVUDvgiPaB>-ei0+3<}
+zz*GbP`%3}PBotx0-2jkoMY%c$qz-)?;U|gE+wU**`czdtH_F-)>+ZIu;h|K6sdJR7
+zSK>HCyY{f8nzcjkt0XIWnlz_Rx|R6li<ZN4!}Q?dW5&!W&sj+-<8*Nyw(#w=?@?<D
+zp5UZh6%D2n`_IVD{>m^Nh5z<2omk_4oiD~$apT4<VhtJ_H2$G(nI!07ieJU)KbnhA
+zZ&<Ke)kQhZDDq%#Lrd*unQ=3|1r~okiWNK(=pVGDKA5`0`Q^Id=Mv@Dnxk9?TT1<O
+zLS;4S{A`gZdF~lzskYVecF5RyQ3dN`Y(%r8>d=UaJ8^MzCugpo<1{w5le?Ze`Q9!q
+zrc*4s-dRu)cCJ?*{xRWbb9GF}V7hqe(_&B)sl<p*|BMZs%1c^HY(toYyku4IR{Lcf
+zygzx`w|$B#Z+V(mb6Bl_Imy`H!+c_H6{wR?&)^*+tE(RIi2{^sNy~_rock-ae&&ff
+zai)z92URqgq5w7T0ABnh!$M<|poYS>sWY{;h(H6Q{^-l<sGjRy!OL8E`($yM0z!GX
+z;taWyRyCiIsa`0s7{bE&lo5X<KFLd&-`c^q>OA3#AMG=+JAWdhYXUCX${r>ie=yNs
+z`(Pq38c!`v!wYQNEF%}qA{Rf6P7*f|d`cpIW9CQVeBnU(z=(MyX%&8UV5C~luEj+j
+z&bIH{%C_%A;M2E_DsPdFTwJNuvuiQT9k@%4&wnygHl9erNp(#qHe?N)zBgO+<(e}-
+zY2*12Ukv9{)`urF?<R&zZi@$roXz+Uz;6xinuz{8IP}Vy{3nu@H@+eN|678qsH%W9
+WjIAqIvdRGf0MsEL*9Mn}?7sj5SK<2r
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xxhdpi/candyos_navbar_recent.png b/res/drawable-xxhdpi/candyos_navbar_recent.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e0b071206d546ff1a5015fab217b68bc398b69c
+GIT binary patch
+literal 1517
+zcmZvZdpOg39LK-&n}sPYVUln%Qj=@tGD%Z2jOB8u%y#U^rPxZ$ZEKfD9d&w&6Uvh6
+z;7AE6m1X@-$I|Iha&(g1wo1uzJFXkf&ZEoIKj-tjKF{<1<Ne3y`Mh$eL8PU6tMmW>
+zOUZt|Apn3e0KjP-Bmm%i<wha^K$q>eI|Tr=;o>4d@p&u&5H^8Gq*CKqhgm7{EVd<?
+zNVH@hV(m*f5DP&1D<*?+K|c8U?PF^grc%Q~-mZCzHN}{g!@LWElY(=C#j$d_dk1#1
+zgpVy|2XBW0gps4OW47cW{0N3&_U_Jh*`EahSGYKe8ukE&*?fWE_jR~iZs!C71sZ~g
+znHgjsT?k_8Ly*WXB<)j1Eao)7(=HIiL_?5aFgbCDE(AfM6rNA)u6>z1bA^}6%gcpK
+ze_lw{c6RJRa$<6wFfRHKZ<h~mR}48(4}zfQ%TOp3D!OQXh4xHyD?xiL6pmUi`svX+
+zZ5=dbtBw=WZ=?Ns(Gnaa0wOIDLIe>3@jIf|A6iF$)n{R4rZjATX@p}Ra|Kf`rWigf
+z*nQSLKf`Lm%s8NMS>fJmnb)eX&Ah~SRn&2r266pQE;YBy#&cZqCbWvyb{Z#BMzjeb
+zgwTwfblY*=3Cf!y1s#8JZ7uOx_}Fo3)iVP{G{z{e>9XQ7z1b$$ESH{FdHT#R1e*c}
+zdwcHoioow_(}hu`_fE`P<WwKe@z3;U6?9gutSqklH_WrLuN+f#rA+0c<WF0dgwZy5
+z`7}kSN&3dv7pr90?&3#cXR*{(!jN{v<PIROdMKmBZr$5FBeM1{VUo;kH^t#hv?DUM
+zXmer>QiEv@hAcA+PCw&5QZvt2!?`{IB2G?}KG*c=N-L8DBO?qA<KmJQ+#^CZ`1Y37
+zzCC(o)0Hh9?#_5;m-=`6=&iAB^=&olUWUzHkCa$nJsjR8)?0X-Uq##W^R4LAP^HD@
+zp-q3gmL?VK-*CYDm0fT6b8chAt(rQ`h_9GjZ>uR;<vl#6fAZWyy|j&dHY-!A5|*Fv
+zHNL%3)qqb?H5FK04XQb~Tf%A@IGQ95+|24qypc4w>}tszM>66raX6q6iQJFz)+Bh_
+z@UmrOW$62-)};%nyuWq~2asy4qZc^brxfvC&gk?0Q0bA^KlCx{Z0Aa2rOPui#!~;?
+ztKyh!b>%uQ%nvDrqY7_rUWvLx-8QZ{0+s>;S9Rey4FF)t^b4T?kck6;F9JZN0f7Gj
+zfK*2Sh8O^NoCUyyl~0%L1VAg8?CTSj{_11TuH=qw%lV3~mm?5qka7n>dS}yfam%{O
+zI`M#&meBuIe&ml2vo%?`{oW^))skedn*(WupcbG%<H$f5e*xCQe?>o%ul*V9|1}Y)
+z&&_LSGZ$K*L>{Lm_Q{fFFuh3hm@2OyNAE?=ddRJ&rk3(+n$&hvQ<U5E{vks`g;Y8|
+zZAjQTyk`z;;r!&FCVQX(Mk<dK%hv?7%5ML|rw{a!%B+HB1F2@S%TovsLyPa4zF9Wb
+zXgI&xtKHs1QBm!|K1IAy!fNz3itj))P}D7)-earKog<W5aQ`J~M6WsunxBD*rgFp>
+zF2bb%aUroM=>~;e!c|2wh4uD>tP?M`;<6qDPp^L#dNaR&MUhz3nebfP<qyyKHdnvv
+zA5Ni9GCwlO^&uR7XQ`Z(5RD4L@H;i;gsg6*-5x&T%in7Iy5n_U48KokahDb|&dFmI
+zJcixgryHWullm-vGcQ{0;EAZ|`jF7_25$ja`-Q>5p3`n;<<*Ed&*4G4OeLa$(x@;W
+zMOzx;;l*DM*r|taaHA$q;WCWkg$2pNdT!KY5AwaoOeD&!yJbh)tul|9S#{05uqAAc
+zQ*)U7jZVv4>qJ&G{xEE7(s9{HMQ9%nXDq=7w=Zh^CNT2b$pHGQ`m4ZC8u{T(qYzkG
+WabVIkaNBwS03h!O^1Z&DA^Z>PVwE8P
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/layout/candyos_navbar_editor.xml b/res/layout/candyos_navbar_editor.xml
+new file mode 100644
+index 0000000..03f7893
+--- /dev/null
++++ b/res/layout/candyos_navbar_editor.xml
+@@ -0,0 +1,39 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The CandyOS Project. Licensed under the Apache License, Version 2.0. -->
++<!-- KitKat UI Project (CM11 nav bar editor): CyanogenMod 11's navigation bar editor - a
++     preview of the bar with its six slots (a small one at each end, four main ones), on
++     the black 4.4 nav bar background, and CM11's instructions. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:orientation="vertical"
++    android:padding="16dp">
++
++    <TextView
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:paddingBottom="16dp"
++        android:text="@string/candyos_navbar_help"
++        android:textAppearance="?android:attr/textAppearanceMedium" />
++
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="48dp"
++        android:background="#ff000000"
++        android:orientation="horizontal">
++
++        <ImageView android:id="@+id/slot0" style="@style/CandyNavBarSlot.Side" />
++        <ImageView android:id="@+id/slot1" style="@style/CandyNavBarSlot" />
++        <ImageView android:id="@+id/slot2" style="@style/CandyNavBarSlot" />
++        <ImageView android:id="@+id/slot3" style="@style/CandyNavBarSlot" />
++        <ImageView android:id="@+id/slot4" style="@style/CandyNavBarSlot" />
++        <ImageView android:id="@+id/slot5" style="@style/CandyNavBarSlot.Side" />
++    </LinearLayout>
++
++    <TextView
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:paddingTop="16dp"
++        android:text="@string/candyos_navbar_mode_note"
++        android:textAppearance="?android:attr/textAppearanceSmall" />
++</LinearLayout>
+diff --git a/res/values/candyos_navbar.xml b/res/values/candyos_navbar.xml
+new file mode 100644
+index 0000000..35781d7
+--- /dev/null
++++ b/res/values/candyos_navbar.xml
+@@ -0,0 +1,35 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  Copyright (C) 2013 The CyanogenMod Project
++  Copyright (C) 2026 The CandyOS Project
++  Licensed under the Apache License, Version 2.0.
++  -->
++<!-- KitKat UI Project (CM11 nav bar editor): strings in CyanogenMod 11's wording
++     (frameworks/base SystemUI cm_strings.xml) and the slot styles. -->
++<resources>
++    <string name="candyos_navbar_title">Buttons and layout</string>
++    <string name="candyos_navbar_help">Tap a button to change what it does. Long-press a button and drag it onto another to swap them.</string>
++    <string name="candyos_navbar_mode_note">Applies to 3-button navigation. Gesture navigation keeps its own layout.</string>
++    <string name="candyos_navbar_dialog_title">Choose action to assign</string>
++    <string name="candyos_navbar_home">Home button</string>
++    <string name="candyos_navbar_recent">Recent button</string>
++    <string name="candyos_navbar_search">Search button</string>
++    <string name="candyos_navbar_back">Back button</string>
++    <string name="candyos_navbar_empty">Leave empty</string>
++    <string name="candyos_navbar_menu_conditional">Menu (autoHide) button</string>
++    <string name="candyos_navbar_menu_always">Menu (alwaysShow) button</string>
++    <string name="candyos_navbar_menu_big">Menu button</string>
++    <string name="candyos_navbar_reset">Reset</string>
++
++    <style name="CandyNavBarSlot">
++        <item name="android:layout_width">0dp</item>
++        <item name="android:layout_height">match_parent</item>
++        <item name="android:layout_weight">1</item>
++        <item name="android:scaleType">center</item>
++        <item name="android:background">?android:attr/selectableItemBackground</item>
++    </style>
++
++    <style name="CandyNavBarSlot.Side">
++        <item name="android:layout_weight">0.5</item>
++    </style>
++</resources>
+diff --git a/src/com/android/settings/Settings.java b/src/com/android/settings/Settings.java
+index 5562158..cca921a 100644
+--- a/src/com/android/settings/Settings.java
++++ b/src/com/android/settings/Settings.java
+@@ -686,6 +686,8 @@ public class Settings extends SettingsActivity {
+     public static class FlashNotificationsActivity extends SettingsActivity { /* empty */ }
+     public static class NotificationBundlesActivity extends SettingsActivity { /* empty */ }
+     public static class NotificationSummarizationActivity extends SettingsActivity { /* empty */ }
++    /** KitKat UI Project (CM11 nav bar editor): opened from LineageParts' Buttons screen. */
++    public static class CandyNavBarEditorActivity extends SettingsActivity { /* empty */ }
+ 
+     /** Activity for Adaptive Connectivity Settings. */
+     public static class AdaptiveConnectivitySettingsActivity extends CatalystSettingsActivity {
+diff --git a/src/com/android/settings/candyos/CandyNavBarEditor.java b/src/com/android/settings/candyos/CandyNavBarEditor.java
+new file mode 100644
+index 0000000..f7451e2
+--- /dev/null
++++ b/src/com/android/settings/candyos/CandyNavBarEditor.java
+@@ -0,0 +1,319 @@
++/*
++ * Copyright (C) 2026 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.candyos;
++
++import android.app.AlertDialog;
++import android.app.settings.SettingsEnums;
++import android.content.ClipData;
++import android.content.ContentResolver;
++import android.content.Context;
++import android.os.Bundle;
++import android.provider.Settings;
++import android.text.TextUtils;
++import android.view.DragEvent;
++import android.view.LayoutInflater;
++import android.view.Menu;
++import android.view.MenuInflater;
++import android.view.MenuItem;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.ArrayAdapter;
++import android.widget.ImageView;
++import android.widget.TextView;
++
++import com.android.settings.R;
++import com.android.settings.core.InstrumentedFragment;
++
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.List;
++
++/**
++ * KitKat UI Project (CM11 nav bar editor): CyanogenMod 11's "Buttons and layout"
++ * navigation bar editor (Settings -> Buttons -> Navigation bar).
++ *
++ * <p>As on CM11 the bar has six slots: a small one at each end, which takes a Menu
++ * (shown when an app needs it, or always), Back, Search or Recents, and four main slots
++ * for Back, Home, Search, Recents or a big Menu. Home can be moved but not removed, and
++ * empty main slots close up. Tap a slot to choose its button; long-press a main slot and
++ * drag it onto another to swap them. The slots are kept in CM11's own format
++ * ({@value #KEY_SLOTS}, e.g. "empty|back|home|recent|empty|menu0") and written to
++ * SystemUI's nav bar layout (Settings.Secure sysui_nav_bar), which the CandyOS
++ * SystemUI applies in 3-button mode.
++ */
++public class CandyNavBarEditor extends InstrumentedFragment {
++    static final String KEY_SLOTS = "candyos_navbar_buttons";
++    static final String KEY_LAYOUT = "sysui_nav_bar";
++    static final String DEFAULT_SLOTS = "empty|back|home|recent|empty|menu0";
++
++    private static final int SLOT_COUNT = 6;
++    private static final int MENU_RESET = Menu.FIRST;
++
++    // CM11's button keys (NavbarEditor.ButtonInfo).
++    private static final String EMPTY = "empty";
++    private static final String HOME = "home";
++    private static final String BACK = "back";
++    private static final String SEARCH = "search";
++    private static final String RECENT = "recent";
++    private static final String MENU_CONDITIONAL = "menu0";
++    private static final String MENU_ALWAYS = "menu1";
++    private static final String MENU_BIG = "menu2";
++
++    private static final List<String> SIDE_CHOICES =
++            Arrays.asList(EMPTY, BACK, SEARCH, RECENT, MENU_CONDITIONAL, MENU_ALWAYS);
++    private static final List<String> MAIN_CHOICES =
++            Arrays.asList(EMPTY, BACK, SEARCH, RECENT, MENU_BIG);
++
++    private final String[] mSlots = new String[SLOT_COUNT];
++    private final ImageView[] mSlotViews = new ImageView[SLOT_COUNT];
++
++    @Override
++    public int getMetricsCategory() {
++        return SettingsEnums.SETTINGS_SYSTEM_CATEGORY;
++    }
++
++    @Override
++    public void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        setHasOptionsMenu(true);
++        load();
++    }
++
++    @Override
++    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle state) {
++        final View root = inflater.inflate(R.layout.candyos_navbar_editor, container, false);
++        final int[] ids = { R.id.slot0, R.id.slot1, R.id.slot2, R.id.slot3, R.id.slot4,
++                R.id.slot5 };
++        for (int i = 0; i < SLOT_COUNT; i++) {
++            final int slot = i;
++            final ImageView view = root.findViewById(ids[i]);
++            mSlotViews[i] = view;
++            view.setOnClickListener(v -> choose(slot));
++            if (isMain(slot)) {
++                view.setOnLongClickListener(v -> {
++                    v.startDragAndDrop(ClipData.newPlainText("slot", String.valueOf(slot)),
++                            new View.DragShadowBuilder(v), slot, 0);
++                    return true;
++                });
++                view.setOnDragListener((v, event) -> onDrag(slot, event));
++            }
++        }
++        updateViews();
++        return root;
++    }
++
++    @Override
++    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
++        menu.add(Menu.NONE, MENU_RESET, Menu.NONE, R.string.candyos_navbar_reset);
++    }
++
++    @Override
++    public boolean onOptionsItemSelected(MenuItem item) {
++        if (item.getItemId() == MENU_RESET) {
++            parse(DEFAULT_SLOTS);
++            save();
++            updateViews();
++            return true;
++        }
++        return super.onOptionsItemSelected(item);
++    }
++
++    private static boolean isMain(int slot) {
++        return slot > 0 && slot < SLOT_COUNT - 1;
++    }
++
++    private boolean onDrag(int target, DragEvent event) {
++        switch (event.getAction()) {
++            case DragEvent.ACTION_DRAG_STARTED:
++                return event.getLocalState() instanceof Integer
++                        && isMain((Integer) event.getLocalState());
++            case DragEvent.ACTION_DRAG_ENTERED:
++                mSlotViews[target].setActivated(true);
++                return true;
++            case DragEvent.ACTION_DRAG_EXITED:
++            case DragEvent.ACTION_DRAG_ENDED:
++                mSlotViews[target].setActivated(false);
++                return true;
++            case DragEvent.ACTION_DROP: {
++                final int source = (Integer) event.getLocalState();
++                if (source != target) {
++                    final String moved = mSlots[source];
++                    mSlots[source] = mSlots[target];
++                    mSlots[target] = moved;
++                    save();
++                    updateViews();
++                }
++                return true;
++            }
++        }
++        return true;
++    }
++
++    /** CM11's "Choose action to assign" dialog; buttons used elsewhere are greyed out. */
++    private void choose(int slot) {
++        if (HOME.equals(mSlots[slot])) {
++            // CM11: Home can be moved but not replaced.
++            return;
++        }
++        final List<String> choices = isMain(slot) ? MAIN_CHOICES : SIDE_CHOICES;
++        final List<String> taken = new ArrayList<>();
++        for (int i = 0; i < SLOT_COUNT; i++) {
++            if (i != slot && !EMPTY.equals(mSlots[i])) {
++                taken.add(mSlots[i]);
++            }
++        }
++        final Context context = getContext();
++        final ArrayAdapter<String> adapter = new ArrayAdapter<String>(context,
++                android.R.layout.select_dialog_item, android.R.id.text1, choices) {
++            @Override
++            public View getView(int position, View convertView, ViewGroup parent) {
++                final TextView view = (TextView) super.getView(position, convertView, parent);
++                final String key = getItem(position);
++                view.setText(label(key));
++                view.setCompoundDrawablesRelativeWithIntrinsicBounds(icon(key), 0, 0, 0);
++                view.setCompoundDrawablePadding(
++                        (int) (16 * context.getResources().getDisplayMetrics().density));
++                view.setEnabled(isEnabled(position));
++                return view;
++            }
++
++            @Override
++            public boolean isEnabled(int position) {
++                return !taken.contains(getItem(position));
++            }
++        };
++        new AlertDialog.Builder(context)
++                .setTitle(R.string.candyos_navbar_dialog_title)
++                .setAdapter(adapter, (dialog, which) -> {
++                    mSlots[slot] = choices.get(which);
++                    save();
++                    updateViews();
++                })
++                .show();
++    }
++
++    private void updateViews() {
++        for (int i = 0; i < SLOT_COUNT; i++) {
++            if (mSlotViews[i] == null) {
++                continue;
++            }
++            mSlotViews[i].setImageResource(icon(mSlots[i]));
++            mSlotViews[i].setContentDescription(getString(label(mSlots[i])));
++        }
++    }
++
++    private void load() {
++        parse(Settings.Secure.getString(getContext().getContentResolver(), KEY_SLOTS));
++    }
++
++    /** Reads CM11's slot string, falling back to CM11's default for anything unknown. */
++    private void parse(String value) {
++        final String[] defaults = DEFAULT_SLOTS.split("\\|");
++        final String[] parts = TextUtils.isEmpty(value) ? defaults : value.split("\\|");
++        boolean hasHome = false;
++        for (int i = 0; i < SLOT_COUNT; i++) {
++            final String key = i < parts.length ? parts[i] : defaults[i];
++            final List<String> allowed = new ArrayList<>(isMain(i) ? MAIN_CHOICES : SIDE_CHOICES);
++            if (isMain(i)) {
++                allowed.add(HOME);
++            }
++            mSlots[i] = allowed.contains(key) ? key : defaults[i];
++            hasHome |= HOME.equals(mSlots[i]);
++        }
++        if (!hasHome) {
++            System.arraycopy(defaults, 0, mSlots, 0, SLOT_COUNT);
++        }
++    }
++
++    private void save() {
++        final ContentResolver resolver = getContext().getContentResolver();
++        final String slots = TextUtils.join("|", mSlots);
++        if (DEFAULT_SLOTS.equals(slots)) {
++            // Unchanged: leave SystemUI on its own default layout.
++            Settings.Secure.putString(resolver, KEY_SLOTS, null);
++            Settings.Secure.putString(resolver, KEY_LAYOUT, null);
++            return;
++        }
++        Settings.Secure.putString(resolver, KEY_SLOTS, slots);
++        Settings.Secure.putString(resolver, KEY_LAYOUT, toLayout(mSlots));
++    }
++
++    /**
++     * SystemUI's layout format: start;center;end groups of comma-separated buttons. The
++     * side slots sit at the ends; the main buttons sit centred together, as KitKat and
++     * CM11 drew them, with empty main slots left out.
++     */
++    static String toLayout(String[] slots) {
++        final List<String> main = new ArrayList<>();
++        for (int i = 1; i < SLOT_COUNT - 1; i++) {
++            final String token = mainToken(slots[i]);
++            if (token != null) {
++                main.add(token + "[80AC]");
++            }
++        }
++        return sideToken(slots[0]) + "[.5W];" + TextUtils.join(",", main) + ";"
++                + sideToken(slots[SLOT_COUNT - 1]) + "[.5W]";
++    }
++
++    private static String sideToken(String key) {
++        switch (key) {
++            case BACK: return "back";
++            case SEARCH: return "search";
++            case RECENT: return "recent";
++            case MENU_CONDITIONAL: return "menu_ime";
++            case MENU_ALWAYS: return "menu_always";
++            default: return "space";
++        }
++    }
++
++    private static String mainToken(String key) {
++        switch (key) {
++            case HOME: return "home";
++            case BACK: return "back";
++            case SEARCH: return "search";
++            case RECENT: return "recent";
++            case MENU_BIG: return "menu_big";
++            default: return null;
++        }
++    }
++
++    private static int label(String key) {
++        switch (key) {
++            case HOME: return R.string.candyos_navbar_home;
++            case BACK: return R.string.candyos_navbar_back;
++            case SEARCH: return R.string.candyos_navbar_search;
++            case RECENT: return R.string.candyos_navbar_recent;
++            case MENU_CONDITIONAL: return R.string.candyos_navbar_menu_conditional;
++            case MENU_ALWAYS: return R.string.candyos_navbar_menu_always;
++            case MENU_BIG: return R.string.candyos_navbar_menu_big;
++            default: return R.string.candyos_navbar_empty;
++        }
++    }
++
++    private static int icon(String key) {
++        switch (key) {
++            case HOME: return R.drawable.candyos_navbar_home;
++            case BACK: return R.drawable.candyos_navbar_back;
++            case SEARCH: return R.drawable.candyos_navbar_search;
++            case RECENT: return R.drawable.candyos_navbar_recent;
++            case MENU_CONDITIONAL:
++            case MENU_ALWAYS: return R.drawable.candyos_navbar_menu;
++            case MENU_BIG: return R.drawable.candyos_navbar_menu_big;
++            default: return R.drawable.candyos_navbar_add;
++        }
++    }
++}
+diff --git a/src/com/android/settings/core/gateway/SettingsGateway.java b/src/com/android/settings/core/gateway/SettingsGateway.java
+index 2a05a30..a45e696 100644
+--- a/src/com/android/settings/core/gateway/SettingsGateway.java
++++ b/src/com/android/settings/core/gateway/SettingsGateway.java
+@@ -287,6 +287,7 @@ public class SettingsGateway {
+             ToggleColorInversionPreferenceFragment.class.getName(),
+             ToggleReduceBrightColorsPreferenceFragment.class.getName(),
+             TextToSpeechSettings.class.getName(),
++            com.android.settings.candyos.CandyNavBarEditor.class.getName(),
+             PrivateVolumeForget.class.getName(),
+             PublicVolumeSettings.class.getName(),
+             DevelopmentSettingsDashboardFragment.class.getName(),
+-- 
+2.43.0
+

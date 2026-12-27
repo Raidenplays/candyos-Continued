@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 00:01:09 -0400
+Subject: [PATCH] CandyOS: Buttons and layout opens CM11's nav bar editor
+
+CyanogenMod 11's Buttons screen opened its navigation bar editor from
+the top of the Navigation bar section. The entry is back, opening the
+editor in CandyOS Settings (org.candyos.settings.NAVBAR_EDITOR).
+---
+ res/values/candyos_strings.xml | 7 +++++++
+ res/xml/button_settings.xml    | 9 +++++++++
+ 2 files changed, 16 insertions(+)
+ create mode 100644 res/values/candyos_strings.xml
+
+diff --git a/res/values/candyos_strings.xml b/res/values/candyos_strings.xml
+new file mode 100644
+index 0000000..59e3f06
+--- /dev/null
++++ b/res/values/candyos_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The CandyOS Project. Licensed under the Apache License, Version 2.0. -->
++<resources>
++    <!-- KitKat UI Project (CM11 nav bar editor): CyanogenMod 11's wording. -->
++    <string name="candyos_navbar_layout_title">Buttons and layout</string>
++    <string name="candyos_navbar_layout_summary">Rearrange the navigation bar buttons</string>
++</resources>
+diff --git a/res/xml/button_settings.xml b/res/xml/button_settings.xml
+index 72f2b36..a52e14f 100644
+--- a/res/xml/button_settings.xml
++++ b/res/xml/button_settings.xml
+@@ -34,6 +34,15 @@
+         android:key="navigation_bar_category"
+         android:title="@string/navigation_bar_category" >
+ 
++        <!-- KitKat UI Project (CM11 nav bar editor): CyanogenMod 11's "Buttons and
++             layout" editor, in CandyOS Settings. -->
++        <Preference
++            android:key="candyos_navbar_layout"
++            android:title="@string/candyos_navbar_layout_title"
++            android:summary="@string/candyos_navbar_layout_summary">
++            <intent android:action="org.candyos.settings.NAVBAR_EDITOR" />
++        </Preference>
++
+         <SwitchPreferenceCompat
+                 android:key="enable_taskbar"
+                 android:title="@string/navigation_bar_enable_taskbar_title" />
+-- 
+2.43.0
+

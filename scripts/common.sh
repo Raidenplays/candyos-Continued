@@ -15,6 +15,8 @@ CANDYOS_PATCHED=(
     "vendor-lineage     vendor/lineage"
     "lineage-sdk        lineage-sdk"
     "permission         packages/modules/Permission"
+    # CM11 settings parity: CM11's entries in LineageParts' screens
+    "lineageparts       packages/apps/LineageParts"
     # P33 KitKat launcher icons (reference/icons via candyos-gen-icons.py)
     "jelly              packages/apps/Jelly"
     "documentsui        packages/apps/DocumentsUI"

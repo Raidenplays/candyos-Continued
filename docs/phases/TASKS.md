@@ -470,6 +470,27 @@ still rendered modern:
       track labels at intrinsic size, dark dialogs (Wi-Fi
       forget/edit, reset confirmations), dark TabLayout/credential
       pages.
+- [~] 38.6 Homepage is CyanogenMod 11's (user direction 2026-12-26;
+      settings patch 0006): CM11's six sections and rows from cm-11.0
+      settings_headers.xml, its icons (cm11_*), icon + title only, its
+      preference_header_item spacing (48dp rows, 28dp icon column with
+      6dp margins, title 2dp after), Holo list-separator section
+      headers, the Holo switch on Wi-Fi / Bluetooth / Mobile networks.
+      Rows open the Android 17 screens doing those jobs (LineageParts
+      for Status bar, Buttons, Profiles; wallpaper & style picker for
+      Themes until the CM11 theme engine; Notifications for
+      Notification drawer; Network & internet for More...; new pages
+      re-gather Language & input and Backup & reset). Layout checked in
+      a preview app on the Android 17 emulator; the patch itself rides
+      38.4's compile check and 38.5's on-device QA. Still open: the
+      homepage top bar (CM11's Holo action bar with search, in place of
+      LineageOS's search bar), and where Raiden wants the modern
+      entries with no CM11 home (see the PR).
+- [~] 38.7 CM11 settings parity (docs/cm11-settings-parity.md), batch 1:
+      CM11's navigation bar editor ("Buttons and layout": six slots,
+      CM11's buttons and icons, tap to assign, drag to swap; settings
+      0007 + lineageparts 0001 + frameworks-base 0025, SystemUI reads
+      sysui_nav_bar in 3-button mode). Rides 38.4/39.0 for the build.
 
 Rule 5 deltas accepted: the face-enroll accessibility toggle keeps
 its MaterialSwitch (no 4.4 counterpart); Theme.Settings colorPrimary
