@@ -17,6 +17,8 @@
 
 package com.android.camera;
 
+import com.android.camera.compat.CameraCompat;
+
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.ContentProviderClient;
@@ -91,7 +93,7 @@ import android.util.AttributeSet;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.os.SystemProperties;
+import com.android.camera.compat.SystemProperties;
 
 public class PhotoModule
         implements CameraModule,
@@ -958,7 +960,7 @@ public class PhotoModule
         }
     }
     private final class StatsCallback
-           implements android.hardware.Camera.CameraDataCallback {
+           implements com.android.camera.compat.CameraCompat.CameraDataCallback {
             @Override
         public void onCameraData(int [] data, android.hardware.Camera camera) {
             //if(!mPreviewing || !mHiston || !mFirstTimeInitialized){
@@ -1080,7 +1082,7 @@ public class PhotoModule
 
             mReceivedSnapNum = mReceivedSnapNum + 1;
             mJpegPictureCallbackTime = System.currentTimeMillis();
-            if(mSnapshotMode == CameraInfo.CAMERA_SUPPORT_MODE_ZSL) {
+            if(mSnapshotMode == CameraCompat.CAMERA_SUPPORT_MODE_ZSL) {
                 Log.v(TAG, "JpegPictureCallback : in zslmode");
                 mParameters = mCameraDevice.getParameters();
                 mBurstSnapNum = CameraUtil.getNumSnapsPerShutter(mParameters);
@@ -1109,7 +1111,7 @@ public class PhotoModule
 
             boolean needRestartPreview = !mIsImageCaptureIntent
                       && (mCameraState != LONGSHOT)
-                      && (mSnapshotMode != CameraInfo.CAMERA_SUPPORT_MODE_ZSL)
+                      && (mSnapshotMode != CameraCompat.CAMERA_SUPPORT_MODE_ZSL)
                       && (mReceivedSnapNum == mBurstSnapNum);
 
             Log.v(TAG, "needRestartPreview=" + needRestartPreview + " mCameraState=" + mCameraState +
@@ -1244,7 +1246,7 @@ public class PhotoModule
                         mUI.setDownFactor(4);
                     }
                     mUI.animateCapture(jpegData, orientation, mMirror,
-                            (mSnapshotMode == CameraInfo.CAMERA_SUPPORT_MODE_ZSL) &&
+                            (mSnapshotMode == CameraCompat.CAMERA_SUPPORT_MODE_ZSL) &&
                             (mSceneMode != CameraUtil.SCENE_MODE_HDR));
                 }
             } else {
@@ -1270,7 +1272,7 @@ public class PhotoModule
             if (mReceivedSnapNum == mBurstSnapNum)
                 mJpegPictureCallbackTime = 0;
 
-            if (mHiston && (mSnapshotMode ==CameraInfo.CAMERA_SUPPORT_MODE_ZSL)) {
+            if (mHiston && (mSnapshotMode ==CameraCompat.CAMERA_SUPPORT_MODE_ZSL)) {
                 mActivity.runOnUiThread(new Runnable() {
                     public void run() {
                         if (mGraphView != null) {
@@ -1280,7 +1282,7 @@ public class PhotoModule
                     }
                 });
             }
-            if (mSnapshotMode == CameraInfo.CAMERA_SUPPORT_MODE_ZSL &&
+            if (mSnapshotMode == CameraCompat.CAMERA_SUPPORT_MODE_ZSL &&
                 mCameraState != LONGSHOT &&
                 mReceivedSnapNum == mBurstSnapNum &&
                 !mIsImageCaptureIntent) {
@@ -1429,9 +1431,9 @@ public class PhotoModule
         mJpegImageData = null;
 
         final boolean animateBefore = (mSceneMode == CameraUtil.SCENE_MODE_HDR) ||
-                                      (mSnapshotMode == CameraInfo.CAMERA_SUPPORT_MODE_ZSL);
+                                      (mSnapshotMode == CameraCompat.CAMERA_SUPPORT_MODE_ZSL);
         if(mHiston) {
-            if (mSnapshotMode != CameraInfo.CAMERA_SUPPORT_MODE_ZSL) {
+            if (mSnapshotMode != CameraCompat.CAMERA_SUPPORT_MODE_ZSL) {
                 mHiston = false;
                 mCameraDevice.setHistogramMode(null);
             }
@@ -1505,7 +1507,7 @@ public class PhotoModule
 
         mNamedImages.nameNewImage(mCaptureStartTime);
 
-        if (mSnapshotMode != CameraInfo.CAMERA_SUPPORT_MODE_ZSL) {
+        if (mSnapshotMode != CameraCompat.CAMERA_SUPPORT_MODE_ZSL) {
             mFaceDetectionStarted = false;
         }
         UsageStatistics.onEvent(UsageStatistics.COMPONENT_CAMERA,
@@ -1544,7 +1546,7 @@ public class PhotoModule
 
             overrideCameraSettings(flashMode, whiteBalance, focusMode,
                     Integer.toString(mParameters.getExposureCompensation()),
-                    mParameters.getAutoExposure(),
+                    CameraCompat.getAutoExposure(mParameters),
                     getSaturationSafe(), getContrastSafe(),
                     mParameters.getColorEffect());
         } else {
@@ -1583,6 +1585,9 @@ public class PhotoModule
         CameraSettings settings = new CameraSettings(mActivity, mInitialParams,
                 mCameraId, CameraHolder.instance().getCameraInfo());
         mPreferenceGroup = settings.getPreferenceGroup(R.xml.camera_preferences);
+        // CandyOS: the lens button for phones with several rear cameras.
+        Lenses.get(mActivity).bind(mActivity.getWindow().getDecorView(), mCameraId,
+                this::onCameraPickerClicked);
     }
 
     @Override
@@ -1786,7 +1791,7 @@ public class PhotoModule
         }
 
          //Need to disable focus for ZSL mode
-        if(mSnapshotMode == CameraInfo.CAMERA_SUPPORT_MODE_ZSL) {
+        if(mSnapshotMode == CameraCompat.CAMERA_SUPPORT_MODE_ZSL) {
             mFocusManager.setZslEnable(true);
         } else {
             mFocusManager.setZslEnable(false);
@@ -2413,32 +2418,32 @@ public class PhotoModule
         String selectableZoneAf = mPreferences.getString(
             CameraSettings.KEY_SELECTABLE_ZONE_AF,
             mActivity.getString(R.string.pref_camera_selectablezoneaf_default));
-        List<String> str = mParameters.getSupportedSelectableZoneAf();
-        if (CameraUtil.isSupported(selectableZoneAf, mParameters.getSupportedSelectableZoneAf())) {
-            mParameters.setSelectableZoneAf(selectableZoneAf);
+        List<String> str = CameraCompat.getSupportedSelectableZoneAf(mParameters);
+        if (CameraUtil.isSupported(selectableZoneAf, CameraCompat.getSupportedSelectableZoneAf(mParameters))) {
+            CameraCompat.setSelectableZoneAf(mParameters, selectableZoneAf);
         }
 
         // Set wavelet denoise mode
-        if (mParameters.getSupportedDenoiseModes() != null) {
+        if (CameraCompat.getSupportedDenoiseModes(mParameters) != null) {
             String Denoise = mPreferences.getString( CameraSettings.KEY_DENOISE,
                              mActivity.getString(R.string.pref_camera_denoise_default));
-            mParameters.setDenoise(Denoise);
+            CameraCompat.setDenoise(mParameters, Denoise);
         }
         // Set Redeye Reduction
         String redeyeReduction = mPreferences.getString(
                 CameraSettings.KEY_REDEYE_REDUCTION,
                 mActivity.getString(R.string.pref_camera_redeyereduction_default));
         if (CameraUtil.isSupported(redeyeReduction,
-            mParameters.getSupportedRedeyeReductionModes())) {
-            mParameters.setRedeyeReductionMode(redeyeReduction);
+            CameraCompat.getSupportedRedeyeReductionModes(mParameters))) {
+            CameraCompat.setRedeyeReductionMode(mParameters, redeyeReduction);
         }
         // Set ISO parameter
         String iso = mPreferences.getString(
                 CameraSettings.KEY_ISO,
                 mActivity.getString(R.string.pref_camera_iso_default));
         if (CameraUtil.isSupported(iso,
-                mParameters.getSupportedIsoValues())) {
-                mParameters.setISOValue(iso);
+                CameraCompat.getSupportedIsoValues(mParameters))) {
+                CameraCompat.setISOValue(mParameters, iso);
         }
         // Set color effect parameter.
         String colorEffect = mPreferences.getString(
@@ -2453,8 +2458,8 @@ public class PhotoModule
         if (saturationStr != null) {
             int saturation = Integer.parseInt(saturationStr);
             Log.v(TAG, "Saturation value =" + saturation);
-            if((0 <= saturation) && (saturation <= mParameters.getMaxSaturation())){
-                mParameters.setSaturation(saturation);
+            if((0 <= saturation) && (saturation <= CameraCompat.getMaxSaturation(mParameters))){
+                CameraCompat.setSaturation(mParameters, saturation);
             }
         }
         // Set contrast parameter.
@@ -2462,18 +2467,18 @@ public class PhotoModule
         if (contrastStr != null) {
             int contrast = Integer.parseInt(contrastStr);
             Log.v(TAG, "Contrast value =" + contrast);
-            if ((0 <= contrast) && (contrast <= mParameters.getMaxContrast())) {
-                mParameters.setContrast(contrast);
+            if ((0 <= contrast) && (contrast <= CameraCompat.getMaxContrast(mParameters))) {
+                CameraCompat.setContrast(mParameters, contrast);
             }
         }
         // Set sharpness parameter
         String sharpnessStr = getSharpnessSafe();
         if (sharpnessStr != null) {
             int sharpness = Integer.parseInt(sharpnessStr) *
-                    (mParameters.getMaxSharpness() / MAX_SHARPNESS_LEVEL);
+                    (CameraCompat.getMaxSharpness(mParameters) / MAX_SHARPNESS_LEVEL);
             Log.v(TAG, "Sharpness value =" + sharpness);
-            if ((0 <= sharpness) && (sharpness <= mParameters.getMaxSharpness())) {
-                mParameters.setSharpness(sharpness);
+            if ((0 <= sharpness) && (sharpness <= CameraCompat.getMaxSharpness(mParameters))) {
+                CameraCompat.setSharpness(mParameters, sharpness);
             }
         }
         // Set Face Recognition
@@ -2499,8 +2504,8 @@ public class PhotoModule
                 CameraSettings.KEY_AUTOEXPOSURE,
                 mActivity.getString(R.string.pref_camera_autoexposure_default));
         Log.v(TAG, "autoExposure value =" + autoExposure);
-        if (CameraUtil.isSupported(autoExposure, mParameters.getSupportedAutoexposure())) {
-            mParameters.setAutoExposure(autoExposure);
+        if (CameraUtil.isSupported(autoExposure, CameraCompat.getSupportedAutoexposure(mParameters))) {
+            CameraCompat.setAutoExposure(mParameters, autoExposure);
         }
 
         // Set anti banding parameter.
@@ -2529,15 +2534,15 @@ public class PhotoModule
 
         if(zsl) {
             //Switch on ZSL Camera mode
-            mSnapshotMode = CameraInfo.CAMERA_SUPPORT_MODE_ZSL;
-            mParameters.setZSLMode("on");
-            mParameters.setCameraMode(1);
+            mSnapshotMode = CameraCompat.CAMERA_SUPPORT_MODE_ZSL;
+            CameraCompat.setZSLMode(mParameters, "on");
+            CameraCompat.setCameraMode(mParameters, 1);
             mFocusManager.setZslEnable(true);
 
         } else {
-            mSnapshotMode = CameraInfo.CAMERA_SUPPORT_MODE_NONZSL;
-            mParameters.setZSLMode("off");
-            mParameters.setCameraMode(0);
+            mSnapshotMode = CameraCompat.CAMERA_SUPPORT_MODE_NONZSL;
+            CameraCompat.setZSLMode(mParameters, "off");
+            CameraCompat.setCameraMode(mParameters, 0);
             mFocusManager.setZslEnable(false);
         }
 
@@ -2546,8 +2551,8 @@ public class PhotoModule
             CameraSettings.KEY_FACE_DETECTION,
             mActivity.getString(R.string.pref_camera_facedetection_default));
 
-        if (CameraUtil.isSupported(faceDetection, mParameters.getSupportedFaceDetectionModes())) {
-            mParameters.setFaceDetectionMode(faceDetection);
+        if (CameraUtil.isSupported(faceDetection, CameraCompat.getSupportedFaceDetectionModes(mParameters))) {
+            CameraCompat.setFaceDetectionMode(mParameters, faceDetection);
             if(faceDetection.equals("on") && mFaceDetectionEnabled == false) {
                 mFaceDetectionEnabled = true;
                 startFaceDetection();
@@ -2573,7 +2578,7 @@ public class PhotoModule
                 CameraSettings.KEY_HISTOGRAM,
                 mActivity.getString(R.string.pref_camera_histogram_default));
         if (CameraUtil.isSupported(histogram,
-            mParameters.getSupportedHistogramModes()) && mCameraDevice != null) {
+            CameraCompat.getSupportedHistogramModes(mParameters)) && mCameraDevice != null) {
             // Call for histogram
             if(histogram.equals("enable")) {
                 mActivity.runOnUiThread(new Runnable() {
@@ -3168,7 +3173,7 @@ public class PhotoModule
 
         String skinToneEnhancementPref = "enable";
         if(CameraUtil.isSupported(skinToneEnhancementPref,
-               mParameters.getSupportedSkinToneEnhancementModes())) {
+               CameraCompat.getSupportedSkinToneEnhancementModes(mParameters))) {
             if(skinToneEnhancementPref.equals("enable")) {
                 int skinToneValue =0;
                 int progress;

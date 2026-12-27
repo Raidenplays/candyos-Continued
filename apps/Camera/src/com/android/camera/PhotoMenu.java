@@ -153,7 +153,9 @@ public class PhotoMenu extends PieController
                         CharSequence[] values = pref.getEntryValues();
                         index = (index + 1) % values.length;
                         pref.setValueIndex(index);
-                        mListener.onCameraPickerClicked(index);
+                        // CandyOS: pass the camera id, not the index (see Lenses).
+                        mListener.onCameraPickerClicked(
+                                Integer.parseInt(values[index].toString()));
                     }
                     updateItem(fitem, CameraSettings.KEY_CAMERA_ID);
                 }

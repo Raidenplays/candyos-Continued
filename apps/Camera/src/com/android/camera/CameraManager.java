@@ -16,6 +16,8 @@
 
 package com.android.camera;
 
+import com.android.camera.compat.CameraCompat;
+
 import android.annotation.TargetApi;
 import android.graphics.SurfaceTexture;
 import android.hardware.Camera;
@@ -25,7 +27,7 @@ import android.hardware.Camera.Parameters;
 import android.os.Build;
 import android.os.Handler;
 import android.view.SurfaceHolder;
-import android.hardware.Camera.CameraDataCallback;
+import com.android.camera.compat.CameraCompat.CameraDataCallback;
 
 /**
  * An interface which provides possible camera device operations.

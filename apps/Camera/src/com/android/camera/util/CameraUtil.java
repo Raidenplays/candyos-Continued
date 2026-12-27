@@ -239,8 +239,10 @@ public class CameraUtil {
         sCancelAutoFocusOnPreviewStopped =
                 context.getResources().getBoolean(R.bool.cancelAutoFocusOnPreviewStopped);
         sSamsungHDRFormat = context.getResources().getBoolean(R.bool.needsSamsungHDRFormat);
-        sDeviceKeysPresent = context.getResources().getInteger(
-                com.android.internal.R.integer.config_deviceHardwareKeys);
+        // CandyOS: a platform (CM/LineageOS) resource; looked up by name.
+        int keysId = context.getResources().getIdentifier(
+                "config_deviceHardwareKeys", "integer", "android");
+        sDeviceKeysPresent = keysId != 0 ? context.getResources().getInteger(keysId) : 0;
         sASDModes = context.getResources().getStringArray(R.array.asdModes);
         sEnableHDRWithZSL = context.getResources().getBoolean(R.bool.enableHDRWithZSL);
         sEnableHistogram = context.getResources().getBoolean(R.bool.enableHistogram);

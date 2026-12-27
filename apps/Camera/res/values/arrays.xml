@@ -33,10 +33,12 @@
    </string-array>
 
     <string-array name="pref_video_quality_entryvalues" translatable="false">
+        <!-- CandyOS: CameraCompat.QUALITY_* values; CM11's 8-13 were reused by
+             later platforms for other qualities. -->
         <!-- The integer value of CamcorderProfile.QUALITY_4kDCI -->
-        <item>13</item>
+        <item>10</item>
         <!-- The integer value of CamcorderProfile.QUALITY_4kUHD -->
-        <item>12</item>
+        <item>8</item>
         <!-- The integer value of CamcorderProfile.QUALITY_1080P -->
         <item>6</item>
         <!-- The integer value of CamcorderProfile.QUALITY_720P -->
@@ -44,13 +46,13 @@
         <!-- The integer value of CamcorderProfile.QUALITY_480P -->
         <item>4</item>
         <!-- The integer value of CamcorderProfile.QUALITY_FWVGA -->
-        <item>8</item>
+        <item>100008</item>
         <!-- The integer value of CamcorderProfile.QUALITY_WVGA -->
-        <item>9</item>
+        <item>100009</item>
         <!-- The integer value of CamcorderProfile.QUALITY_VGA -->
-        <item>10</item>
+        <item>9</item>
         <!-- The integer value of CamcorderProfile.QUALITY_WQVGA -->
-        <item>11</item>
+        <item>100011</item>
         <!-- The integer value of CamcorderProfile.QUALITY_CIF -->
         <item>@string/pref_video_quality_default</item>
         <!-- The integer value of CamcorderProfile.QUALITY_QVGA -->

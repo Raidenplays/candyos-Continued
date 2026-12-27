@@ -16,6 +16,8 @@
 
 package com.android.camera;
 
+import com.android.camera.compat.CameraCompat;
+
 import static com.android.camera.util.CameraUtil.Assert;
 
 import java.io.IOException;
@@ -25,7 +27,7 @@ import android.graphics.SurfaceTexture;
 import android.hardware.Camera;
 import android.hardware.Camera.AutoFocusCallback;
 import android.hardware.Camera.AutoFocusMoveCallback;
-import android.hardware.Camera.CameraMetaDataCallback;
+import com.android.camera.compat.CameraCompat.CameraMetaDataCallback;
 import android.hardware.Camera.ErrorCallback;
 import android.hardware.Camera.FaceDetectionListener;
 import android.hardware.Camera.OnZoomChangeListener;
@@ -40,7 +42,7 @@ import android.os.Looper;
 import android.os.Message;
 import android.util.Log;
 import android.view.SurfaceHolder;
-import android.hardware.Camera.CameraDataCallback;
+import com.android.camera.compat.CameraCompat.CameraDataCallback;
 
 import com.android.camera.util.ApiHelper;
 
@@ -337,19 +339,19 @@ class AndroidCameraManagerImpl implements CameraManager {
                         return;
 
                     case SET_HISTOGRAM_MODE:
-                        mCamera.setHistogramMode((CameraDataCallback) msg.obj);
+                        CameraCompat.setHistogramMode(mCamera, (CameraDataCallback) msg.obj);
                         break;
 
                     case SEND_HISTOGRAM_DATA:
-                        mCamera.sendHistogramData();
+                        CameraCompat.sendHistogramData(mCamera);
                         break;
 
                     case SET_LONGSHOT:
-                        mCamera.setLongshot((Boolean) msg.obj);
+                        CameraCompat.setLongshot(mCamera, (Boolean) msg.obj);
                         break;
 
                     case SET_METADATA_CALLBACK:
-                        mCamera.setMetadataCb((CameraMetaDataCallback) msg.obj);
+                        CameraCompat.setMetadataCb(mCamera, (CameraMetaDataCallback) msg.obj);
                         return;
 
                     default:

@@ -49,6 +49,11 @@
             android:layout_marginRight="2dip"
             android:contentDescription="@string/accessibility_mode_picker" />
 
+        <!-- CandyOS: lens button (phones with several rear cameras), see Lenses -->
+        <TextView
+            android:id="@+id/lens_switcher"
+            style="@style/LensSwitcher" />
+
         <com.android.camera.ShutterButton
             android:id="@+id/shutter_button"
             android:layout_width="wrap_content"

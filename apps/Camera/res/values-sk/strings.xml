@@ -89,9 +89,9 @@
     <string name="cannot_connect_camera" msgid="4311259792784598381">"Nedá sa pripojiť k fotoaparátu."</string>
     <string name="camera_disabled" msgid="6963443549010040595">"Fotoaparát je zakázaný z dôvodu bezpečnostných pravidiel."</string>
     <string name="wait" msgid="765601745709933047">"Čakajte..."</string>
-    <string name="no_storage" product="default" msgid="5922012950780548098">"Pred použitím fotoaparátu vložte kartu SD."</string>
-    <string name="preparing_sd" product="default" msgid="7435693655017362767">"Príprava karty SD..."</string>
-    <string name="access_sd_fail" product="default" msgid="2634861611082499811">"Nepodarilo sa získať prístup ku karte SD."</string>
+    <string name="no_storage" msgid="5922012950780548098">"Pred použitím fotoaparátu vložte kartu SD."</string>
+    <string name="preparing_sd" msgid="7435693655017362767">"Príprava karty SD..."</string>
+    <string name="access_sd_fail" msgid="2634861611082499811">"Nepodarilo sa získať prístup ku karte SD."</string>
     <string name="time_lapse_title" msgid="3267978566401228497">"Časozberný záznam"</string>
     <string name="capturing" msgid="5255164204641920893">"Prebieha snímanie"</string>
     <string name="pref_camera_id_title" msgid="4680648115225411185">"Vybrať fotoaparát"</string>
@@ -188,7 +188,7 @@
     <string name="pref_camera_id_label_back" msgid="1645608049757733858">"PREDNÝ FOTOAPARÁT"</string>
     <string name="pref_camera_id_label_front" msgid="349308803062874842">"ZADNÝ FOTOAPARÁT"</string>
     <string name="dialog_ok" msgid="774141340500181131">"OK"</string>
-    <string name="spaceIsLow_content" product="default" msgid="4522771065344332702">"Na karte SD je málo miesta. Zmeňte nastavenie kvality alebo odstráňte niektoré obrázky či iné súbory."</string>
+    <string name="spaceIsLow_content" msgid="4522771065344332702">"Na karte SD je málo miesta. Zmeňte nastavenie kvality alebo odstráňte niektoré obrázky či iné súbory."</string>
     <string name="video_reach_size_limit" msgid="9196836111505731836">"Bolo dosiahnuté obmedzenie veľkosti."</string>
     <string name="pano_too_fast_prompt" msgid="2503148095578052177">"Veľmi rýchlo"</string>
     <string name="pano_dialog_prepare_preview" msgid="4445235163599534263">"Príprava panorámy"</string>

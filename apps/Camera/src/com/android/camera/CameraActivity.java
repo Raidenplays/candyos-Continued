@@ -170,6 +170,8 @@ public class CameraActivity extends Activity
     private boolean mInCameraApp = true;
     // Keep track of powershutter state
     public static boolean mPowerShutter = false;
+    // CandyOS: this instance finished early to ask for runtime permissions.
+    private boolean mMissingPermissions;
     // Keep track of max brightness state
     public static boolean mMaxBrightness = false;
     // This is a hack to speed up the start of SecureCamera.
@@ -563,24 +565,7 @@ public class CameraActivity extends Activity
 
     @TargetApi(Build.VERSION_CODES.JELLY_BEAN)
     private void setupNfcBeamPush() {
-        NfcAdapter adapter = NfcAdapter.getDefaultAdapter(CameraActivity.this);
-        if (adapter == null) {
-            return;
-        }
-
-        if (!ApiHelper.HAS_SET_BEAM_PUSH_URIS) {
-            // Disable beaming
-            adapter.setNdefPushMessage(null, CameraActivity.this);
-            return;
-        }
-
-        adapter.setBeamPushUris(null, CameraActivity.this);
-        adapter.setBeamPushUrisCallback(new CreateBeamUrisCallback() {
-            @Override
-            public Uri[] createBeamUris(NfcEvent event) {
-                return mNfcPushUris;
-            }
-        }, CameraActivity.this);
+        // CandyOS: Android Beam (NdefPush / BeamPushUris) is gone since Android 14.
     }
 
     private void setNfcBeamPushUri(Uri uri) {
@@ -1038,6 +1023,16 @@ public class CameraActivity extends Activity
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        // CandyOS: runtime permissions (Android 6+). Ask first, then come back here.
+        if (!PermissionsActivity.hasRequired(this)) {
+            mMissingPermissions = true;
+            Intent ask = new Intent(this, PermissionsActivity.class);
+            ask.putExtra(PermissionsActivity.EXTRA_NEXT, new Intent(getIntent())
+                    .setComponent(getComponentName()));
+            startActivity(ask);
+            finish();
+            return;
+        }
         GcamHelper.init(getContentResolver());
 
         getWindow().requestFeature(Window.FEATURE_ACTION_BAR);
@@ -1205,11 +1200,13 @@ public class CameraActivity extends Activity
     @Override
     public void onUserInteraction() {
         super.onUserInteraction();
+        if (mMissingPermissions) return;
         mCurrentModule.onUserInteraction();
     }
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (mMissingPermissions) return super.dispatchTouchEvent(ev);
         boolean result = super.dispatchTouchEvent(ev);
         if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
             // Real deletion is postponed until the next user interaction after
@@ -1306,6 +1303,11 @@ public class CameraActivity extends Activity
 
     @Override
     public void onDestroy() {
+        if (mMissingPermissions) {
+            // onCreate stopped before setting anything up (see PermissionsActivity).
+            super.onDestroy();
+            return;
+        }
         if (mSecureCamera) {
             unregisterReceiver(mScreenOffReceiver);
         }
@@ -1318,11 +1320,13 @@ public class CameraActivity extends Activity
     @Override
     public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
+        if (mMissingPermissions) return;
         mCurrentModule.onConfigurationChanged(config);
     }
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (mMissingPermissions) return super.onKeyDown(keyCode, event);
         if (mFilmStripView.inCameraFullscreen()) {
             if (mCurrentModule.onKeyDown(keyCode, event)) {
                 return true;
@@ -1339,6 +1343,7 @@ public class CameraActivity extends Activity
 
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (mMissingPermissions) return super.onKeyUp(keyCode, event);
         if (mFilmStripView.inCameraFullscreen() && mCurrentModule.onKeyUp(keyCode, event)) {
             return true;
         }
@@ -1347,6 +1352,10 @@ public class CameraActivity extends Activity
 
     @Override
     public void onBackPressed() {
+        if (mMissingPermissions) {
+            super.onBackPressed();
+            return;
+        }
         if (!mFilmStripView.inCameraFullscreen()) {
             mFilmStripView.getController().goToFirstItem();
             mCurrentModule.resizeForPreviewAspectRatio();
@@ -1426,11 +1435,9 @@ public class CameraActivity extends Activity
         if (!CameraUtil.hasCameraKey()) {
             mPowerShutter = val.equals(CameraSettings.VALUE_ON);
         }
-        if (mPowerShutter && mInCameraApp) {
-            getWindow().addFlags(WindowManager.LayoutParams.PREVENT_POWER_KEY);
-        } else {
-            getWindow().clearFlags(WindowManager.LayoutParams.PREVENT_POWER_KEY);
-        }
+        // CandyOS: no PREVENT_POWER_KEY on Android 17 (see CameraSettings); the power key
+        // keeps its normal behaviour.
+        mPowerShutter = false;
     }
 
     protected void initMaxBrightness(ComboPreferences prefs) {

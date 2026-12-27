@@ -16,6 +16,8 @@
 
 package com.android.camera.data;
 
+import com.android.camera.compat.CameraCompat;
+
 import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -641,7 +643,7 @@ public abstract class LocalMediaData implements LocalData {
             File origFile = new File(path);
             if (!origFile.exists() || origFile.length() <= 0) {
                 Log.e(TAG, "Invalid video file");
-                retriever.release();
+                CameraCompat.release(retriever);
                 return null;
             }
 
@@ -650,7 +652,7 @@ public abstract class LocalMediaData implements LocalData {
             } catch (RuntimeException ex) {
                 // setDataSource() can cause RuntimeException beyond
                 // IllegalArgumentException. e.g: data contain *.avi file.
-                retriever.release();
+                CameraCompat.release(retriever);
                 Log.e(TAG, "MediaMetadataRetriever.setDataSource() fail:"
                         + ex.getMessage());
                 return null;
@@ -667,7 +669,7 @@ public abstract class LocalMediaData implements LocalData {
                         MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
                 height = (val == null) ? 0 : Integer.parseInt(val);
             }
-            retriever.release();
+            CameraCompat.release(retriever);
             if (width == 0 || height == 0) {
                 // Width or height is still not available.
                 Log.e(TAG, "Unable to retrieve dimension of video:" + path);
@@ -822,7 +824,7 @@ public abstract class LocalMediaData implements LocalData {
                     Log.e(TAG, "MediaMetadataRetriever.setDataSource() fail:"
                             + e.getMessage());
                 }
-                retriever.release();
+                CameraCompat.release(retriever);
                 return bitmap;
             }
         }

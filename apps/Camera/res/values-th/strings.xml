@@ -89,9 +89,9 @@
     <string name="cannot_connect_camera" msgid="4311259792784598381">"ไม่สามารถเชื่อมต่อกับกล้องถ่ายรูป"</string>
     <string name="camera_disabled" msgid="6963443549010040595">"กล้องถ่ายรูปถูกปิดใช้งานเนื่องจากนโยบายด้านความปลอดภัย"</string>
     <string name="wait" msgid="765601745709933047">"โปรดรอสักครู่…"</string>
-    <string name="no_storage" product="default" msgid="5922012950780548098">"ใส่การ์ด SD ก่อนใช้กล้องถ่ายรูป"</string>
-    <string name="preparing_sd" product="default" msgid="7435693655017362767">"กำลังเตรียมการ์ด SD…"</string>
-    <string name="access_sd_fail" product="default" msgid="2634861611082499811">"ไม่สามารถเข้าถึงการ์ด SD"</string>
+    <string name="no_storage" msgid="5922012950780548098">"ใส่การ์ด SD ก่อนใช้กล้องถ่ายรูป"</string>
+    <string name="preparing_sd" msgid="7435693655017362767">"กำลังเตรียมการ์ด SD…"</string>
+    <string name="access_sd_fail" msgid="2634861611082499811">"ไม่สามารถเข้าถึงการ์ด SD"</string>
     <string name="time_lapse_title" msgid="3267978566401228497">"การบันทึกเป็นช่วงเวลา"</string>
     <string name="capturing" msgid="5255164204641920893">"กำลังจับภาพ"</string>
     <string name="pref_camera_id_title" msgid="4680648115225411185">"เลือกกล้องถ่ายรูป"</string>
@@ -188,7 +188,7 @@
     <string name="pref_camera_id_label_back" msgid="1645608049757733858">"กล้องด้านหน้า"</string>
     <string name="pref_camera_id_label_front" msgid="349308803062874842">"กล้องด้านหลัง"</string>
     <string name="dialog_ok" msgid="774141340500181131">"ตกลง"</string>
-    <string name="spaceIsLow_content" product="default" msgid="4522771065344332702">"การ์ด SD ของคุณมีพื้นที่เหลือน้อยแล้ว ให้เปลี่ยนการตั้งค่าคุณภาพหรือลบบางภาพหรือไฟล์อื่นๆ ออก"</string>
+    <string name="spaceIsLow_content" msgid="4522771065344332702">"การ์ด SD ของคุณมีพื้นที่เหลือน้อยแล้ว ให้เปลี่ยนการตั้งค่าคุณภาพหรือลบบางภาพหรือไฟล์อื่นๆ ออก"</string>
     <string name="video_reach_size_limit" msgid="9196836111505731836">"ขนาดถึงขีดจำกัดแล้ว"</string>
     <string name="pano_too_fast_prompt" msgid="2503148095578052177">"เร็วเกินไป"</string>
     <string name="pano_dialog_prepare_preview" msgid="4445235163599534263">"กำลังสร้างภาพพาโนรามา"</string>

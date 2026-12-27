@@ -79,9 +79,9 @@
   <string name="cannot_connect_camera">ناتوانرێت به‌ کامێراوه‌ ببه‌سرێت.</string>
   <string name="camera_disabled">کامێرا لەکارخراوه‌ به‌ هۆکاری ئاسایشی.</string>
   <string name="wait">تکایە چاوەڕێبه‌\u2026</string>
-  <string name="no_storage" product="default">کارتی دەرەکیی تێبکە پێش بەکارهێنانی کامێراکە.</string>
-  <string name="preparing_sd" product="default">ئامادەکردنی کارتی دەرەکی\u2026</string>
-  <string name="access_sd_fail" product="default">کارتی دەرەکی ناخوێنێته‌وه‌.</string>
+  <string name="no_storage">کارتی دەرەکیی تێبکە پێش بەکارهێنانی کامێراکە.</string>
+  <string name="preparing_sd">ئامادەکردنی کارتی دەرەکی\u2026</string>
+  <string name="access_sd_fail">کارتی دەرەکی ناخوێنێته‌وه‌.</string>
   <string name="time_lapse_title">تۆمارکردنی کاتی دیارنه‌مان</string>
   <string name="capturing">گرتن</string>
   <string name="pref_camera_id_title">کامێرا هەڵبژێرە</string>
@@ -171,7 +171,7 @@
   <string name="pref_camera_id_label_back">کامێرای پێشەوە</string>
   <string name="pref_camera_id_label_front">کامێرای دواوە</string>
   <string name="dialog_ok">باشه‌</string>
-  <string name="spaceIsLow_content" product="default">بیرگه‌که‌ت بۆشایی تێدا نه‌ماوه‌. ڕێکخستنی جۆرایه‌تی بگۆڕه‌ یان چه‌ند وێنه‌ و فایلێک بسڕه‌وه‌.</string>
+  <string name="spaceIsLow_content">بیرگه‌که‌ت بۆشایی تێدا نه‌ماوه‌. ڕێکخستنی جۆرایه‌تی بگۆڕه‌ یان چه‌ند وێنه‌ و فایلێک بسڕه‌وه‌.</string>
   <string name="video_reach_size_limit">قەبارەی دیاریکراو تێپەڕیوە.</string>
   <string name="pano_too_fast_prompt">زۆر خێرا</string>
   <string name="pano_dialog_prepare_preview">ئامادەکردنی پانۆراما</string>

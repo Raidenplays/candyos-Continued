@@ -386,7 +386,7 @@ public class PieRenderer extends OverlayRenderer
     }
 
     private void layoutLabel(int level) {
-        int x = mPieCenterX - (int) (FloatMath.sin(mCenterAngle - CENTER)
+        int x = mPieCenterX - (int) ((float) Math.sin(mCenterAngle - CENTER)
                 * (mArcRadius + (level + 2) * mRadiusInc));
         int y = mArcCenterY - mArcRadius - (level + 2) * mRadiusInc;
         int w = mLabel.getIntrinsicWidth();

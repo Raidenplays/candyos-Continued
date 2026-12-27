@@ -1,0 +1,118 @@
+// KitKat UI P16 Tier 3: CyanogenMod 11's camera (com.android.camera2, Android 4.4's
+// Camera2 with CM's additions), ported from CyanogenMod 11 (cm-11.0)
+// packages/apps/Camera2. Donor UI and code, modernized only where the platform
+// requires. See README.md.
+//
+// The module takes the name Aperture, the camera los-24 ships from this slot (its
+// project is removed in manifest/candyos.xml), so vendor/lineage's product list picks
+// it up unchanged.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "Aperture",
+    product_specific: true,
+    overrides: [
+        "Camera2",
+        "Snap",
+    ],
+
+    // Target 29 on purpose, like the Gallery and Music ports: legacy external storage.
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "29",
+
+    srcs: [
+        "src/**/*.java",
+        "src_pd/**/*.java",
+        "src_pd_gcam/**/*.java",
+        "third_party/xmp_toolkit/src/**/*.java",
+    ],
+    resource_dirs: ["res"],
+    static_libs: [
+        "androidx.legacy_legacy-support-v13",
+        "androidx.core_core",
+    ],
+
+    jni_libs: [
+        "libcandyos_camera_mosaic",
+        "libcandyos_camera_tinyplanet",
+    ],
+    use_embedded_native_libs: true,
+
+    optimize: {
+        enabled: false,
+    },
+
+    required: ["default-permissions-com.android.camera2"],
+}
+
+// Panorama: 4.4's mosaic stitcher and its GL renderer. jni/CMakeLists.txt builds the
+// same files for the standalone APK.
+cc_library_shared {
+    name: "libcandyos_camera_mosaic",
+    product_specific: true,
+    sdk_version: "current",
+    min_sdk_version: "29",
+    srcs: [
+        "jni/feature_mos_jni.cpp",
+        "jni/mosaic_renderer_jni.cpp",
+        "jni/feature_mos/src/**/*.cpp",
+        "jni/feature_stab/**/*.cpp",
+        "jni/feature_stab/**/*.c",
+    ],
+    local_include_dirs: [
+        "jni/feature_stab/db_vlvm",
+        "jni/feature_stab/src",
+        "jni/feature_stab/src/dbreg",
+        "jni/feature_mos/src",
+        "jni/feature_mos/src/mosaic",
+    ],
+    cflags: [
+        "-O3",
+        "-DNDEBUG",
+        "-fstrict-aliasing",
+        // Donor code.
+        "-Wno-error",
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
+        "-Wno-unused-function",
+        "-Wno-sign-compare",
+    ],
+    stl: "c++_static",
+    shared_libs: [
+        "liblog",
+        "libGLESv2",
+    ],
+}
+
+cc_library_shared {
+    name: "libcandyos_camera_tinyplanet",
+    product_specific: true,
+    sdk_version: "current",
+    min_sdk_version: "29",
+    srcs: ["jni/tinyplanet.cc"],
+    cflags: [
+        "-O3",
+        "-ffast-math",
+        "-funroll-loops",
+        "-Wno-error",
+        "-Wno-unused-parameter",
+    ],
+    stl: "none",
+    shared_libs: [
+        "libjnigraphics",
+        "liblog",
+    ],
+}
+
+// The system camera opens without asking for the camera and microphone. fixed="false",
+// so both stay revocable in Settings, where the app's own request takes over.
+prebuilt_etc {
+    name: "default-permissions-com.android.camera2",
+    product_specific: true,
+    relative_install_path: "default-permissions",
+    filename: "default-permissions-com.android.camera2.xml",
+    src: "default-permissions-com.android.camera2.xml",
+}

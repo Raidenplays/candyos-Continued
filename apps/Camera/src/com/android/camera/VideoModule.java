@@ -17,6 +17,8 @@
 
 package com.android.camera;
 
+import com.android.camera.compat.CameraCompat;
+
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
@@ -43,7 +45,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
-import android.os.SystemProperties;
+import com.android.camera.compat.SystemProperties;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.provider.MediaStore;
@@ -55,8 +57,8 @@ import android.view.OrientationEventListener;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Toast;
-import android.media.EncoderCapabilities;
-import android.media.EncoderCapabilities.VideoEncoderCap;
+import com.android.camera.compat.EncoderCapabilities;
+import com.android.camera.compat.EncoderCapabilities.VideoEncoderCap;
 
 import com.android.camera.CameraManager.CameraAFCallback;
 import com.android.camera.CameraManager.CameraPictureCallback;
@@ -589,6 +591,9 @@ public class VideoModule implements CameraModule,
         // Remove the video quality preference setting when the quality is given in the intent.
         mPreferenceGroup = filterPreferenceScreenByIntent(
                 settings.getPreferenceGroup(R.xml.video_preferences));
+        // CandyOS: the lens button for phones with several rear cameras.
+        Lenses.get(mActivity).bind(mActivity.getWindow().getDecorView(), mCameraId,
+                this::onCameraPickerClicked);
     }
 
     private void initializeVideoControl() {
@@ -764,10 +769,10 @@ public class VideoModule implements CameraModule,
         Log.v(TAG, "Audio Encoder selected = " +mAudioEncoder);
 
         // Set wavelet denoise mode
-        if (mParameters.getSupportedDenoiseModes() != null) {
+        if (CameraCompat.getSupportedDenoiseModes(mParameters) != null) {
             String denoise = mPreferences.getString(CameraSettings.KEY_DENOISE,
                     mActivity.getString(R.string.pref_camera_denoise_default));
-            mParameters.setDenoise(denoise);
+            CameraCompat.setDenoise(mParameters, denoise);
         }
     }
 
@@ -793,7 +798,7 @@ public class VideoModule implements CameraModule,
              mParameters = mCameraDevice.getParameters();
             String defaultQuality = mActivity.getResources().getString(
                     R.string.pref_video_quality_default);
-            boolean hasProfile = CamcorderProfile.hasProfile(
+            boolean hasProfile = CameraCompat.hasProfile(
                      Integer.parseInt(defaultQuality));
             if (hasProfile == true){
                 videoQuality = defaultQuality;
@@ -843,8 +848,8 @@ public class VideoModule implements CameraModule,
     }
 
     private boolean is4KEnabled() {
-       if (mProfile.quality == CamcorderProfile.QUALITY_4kUHD ||
-           mProfile.quality == CamcorderProfile.QUALITY_4kDCI) {
+       if (mProfile.quality == CameraCompat.QUALITY_4kUHD ||
+           mProfile.quality == CameraCompat.QUALITY_4kDCI) {
            return true;
        } else {
            return false;
@@ -1371,7 +1376,7 @@ public class VideoModule implements CameraModule,
         // Unlock the camera object before passing it to media recorder.
         mCameraDevice.unlock();
         mMediaRecorder.setCamera(mCameraDevice.getCamera());
-        String hfr = mParameters.getVideoHighFrameRate();
+        String hfr = CameraCompat.getVideoHighFrameRate(mParameters);
         if (!mCaptureTimeLapse && ((hfr == null) || ("off".equals(hfr)))) {
             mMediaRecorder.setAudioSource(MediaRecorder.AudioSource.CAMCORDER);
             mProfile.audioCodec = mAudioEncoder;
@@ -1521,7 +1526,7 @@ public class VideoModule implements CameraModule,
             }
 
             /* Change the duration as per HFR selection */
-            String hfr = mParameters.getVideoHighFrameRate();
+            String hfr = CameraCompat.getVideoHighFrameRate(mParameters);
             int defaultFps = 30;
             int hfrRatio = 1;
             if (!("off".equals(hfr))) {
@@ -2058,10 +2063,10 @@ public class VideoModule implements CameraModule,
             Log.v(TAG, "current set resolution is : "+hfrsize);
             try {
                 Size size = null;
-                if (isSupported(highFrameRate,mParameters.getSupportedVideoHighFrameRateModes())) {
-                    int index = mParameters.getSupportedVideoHighFrameRateModes().indexOf(
+                if (isSupported(highFrameRate,CameraCompat.getSupportedVideoHighFrameRateModes(mParameters))) {
+                    int index = CameraCompat.getSupportedVideoHighFrameRateModes(mParameters).indexOf(
                         highFrameRate);
-                    size = mParameters.getSupportedHfrSizes().get(index);
+                    size = CameraCompat.getSupportedHfrSizes(mParameters).get(index);
                 }
                 if (size != null) {
                     Log.v(TAG, "supported hfr size : "+ size.width+ " "+size.height);
@@ -2105,11 +2110,11 @@ public class VideoModule implements CameraModule,
                 mUnsupportedHFRVideoCodec = true;
         }
         if (isSupported(highFrameRate,
-                mParameters.getSupportedVideoHighFrameRateModes()) &&
+                CameraCompat.getSupportedVideoHighFrameRateModes(mParameters)) &&
                 !mUnsupportedHFRVideoSize) {
-            mParameters.setVideoHighFrameRate(highFrameRate);
+            CameraCompat.setVideoHighFrameRate(mParameters, highFrameRate);
         } else {
-            mParameters.setVideoHighFrameRate("off");
+            CameraCompat.setVideoHighFrameRate(mParameters, "off");
         }
 
         setFlipValue();
@@ -2118,14 +2123,14 @@ public class VideoModule implements CameraModule,
                 CameraSettings.KEY_VIDEO_HDR,
                 mActivity.getString(R.string.pref_camera_video_hdr_default));
         Log.v(TAG, "Video HDR Setting =" + videoHDR);
-        if (isSupported(videoHDR, mParameters.getSupportedVideoHDRModes())) {
-             mParameters.setVideoHDRMode(videoHDR);
+        if (isSupported(videoHDR, CameraCompat.getSupportedVideoHDRModes(mParameters))) {
+             CameraCompat.setVideoHDRMode(mParameters, videoHDR);
         } else
-             mParameters.setVideoHDRMode("off");
+             CameraCompat.setVideoHDRMode(mParameters, "off");
 
         //HFR recording not supported with DIS,TimeLapse,HDR option
-        String hfr = mParameters.getVideoHighFrameRate();
-        String hdr = mParameters.getVideoHDRMode();
+        String hfr = CameraCompat.getVideoHighFrameRate(mParameters);
+        String hdr = CameraCompat.getVideoHDRMode(mParameters);
         if ((hfr != null) && (!hfr.equals("off"))) {
              // Read time lapse recording interval.
              String frameIntervalStr = mPreferences.getString(
@@ -2138,7 +2143,7 @@ public class VideoModule implements CameraModule,
                 Log.v(TAG,"HDR/DIS/Time Lapse ON for HFR selection, turning HFR off");
                 Toast.makeText(mActivity, R.string.error_app_unsupported_hfr_selection,
                           Toast.LENGTH_LONG).show();
-                mParameters.setVideoHighFrameRate("off");
+                CameraCompat.setVideoHighFrameRate(mParameters, "off");
                 mUI.overrideSettings(CameraSettings.KEY_VIDEO_HIGH_FRAME_RATE,"off");
              }
         }

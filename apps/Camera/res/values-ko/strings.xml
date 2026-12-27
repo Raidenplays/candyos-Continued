@@ -89,9 +89,9 @@
     <string name="cannot_connect_camera" msgid="4311259792784598381">"카메라에 연결할 수 없습니다."</string>
     <string name="camera_disabled" msgid="6963443549010040595">"보안 정책으로 인해 카메라 사용이 중지되었습니다."</string>
     <string name="wait" msgid="765601745709933047">"잠시 기다려 주세요..."</string>
-    <string name="no_storage" product="default" msgid="5922012950780548098">"카메라를 사용하기 전에 SD 카드를 삽입하세요."</string>
-    <string name="preparing_sd" product="default" msgid="7435693655017362767">"SD 카드 준비 중..."</string>
-    <string name="access_sd_fail" product="default" msgid="2634861611082499811">"SD 카드에 액세스할 수 없습니다."</string>
+    <string name="no_storage" msgid="5922012950780548098">"카메라를 사용하기 전에 SD 카드를 삽입하세요."</string>
+    <string name="preparing_sd" msgid="7435693655017362767">"SD 카드 준비 중..."</string>
+    <string name="access_sd_fail" msgid="2634861611082499811">"SD 카드에 액세스할 수 없습니다."</string>
     <string name="time_lapse_title" msgid="3267978566401228497">"시간 경과 모드"</string>
     <string name="capturing" msgid="5255164204641920893">"캡처 중"</string>
     <string name="pref_camera_id_title" msgid="4680648115225411185">"카메라 선택"</string>
@@ -188,7 +188,7 @@
     <string name="pref_camera_id_label_back" msgid="1645608049757733858">"전면 카메라"</string>
     <string name="pref_camera_id_label_front" msgid="349308803062874842">"후면 카메라"</string>
     <string name="dialog_ok" msgid="774141340500181131">"확인"</string>
-    <string name="spaceIsLow_content" product="default" msgid="4522771065344332702">"SD 카드의 공간이 부족합니다. 화질 설정을 변경하거나 일부 이미지 또는 기타 파일을 삭제하세요."</string>
+    <string name="spaceIsLow_content" msgid="4522771065344332702">"SD 카드의 공간이 부족합니다. 화질 설정을 변경하거나 일부 이미지 또는 기타 파일을 삭제하세요."</string>
     <string name="video_reach_size_limit" msgid="9196836111505731836">"크기 한도에 도달했습니다."</string>
     <string name="pano_too_fast_prompt" msgid="2503148095578052177">"너무 빠름"</string>
     <string name="pano_dialog_prepare_preview" msgid="4445235163599534263">"파노라마 준비 중"</string>

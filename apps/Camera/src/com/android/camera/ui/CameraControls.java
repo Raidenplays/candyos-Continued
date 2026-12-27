@@ -31,6 +31,7 @@ public class CameraControls extends RotatableLayout {
 
     private View mBackgroundView;
     private View mShutter;
+    private View mLens;
     private View mSwitcher;
     private View mMenu;
     private View mIndicators;
@@ -73,6 +74,7 @@ public class CameraControls extends RotatableLayout {
         mSceneDetect = findViewById(R.id.scene_detect_icon);
         mBurstMode = findViewById(R.id.burst_mode_icon);
         mSpinner = findViewById(R.id.wait_spinner);
+        mLens = findViewById(R.id.lens_switcher);
     }
 
     @Override
@@ -119,6 +121,7 @@ public class CameraControls extends RotatableLayout {
         toLeft(mSwitcher, shutter, rotation);
         toRight(mMenu, shutter, rotation);
         toRight(mIndicators, shutter, rotation);
+        if (mLens != null) above(mLens, shutter, rotation);
         View retake = findViewById(R.id.btn_retake);
         if (retake != null) {
             center(retake, shutter, rotation);
@@ -209,6 +212,33 @@ public class CameraControls extends RotatableLayout {
                 cy - th / 2 + lp.topMargin,
                 cx + tw / 2 - lp.rightMargin,
                 cy + th / 2 - lp.bottomMargin);
+    }
+
+    /** CandyOS: on the preview side of the anchor, centred (the lens button). */
+    private void above(View v, Rect other, int rotation) {
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) v.getLayoutParams();
+        int tw = lp.leftMargin + v.getMeasuredWidth() + lp.rightMargin;
+        int th = lp.topMargin + v.getMeasuredHeight() + lp.bottomMargin;
+        int cx = (other.left + other.right) / 2;
+        int cy = (other.top + other.bottom) / 2;
+        switch (rotation) {
+        case 0:
+            v.layout(cx - tw / 2 + lp.leftMargin, other.top - th + lp.topMargin,
+                    cx + tw / 2 - lp.rightMargin, other.top - lp.bottomMargin);
+            break;
+        case 90:
+            v.layout(other.left - tw + lp.leftMargin, cy - th / 2 + lp.topMargin,
+                    other.left - lp.rightMargin, cy + th / 2 - lp.bottomMargin);
+            break;
+        case 180:
+            v.layout(cx - tw / 2 + lp.leftMargin, other.bottom + lp.topMargin,
+                    cx + tw / 2 - lp.rightMargin, other.bottom + th - lp.bottomMargin);
+            break;
+        case 270:
+            v.layout(other.right + lp.leftMargin, cy - th / 2 + lp.topMargin,
+                    other.right + tw - lp.rightMargin, cy + th / 2 - lp.bottomMargin);
+            break;
+        }
     }
 
     private void toLeft(View v, Rect other, int rotation) {

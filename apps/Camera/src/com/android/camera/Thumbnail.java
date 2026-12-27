@@ -16,6 +16,8 @@
 
 package com.android.camera;
 
+import com.android.camera.compat.CameraCompat;
+
 import android.graphics.Bitmap;
 import android.media.MediaMetadataRetriever;
 
@@ -47,7 +49,7 @@ public class Thumbnail {
             // Assume this is a corrupt video file.
         } finally {
             try {
-                retriever.release();
+                CameraCompat.release(retriever);
             } catch (RuntimeException ex) {
                 // Ignore failures while cleaning up.
             }

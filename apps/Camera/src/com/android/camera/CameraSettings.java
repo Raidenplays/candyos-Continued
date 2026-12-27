@@ -17,6 +17,8 @@
 
 package com.android.camera;
 
+import com.android.camera.compat.CameraCompat;
+
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
@@ -312,28 +314,28 @@ public class CameraSettings {
         ListPreference pictureFormat = group.findPreference(KEY_PICTURE_FORMAT);
         ListPreference hfr = group.findPreference(KEY_VIDEO_HIGH_FRAME_RATE);
 
-        if (!mParameters.isPowerModeSupported() && powerMode != null) {
+        if (!CameraCompat.isPowerModeSupported(mParameters) && powerMode != null) {
             removePreference(group, powerMode.getKey());
         }
 
         if (selectableZoneAf != null) {
             filterUnsupportedOptions(group,
-                    selectableZoneAf, mParameters.getSupportedSelectableZoneAf());
+                    selectableZoneAf, CameraCompat.getSupportedSelectableZoneAf(mParameters));
         }
 
         if (mIso != null) {
             filterUnsupportedOptions(group,
-                    mIso, mParameters.getSupportedIsoValues());
+                    mIso, CameraCompat.getSupportedIsoValues(mParameters));
         }
 
         if (redeyeReduction != null) {
             filterUnsupportedOptions(group,
-                    redeyeReduction, mParameters.getSupportedRedeyeReductionModes());
+                    redeyeReduction, CameraCompat.getSupportedRedeyeReductionModes(mParameters));
         }
 
         if (denoise != null) {
             filterUnsupportedOptions(group,
-                    denoise, mParameters.getSupportedDenoiseModes());
+                    denoise, CameraCompat.getSupportedDenoiseModes(mParameters));
         }
 
         if (colorEffect != null) {
@@ -363,10 +365,10 @@ public class CameraSettings {
 
         if (autoExposure != null) {
             filterUnsupportedOptions(group,
-                    autoExposure, mParameters.getSupportedAutoexposure());
+                    autoExposure, CameraCompat.getSupportedAutoexposure(mParameters));
         }
 
-        if (!mParameters.isPowerModeSupported()){
+        if (!CameraCompat.isPowerModeSupported(mParameters)){
             filterUnsupportedOptions(group,
                     videoSnapSize, null);
         } else {
@@ -377,7 +379,7 @@ public class CameraSettings {
         if (histogram != null) {
             if (CameraUtil.isHistogramEnabled()) {
                 filterUnsupportedOptions(group,
-                        histogram, mParameters.getSupportedHistogramModes());
+                        histogram, CameraCompat.getSupportedHistogramModes(mParameters));
             } else {
                 removePreference(group, histogram.getKey());
             }
@@ -405,7 +407,7 @@ public class CameraSettings {
 
         if (hfr != null) {
             filterUnsupportedOptions(group,
-                    hfr, mParameters.getSupportedVideoHighFrameRateModes());
+                    hfr, CameraCompat.getSupportedVideoHighFrameRateModes(mParameters));
         }
     }
 
@@ -491,9 +493,11 @@ public class CameraSettings {
             removePreference(group, cameraHdrPlus.getKey());
         }
         if (videoHdr != null) {
-            filterUnsupportedOptions(group, videoHdr, mParameters.getSupportedVideoHDRModes());
+            filterUnsupportedOptions(group, videoHdr, CameraCompat.getSupportedVideoHDRModes(mParameters));
         }
-        if (powerShutter != null && CameraUtil.hasCameraKey()) {
+        // CandyOS: the power-key shutter needs CM11's PREVENT_POWER_KEY window flag,
+        // which Android 17 lacks; the option stays hidden until the framework has it.
+        if (powerShutter != null) {
             removePreference(group, powerShutter.getKey());
         }
         if (beautyMode != null) {
@@ -518,21 +522,21 @@ public class CameraSettings {
 
     private void buildStorage(PreferenceGroup group, ListPreference storage) {
         StorageManager sm = (StorageManager) mContext.getSystemService(Context.STORAGE_SERVICE);
-        StorageVolume[] volumes = sm.getVolumeList();
-        List<String> entries = new ArrayList<String>(volumes.length);
-        List<String> entryValues = new ArrayList<String>(volumes.length);
+        // CandyOS: the public StorageManager volume list (getVolumeList() and
+        // getVolumeState() were hidden).
+        List<StorageVolume> volumes = sm.getStorageVolumes();
+        List<String> entries = new ArrayList<String>(volumes.size());
+        List<String> entryValues = new ArrayList<String>(volumes.size());
         int primary = 0;
 
-        for (int i = 0; i < volumes.length; i++) {
-            StorageVolume v = volumes[i];
+        for (StorageVolume v : volumes) {
             // Hide unavailable volumes
-            if (sm.getVolumeState(v.getPath())
-                    .equals(Environment.MEDIA_MOUNTED)) {
-                entries.add(v.getDescription(mContext));
-                entryValues.add(v.getPath());
+            if (v.getDirectory() != null && Environment.MEDIA_MOUNTED.equals(v.getState())) {
                 if (v.isPrimary()) {
-                    primary = i;
+                    primary = entries.size();
                 }
+                entries.add(v.getDescription(mContext));
+                entryValues.add(v.getDirectory().getPath());
             }
         }
 
@@ -588,17 +592,16 @@ public class CameraSettings {
 
     private void buildCameraId(
             PreferenceGroup group, IconListPreference preference) {
-        int numOfCameras = mCameraInfo.length;
-        if (numOfCameras < 2) {
+        // CandyOS: the switch goes between a back lens and the front camera, matching
+        // its two entries/icons; extra back lenses have the lens button (Lenses).
+        Lenses lenses = Lenses.get(mContext);
+        if (lenses.frontId() < 0) {
             removePreference(group, preference.getKey());
             return;
         }
-
-        CharSequence[] entryValues = new CharSequence[numOfCameras];
-        for (int i = 0; i < numOfCameras; ++i) {
-            entryValues[i] = "" + i;
-        }
-        preference.setEntryValues(entryValues);
+        int back = lenses.isBack(mCameraId) ? mCameraId : lenses.lastBackLens();
+        preference.setEntryValues(new CharSequence[] {
+                Integer.toString(back), Integer.toString(lenses.frontId())});
     }
 
     private static boolean removePreference(PreferenceGroup group, String key) {
@@ -872,57 +875,57 @@ public class CameraSettings {
     @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
     private static void getFineResolutionQuality(ArrayList<String> supported,
                                                  int cameraId,Parameters parameters) {
-        if (CamcorderProfile.hasProfile(cameraId, CamcorderProfile.QUALITY_4kDCI)) {
+        if (CameraCompat.hasProfile(cameraId, CameraCompat.QUALITY_4kDCI)) {
            if (checkSupportedVideoQuality(parameters,4096,2160)) {
-              supported.add(Integer.toString(CamcorderProfile.QUALITY_4kDCI));
+              supported.add(Integer.toString(CameraCompat.QUALITY_4kDCI));
            }
         }
-        if (CamcorderProfile.hasProfile(cameraId, CamcorderProfile.QUALITY_4kUHD)) {
+        if (CameraCompat.hasProfile(cameraId, CameraCompat.QUALITY_4kUHD)) {
            if (checkSupportedVideoQuality(parameters,3840,2160)) {
-              supported.add(Integer.toString(CamcorderProfile.QUALITY_4kUHD));
+              supported.add(Integer.toString(CameraCompat.QUALITY_4kUHD));
            }
         }
-        if (CamcorderProfile.hasProfile(cameraId, CamcorderProfile.QUALITY_1080P)) {
+        if (CameraCompat.hasProfile(cameraId, CamcorderProfile.QUALITY_1080P)) {
            if (checkSupportedVideoQuality(parameters,1920,1080)){
               supported.add(Integer.toString(CamcorderProfile.QUALITY_1080P));
            }
         }
-        if (CamcorderProfile.hasProfile(cameraId, CamcorderProfile.QUALITY_720P)) {
+        if (CameraCompat.hasProfile(cameraId, CamcorderProfile.QUALITY_720P)) {
            if (checkSupportedVideoQuality(parameters,1280,720)){
               supported.add(Integer.toString(CamcorderProfile.QUALITY_720P));
            }
         }
-        if (CamcorderProfile.hasProfile(cameraId, CamcorderProfile.QUALITY_480P)) {
+        if (CameraCompat.hasProfile(cameraId, CamcorderProfile.QUALITY_480P)) {
            if (checkSupportedVideoQuality(parameters,720,480)){
               supported.add(Integer.toString(CamcorderProfile.QUALITY_480P));
            }
         }
-        if (CamcorderProfile.hasProfile(cameraId, CamcorderProfile.QUALITY_FWVGA)) {
+        if (CameraCompat.hasProfile(cameraId, CameraCompat.QUALITY_FWVGA)) {
            if (checkSupportedVideoQuality(parameters,864,480)){
-              supported.add(Integer.toString(CamcorderProfile.QUALITY_FWVGA));
+              supported.add(Integer.toString(CameraCompat.QUALITY_FWVGA));
            }
         }
-        if (CamcorderProfile.hasProfile(cameraId, CamcorderProfile.QUALITY_WVGA)) {
+        if (CameraCompat.hasProfile(cameraId, CameraCompat.QUALITY_WVGA)) {
            if (checkSupportedVideoQuality(parameters,800,480)){
-              supported.add(Integer.toString(CamcorderProfile.QUALITY_WVGA));
+              supported.add(Integer.toString(CameraCompat.QUALITY_WVGA));
            }
         }
-        if (CamcorderProfile.hasProfile(cameraId, CamcorderProfile.QUALITY_VGA)) {
+        if (CameraCompat.hasProfile(cameraId, CameraCompat.QUALITY_VGA)) {
            if (checkSupportedVideoQuality(parameters,640,480)){
-              supported.add(Integer.toString(CamcorderProfile.QUALITY_VGA));
+              supported.add(Integer.toString(CameraCompat.QUALITY_VGA));
            }
         }
-        if (CamcorderProfile.hasProfile(cameraId, CamcorderProfile.QUALITY_CIF)) {
+        if (CameraCompat.hasProfile(cameraId, CamcorderProfile.QUALITY_CIF)) {
            if (checkSupportedVideoQuality(parameters,352,288)){
               supported.add(Integer.toString(CamcorderProfile.QUALITY_CIF));
            }
         }
-        if (CamcorderProfile.hasProfile(cameraId, CamcorderProfile.QUALITY_QVGA)) {
+        if (CameraCompat.hasProfile(cameraId, CamcorderProfile.QUALITY_QVGA)) {
            if (checkSupportedVideoQuality(parameters,320,240)){
               supported.add(Integer.toString(CamcorderProfile.QUALITY_QVGA));
            }
         }
-        if (CamcorderProfile.hasProfile(cameraId, CamcorderProfile.QUALITY_QCIF)) {
+        if (CameraCompat.hasProfile(cameraId, CamcorderProfile.QUALITY_QCIF)) {
            if (checkSupportedVideoQuality(parameters,176,144)){
               supported.add(Integer.toString(CamcorderProfile.QUALITY_QCIF));
            }

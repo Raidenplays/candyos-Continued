@@ -32,7 +32,6 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
-    <uses-permission android:name="android.permission.PREVENT_POWER_KEY" />
     <uses-permission android:name="com.android.gallery3d.permission.STORAGE_CHANGE" />
 
     <supports-screens
@@ -135,6 +134,12 @@
                 android:resource="@layout/keyguard_widget" />
         </activity>
 
+        <!-- CandyOS: runtime permission request before the camera opens -->
+        <activity
+            android:name="com.android.camera.PermissionsActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name="com.android.camera.crop.CropActivity"
             android:label="@string/crop_action"

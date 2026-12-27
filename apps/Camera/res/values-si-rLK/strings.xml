@@ -88,9 +88,9 @@
     <string name="cannot_connect_camera" msgid="3323690925318631453">"කැමරාව වෙත සම්බන්ධ කළ නොහැක."</string>
     <string name="camera_disabled" msgid="4927328535752421596">"ආරක්ෂණ ප්‍රතිපත්ති නිසා කැමරාව අබල කර ඇත."</string>
     <string name="wait" msgid="2081747495953883435">"කරුණාකර රැඳී සිටින්න..."</string>
-    <string name="no_storage" product="default" msgid="5694411578108472132">"කැමරාව භාවිතා කිරීමට පෙර SD කාඩ් පතක් ඇතුලු කරන්න."</string>
-    <string name="preparing_sd" product="default" msgid="5062635071578247325">"SD කාඩ්පත පිළියෙළ කෙරේ…"</string>
-    <string name="access_sd_fail" product="default" msgid="7705342436207795167">"SD කාඩ් පතට ප්‍රවේශ විය නොහැක."</string>
+    <string name="no_storage" msgid="5694411578108472132">"කැමරාව භාවිතා කිරීමට පෙර SD කාඩ් පතක් ඇතුලු කරන්න."</string>
+    <string name="preparing_sd" msgid="5062635071578247325">"SD කාඩ්පත පිළියෙළ කෙරේ…"</string>
+    <string name="access_sd_fail" msgid="7705342436207795167">"SD කාඩ් පතට ප්‍රවේශ විය නොහැක."</string>
     <string name="time_lapse_title" msgid="264021984782348139">"කාලය ඉකුත්වීමේ පටිගත කිරීම"</string>
     <string name="pref_camera_id_title" msgid="8027686978170301915">"කැමරාව තෝරන්න"</string>
     <string name="pref_camera_id_entry_back" msgid="8034690205259224353">"ආපසු"</string>
@@ -178,7 +178,7 @@
     <string name="pref_camera_id_label_back" msgid="6322318969185513097">"ඉදිරිපස කැමරාව"</string>
     <string name="pref_camera_id_label_front" msgid="3244743091065982114">"පිටුපස කැමරාව"</string>
     <string name="dialog_ok" msgid="8097436389338241320">"හරි"</string>
-    <string name="spaceIsLow_content" product="default" msgid="9172166257752848178">"ඔබගේ SD කාඩ් පතේ ඉඩ අවසන් වෙමින් පවතී. ගුණත්ව සැකසීම් වෙනස් කරන්න හෝ සමහර පින්තුරය හෝ වෙනත් ගොනු මකන්න."</string>
+    <string name="spaceIsLow_content" msgid="9172166257752848178">"ඔබගේ SD කාඩ් පතේ ඉඩ අවසන් වෙමින් පවතී. ගුණත්ව සැකසීම් වෙනස් කරන්න හෝ සමහර පින්තුරය හෝ වෙනත් ගොනු මකන්න."</string>
     <string name="video_reach_size_limit" msgid="3243731908069056095">"ප්‍රමාණයේ සීමාව ලඟාවී ඇත."</string>
     <string name="pano_too_fast_prompt" msgid="992490587329437459">"ඉතා වේගවත්"</string>
     <string name="pano_dialog_prepare_preview" msgid="7116632064591648365">"පරිදර්ශනය පිළියෙල වේ"</string>
