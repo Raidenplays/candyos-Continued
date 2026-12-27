@@ -786,8 +786,11 @@ tinting and navbar tinting are gone".
       portrait battery (style 4, the new default), CM11 "Hidden" battery
       (style 5) and "Don't show" clock (position 3); "Auto hide" renamed
       "Don't show on home screen".
-- [ ] B3 Signal strength as dBm text, notification count on stacked icons,
-      brightness control by sliding along the status bar.
+- [x] B3 frameworks-base 0030 + lineage-sdk 0003 + lineageparts 0003: CM11
+      brightness control (slide across the bar), notification count badge
+      (4.4 ic_notification_overlay), signal strength in dBm. All off by default.
 - [ ] B4 Verify in the emulator ROM build: black bars + white icons in a
       light app (e.g. Settings, Messaging), gradients on the home screen,
-      portrait battery levels/charging/percent, hidden clock and battery.
+      portrait battery levels/charging/percent, hidden clock and battery,
+      brightness slide vs. shade pull, count badge (CM11 Messaging sets
+      Notification.number), dBm on the simulated SIM.

@@ -1,0 +1,73 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:15:47 -0400
+Subject: [PATCH] CandyOS: CM11 brightness control, notification count and dBm
+ switches
+
+Status bar settings gain CM11's "Brightness control" (slide across the
+status bar) and "Show notification count", plus "Signal strength in dBm".
+---
+ res/values/strings.xml          |  7 +++++++
+ res/xml/status_bar_settings.xml | 21 +++++++++++++++++++++
+ 2 files changed, 28 insertions(+)
+
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index c5491ef..f920a66 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -530,6 +530,13 @@
+     <string name="status_bar_battery_style_circle">Circle</string>
+     <string name="status_bar_battery_style_dotted_circle">Dotted circle</string>
+     <string name="status_bar_battery_style_text">Text</string>
++    <!-- CandyOS: CM11 status bar extras -->
++    <string name="status_bar_notif_count_title">Show notification count</string>
++    <string name="status_bar_notif_count_summary">Display the number of pending notifications</string>
++    <string name="status_bar_signal_dbm_title">Signal strength in dBm</string>
++    <string name="status_bar_signal_dbm_summary">Show the mobile signal strength as a number next to the signal bars</string>
++    <string name="status_bar_brightness_control_title">Brightness control</string>
++    <string name="status_bar_brightness_control_summary">Adjust your screen brightness by sliding across the status bar</string>
+     <!-- CandyOS: Android 4.4's upright battery, and CM11's hidden battery -->
+     <string name="status_bar_battery_style_icon_portrait">Icon portrait</string>
+     <string name="status_bar_battery_style_hidden">Hidden</string>
+diff --git a/res/xml/status_bar_settings.xml b/res/xml/status_bar_settings.xml
+index 96378d1..1cb9ad2 100644
+--- a/res/xml/status_bar_settings.xml
++++ b/res/xml/status_bar_settings.xml
+@@ -34,6 +34,20 @@
+             <intent android:action="com.android.settings.action.STATUS_BAR_TUNER" />
+         </Preference>
+ 
++        <!-- CandyOS (CM11): stacked-notification count on status bar icons -->
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="status_bar_notif_count"
++            android:title="@string/status_bar_notif_count_title"
++            android:summary="@string/status_bar_notif_count_summary"
++            android:defaultValue="false" />
++
++        <!-- CandyOS: mobile signal strength as a dBm number -->
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="status_bar_signal_dbm"
++            android:title="@string/status_bar_signal_dbm_title"
++            android:summary="@string/status_bar_signal_dbm_summary"
++            android:defaultValue="false" />
++
+     </PreferenceCategory>
+ 
+     <PreferenceCategory
+@@ -98,6 +112,13 @@
+     <PreferenceCategory
+         android:title="@string/status_bar_brightness_category">
+ 
++        <!-- CandyOS (CM11): slide along the status bar to change brightness -->
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="status_bar_brightness_control"
++            android:title="@string/status_bar_brightness_control_title"
++            android:summary="@string/status_bar_brightness_control_summary"
++            android:defaultValue="false" />
++
+         <lineageos.preference.LineageSecureSettingListPreference
+             android:key="qs_show_brightness_slider"
+             android:title="@string/status_bar_brightness_slider_title"
+-- 
+2.43.0
+

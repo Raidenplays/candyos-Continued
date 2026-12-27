@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:15:47 -0400
+Subject: [PATCH] CandyOS: CM11 status bar settings keys
+
+- STATUS_BAR_BRIGHTNESS_CONTROL, STATUS_BAR_NOTIF_COUNT,
+  STATUS_BAR_SIGNAL_DBM (booleans).
+- Battery style validator allows 4 (4.4 portrait) and 5 (hidden); clock
+  validator allows 3 (hidden), so LineageParts can save them.
+---
+ .../lineageos/providers/LineageSettings.java  | 38 ++++++++++++++++++-
+ 1 file changed, 36 insertions(+), 2 deletions(-)
+
+diff --git a/sdk/src/java/lineageos/providers/LineageSettings.java b/sdk/src/java/lineageos/providers/LineageSettings.java
+index ca9b4e1..7676212 100644
+--- a/sdk/src/java/lineageos/providers/LineageSettings.java
++++ b/sdk/src/java/lineageos/providers/LineageSettings.java
+@@ -927,7 +927,7 @@ public final class LineageSettings {
+ 
+         /** @hide */
+         public static final Validator STATUS_BAR_CLOCK_VALIDATOR =
+-                new InclusiveIntegerRangeValidator(0, 2);
++                new InclusiveIntegerRangeValidator(0, 3); // CandyOS: 3 = hidden
+ 
+         /**
+          * Whether to hide clock when launcher is visible
+@@ -993,7 +993,7 @@ public final class LineageSettings {
+ 
+         /** @hide */
+         public static final Validator STATUS_BAR_BATTERY_STYLE_VALIDATOR =
+-                new InclusiveIntegerRangeValidator(0, 3);
++                new InclusiveIntegerRangeValidator(0, 5); // CandyOS: 4 = 4.4 portrait, 5 = hidden
+ 
+         /**
+          * Status bar battery %
+@@ -1746,6 +1746,36 @@ public final class LineageSettings {
+         public static final Validator STATUS_BAR_IME_SWITCHER_VALIDATOR =
+                 sBooleanValidator;
+ 
++        /**
++         * CandyOS (CM11): slide a finger along the status bar to change the screen brightness.
++         * 0 = off, 1 = on
++         */
++        public static final String STATUS_BAR_BRIGHTNESS_CONTROL = "status_bar_brightness_control";
++
++        /** @hide */
++        public static final Validator STATUS_BAR_BRIGHTNESS_CONTROL_VALIDATOR =
++                sBooleanValidator;
++
++        /**
++         * CandyOS (CM11): show the number of stacked notifications on status bar icons.
++         * 0 = off, 1 = on
++         */
++        public static final String STATUS_BAR_NOTIF_COUNT = "status_bar_notif_count";
++
++        /** @hide */
++        public static final Validator STATUS_BAR_NOTIF_COUNT_VALIDATOR =
++                sBooleanValidator;
++
++        /**
++         * CandyOS: show the mobile signal strength as a dBm number beside the signal icon.
++         * 0 = off, 1 = on
++         */
++        public static final String STATUS_BAR_SIGNAL_DBM = "status_bar_signal_dbm";
++
++        /** @hide */
++        public static final Validator STATUS_BAR_SIGNAL_DBM_VALIDATOR =
++                sBooleanValidator;
++
+         /**
+          * Whether to allow one finger quick settings expansion on the side of the statusbar.
+          * 0 = 0ff, 1 = right, 2 = left
+@@ -2241,6 +2271,10 @@ public final class LineageSettings {
+             VALIDATORS.put(STATUS_BAR_IME_SWITCHER, STATUS_BAR_IME_SWITCHER_VALIDATOR);
+             VALIDATORS.put(STATUS_BAR_QUICK_QS_PULLDOWN,
+                     STATUS_BAR_QUICK_QS_PULLDOWN_VALIDATOR);
++            VALIDATORS.put(STATUS_BAR_BRIGHTNESS_CONTROL,
++                    STATUS_BAR_BRIGHTNESS_CONTROL_VALIDATOR);
++            VALIDATORS.put(STATUS_BAR_NOTIF_COUNT, STATUS_BAR_NOTIF_COUNT_VALIDATOR);
++            VALIDATORS.put(STATUS_BAR_SIGNAL_DBM, STATUS_BAR_SIGNAL_DBM_VALIDATOR);
+             VALIDATORS.put(QS_SHOW_BRIGHTNESS_SLIDER, QS_SHOW_BRIGHTNESS_SLIDER_VALIDATOR);
+             VALIDATORS.put(VOLBTN_MUSIC_CONTROLS, VOLBTN_MUSIC_CONTROLS_VALIDATOR);
+             VALIDATORS.put(USE_EDGE_SERVICE_FOR_GESTURES,
+-- 
+2.43.0
+
