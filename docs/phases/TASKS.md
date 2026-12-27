@@ -772,3 +772,22 @@ SetupWizardWifiTheme, SetupTitle/TopDivider, ProportionalOuterFrame).
   patches/aperture (33.2) is retired. Still open: the first Soong build,
   the lens button on the FP4, video/panorama, and CM11 parity's power-key
   shutter (needs a framework flag).
+## KitKat status bar (2026-12-27)
+
+Raiden: SystemUI next, status bar first; "Make sure the material status bar
+tinting and navbar tinting are gone".
+
+- [x] B1 frameworks-base 0028: apps can't tint the bars or ask for dark icons.
+      Status and nav bars are opaque black with white icons over apps; only the
+      home screen and FLAG_TRANSLUCENT_* windows get the 4.4 gradients
+      (status_background / nav_bar_kitkat_scrim, P35/P37). Lock screen status
+      bar is white whatever the wallpaper.
+- [x] B2 frameworks-base 0029 + lineage-sdk 0002 + lineageparts 0002: 4.4
+      portrait battery (style 4, the new default), CM11 "Hidden" battery
+      (style 5) and "Don't show" clock (position 3); "Auto hide" renamed
+      "Don't show on home screen".
+- [ ] B3 Signal strength as dBm text, notification count on stacked icons,
+      brightness control by sliding along the status bar.
+- [ ] B4 Verify in the emulator ROM build: black bars + white icons in a
+      light app (e.g. Settings, Messaging), gradients on the home screen,
+      portrait battery levels/charging/percent, hidden clock and battery.

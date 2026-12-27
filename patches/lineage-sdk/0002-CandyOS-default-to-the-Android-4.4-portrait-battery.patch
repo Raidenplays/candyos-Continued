@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:03:43 -0400
+Subject: [PATCH] CandyOS: default to the Android 4.4 portrait battery
+
+---
+ packages/LineageSettingsProvider/res/values/defaults.xml | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/packages/LineageSettingsProvider/res/values/defaults.xml b/packages/LineageSettingsProvider/res/values/defaults.xml
+index 1d59bac..c670552 100644
+--- a/packages/LineageSettingsProvider/res/values/defaults.xml
++++ b/packages/LineageSettingsProvider/res/values/defaults.xml
+@@ -61,8 +61,11 @@
+          * 0: Display the battery as icon in portrait mode
+          * 1: Display the battery as a circle
+          * 2: Display the battery as plain text
++         * 3: Display the battery as a dotted circle
++         * 4: CandyOS: Android 4.4's upright battery (the CandyOS default)
++         * 5: CandyOS: hide the battery
+     -->
+-    <integer name="def_battery_style">0</integer>
++    <integer name="def_battery_style">4</integer>
+ 
+     <!-- Default clock position
+          * 0: show the clock in the right position (LTR)
+-- 
+2.43.0
+
