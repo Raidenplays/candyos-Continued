@@ -48,7 +48,7 @@ android_app {
         "guava",
     ],
     // 4.4's Apache HTTP client, now a platform library (see the manifest).
-    libs: ["org.apache.http.legacy"],
+    libs: ["org.apache.http.legacy.stubs"],
     optional_uses_libs: ["org.apache.http.legacy"],
 
     // Preferences, fragments and the search engines are found by reflection.
