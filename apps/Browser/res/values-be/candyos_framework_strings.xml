@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Звычайнае імя:"</string>
+    <string name="fw_expires_on">"Заканчваецца:"</string>
+    <string name="fw_fingerprints">"Адбіткі пальцаў:"</string>
+    <string name="fw_issued_by">"Выдана:"</string>
+    <string name="fw_issued_on">"Выдадзены:"</string>
+    <string name="fw_issued_to">"Выдадзены:"</string>
+    <string name="fw_org_name">"Арганізацыя:"</string>
+    <string name="fw_org_unit">"Аддзел арганізацыі:"</string>
+    <string name="fw_serial_number">"Серыйны нумар:"</string>
+    <string name="fw_sha1_fingerprint">"Адбіткі пальцаў SHA-1:"</string>
+    <string name="fw_sha256_fingerprint">"Адбітак пальцаў SHA-256:"</string>
+    <string name="fw_validity_period">"Тэрмін дзеяння:"</string>
+    <string name="fw_ssl_certificate">"Сертыфікат бяспекі"</string>
+    <string name="fw_ssl_certificate_is_valid">"Гэты сертыфікат сапраўдны."</string>
+    <string name="fw_sendText">"Выберыце дзеянне для тэкста"</string>
+    <string name="fw_find_on_page">"Знайсці на старонцы"</string>
+</resources>

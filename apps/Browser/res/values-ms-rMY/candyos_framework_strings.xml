@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Nama biasa:"</string>
+    <string name="fw_expires_on">"Tamat tempoh pada:"</string>
+    <string name="fw_fingerprints">"Cap jari:"</string>
+    <string name="fw_issued_by">"Dikeluarkan oleh:"</string>
+    <string name="fw_issued_on">"Dikeluarkan pada:"</string>
+    <string name="fw_issued_to">"Dikeluarkan kepada:"</string>
+    <string name="fw_org_name">"Organisasi:"</string>
+    <string name="fw_org_unit">"Unit organisasi:"</string>
+    <string name="fw_serial_number">"Nombor siri:"</string>
+    <string name="fw_sha1_fingerprint">"Cap jari SHA-1:"</string>
+    <string name="fw_sha256_fingerprint">"Cap jari SHA-256:"</string>
+    <string name="fw_validity_period">"Kesahan:"</string>
+    <string name="fw_ssl_certificate">"Sijil keselamatan"</string>
+    <string name="fw_ssl_certificate_is_valid">"Sijil ini sah."</string>
+    <string name="fw_sendText">"Pilih tindakan untuk teks"</string>
+    <string name="fw_find_on_page">"Cari di halaman"</string>
+</resources>

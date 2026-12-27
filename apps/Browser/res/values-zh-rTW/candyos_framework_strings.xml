@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"常用名稱："</string>
+    <string name="fw_expires_on">"到期日："</string>
+    <string name="fw_fingerprints">"指紋"</string>
+    <string name="fw_issued_by">"發佈者："</string>
+    <string name="fw_issued_on">"發佈日期："</string>
+    <string name="fw_issued_to">"發佈至："</string>
+    <string name="fw_org_name">"機構："</string>
+    <string name="fw_org_unit">"機構單位："</string>
+    <string name="fw_serial_number">"序號："</string>
+    <string name="fw_sha1_fingerprint">"SHA-1 指紋"</string>
+    <string name="fw_sha256_fingerprint">"SHA-256 指紋"</string>
+    <string name="fw_validity_period">"有效期間："</string>
+    <string name="fw_ssl_certificate">"安全性憑證"</string>
+    <string name="fw_ssl_certificate_is_valid">"憑證有效。"</string>
+    <string name="fw_sendText">"選取傳送文字內容的方式"</string>
+    <string name="fw_find_on_page">"在頁面中尋找"</string>
+</resources>

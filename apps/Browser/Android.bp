@@ -1,0 +1,58 @@
+// KitKat UI P16 Tier 3: CyanogenMod 11's Browser (com.android.browser, Android 4.4 with
+// CM's additions), ported from android_packages_apps_Browser cm-11.0. Donor UI and code, modernized only where the
+// platform requires. See README.md.
+//
+// The module takes the name Jelly, the browser los-24 ships from this slot (its project
+// is removed in manifest/candyos.xml), so vendor/lineage's product list picks it up. The
+// package stays com.android.browser, 4.4's. vendor/candyos makes it the default browser
+// (config_defaultBrowser).
+//
+// Its bookmarks provider uses 4.4's authorities (com.android.browser and browser), which
+// the platform's BookmarkProvider stub also claims, so the stub is overridden.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "Jelly",
+    product_specific: true,
+
+    overrides: [
+        "BookmarkProvider",
+        "Browser2",
+        "CarHTMLViewer",
+    ],
+
+    // Target 29 on purpose: downloads and saved pages use file paths.
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "29",
+
+    srcs: [
+        "src/**/*.java",
+        // 4.4's hidden platform classes the Browser needs, moved into the app
+        // (com.android.browser.platformsupport).
+        "third_party/frameworks-base/**/*.java",
+        "third_party/android-common/java/**/*.java",
+        // The bookmarks provider's authorities in the ROM (4.4's own). The standalone
+        // build uses its own copy, standalone/overlay/.
+        "rom/**/*.java",
+    ],
+    resource_dirs: ["res"],
+    asset_dirs: ["assets"],
+    aaptflags: ["--auto-add-overlay"],
+
+    static_libs: [
+        "androidx.legacy_legacy-support-v13",
+        "androidx.viewpager_viewpager",
+        "guava",
+    ],
+    // 4.4's Apache HTTP client, now a platform library (see the manifest).
+    libs: ["org.apache.http.legacy"],
+    optional_uses_libs: ["org.apache.http.legacy"],
+
+    // Preferences, fragments and the search engines are found by reflection.
+    optimize: {
+        enabled: false,
+    },
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"نام معمولی:"</string>
+    <string name="fw_expires_on">"تاریخ انقضا:"</string>
+    <string name="fw_fingerprints">"اثر انگشت:"</string>
+    <string name="fw_issued_by">"صادر شده توسط:"</string>
+    <string name="fw_issued_on">"صادر شده در:"</string>
+    <string name="fw_issued_to">"صادر شده برای:"</string>
+    <string name="fw_org_name">"سازمان:"</string>
+    <string name="fw_org_unit">"واحد سازمانی:"</string>
+    <string name="fw_serial_number">"شمارهٔ سریال:"</string>
+    <string name="fw_sha1_fingerprint">"‏اثر انگشت SHA-1"</string>
+    <string name="fw_sha256_fingerprint">"‏اثر انگشت SHA-256:"</string>
+    <string name="fw_validity_period">"اعتبار:"</string>
+    <string name="fw_ssl_certificate">"گواهی امنیتی"</string>
+    <string name="fw_ssl_certificate_is_valid">"این گواهی معتبر است."</string>
+    <string name="fw_sendText">"انتخاب یک عملکرد برای نوشتار"</string>
+    <string name="fw_find_on_page">"یافتن در صفحه"</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Név:"</string>
+    <string name="fw_expires_on">"Lejár:"</string>
+    <string name="fw_fingerprints">"Ujjlenyomatok:"</string>
+    <string name="fw_issued_by">"Kiállította:"</string>
+    <string name="fw_issued_on">"Kiállítva:"</string>
+    <string name="fw_issued_to">"Kiállítva a következőnek:"</string>
+    <string name="fw_org_name">"Szervezet:"</string>
+    <string name="fw_org_unit">"Szervezeti egység:"</string>
+    <string name="fw_serial_number">"Sorozatszám:"</string>
+    <string name="fw_sha1_fingerprint">"SHA-1 ujjlenyomat:"</string>
+    <string name="fw_sha256_fingerprint">"SHA-256 ujjlenyomat:"</string>
+    <string name="fw_validity_period">"Érvényesség:"</string>
+    <string name="fw_ssl_certificate">"Biztonsági tanúsítvány"</string>
+    <string name="fw_ssl_certificate_is_valid">"A tanúsítvány érvényes."</string>
+    <string name="fw_sendText">"Válasszon ki egy műveletet a szöveghez"</string>
+    <string name="fw_find_on_page">"Keresés az oldalon"</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Nom comú:"</string>
+    <string name="fw_expires_on">"Caduca el:"</string>
+    <string name="fw_fingerprints">"Empremtes"</string>
+    <string name="fw_issued_by">"Emès per:"</string>
+    <string name="fw_issued_on">"Emès el:"</string>
+    <string name="fw_issued_to">"Emès per a:"</string>
+    <string name="fw_org_name">"Organització:"</string>
+    <string name="fw_org_unit">"Unitat organitzativa:"</string>
+    <string name="fw_serial_number">"Número de sèrie:"</string>
+    <string name="fw_sha1_fingerprint">"Empremta SHA-1:"</string>
+    <string name="fw_sha256_fingerprint">"Empremta SHA-256:"</string>
+    <string name="fw_validity_period">"Validesa:"</string>
+    <string name="fw_ssl_certificate">"Certificat de seguretat"</string>
+    <string name="fw_ssl_certificate_is_valid">"Aquest certificat és vàlid."</string>
+    <string name="fw_sendText">"Tria una acció per al text"</string>
+    <string name="fw_find_on_page">"Troba-ho a la pàgina"</string>
+</resources>

@@ -1,0 +1,48 @@
+// Builds Browser as an ordinary APK, to try it on a phone without a ROM build:
+// gradle -p apps/Browser/standalone :assembleRelease
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+def app = file('..')
+
+android {
+    namespace 'com.android.browser'
+    compileSdk 29
+    // 4.4's Apache HTTP client and AndroidHttpClient, now a platform library apps opt into.
+    useLibrary 'org.apache.http.legacy'
+
+    defaultConfig {
+        applicationId 'com.android.browser'
+        minSdk 29
+        targetSdk 29
+        versionCode 44400000
+        versionName 'cm11-candyos'
+    }
+    sourceSets.main {
+        manifest.srcFile "$app/AndroidManifest.xml"
+        java.srcDirs = ["$app/src", "$app/third_party/frameworks-base",
+                "$app/third_party/android-common/java", "overlay/java"]
+        res.srcDirs = ["$app/res"]
+        assets.srcDirs = ["$app/assets"]
+    }
+    // The provider authorities differ from the ROM's; see BrowserAuthority.
+    sourceSets.release {
+        manifest.srcFile 'overlay/AndroidManifest.xml'
+        res.srcDirs = ['overlay/res']
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes.release { signingConfig signingConfigs.debug }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '2000'] }
+
+dependencies {
+    implementation 'com.google.guava:guava:33.3.1-android'
+    implementation 'androidx.legacy:legacy-support-v13:1.0.0'
+    implementation 'androidx.viewpager:viewpager:1.0.0'
+}

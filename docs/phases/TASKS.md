@@ -640,6 +640,12 @@ mark (already period-styled; user direction).
   patches/messaging (33.2) is retired, leaving 11 patch series. Still
   open: the first Soong build, MMS on a real carrier, and the items listed
   as untested in apps/Messaging/README.md.
+* Browser (P16 Tier 3): PORTED 2026-12-27 - CyanogenMod 11's Browser
+  (cm-11.0) is vendored as apps/Browser in the Jelly slot (module Jelly,
+  package com.android.browser, overrides BookmarkProvider, default browser
+  via config_defaultBrowser). patches/jelly (33.2) is retired. Still open:
+  the first Soong build and the items listed as untested in
+  apps/Browser/README.md.
 * Camera (P16 Tier 3): camera1 legacy-mode spike; needs a working
   capture HAL (the emulator camera HAL is unreliable for capture) —
   real hardware or a dedicated AVD. Modern Aperture rides the cascade.

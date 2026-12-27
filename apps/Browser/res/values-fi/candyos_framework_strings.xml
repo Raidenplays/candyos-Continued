@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Yleinen nimi:"</string>
+    <string name="fw_expires_on">"Vanhenee:"</string>
+    <string name="fw_fingerprints">"Tunnistetiedostot:"</string>
+    <string name="fw_issued_by">"Myöntäjä:"</string>
+    <string name="fw_issued_on">"Myönnetty:"</string>
+    <string name="fw_issued_to">"Varmenteen saaja:"</string>
+    <string name="fw_org_name">"Organisaatio:"</string>
+    <string name="fw_org_unit">"Organisaatioyksikkö:"</string>
+    <string name="fw_serial_number">"Sarjanumero"</string>
+    <string name="fw_sha1_fingerprint">"SHA-1-tunnistetiedosto"</string>
+    <string name="fw_sha256_fingerprint">"SHA-256-tunnistetiedosto"</string>
+    <string name="fw_validity_period">"Voimassa:"</string>
+    <string name="fw_ssl_certificate">"Suojausvarmenne"</string>
+    <string name="fw_ssl_certificate_is_valid">"Varmenne on voimassa."</string>
+    <string name="fw_sendText">"Valitse tekstille toiminto"</string>
+    <string name="fw_find_on_page">"Etsi sivulta"</string>
+</resources>

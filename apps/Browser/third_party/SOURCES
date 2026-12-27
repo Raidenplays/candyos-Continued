@@ -1,0 +1,9 @@
+All taken unchanged from android-4.4.4_r1; 4.4 got them from the platform
+or from static libraries at build time.
+  frameworks-base  platform/frameworks/base 63ade05d76785975fc3292ca030abbaa1dda8891
+                   core/java/android/provider/{BrowserContract,Browser}.java
+                   core/java/android/net/WebAddress.java
+  android-common   platform/frameworks/ex ce2b95ae200332495b348be07f77fe60b6c23dcc
+                   common/java/com/android/common/Search.java
+                   common/java/com/android/common/content/SyncStateContentProviderHelper.java
+The parent directory holds platform/packages/apps/Browser.

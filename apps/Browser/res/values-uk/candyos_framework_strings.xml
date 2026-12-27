@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Загальне ім’я:"</string>
+    <string name="fw_expires_on">"Діє до:"</string>
+    <string name="fw_fingerprints">"Відбитки:"</string>
+    <string name="fw_issued_by">"Ким видано:"</string>
+    <string name="fw_issued_on">"Дата видачі:"</string>
+    <string name="fw_issued_to">"Кому видано:"</string>
+    <string name="fw_org_name">"Організація:"</string>
+    <string name="fw_org_unit">"Організаційний підрозділ:"</string>
+    <string name="fw_serial_number">"Серійний номер:"</string>
+    <string name="fw_sha1_fingerprint">"Відбиток SHA-1"</string>
+    <string name="fw_sha256_fingerprint">"Відбиток SHA-256"</string>
+    <string name="fw_validity_period">"Чинність:"</string>
+    <string name="fw_ssl_certificate">"Сертифікат безпеки"</string>
+    <string name="fw_ssl_certificate_is_valid">"Цей сертифікат дійсний."</string>
+    <string name="fw_sendText">"Виберіть дію для тексту"</string>
+    <string name="fw_find_on_page">"Знайти на сторінці"</string>
+</resources>

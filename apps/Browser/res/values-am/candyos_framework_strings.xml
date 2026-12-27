@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"መጠሪያ ስም፡"</string>
+    <string name="fw_expires_on">"በ፡ ጊዜው ያልፋል"</string>
+    <string name="fw_fingerprints">"የጣት አሻራዎች፡"</string>
+    <string name="fw_issued_by">"በ፡ የተዘጋጀ"</string>
+    <string name="fw_issued_on">"በ፡ ተዘጋጀ"</string>
+    <string name="fw_issued_to">"ለ፡ ተዘጋጀ"</string>
+    <string name="fw_org_name">"መስርያ ቤት:"</string>
+    <string name="fw_org_unit">"ድርጅታዊ አሃድ፡"</string>
+    <string name="fw_serial_number">"መለያ ቁጥር"</string>
+    <string name="fw_sha1_fingerprint">"SHA-1 የጣት አሻራ፡"</string>
+    <string name="fw_sha256_fingerprint">"SHA-256 የጣት አሻራ፡"</string>
+    <string name="fw_validity_period">"ትክክለኝነት፡"</string>
+    <string name="fw_ssl_certificate">"የደህንነት ዕውቅና ማረጋገጫ"</string>
+    <string name="fw_ssl_certificate_is_valid">"ይህ የዐዕውቅና ማረጋገጫ ትክክል ነው።"</string>
+    <string name="fw_sendText">"ለፅሁፍ ድርጊት ምረጥ"</string>
+    <string name="fw_find_on_page">"በገፅ ላይ አግኝ"</string>
+</resources>
