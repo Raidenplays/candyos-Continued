@@ -65,7 +65,7 @@ Settings or SystemUI patch, it's only compile-tested and device-tested in the RO
 | Battery status: when charging / always / off | ❌ build: SystemUI keyguard |
 | Slider shortcuts (glow pad targets) | 🟡 Android's lock screen shortcuts (two corners) |
 | Button actions: Home / Menu / Camera unlock, long-press actions | ❌ build: framework key handling on the lock screen |
-| Custom lock screen, custom widgets, camera widget, clock widget, maximize widgets | ⛔ lock screen widgets were removed from Android 5; camera ✅ via shortcut |
+| Custom lock screen, custom widgets, camera widget, clock widget, maximize widgets | ❌ build: come back with the port of CM11's lock screen (Raiden, 2026-12-26) |
 | Rotate lock screen | ✅ LineageParts Rotation |
 
 ## Power menu (CM11 PowerMenu)
@@ -122,7 +122,7 @@ Settings or SystemUI patch, it's only compile-tested and device-tested in the RO
 |---|---|
 | Privacy Guard | ✅ Android permission manager |
 | Blacklist | ✅ Phone app blocked numbers |
-| Superuser | ❌ build or bundle a root manager (to discuss) |
+| Superuser | ❌ build: bundle root, toggleable (Raiden, 2026-12-26). Port CM's own su and Superuser (Koush, Apache-2.0; LineageOS `android_system_extras_su` up to 17.1), CM11's Developer options → Root access (Disabled / Apps only / ADB only / Apps and ADB, off by default) and the Superuser per-app policy and log screen, plus the SELinux rules su needs on Android 17 |
 | Profiles | ✅ LineageParts |
 | Themes (theme engine) | ❌ planned: port CM11's theme engine |
 | Stylus gestures | ⛔ no stylus API on supported phones |
@@ -140,7 +140,7 @@ Settings or SystemUI patch, it's only compile-tested and device-tested in the RO
    - brightness control
 3. **Drawer and Quick Settings**: auto close, small tiles, tile modes, IME and Equalizer tiles.
 4. **Power menu**: sound panel, profile switcher, expanded desktop.
-5. **Lock screen**: battery status, button actions. **Display and sound**: screen-off animation, volume panel styles.
+5. **Lock screen**: the CM11 lock screen port (with its widgets), battery status, button actions. **Display and sound**: screen-off animation, volume panel styles.
 6. **Navigation ring**, left-handed mode, arrow keys.
-7. **Performance kernel controls and Superuser**: design first.
+7. **Superuser** (bundled, toggleable) and **performance kernel controls**: design first, SELinux included.
 
