@@ -94,11 +94,6 @@
             android:exported="false" />
 
         <activity
-            android:name=".NavigationActivity"
-            android:label="@string/nav_title"
-            android:exported="false" />
-
-        <activity
             android:name=".PlayServicesActivity"
             android:label="@string/play_title"
             android:exported="false" />
