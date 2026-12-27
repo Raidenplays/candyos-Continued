@@ -59,6 +59,8 @@ platform's internal test APIs.
 
 ## Tested
 
+CM11 port, on Raiden's phone (test APK), 2026-12-27: pages load (Google's home page).
+
 CM11 port, on the Android 17 emulator, 2026-12-27: the Browser starts and stays up, the
 title bar, the menu with CM11's Fullscreen and Request desktop site, and CM11's
 settings (General, Privacy & security, Accessibility, Advanced, Bandwidth management,
@@ -72,6 +74,6 @@ view, the tab switcher and a new tab, the menu, bookmarks, the restored History 
 pages tabs, history entries, address-bar suggestions from bookmarks, saving a bookmark,
 settings, and an incognito tab (start page, kept out of history).
 
-Not tested: pages on Android 17 (needs a real phone or the ROM), CM11's cookie whitelist
+Not tested: CM11's cookie whitelist
 and most-visited home page, downloads, uploads, the bookmark widget, saved pages, search
 suggestions from the network, sync accounts, tablets, and the ROM (Soong) build.
