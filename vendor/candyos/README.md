@@ -27,7 +27,8 @@ higher priority) and ships:
   System navigation screen.
   P16 Tier 3: `config_defaultSms = com.android.mms`, so the CyanogenMod 11 Messaging port
   (`apps/Messaging`) is the default SMS app on first boot; the user can still
-  pick another in Default apps.
+  pick another in Default apps. Likewise `config_defaultBrowser = com.android.browser`
+  for the CyanogenMod 11 Browser port (`apps/Browser`).
 
 Every image in `assets/wallpapers/` (the default included) is additionally
 bundled into the CandyOS Experience app (`apps/CandyExperience/res/`,

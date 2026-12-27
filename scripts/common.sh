@@ -18,7 +18,6 @@ CANDYOS_PATCHED=(
     # CM11 settings parity: CM11's entries in LineageParts' screens
     "lineageparts       packages/apps/LineageParts"
     # P33 KitKat launcher icons (reference/icons via candyos-gen-icons.py)
-    "jelly              packages/apps/Jelly"
     "documentsui        packages/apps/DocumentsUI"
     "aperture           packages/apps/Aperture"
     "audiofx            packages/apps/AudioFX"
@@ -51,6 +50,7 @@ CANDYOS_VENDORED=(
     "Dialer            packages/apps/Dialer"
     "Contacts          packages/apps/Contacts"
     "Messaging         packages/apps/Messaging"
+    "Browser           packages/apps/Jelly"
     # ContactsCommon is a library both apps above link (CandyContactsCommon).
     # LineageOS has no project at this path, so it is a fresh slot.
     "ContactsCommon    packages/apps/ContactsCommon"

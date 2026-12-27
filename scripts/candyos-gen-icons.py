@@ -19,7 +19,6 @@ Regenerates (never hand-edit):
 
 With a LineageOS tree argument the in-tree copies are ALSO refreshed:
 
-  packages/apps/Jelly           reference Browser.png
   packages/apps/DocumentsUI     reference Downloads.png
   packages/apps/Aperture        reference Camera.png
   packages/apps/AudioFX         synthesized EQ tile
@@ -64,7 +63,6 @@ DENSITY = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 #   master source: ref:<Reference.png> | donor:<settings|latinime> |
 #                  synth:<audiofx|stk>
 TREE_APPS = [
-    ("jelly",       "packages/apps/Jelly",            "app/src/main/res",     "mipmap",   "ic_launcher.png",        "ref:Browser.png"),
     ("documentsui", "packages/apps/DocumentsUI",      "res",                  "mipmap",   "ic_launcher.png",        "ref:Downloads.png"),
     ("aperture",    "packages/apps/Aperture",         "app/src/main/res",     "mipmap",   "ic_launcher.png",        "ref:Camera.png"),
     ("audiofx",     "packages/apps/AudioFX",           "res",                  "mipmap",   "ic_launcher.png",        "synth:audiofx"),
@@ -75,8 +73,6 @@ TREE_APPS = [
 
 # adaptive-icon machinery each swap removes (relative to the res root).
 TREE_REMOVE = {
-    "jelly":       ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",
-                    "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
     "documentsui": ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",
                     "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
     "aperture":    ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",

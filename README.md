@@ -123,13 +123,13 @@ CandyOS modifies LineageOS in exactly three ways:
 
 * **Patch series** (`patches/`), changes to repos that upstream actively
   develops (frameworks/base, Settings, LatinIME, vendor/lineage,
-  lineage-sdk, packages/modules/Permission, and the five launcher-icon apps
-  Jelly / DocumentsUI /
+  lineage-sdk, packages/modules/Permission, and the four launcher-icon apps
+  DocumentsUI /
   Aperture / AudioFX / Stk) are stored
   as ordered `git am` series and replayed on top of the stock upstream
   checkouts after every sync.
 * **Vendored apps** (`apps/`), self-contained apps and KitKat-era app ports
-  (Launcher, Calculator, SoundRecorder, Music, DeskClock, Calendar, Gallery, Phone, Contacts, Messaging, plus the
+  (Launcher, Calculator, SoundRecorder, Music, DeskClock, Calendar, Gallery, Phone, Contacts, Messaging, Browser, plus the
   **CandyOS Experience** app: first-run onboarding, the About and Testing
   menus that live on in the drawer, and the test bench ported from the
   sunset `vendor/testing` overlay) are kept

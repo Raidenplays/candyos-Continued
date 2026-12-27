@@ -4,7 +4,7 @@
 
 **1. Patch series** — for repos upstream actively develops (frameworks/base,
 Settings, LatinIME, vendor/lineage, lineage-sdk, packages/modules/Permission,
-plus the five P33 launcher-icon apps: Jelly,
+plus the four P33 launcher-icon apps:
 DocumentsUI, Aperture, AudioFX, Stk). The repos stay as *stock*
 LineageOS checkouts in the manifest; after every sync, `candyos-sync.sh`
 resets each one to the plain upstream revision and replays an ordered
@@ -55,7 +55,6 @@ its test bench moved into the CandyOS Experience app's Testing menu; see
 | `patches/setupcompat/` | `external/setupcompat` | 1-patch series | KitKat setup screens: `CANDYOS_KITKAT` turns off partner customization and the Material 3 Expressive setup style; footer buttons are plain Holo buttons (4.4 `setup_preference.xml`). |
 | `patches/setupdesign/` | `external/setupdesign` (AOSP project, `CANDYOS_AOSP_PROJECTS`) | 1-patch series | KitKat setup screens: every GLIF screen (Settings' screen lock, fingerprint and Wi-Fi setup, …) gets AOSP 4.4's setup design — Holo dark background, light 25dp Holo-blue title in the top 15% with a 3dip divider, no header icon, 5% margins, Holo text and widgets (`CandyKitKat`, `res/values/candyos_kitkat.xml`). |
 | `patches/permission/` | `packages/modules/Permission` | 1-patch series | P28 (was a live-tree edit): GrantPermissions theme re-parented from Material Light to `Theme.DeviceDefault.Dialog.Alert` — the runtime permission dialog renders 4.4 dark chrome; behavior unchanged. |
-| `patches/jelly/` | `packages/apps/Jelly` | 1-patch series | P33: KitKat launcher icon (reference `Browser.png`), legacy full-bleed PNGs, adaptive icon removed. |
 | `patches/documentsui/` | `packages/apps/DocumentsUI` | 1-patch series | P33: KitKat launcher icon (reference `Downloads.png` — Files' 4.4 drawer ancestor), legacy full-bleed PNGs, adaptive icon removed. |
 | `patches/aperture/` | `packages/apps/Aperture` | 1-patch series | P33: KitKat launcher icon (reference `Camera.png`), legacy full-bleed PNGs, adaptive icon removed. |
 | `patches/audiofx/` | `packages/apps/AudioFX` | 1-patch series | P33: no 4.4 counterpart (CM11 shipped DSPManager) — synthesized KitKat-family EQ tile, legacy full-bleed PNGs, adaptive icon removed. |
@@ -70,6 +69,7 @@ its test bench moved into the CandyOS Experience app's Testing menu; see
 | `apps/Dialer/` | `packages/apps/Dialer` | vendored | CyanogenMod 11 Phone app (Android 4.4 with CM's additions): Dialer and InCallUI built as one app, as in 4.4, linking ContactsCommon. The in-call screen now runs as an `InCallService`. Every change from the donor is listed in `apps/Dialer/README.md`; `standalone/` builds it as an ordinary APK. |
 | `apps/Contacts/` | `packages/apps/Contacts` | vendored | CyanogenMod 11 Contacts ("People", Android 4.4 with CM's additions, including local groups), linking ContactsCommon. Every change from the donor is listed in `apps/Contacts/README.md`; `standalone/` builds it as an ordinary APK. |
 | `apps/Messaging/` | `packages/apps/Messaging` | vendored | CyanogenMod 11 Messaging (`com.android.mms`, Android 4.4 with CM's additions: QuickMessage, templates, group MMS) with its MMS PDU library (renamed `com.android.mms.mmslib`) and recipient chips bundled; module name `messaging` taken from LineageOS Messaging, and the default SMS app through `config_defaultSms` in `vendor/candyos`. MMS goes through the platform MMS service. Every change from the donor is listed in `apps/Messaging/README.md`; `standalone/` builds it as an ordinary APK. |
+| `apps/Browser/` | `packages/apps/Jelly` | vendored | CyanogenMod 11 Browser (`com.android.browser`, Android 4.4 with CM's additions: more search engines, user agent, cookie whitelist, most-visited home page) with the hidden platform classes it needs moved into the app (`com.android.browser.platformsupport`); module name `Jelly` taken from LineageOS's browser, overriding the platform's `BookmarkProvider` stub (same provider authorities), and the default browser through `config_defaultBrowser` in `vendor/candyos`. Every change from the donor is listed in `apps/Browser/README.md`; `standalone/` builds it as an ordinary APK. |
 | `apps/ContactsCommon/` | `packages/apps/ContactsCommon` | vendored, fresh slot | CyanogenMod 11 ContactsCommon as the `CandyContactsCommon` library the Phone and Contacts apps link. Changes in its `README.md`. |
 | `apps/CandyExperience/` | `packages/apps/SetupWizard` | vendored | CandyOS Experience (Kotlin): the first-run onboarding (Wi-Fi, optional default apps, navigation style) and the menu app that stays in the drawer — About the system, plus the Testing bench (ported from the sunset `vendor/testing` overlay): 4.4 ticker posts, Holo widget gallery, Roboto 2013 + hybrid-emoji samples, Holo dialog/toast, volume panel, immersive, rotation, second activity for the 4.4 transitions and KitKatRecentsActivity; plus the **Wallpapers** screen (P28): every image in `assets/wallpapers/` (generated res via `scripts/candyos-gen-wallpapers.py`) in a Holo grid, applied as the system + lock wallpaper (platform-signed, SET_WALLPAPER_HINTS signature-granted). Privileged system_ext app on the platform certificate (WRITE_SECURE_SETTINGS, CHANGE_COMPONENT_ENABLED_STATE) with its own privapp whitelist and default-permissions pre-grant; module name `LineageSetupWizard` kept so `vendor/lineage` product config resolves unchanged. P34 adds the **Google services** management surfaces: the OTE wizard's dedicated play step (SetupActivity) and the Experience-menu `PlayServicesActivity`, both built on `PlayConfig` (Configs.kt) — they enable/disable the preloaded microG Services/Companion + Aurora Store packages per user, instantly, at first run and anytime after (the wizard also pins the preloads disabled on first boot so nothing Google-ish runs before the user opts in). P39.1 adds the **Navigation** surfaces: the OTE wizard's nav-style step and the Experience-menu `NavigationActivity`, both on `NavConfig` (Configs.kt) — they pick the system navigation mode by enabling the `com.android.internal.systemui.navbar.*` mode overlays (`IOverlayManager.setEnabledExclusiveInCategory`, what Settings does; 3-button is the default via the `vendor/candyos` overlay pin). Also the bundled-app GitHub release updater (updates/): a daily persisted JobScheduler pass that polls `releases/latest` per tracked app (ETag-cached, Wi-Fi only) and silently installs newer `.apk` assets through PackageInstaller (INSTALL_PACKAGES in the whitelist, sha256-checked against the API digest); since P34 it tracks the two microG packages from the shared `microg/GmsCore` release repo (per-entry asset filters, per-package ETag keys) — see [updater.md](updater.md). |
 | `vendor/partner_gms/` | `vendor/partner_gms` | vendor overlay | microG Services + Companion (product **priv**-apps with the tightly-scoped P34 spoofing whitelist), Aurora Store + Organic Maps (regular product apps), all PRESIGNED, universal APKs, picked up by the stock `WITH_GMS` hook (P22). Preloaded disabled; enabled per user by the CandyOS Experience OTE step + menu. Pinned downloads fetched by `candyos-fetch-apps.sh` (see its README). |
@@ -101,15 +101,14 @@ with zero product-config changes.
 Every built-in app's drawer icon is KitKat-styled. Sources, by app:
 
 * **Already authentic** (no change): the vendored 4.4 ports — Calculator,
-  Calendar, Contacts, DeskClock, Gallery, Messaging, Music, Phone, Sound Recorder — carry their donor
+  Browser, Calendar, Contacts, DeskClock, Gallery, Messaging, Music, Phone, Sound Recorder — carry their donor
   `ic_launcher_*` PNGs, which match the reference set. CandyOS Experience
   keeps its candy mark by design (already period-styled; user direction).
 * **4.4 donor assets, byte-identical** (Settings, LatinIME keyboard): the
   `settings-4.4` / `latinime-4.4` donor mipmap sets, vendored under
   `reference/donor-icons/` (the donor tree itself is local-only, per the
   rules).
-* **Reference set** (Jelly,
-  DocumentsUI, Aperture, Notes): `reference/icons/*.png` — People, Phone,
+* **Reference set** (DocumentsUI, Aperture, Notes): `reference/icons/*.png` — People, Phone,
   Messaging, Browser, Downloads, Camera, and the user-supplied
   Notes.png (non-square reference art is auto-cropped to its content and
   square-padded by the generator).
