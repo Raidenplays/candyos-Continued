@@ -486,6 +486,11 @@ still rendered modern:
       homepage top bar (CM11's Holo action bar with search, in place of
       LineageOS's search bar), and where Raiden wants the modern
       entries with no CM11 home (see the PR).
+- [~] 38.7 CM11 settings parity (docs/cm11-settings-parity.md), batch 1:
+      CM11's navigation bar editor ("Buttons and layout": six slots,
+      CM11's buttons and icons, tap to assign, drag to swap; settings
+      0007 + lineageparts 0001 + frameworks-base 0025, SystemUI reads
+      sysui_nav_bar in 3-button mode). Rides 38.4/39.0 for the build.
 
 Rule 5 deltas accepted: the face-enroll accessibility toggle keeps
 its MaterialSwitch (no 4.4 counterpart); Theme.Settings colorPrimary

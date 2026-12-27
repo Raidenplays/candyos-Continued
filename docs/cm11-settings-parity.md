@@ -25,7 +25,7 @@ Settings or SystemUI patch, it's only compile-tested and device-tested in the RO
 | Button backlight | ✅ LineageParts (device-dependent) |
 | Power menu → items | 🟡 see Power menu |
 | Power button ends call | ✅ LineageParts |
-| **Navigation bar → Buttons and layout** (rearrange, add/remove buttons) | ❌ build: CandyOS editor writing SystemUI's `sysui_nav_bar` layout (the navigation bar already reads it) |
+| **Navigation bar → Buttons and layout** (rearrange, add/remove buttons) | ✅ built: CM11's editor in CandyOS Settings (settings 0007), entry in LineageParts Buttons (lineageparts 0001), SystemUI applies the layout and CM11's Search / Menu buttons (frameworks-base 0025) |
 | Recents long press action | ✅ LineageParts (navigation_app_switch_long_press) |
 | Quick launch shortcuts (navigation ring) | ❌ build: SystemUI, swipe up from Home for up to 3 app shortcuts |
 | Left-handed mode (landscape nav bar on the left) | ❌ build: SystemUI |
