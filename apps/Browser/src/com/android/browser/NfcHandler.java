@@ -52,7 +52,17 @@ public class NfcHandler implements NfcAdapter.CreateNdefMessageCallback {
             handler = new NfcHandler(controller);
         }
 
-        adapter.setNdefPushMessageCallback(handler, activity);
+        // CandyOS: Android Beam was removed from the platform (the method is gone in
+        // Android 14), so sharing a page by holding phones together does nothing.
+        if (android.os.Build.VERSION.SDK_INT < 34) {
+            try {
+                NfcAdapter.class.getMethod("setNdefPushMessageCallback",
+                        NfcAdapter.CreateNdefMessageCallback.class, Activity.class,
+                        Activity[].class).invoke(adapter, handler, activity, new Activity[0]);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                // Beam is gone on this device.
+            }
+        }
     }
 
     public static void unregister(Activity activity) {

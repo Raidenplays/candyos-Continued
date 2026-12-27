@@ -455,13 +455,13 @@
     <skip />
     <!-- no translation found for download_no_sdcard_dlg_title (56777245081568508) -->
     <skip />
-    <string name="download_no_sdcard_dlg_title" product="default" msgid="605904452159416792">"Nagina carta SD"</string>
+    <string name="download_no_sdcard_dlg_title" msgid="605904452159416792">"Nagina carta SD"</string>
     <!-- no translation found for download_no_sdcard_dlg_msg (3144652102051031721) -->
     <skip />
-    <string name="download_no_sdcard_dlg_msg" product="default" msgid="2616399456116301518">"Per telechargiar <xliff:g id="FILENAME">%s</xliff:g> è necessaria ina carta SD."</string>
+    <string name="download_no_sdcard_dlg_msg" msgid="2616399456116301518">"Per telechargiar <xliff:g id="FILENAME">%s</xliff:g> è necessaria ina carta SD."</string>
     <!-- no translation found for download_sdcard_busy_dlg_title (8081445664689818973) -->
     <skip />
-    <string name="download_sdcard_busy_dlg_title" product="default" msgid="6877712666046917741">"Carta SD betg disponibla"</string>
+    <string name="download_sdcard_busy_dlg_title" msgid="6877712666046917741">"Carta SD betg disponibla"</string>
     <!-- no translation found for download_sdcard_busy_dlg_msg (8412543086906716875) -->
     <skip />
     <!-- no translation found for download_sdcard_busy_dlg_msg (2629425950473358591) -->

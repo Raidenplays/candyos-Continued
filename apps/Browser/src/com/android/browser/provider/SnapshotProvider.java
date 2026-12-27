@@ -27,7 +27,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.database.sqlite.SQLiteQueryBuilder;
 import android.net.Uri;
 import android.os.FileUtils;
-import android.provider.BrowserContract;
+import com.android.browser.platformsupport.BrowserContract;
 import android.text.TextUtils;
 
 import java.io.File;
@@ -125,7 +125,7 @@ public class SnapshotProvider extends ContentProvider {
             // Try to move
             if (!oldPath.renameTo(dbPath)) {
                 // Failed, do a copy
-                FileUtils.copyFile(oldPath, dbPath);
+                copyFile(oldPath, dbPath);
             }
             // Cleanup
             oldPath.delete();
@@ -265,4 +265,15 @@ public class SnapshotProvider extends ContentProvider {
         throw new UnsupportedOperationException("not implemented");
     }
 
+
+    // CandyOS: android.os.FileUtils.copyFile() is hidden.
+    private static boolean copyFile(java.io.File from, java.io.File to) {
+        try {
+            java.nio.file.Files.copy(from.toPath(), to.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return true;
+        } catch (java.io.IOException e) {
+            return false;
+        }
+    }
 }

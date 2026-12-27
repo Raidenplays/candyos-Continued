@@ -42,7 +42,31 @@ public class BrowserWebView extends WebView {
     private OnScrollChangedListener mOnScrollChangedListener;
     private WebChromeClient mWebChromeClient;
     private WebViewClient mWebViewClient;
-    private boolean mPrivateBrowsing = false;
+
+    // CandyOS: state the WebView itself used to keep (see WebViewCompat).
+    private boolean mPrivateBrowsing;
+    private String mTouchIconUrl;
+
+    /**
+     * Whether this is an incognito tab's WebView. The WebView no longer has a private
+     * browsing mode; the Browser keeps incognito tabs out of history and storage itself.
+     */
+    public boolean isPrivateBrowsingEnabled() {
+        return mPrivateBrowsing;
+    }
+
+    int getContentWidthCss() {
+        float scale = getScale();
+        return scale > 0 ? (int) (computeHorizontalScrollRange() / scale) : 0;
+    }
+
+    String getTouchIconUrl() {
+        return mTouchIconUrl;
+    }
+
+    void setTouchIconUrl(String url) {
+        mTouchIconUrl = url;
+    }
 
     /**
      * @param context
@@ -52,9 +76,16 @@ public class BrowserWebView extends WebView {
      */
     public BrowserWebView(Context context, AttributeSet attrs, int defStyle,
             Map<String, Object> javascriptInterfaces, boolean privateBrowsing) {
-        super(context, attrs, defStyle, javascriptInterfaces, false);
-        // WebView doesn't support it, but save it here for internal use
+        // CandyOS: the WebView constructors taking JavaScript interfaces and private
+        // browsing are gone. The interfaces are added afterwards; private browsing is
+        // remembered here (see isPrivateBrowsingEnabled()).
+        super(context, attrs, defStyle);
         mPrivateBrowsing = privateBrowsing;
+        if (javascriptInterfaces != null) {
+            for (Map.Entry<String, Object> e : javascriptInterfaces.entrySet()) {
+                addJavascriptInterface(e.getValue(), e.getKey());
+            }
+        }
     }
 
     /**
@@ -64,8 +95,7 @@ public class BrowserWebView extends WebView {
      */
     public BrowserWebView(
             Context context, AttributeSet attrs, int defStyle, boolean privateBrowsing) {
-        super(context, attrs, defStyle, false);
-        // WebView doesn't support it, but save it here for internal use
+        super(context, attrs, defStyle);
         mPrivateBrowsing = privateBrowsing;
     }
 
@@ -159,25 +189,19 @@ public class BrowserWebView extends WebView {
         super.destroy();
     }
 
-    @Override
-    public boolean isPrivateBrowsingEnabled() {
-        return mPrivateBrowsing;
-    }
-
     /* Make sure the local webview remains in sync, since the engine won't retain that data */
     public void setPrivateBrowsing(boolean state) {
         mPrivateBrowsing = state;
         if (state) {
             // Disable ALL the things
             this.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
-            this.getSettings().setAppCacheEnabled(false);
+            // CandyOS: the WebView's AppCache (and its setters) is gone since Android 13.
             this.getSettings().setDomStorageEnabled(false);
             this.getSettings().setDatabaseEnabled(false);
             this.getSettings().setGeolocationEnabled(false);
             this.getSettings().setSaveFormData(false);
             this.getSettings().setSavePassword(false);
             this.getSettings().setSupportMultipleWindows(false);
-            this.getSettings().setAppCacheMaxSize(0);
             this.clearHistory();
         }
     }

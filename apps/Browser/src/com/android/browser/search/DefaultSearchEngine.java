@@ -15,6 +15,9 @@
  */
 package com.android.browser.search;
 
+import android.net.Uri;
+import android.content.pm.ResolveInfo;
+import android.content.ContentResolver;
 import android.app.PendingIntent;
 import android.app.SearchManager;
 import android.app.SearchableInfo;
@@ -26,7 +29,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.os.Bundle;
-import android.provider.Browser;
+import com.android.browser.platformsupport.Browser;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -46,11 +49,28 @@ public class DefaultSearchEngine implements SearchEngine {
     public static DefaultSearchEngine create(Context context) {
         SearchManager searchManager =
                 (SearchManager) context.getSystemService(Context.SEARCH_SERVICE);
-        ComponentName name = searchManager.getWebSearchActivity();
+        ComponentName name = getWebSearchActivity(context);
         if (name == null) return null;
         SearchableInfo searchable = searchManager.getSearchableInfo(name);
         if (searchable == null) return null;
         return new DefaultSearchEngine(context, searchable);
+    }
+
+    /**
+     * CandyOS: SearchManager.getWebSearchActivity() is hidden. 4.4 asked the search service
+     * for the activity handling web searches; this asks the package manager for the
+     * default handler of ACTION_WEB_SEARCH, leaving out the Browser itself.
+     */
+    private static ComponentName getWebSearchActivity(Context context) {
+        Intent intent = new Intent(Intent.ACTION_WEB_SEARCH);
+        ResolveInfo ri = context.getPackageManager().resolveActivity(intent,
+                PackageManager.MATCH_DEFAULT_ONLY);
+        if (ri == null || ri.activityInfo == null
+                || context.getPackageName().equals(ri.activityInfo.packageName)
+                || "android".equals(ri.activityInfo.packageName)) {
+            return null;
+        }
+        return new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name);
     }
 
     private CharSequence loadLabel(Context context, ComponentName activityName) {
@@ -106,9 +126,36 @@ public class DefaultSearchEngine implements SearchEngine {
     }
 
     public Cursor getSuggestions(Context context, String query) {
-        SearchManager searchManager =
-                (SearchManager) context.getSystemService(Context.SEARCH_SERVICE);
-        return searchManager.getSuggestions(mSearchable, query);
+        // CandyOS: SearchManager.getSuggestions() is hidden; this is its 4.4 body, which
+        // queries the search app's suggestion provider as its searchable.xml describes.
+        String authority = mSearchable.getSuggestAuthority();
+        if (authority == null) {
+            return null;
+        }
+        Uri.Builder uriBuilder = new Uri.Builder()
+                .scheme(ContentResolver.SCHEME_CONTENT)
+                .authority(authority)
+                .query("")
+                .fragment("");
+        final String contentPath = mSearchable.getSuggestPath();
+        if (contentPath != null) {
+            uriBuilder.appendEncodedPath(contentPath);
+        }
+        uriBuilder.appendPath(SearchManager.SUGGEST_URI_PATH_QUERY);
+        String selection = mSearchable.getSuggestSelection();
+        String[] selArgs = null;
+        if (selection != null) {
+            selArgs = new String[] { query };
+        } else {
+            uriBuilder.appendPath(query);
+        }
+        try {
+            return context.getContentResolver().query(uriBuilder.build(), null, selection,
+                    selArgs, null);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Suggestions query failed", e);
+            return null;
+        }
     }
 
     public boolean supportsSuggestions() {

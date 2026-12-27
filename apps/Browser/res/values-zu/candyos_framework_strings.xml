@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Igama elijwayelekile:"</string>
+    <string name="fw_expires_on">"Iphelelwa yisikhathi ngezi:"</string>
+    <string name="fw_fingerprints">"Izigxivizo zeminwe:"</string>
+    <string name="fw_issued_by">"Ikhishwe ngu:"</string>
+    <string name="fw_issued_on">"Ikhishwe ngezi:"</string>
+    <string name="fw_issued_to">"Ikhishelwe u:"</string>
+    <string name="fw_org_name">"Inhlangano:"</string>
+    <string name="fw_org_unit">"Iyunithi yenhlangano:"</string>
+    <string name="fw_serial_number">"Inombolo ye-serial:"</string>
+    <string name="fw_sha1_fingerprint">"SHA-1 Izigxivizo zeminwe"</string>
+    <string name="fw_sha256_fingerprint">"i-SHA-256 Izigxivizo zeminwe"</string>
+    <string name="fw_validity_period">"Ukuhlola ngokuqinisekisa:"</string>
+    <string name="fw_ssl_certificate">"Isitifiketi sokuvikeleka"</string>
+    <string name="fw_ssl_certificate_is_valid">"Lesi sitifiketi silungile."</string>
+    <string name="fw_sendText">"Khetha okufanele kwenziwe okomqhafazo"</string>
+    <string name="fw_find_on_page">"Thola ekhasini"</string>
+</resources>

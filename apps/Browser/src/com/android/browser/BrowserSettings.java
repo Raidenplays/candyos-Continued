@@ -27,7 +27,7 @@ import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Message;
 import android.preference.PreferenceManager;
-import android.provider.Browser;
+import com.android.browser.platformsupport.Browser;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.webkit.CookieManager;
@@ -57,7 +57,7 @@ import java.util.Set;
 import java.util.Arrays;
 
 import android.util.Log;
-import android.net.WebAddress;
+import com.android.browser.platformsupport.WebAddress;
 import android.widget.Toast;
 
 /**
@@ -192,7 +192,8 @@ public class BrowserSettings implements OnSharedPreferenceChangeListener,
             // the cost of one cached page is ~3M (measured using nytimes.com). For
             // low end devices, we only cache one page. For high end devices, we try
             // to cache more pages, currently choose 5.
-            if (ActivityManager.staticGetMemoryClass() > 16) {
+            if (((ActivityManager) mContext.getSystemService(Context.ACTIVITY_SERVICE))
+                .getMemoryClass() > 16) {
                 mPageCacheCapacity = 5;
             }
             mWebStorageSizeManager = new WebStorageSizeManager(mContext,
@@ -261,7 +262,7 @@ public class BrowserSettings implements OnSharedPreferenceChangeListener,
         settings.setGeolocationEnabled(enableGeolocation());
         settings.setJavaScriptEnabled(enableJavascript());
         settings.setLightTouchEnabled(enableLightTouch());
-        settings.setNavDump(enableNavDump());
+        // CandyOS: WebSettings.setNavDump() (a WebKit debug switch) is gone.
         settings.setDefaultTextEncodingName(getDefaultTextEncoding());
         settings.setDefaultZoom(getDefaultZoom());
         settings.setMinimumFontSize(getMinimumFontSize());
@@ -303,13 +304,17 @@ public class BrowserSettings implements OnSharedPreferenceChangeListener,
         settings.setAllowContentAccess(false);
 
         // HTML5 API flags
-        settings.setAppCacheEnabled(true);
+        // CandyOS: HTML5 application cache was removed from WebView in Android 13; the
+        // methods are gone from the SDK the ROM builds against, so they are called by name,
+        // and only where they still exist (see callIfPresent()).
+        callIfPresent(settings, "setAppCacheEnabled", boolean.class, true);
         settings.setDatabaseEnabled(true);
         settings.setDomStorageEnabled(true);
 
         // HTML5 configuration parametersettings.
-        settings.setAppCacheMaxSize(getWebStorageSizeManager().getAppCacheMaxSize());
-        settings.setAppCachePath(getAppCachePath());
+        callIfPresent(settings, "setAppCacheMaxSize", long.class,
+                getWebStorageSizeManager().getAppCacheMaxSize());
+        callIfPresent(settings, "setAppCachePath", String.class, getAppCachePath());
         settings.setDatabasePath(mContext.getDir("databases", 0).getPath());
         settings.setGeolocationDatabasePath(mContext.getDir("geolocation", 0).getPath());
         // origin policy for file access
@@ -606,9 +611,9 @@ public class BrowserSettings implements OnSharedPreferenceChangeListener,
             }
         }
 
-        int cookiesBefore = CookieManager.getInstance().countCookies();
-        if (savedCookies == cookiesBefore) {
-            // all cookies are whitelisted cookies. our job is done.
+        // CandyOS: the WebView can no longer count all its cookies (countCookies() was
+        // hidden API). With no cookies at all there is nothing to munch.
+        if (!CookieManager.getInstance().hasCookies()) {
             return;
         }
 
@@ -628,31 +633,26 @@ public class BrowserSettings implements OnSharedPreferenceChangeListener,
             }
         }
 
-        int cookiesAfter = CookieManager.getInstance().countCookies();
-        int cookiesDeleted = cookiesBefore - cookiesAfter;
-        boolean munched = cookiesDeleted > 0;
-
-        if (!munched) { // no cookies were deleted
-            return;
-        }
+        // CandyOS: without countCookies() the muncher can't tell how many it removed;
+        // it ran over a non-empty jar, so treat the cookies as munched.
 
         // optionally clear all localstorage too
         if (enableDeleteLocaldata()) {
             clearDatabases();
         }
 
-        Log.d(TAG, "clearCookiesExceptWhitelist: "
-             + cookiesDeleted + " cookies deleted, "
-             + cookiesAfter + " cookies remain");
+        Log.d(TAG, "clearCookiesExceptWhitelist: other cookies deleted, "
+             + savedCookies + " whitelisted cookies remain");
 
         // toast if we have munched cookies
         if (munchToast()) {
+            // CandyOS: the deleted count is unknown now (see above); report the
+            // whitelisted cookies that were kept.
             String deleted_str = mContext.getResources()
-                 .getString(R.string.cookies_deleted_info);
+                 .getString(R.string.cookies_cleared_info);
             String remain_str = mContext.getResources()
                  .getString(R.string.cookies_remain_info);
-            CharSequence text = "" + cookiesDeleted + " " + deleted_str
-                            + "\n" + cookiesAfter + " " + remain_str;
+            CharSequence text = deleted_str + "\n" + savedCookies + " " + remain_str;
             Toast.makeText(mContext, text, Toast.LENGTH_SHORT).show();
         }
     }
@@ -1086,5 +1086,18 @@ public class BrowserSettings implements OnSharedPreferenceChangeListener,
         mPrefs.edit()
             .putBoolean(KEY_LAST_RUN_PAUSED, isPaused)
             .apply();
+    }
+
+    // CandyOS: calls a WebSettings method the current platform may no longer have.
+    private static void callIfPresent(WebSettings settings, String name, Class<?> type,
+            Object value) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            return;
+        }
+        try {
+            WebSettings.class.getMethod(name, type).invoke(settings, value);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // Gone on this platform; nothing to set.
+        }
     }
 }

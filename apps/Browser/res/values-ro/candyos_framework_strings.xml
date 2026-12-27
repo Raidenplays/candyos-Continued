@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Nume comun:"</string>
+    <string name="fw_expires_on">"Expiră pe:"</string>
+    <string name="fw_fingerprints">"Amprente:"</string>
+    <string name="fw_issued_by">"Emis de:"</string>
+    <string name="fw_issued_on">"Emis pe:"</string>
+    <string name="fw_issued_to">"Emis către:"</string>
+    <string name="fw_org_name">"Organizaţie:"</string>
+    <string name="fw_org_unit">"Unitate organizatorică:"</string>
+    <string name="fw_serial_number">"Număr de serie:"</string>
+    <string name="fw_sha1_fingerprint">"Amprentă SHA-1:"</string>
+    <string name="fw_sha256_fingerprint">"Amprentă SHA-256:"</string>
+    <string name="fw_validity_period">"Validitate:"</string>
+    <string name="fw_ssl_certificate">"Certificat de securitate"</string>
+    <string name="fw_ssl_certificate_is_valid">"Certificatul este valid."</string>
+    <string name="fw_sendText">"Alegeţi o acţiune pentru text"</string>
+    <string name="fw_find_on_page">"Găsiţi pe pagină"</string>
+</resources>

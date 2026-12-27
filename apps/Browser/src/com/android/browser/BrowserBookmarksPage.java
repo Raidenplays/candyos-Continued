@@ -36,8 +36,8 @@ import android.graphics.BitmapFactory.Options;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
-import android.provider.BrowserContract;
-import android.provider.BrowserContract.Accounts;
+import com.android.browser.platformsupport.BrowserContract;
+import com.android.browser.platformsupport.BrowserContract.Accounts;
 import android.view.ContextMenu;
 import android.view.ContextMenu.ContextMenuInfo;
 import android.view.LayoutInflater;
@@ -160,10 +160,15 @@ public class BrowserBookmarksPage extends Fragment implements View.OnCreateConte
 
     @Override
     public boolean onContextItemSelected(MenuItem item) {
-        if (!(item.getMenuInfo() instanceof BookmarkContextMenuInfo)) {
+        // CandyOS: menu items no longer carry the bookmark's menu info (see
+        // BookmarkExpandableView.createContextMenu), so fall back to the one the menu was
+        // built for.
+        ContextMenuInfo menuInfo = item.getMenuInfo() != null
+                ? item.getMenuInfo() : mLastContextMenuInfo;
+        if (!(menuInfo instanceof BookmarkContextMenuInfo)) {
             return false;
         }
-        BookmarkContextMenuInfo i = (BookmarkContextMenuInfo) item.getMenuInfo();
+        BookmarkContextMenuInfo i = (BookmarkContextMenuInfo) menuInfo;
         // If we have no menu info, we can't tell which item was selected.
         if (i == null) {
             return false;
@@ -265,8 +270,11 @@ public class BrowserBookmarksPage extends Fragment implements View.OnCreateConte
         }
     };
 
+    private ContextMenuInfo mLastContextMenuInfo;
+
     @Override
     public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
+        mLastContextMenuInfo = menuInfo;
         BookmarkContextMenuInfo info = (BookmarkContextMenuInfo) menuInfo;
         BrowserBookmarksAdapter adapter = getChildAdapter(info.groupPosition);
         Cursor cursor = adapter.getItem(info.childPosition);

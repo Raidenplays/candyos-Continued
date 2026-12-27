@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: merged over the app's manifest in the standalone build only, so the APK can
+     sit beside the platform's BookmarkProvider stub (see BrowserAuthority). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <provider android:name="com.android.browser.provider.BrowserProvider2"
+            android:authorities="com.android.browser.candyos;candyosbrowser"
+            tools:replace="android:authorities" />
+    </application>
+</manifest>

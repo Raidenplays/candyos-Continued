@@ -24,7 +24,6 @@ import org.apache.http.conn.params.ConnRouteParams;
 
 import android.app.DownloadManager;
 import android.content.Context;
-import android.net.Proxy;
 import android.net.http.AndroidHttpClient;
 import android.os.Environment;
 import android.util.Log;
@@ -69,7 +68,7 @@ class FetchUrlMimeType extends Thread {
         AndroidHttpClient client = AndroidHttpClient.newInstance(mUserAgent);
         HttpHost httpHost;
         try {
-            httpHost = Proxy.getPreferredHttpHost(mContext, mUri);
+            httpHost = ProxyCompat.getPreferredHttpHost(mContext, mUri);
             if (httpHost != null) {
                 ConnRouteParams.setDefaultProxy(client.getParams(), httpHost);
             }

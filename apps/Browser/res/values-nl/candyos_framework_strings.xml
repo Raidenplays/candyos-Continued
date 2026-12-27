@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Algemene naam:"</string>
+    <string name="fw_expires_on">"Verloopt op:"</string>
+    <string name="fw_fingerprints">"Vingerafdrukken:"</string>
+    <string name="fw_issued_by">"Uitgegeven door:"</string>
+    <string name="fw_issued_on">"Uitgegeven op:"</string>
+    <string name="fw_issued_to">"Uitgegeven voor:"</string>
+    <string name="fw_org_name">"Organisatie:"</string>
+    <string name="fw_org_unit">"Organisatie-eenheid:"</string>
+    <string name="fw_serial_number">"Serienummer:"</string>
+    <string name="fw_sha1_fingerprint">"SHA-1-vingerafdruk:"</string>
+    <string name="fw_sha256_fingerprint">"SHA-256-vingerafdruk"</string>
+    <string name="fw_validity_period">"Geldigheid:"</string>
+    <string name="fw_ssl_certificate">"Beveiligingscertificaat"</string>
+    <string name="fw_ssl_certificate_is_valid">"Dit certificaat is geldig."</string>
+    <string name="fw_sendText">"Een actie voor tekst selecteren"</string>
+    <string name="fw_find_on_page">"Zoeken op pagina"</string>
+</resources>

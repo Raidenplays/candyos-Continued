@@ -313,14 +313,10 @@
   <string name="too_many_windows_dialog_message">Nun pues abrir más llingüetes hasta que nun zarres una.</string>
   <string name="too_many_subwindows_dialog_title">Ventana emerxente yá abierta</string>
   <string name="too_many_subwindows_dialog_message">Namái pue abrise una ventana emerxente al empar.</string>
-  <string name="download_no_sdcard_dlg_title" product="nosdcard">USB non disponible</string>
-  <string name="download_no_sdcard_dlg_title" product="default">Falta la tarxeta SD</string>
-  <string name="download_no_sdcard_dlg_msg" product="nosdcard">Pa descargar <xliff:g id="FILENAME">%s</xliff:g>, faise necesario almacenamientu USB.</string>
-  <string name="download_no_sdcard_dlg_msg" product="default">Pa descargar <xliff:g id="FILENAME">%s</xliff:g> necesítase una tarxeta SD.</string>
-  <string name="download_sdcard_busy_dlg_title" product="nosdcard">USB non disponible</string>
-  <string name="download_sdcard_busy_dlg_title" product="default">Tarxeta SD non disponible</string>
-  <string name="download_sdcard_busy_dlg_msg" product="nosdcard">L\'almacenamientu USB ta ocupáu. Pa permitir les descargues, toca Desactivar almacenamientu USB na notificación.</string>
-  <string name="download_sdcard_busy_dlg_msg" product="default">La tarxeta SD ta ocupada. Pa permitir les descargues, toca Desactivar almacenamientu USB na notificación.</string>
+  <string name="download_no_sdcard_dlg_title">Falta la tarxeta SD</string>
+  <string name="download_no_sdcard_dlg_msg">Pa descargar <xliff:g id="FILENAME">%s</xliff:g> necesítase una tarxeta SD.</string>
+  <string name="download_sdcard_busy_dlg_title">Tarxeta SD non disponible</string>
+  <string name="download_sdcard_busy_dlg_msg">La tarxeta SD ta ocupada. Pa permitir les descargues, toca Desactivar almacenamientu USB na notificación.</string>
   <string name="cannot_download">Namái puen descargase URL de la triba \"http\" o \"https\".</string>
   <string name="download_pending">Aniciando descarga…</string>
   <string name="search_the_web">Guetar na Web</string>

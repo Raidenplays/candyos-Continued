@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"일반 이름:"</string>
+    <string name="fw_expires_on">"만료 날짜:"</string>
+    <string name="fw_fingerprints">"지문:"</string>
+    <string name="fw_issued_by">"발급 기관:"</string>
+    <string name="fw_issued_on">"발급 날짜:"</string>
+    <string name="fw_issued_to">"발급 대상:"</string>
+    <string name="fw_org_name">"조직:"</string>
+    <string name="fw_org_unit">"조직 구성 단위:"</string>
+    <string name="fw_serial_number">"일련번호:"</string>
+    <string name="fw_sha1_fingerprint">"SHA-1 지문:"</string>
+    <string name="fw_sha256_fingerprint">"SHA-256 지문:"</string>
+    <string name="fw_validity_period">"유효성:"</string>
+    <string name="fw_ssl_certificate">"보안 인증서"</string>
+    <string name="fw_ssl_certificate_is_valid">"유효한 인증서입니다."</string>
+    <string name="fw_sendText">"텍스트에 대한 작업 선택"</string>
+    <string name="fw_find_on_page">"페이지에서 찾기"</string>
+</resources>

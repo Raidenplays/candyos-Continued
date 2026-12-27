@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Jina la kawaida:"</string>
+    <string name="fw_expires_on">"Inaisha muda mnamo:"</string>
+    <string name="fw_fingerprints">"Alazama za Vidole:"</string>
+    <string name="fw_issued_by">"Kimetolewa na:"</string>
+    <string name="fw_issued_on">"Kilitolewa mnamo:"</string>
+    <string name="fw_issued_to">"Kimetolewa kwa:"</string>
+    <string name="fw_org_name">"Shirika:"</string>
+    <string name="fw_org_unit">"Sehemu ya shirika:"</string>
+    <string name="fw_serial_number">"Nambari ya ufuatiliaji:"</string>
+    <string name="fw_sha1_fingerprint">"Alama ya kidole ya  SHA-1:"</string>
+    <string name="fw_sha256_fingerprint">"Alama ya  kidole ya SHA-256:"</string>
+    <string name="fw_validity_period">"Uhalali:"</string>
+    <string name="fw_ssl_certificate">"Cheti cha usalama"</string>
+    <string name="fw_ssl_certificate_is_valid">"Cheti hiki ni halali."</string>
+    <string name="fw_sendText">"Chagua kitendo kwa ajili ya maandishi"</string>
+    <string name="fw_find_on_page">"Pata kwenye ukurasa"</string>
+</resources>

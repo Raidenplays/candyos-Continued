@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"共通名:"</string>
+    <string name="fw_expires_on">"有効期限:"</string>
+    <string name="fw_fingerprints">"指紋:"</string>
+    <string name="fw_issued_by">"発行者:"</string>
+    <string name="fw_issued_on">"発行:"</string>
+    <string name="fw_issued_to">"発行先:"</string>
+    <string name="fw_org_name">"組織:"</string>
+    <string name="fw_org_unit">"組織単位:"</string>
+    <string name="fw_serial_number">"シリアル番号:"</string>
+    <string name="fw_sha1_fingerprint">"SHA-1指紋:"</string>
+    <string name="fw_sha256_fingerprint">"SHA-256指紋:"</string>
+    <string name="fw_validity_period">"有効期間:"</string>
+    <string name="fw_ssl_certificate">"セキュリティ証明書"</string>
+    <string name="fw_ssl_certificate_is_valid">"証明書は有効です。"</string>
+    <string name="fw_sendText">"アプリケーションを選択"</string>
+    <string name="fw_find_on_page">"ページ内を検索"</string>
+</resources>

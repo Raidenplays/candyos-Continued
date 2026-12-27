@@ -317,14 +317,10 @@
   <string name="too_many_subwindows_dialog_title">کردنه‌وه‌ی ده‌رچوون پێشتر</string>
   <string name="too_many_subwindows_dialog_message">ته‌نها ده‌رچوون کردنه‌وه‌
 له‌کاتیێک</string>
-  <string name="download_no_sdcard_dlg_title" product="nosdcard">یادگەی ناوەکی USB ئامادە نیە</string>
-  <string name="download_no_sdcard_dlg_title" product="default">بیرگەی ده‌ره‌کی نییه‌</string>
-  <string name="download_no_sdcard_dlg_msg" product="nosdcard">USB بیرگه‌ داواکراوه‌ بۆ دابه‌زین<xliff:g id="filename">%s</xliff:g>.</string>
-  <string name="download_no_sdcard_dlg_msg" product="default">بیرگه‌ی ده‌ره‌کی داواکراوه‌ بۆ دابه‌زین<xliff:g id="filename">%s</xliff:g>.</string>
-  <string name="download_sdcard_busy_dlg_title" product="nosdcard">کۆگای USB بەردەست نییە</string>
-  <string name="download_sdcard_busy_dlg_title" product="default">بیرگه‌ی ده‌ره‌کی له‌کاره‌ نیه‌</string>
-  <string name="download_sdcard_busy_dlg_msg" product="nosdcard">بیرگه‌ی USB سه‌رقاڵه‌ .بۆ ڕێگه‌دان به‌ دابه‌زین .ده‌ستلێده‌ بۆ کوژانه‌وه‌ی بیرگه‌ی USB. له‌ تێبینی.</string>
-  <string name="download_sdcard_busy_dlg_msg" product="default">بیرگه‌ی ده‌ره‌کی سه‌رقاڵه‌ .بۆ ڕێگه‌دان به‌ دابه‌زین .ده‌ستلێده‌ بۆ کوژانه‌وه‌ی بیرگه‌ی ناوه‌کی. له‌ تێبینی.</string>
+  <string name="download_no_sdcard_dlg_title">بیرگەی ده‌ره‌کی نییه‌</string>
+  <string name="download_no_sdcard_dlg_msg">بیرگه‌ی ده‌ره‌کی داواکراوه‌ بۆ دابه‌زین<xliff:g id="filename">%s</xliff:g>.</string>
+  <string name="download_sdcard_busy_dlg_title">بیرگه‌ی ده‌ره‌کی له‌کاره‌ نیه‌</string>
+  <string name="download_sdcard_busy_dlg_msg">بیرگه‌ی ده‌ره‌کی سه‌رقاڵه‌ .بۆ ڕێگه‌دان به‌ دابه‌زین .ده‌ستلێده‌ بۆ کوژانه‌وه‌ی بیرگه‌ی ناوه‌کی. له‌ تێبینی.</string>
   <string name="cannot_download">ئه‌توانی ته‌نها دابه‌زێنی \"http\" یان\"https\" URLs.</string>
   <string name="download_pending">ده‌ستکردن به‌ دابه‌زین\u2026</string>
   <string name="search_the_web">گه‌ڕان به‌ پێگه‌</string>

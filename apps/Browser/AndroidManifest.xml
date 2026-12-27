@@ -47,13 +47,20 @@
     <uses-permission android:name="com.android.browser.permission.WRITE_HISTORY_BOOKMARKS"/>
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT"/>
 
-    <application   android:name="Browser"
+    <application android:usesCleartextTraffic="true"   android:name="Browser"
                    android:label="@string/application_name"
                    android:icon="@mipmap/ic_launcher_browser"
                    android:backupAgent=".BrowserBackupAgent"
                    android:hardwareAccelerated="true"
                    android:taskAffinity="android.task.browser"
                    android:supportsRtl="true" >
+
+        <!-- CandyOS: usesCleartextTraffic above: apps block plain http:// by default from
+             Android 9, and a browser has to open it. -->
+        <!-- CandyOS: the Apache HTTP client 4.4 had on the boot class path (touch icons,
+             MIME type checks, search suggestions, account login). -->
+        <uses-library android:name="org.apache.http.legacy" android:required="false" />
+
 
         <provider android:name=".provider.BrowserProvider2"
                   android:authorities="com.android.browser;browser"

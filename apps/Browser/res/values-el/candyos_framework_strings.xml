@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"Κοινό όνομα:"</string>
+    <string name="fw_expires_on">"Λήγει στις:"</string>
+    <string name="fw_fingerprints">"Αποτυπώματα"</string>
+    <string name="fw_issued_by">"Εκδόθηκε από:"</string>
+    <string name="fw_issued_on">"Εκδόθηκε στις:"</string>
+    <string name="fw_issued_to">"Εκδόθηκε σε:"</string>
+    <string name="fw_org_name">"Οργανισμός:"</string>
+    <string name="fw_org_unit">"Μονάδα οργάνωσης:"</string>
+    <string name="fw_serial_number">"Σειριακός αριθμός:"</string>
+    <string name="fw_sha1_fingerprint">"Αποτύπωμα SHA-1"</string>
+    <string name="fw_sha256_fingerprint">"Αποτύπωμα SHA-256"</string>
+    <string name="fw_validity_period">"Ισχύς:"</string>
+    <string name="fw_ssl_certificate">"Πιστοποιητικό ασφαλείας"</string>
+    <string name="fw_ssl_certificate_is_valid">"Αυτό το πιστοποιητικό είναι έγκυρο."</string>
+    <string name="fw_sendText">"Επιλέξτε μια ενέργεια για το κείμενο"</string>
+    <string name="fw_find_on_page">"Εύρεση στη σελίδα"</string>
+</resources>

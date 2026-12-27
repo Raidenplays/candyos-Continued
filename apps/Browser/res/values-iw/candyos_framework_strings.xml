@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: framework strings from android-4.4.4_r1 frameworks/base core/res, for the
+     certificate view and share text 4.4 took from the platform (prefixed fw_). -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="fw_common_name">"שם משותף:"</string>
+    <string name="fw_expires_on">"תאריך תפוגה:"</string>
+    <string name="fw_fingerprints">"טביעות אצבע:"</string>
+    <string name="fw_issued_by">"הונפק על ידי:"</string>
+    <string name="fw_issued_on">"הונפק בתאריך:"</string>
+    <string name="fw_issued_to">"הוקצה ל:"</string>
+    <string name="fw_org_name">"ארגון:"</string>
+    <string name="fw_org_unit">"יחידה ארגונית:"</string>
+    <string name="fw_serial_number">"מספר סידורי:"</string>
+    <string name="fw_sha1_fingerprint">"‏טביעת אצבע SHA-1:"</string>
+    <string name="fw_sha256_fingerprint">"‏טביעת אצבע SHA-256:"</string>
+    <string name="fw_validity_period">"חוקיות:"</string>
+    <string name="fw_ssl_certificate">"אישור אבטחה"</string>
+    <string name="fw_ssl_certificate_is_valid">"אישור זה תקף."</string>
+    <string name="fw_sendText">"בחירת פעולה לביצוע עם טקסט"</string>
+    <string name="fw_find_on_page">"חפש בדף"</string>
+</resources>

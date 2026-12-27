@@ -48,4 +48,6 @@
     <!-- Toast to inform the user of the number of cookies deleted and remaining [CHAR LIMIT=50] -->
     <string name="cookies_deleted_info">cookies deleted</string>
     <string name="cookies_remain_info">cookies remain</string>
+    <!-- CandyOS: the cookie muncher toast's first line (the deleted count is no longer known) -->
+    <string name="cookies_cleared_info">Other cookies deleted</string>
 </resources>

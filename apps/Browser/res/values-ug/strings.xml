@@ -313,14 +313,10 @@
   <string name="too_many_windows_dialog_message">سىز بىر بەتكۈچنى ياپمىغۇچە يېڭى بەتكۈچ ئاچالمايدۇ.</string>
   <string name="too_many_subwindows_dialog_title">قاڭقىش كۆزنىكى ئوچۇق</string>
   <string name="too_many_subwindows_dialog_message">بىر قېتىمدا بىرلا قاڭقىش كۆزنىكى ئاچالايدۇ.</string>
-  <string name="download_no_sdcard_dlg_title" product="nosdcard">USB ساقلىغۇچنى ئىشلەتكىلى بولمايدۇ </string>
-  <string name="download_no_sdcard_dlg_title" product="default">SD كارتا يوق</string>
-  <string name="download_no_sdcard_dlg_msg" product="nosdcard">USB ساقلىغۇچ بولسا ئاندىن \"<xliff:g id="FILENAME">%s</xliff:g> .نى چۈشۈرەلەيدۇ</string>
-  <string name="download_no_sdcard_dlg_msg" product="default">SD كارتا بولسا ئاندىن \"<xliff:g id="FILENAME">%s</xliff:g> نى چۈشۈرەلەيدۇ.</string>
-  <string name="download_sdcard_busy_dlg_title" product="nosdcard">USB ساقلىغۇچنى ئىشلەتكىلى بولمايدۇ </string>
-  <string name="download_sdcard_busy_dlg_title" product="default">SD كارتىنى ئىشلەتكىلى بولمايدۇ</string>
-  <string name="download_sdcard_busy_dlg_msg" product="nosdcard">USB ساقلىغۇچ ئالدىراش. چۈشۈرۈشكە يول قويۇش ئۈچۈن، ئۇقتۇرۇشتىن «USB ساقلىغۇچنى تاقا»نى تاللاڭ.</string>
-  <string name="download_sdcard_busy_dlg_msg" product="default">SD كارتا ئالدىراش. چۈشۈرۈشكە يول قويۇش ئۈچۈن، ئۇقتۇرۇشتىن «USB ساقلىغۇچنى تاقا»نى تاللاڭ</string>
+  <string name="download_no_sdcard_dlg_title">SD كارتا يوق</string>
+  <string name="download_no_sdcard_dlg_msg">SD كارتا بولسا ئاندىن \"<xliff:g id="FILENAME">%s</xliff:g> نى چۈشۈرەلەيدۇ.</string>
+  <string name="download_sdcard_busy_dlg_title">SD كارتىنى ئىشلەتكىلى بولمايدۇ</string>
+  <string name="download_sdcard_busy_dlg_msg">SD كارتا ئالدىراش. چۈشۈرۈشكە يول قويۇش ئۈچۈن، ئۇقتۇرۇشتىن «USB ساقلىغۇچنى تاقا»نى تاللاڭ</string>
   <string name="cannot_download">HTTP ۋە HTTPS تور ئادرېسلىرىدىنلا چۈشۈرەلەيدۇ.</string>
   <string name="download_pending">چۈشۈرۈشنى باشلاۋاتىدۇ…</string>
   <string name="search_the_web">تور بېكەت ئىزدە</string>

@@ -315,14 +315,10 @@
   <string name="too_many_windows_dialog_message">Et ka keen neien Tab opgemaach ginn, bis een aneren zougemaach gëtt.</string>
   <string name="too_many_subwindows_dialog_title">Pop-up schonn op</string>
   <string name="too_many_subwindows_dialog_message">Et ka jeeweils just eng Pop-up-Fënster op sinn.</string>
-  <string name="download_no_sdcard_dlg_title" product="nosdcard">USB-Späicher net disponibel</string>
-  <string name="download_no_sdcard_dlg_title" product="default">Keng SD-Kaart</string>
-  <string name="download_no_sdcard_dlg_msg" product="nosdcard">USB-Späicher ass néideg fir <xliff:g id="filename">%s</xliff:g> erofzelueden.</string>
-  <string name="download_no_sdcard_dlg_msg" product="default">Eng SD-Kaart ass néideg fir <xliff:g id="filename">%s</xliff:g> erofzelueden.</string>
-  <string name="download_sdcard_busy_dlg_title" product="nosdcard">USB-Späicher net disponibel</string>
-  <string name="download_sdcard_busy_dlg_title" product="default">SD-Kaart net disponibel</string>
-  <string name="download_sdcard_busy_dlg_msg" product="nosdcard">Den USB-Späicher ass beschäftegt. Fir Downloads z\'erlaben, schalt den USB-Späicher an der Notifikatioun aus.</string>
-  <string name="download_sdcard_busy_dlg_msg" product="default">D\'SD-Kaart ass beschäftegt. Fir Downloads z\'erlaben, schalt den USB-Späicher an der Notifikatioun aus.</string>
+  <string name="download_no_sdcard_dlg_title">Keng SD-Kaart</string>
+  <string name="download_no_sdcard_dlg_msg">Eng SD-Kaart ass néideg fir <xliff:g id="filename">%s</xliff:g> erofzelueden.</string>
+  <string name="download_sdcard_busy_dlg_title">SD-Kaart net disponibel</string>
+  <string name="download_sdcard_busy_dlg_msg">D\'SD-Kaart ass beschäftegt. Fir Downloads z\'erlaben, schalt den USB-Späicher an der Notifikatioun aus.</string>
   <string name="cannot_download">Ka just \"http\"- an \"https\"-Adressen eroflueden.</string>
   <string name="download_pending">Download gëtt gestart\u2026</string>
   <string name="search_the_web">Den Internet duerchsichen</string>

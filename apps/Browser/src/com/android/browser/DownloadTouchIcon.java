@@ -29,13 +29,12 @@ import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.net.Proxy;
 import android.net.http.AndroidHttpClient;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Message;
-import android.provider.BrowserContract;
-import android.provider.BrowserContract.Images;
+import com.android.browser.platformsupport.BrowserContract;
+import com.android.browser.platformsupport.BrowserContract.Images;
 import android.webkit.WebView;
 
 import java.io.ByteArrayOutputStream;
@@ -115,7 +114,7 @@ class DownloadTouchIcon extends AsyncTask<String, Void, Void> {
 
             try {
                 client = AndroidHttpClient.newInstance(mUserAgent);
-                HttpHost httpHost = Proxy.getPreferredHttpHost(mContext, url);
+                HttpHost httpHost = ProxyCompat.getPreferredHttpHost(mContext, url);
                 if (httpHost != null) {
                     ConnRouteParams.setDefaultProxy(client.getParams(), httpHost);
                 }

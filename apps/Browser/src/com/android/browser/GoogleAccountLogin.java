@@ -92,6 +92,13 @@ public class GoogleAccountLogin implements Runnable,
             public void onPageFinished(WebView view, String url) {
                 done();
             }
+            // CandyOS: see Tab's onRenderProcessGone(); here the login just ends.
+            @Override
+            public boolean onRenderProcessGone(WebView view,
+                    android.webkit.RenderProcessGoneDetail detail) {
+                done();
+                return true;
+            }
         });
     }
 
