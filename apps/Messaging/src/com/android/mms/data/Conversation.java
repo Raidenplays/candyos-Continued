@@ -1023,6 +1023,39 @@ public class Conversation {
         startQueryHaveLockedMessages(handler, threadIds, token);
     }
 
+    /** CandyOS: thread id -> {date, text} of its newest MMS text, so binding stays cheap. */
+    private static final android.util.LruCache<Long, Object[]> sMmsTextCache =
+            new android.util.LruCache<>(256);
+
+    /** The text of the newest MMS in a thread, or null. */
+    private static String latestMmsText(Context context, long threadId, long date) {
+        Object[] cached = sMmsTextCache.get(threadId);
+        if (cached != null && (Long) cached[0] == date) {
+            return (String) cached[1];
+        }
+        String text = null;
+        try (Cursor m = context.getContentResolver().query(Mms.CONTENT_URI,
+                new String[] { Mms._ID }, Mms.THREAD_ID + "=" + threadId, null,
+                Mms.DATE + " DESC LIMIT 1")) {
+            if (m != null && m.moveToFirst()) {
+                try (Cursor p = context.getContentResolver().query(
+                        Uri.parse("content://mms/" + m.getLong(0) + "/part"),
+                        new String[] { "ct", "text" }, null, null, null)) {
+                    while (p != null && p.moveToNext()) {
+                        if ("text/plain".equals(p.getString(0)) && p.getString(1) != null) {
+                            text = p.getString(1).replace('\n', ' ').trim();
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            // Leave it to "(No subject)".
+        }
+        sMmsTextCache.put(threadId, new Object[] { date, text });
+        return text;
+    }
+
     /**
      * Fill the specified conversation with the values from the specified
      * cursor, possibly setting recipients to empty if {@value allowQuery}
@@ -1039,6 +1072,12 @@ public class Conversation {
             // Replace the snippet with a default value if it's empty.
             String snippet = MessageUtils.cleanseMmsSubject(context,
                     MessageUtils.extractEncStrFromCursor(c, SNIPPET, SNIPPET_CS));
+            if (TextUtils.isEmpty(snippet)) {
+                // CandyOS: the snippet of an MMS is its subject, and group texts and most
+                // carriers' long texts are MMS without one, so 4.4 listed nearly every
+                // conversation as "(No subject)". Show the newest MMS's text instead.
+                snippet = latestMmsText(context, conv.mThreadId, conv.mDate);
+            }
             if (TextUtils.isEmpty(snippet)) {
                 snippet = context.getString(R.string.no_subject_view);
             }

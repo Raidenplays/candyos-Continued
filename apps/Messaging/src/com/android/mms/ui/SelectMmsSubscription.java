@@ -18,6 +18,8 @@
 
 package com.android.mms.ui;
 
+import com.android.mms.util.ServiceStarter;
+
 import com.android.mms.compat.SystemPropertiesCompat;
 
 import com.android.mms.compat.MSimTelephonyManager;
@@ -256,7 +258,8 @@ public class SelectMmsSubscription extends Service {
         if (tempBundle != null) {
             svc.putExtras(tempBundle); //copy all extras
         }
-        mContext.startService(svc);
+        // CandyOS: Android 12+ refuses background service starts; see ServiceStarter.
+        ServiceStarter.start(mContext, svc);
 
     }
 

@@ -96,8 +96,21 @@ public final class MSimTelephonyManager {
         return tm().getPhoneCount();
     }
 
+    /**
+     * CandyOS: true only while two or more SIMs are active. CodeAurora's version was true on
+     * any dual-slot phone, so with one SIM in, every message was labelled "Carrier-1:" and
+     * sending asked which SIM to use.
+     */
     public boolean isMultiSimEnabled() {
-        return getPhoneCount() > 1;
+        if (getPhoneCount() < 2) {
+            return false;
+        }
+        try {
+            SubscriptionManager sm = mContext.getSystemService(SubscriptionManager.class);
+            return sm != null && sm.getActiveSubscriptionInfoCount() > 1;
+        } catch (SecurityException e) {
+            return false;
+        }
     }
 
     public MultiSimVariants getMultiSimConfiguration() {

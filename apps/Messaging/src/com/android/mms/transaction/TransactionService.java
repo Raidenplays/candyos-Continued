@@ -19,6 +19,8 @@
 
 package com.android.mms.transaction;
 
+import com.android.mms.util.ServiceStarter;
+
 import android.database.DatabaseUtils;
 
 import com.android.mms.compat.SystemPropertiesCompat;
@@ -662,7 +664,8 @@ public class TransactionService extends Service implements Observer {
                     /*since it is trigger_switch_only, origin is irrelevant.*/
                     silentIntent.putExtra(MultiSimUtility.ORIGIN_SUB_ID, -1);
                     silentIntent.putExtra("TRIGGER_SWITCH_ONLY", 1);
-                    getApplicationContext().startService(silentIntent);
+                    // CandyOS: Android 12+ refuses background starts; see ServiceStarter.
+                    ServiceStarter.start(getApplicationContext(), silentIntent);
                 }
 
                 if (!anyFailure) {

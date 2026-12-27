@@ -50,10 +50,12 @@ import android.util.Log;
                         com.android.mms.ui.SelectMmsSubscription.class);
                 silentIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 silentIntent.putExtras(svc); //copy all extras
-                mContext.startService(silentIntent);
+                // CandyOS: Android 12+ refuses background service starts; see ServiceStarter.
+                ServiceStarter.start(mContext, silentIntent);
 
             } else {
-                mContext.startService(svc);
+                // CandyOS: Android 12+ refuses background service starts; see ServiceStarter.
+                ServiceStarter.start(mContext, svc);
             }
         }
     }
