@@ -764,3 +764,11 @@ SetupWizardWifiTheme, SetupTitle/TopDivider, ProportionalOuterFrame).
       fingerprint flows (fingerprint row only on devices with a sensor).
 - [ ] S5 Verify in the emulator ROM build: GLIF screens from Settings during
       setup, the system-wide Holo widgets, language switching (platform API).
+
+* Camera (P16 Tier 3): PORTED 2026-12-27 - CyanogenMod 11's Camera2
+  (cm-11.0) is vendored as apps/Camera in the Aperture slot (module
+  Aperture, package com.android.camera2). New: lens button for several
+  rear cameras (Raiden: "make sure it supports multi cameras").
+  patches/aperture (33.2) is retired. Still open: the first Soong build,
+  the lens button on the FP4, video/panorama, and CM11 parity's power-key
+  shutter (needs a framework flag).

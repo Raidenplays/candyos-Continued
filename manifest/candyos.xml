@@ -79,4 +79,6 @@
   <remove-project name="LineageOS/android_packages_apps_Messaging" />
   <!-- P16 Tier 3: stock Jelly replaced by the CyanogenMod 11 Browser port (module Jelly). -->
   <remove-project name="LineageOS/android_packages_apps_Jelly" />
+  <!-- P16 Tier 3: stock Aperture replaced by CyanogenMod 11's Camera2 port (module Aperture). -->
+  <remove-project name="LineageOS/android_packages_apps_Aperture" />
 </manifest>
