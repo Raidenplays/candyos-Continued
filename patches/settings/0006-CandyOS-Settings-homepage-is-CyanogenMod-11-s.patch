@@ -47,6 +47,8 @@ Superuser and Performance have no screen in LineageOS 24 and are left out.
  .../cm11_ic_settings_mobilenetworks.png       | Bin 0 -> 913 bytes
  .../cm11_ic_settings_multiuser.png            | Bin 0 -> 1271 bytes
  .../cm11_ic_settings_nfc_payment.png          | Bin 0 -> 2042 bytes
+ .../cm11_ic_settings_passwords.png            | Bin 0 -> 604 bytes
+ .../cm11_ic_settings_priority_modes.png       | Bin 0 -> 1441 bytes
  .../cm11_ic_settings_privacy.png              | Bin 0 -> 722 bytes
  .../cm11_ic_settings_profiles.png             | Bin 0 -> 1101 bytes
  .../cm11_ic_settings_security.png             | Bin 0 -> 730 bytes
@@ -92,6 +94,8 @@ Superuser and Performance have no screen in LineageOS 24 and are left out.
  .../cm11_ic_settings_mobilenetworks.png       | Bin 0 -> 612 bytes
  .../cm11_ic_settings_multiuser.png            | Bin 0 -> 911 bytes
  .../cm11_ic_settings_nfc_payment.png          | Bin 0 -> 1374 bytes
+ .../cm11_ic_settings_passwords.png            | Bin 0 -> 387 bytes
+ .../cm11_ic_settings_priority_modes.png       | Bin 0 -> 906 bytes
  .../cm11_ic_settings_privacy.png              | Bin 0 -> 515 bytes
  .../cm11_ic_settings_profiles.png             | Bin 0 -> 721 bytes
  .../cm11_ic_settings_security.png             | Bin 0 -> 599 bytes
@@ -122,6 +126,8 @@ Superuser and Performance have no screen in LineageOS 24 and are left out.
  .../cm11_ic_settings_mobilenetworks.png       | Bin 0 -> 1024 bytes
  .../cm11_ic_settings_multiuser.png            | Bin 0 -> 1621 bytes
  .../cm11_ic_settings_nfc_payment.png          | Bin 0 -> 2821 bytes
+ .../cm11_ic_settings_passwords.png            | Bin 0 -> 724 bytes
+ .../cm11_ic_settings_priority_modes.png       | Bin 0 -> 2068 bytes
  .../cm11_ic_settings_privacy.png              | Bin 0 -> 1069 bytes
  .../cm11_ic_settings_profiles.png             | Bin 0 -> 1761 bytes
  .../cm11_ic_settings_security.png             | Bin 0 -> 865 bytes
@@ -138,6 +144,8 @@ Superuser and Performance have no screen in LineageOS 24 and are left out.
  .../cm11_ic_settings_location.png             | Bin 0 -> 2265 bytes
  .../cm11_ic_settings_mobilenetworks.png       | Bin 0 -> 1672 bytes
  .../cm11_ic_settings_nfc_payment.png          | Bin 0 -> 3049 bytes
+ .../cm11_ic_settings_passwords.png            | Bin 0 -> 1089 bytes
+ .../cm11_ic_settings_priority_modes.png       | Bin 0 -> 1937 bytes
  .../cm11_ic_settings_privacy.png              | Bin 0 -> 1611 bytes
  .../cm11_ic_settings_profiles.png             | Bin 0 -> 18974 bytes
  .../cm11_prd_ic_themepacks.png                | Bin 0 -> 339 bytes
@@ -145,16 +153,20 @@ Superuser and Performance have no screen in LineageOS 24 and are left out.
  res/layout/candyos_header_item.xml            |  83 +++++
  res/layout/candyos_header_switch_widget.xml   |  30 ++
  res/values/candyos_cm11_dimens.xml            |   6 +
- res/values/candyos_cm11_strings.xml           |  84 +++++
- res/xml/candyos_backup_reset.xml              |  20 ++
+ res/values/candyos_cm11_strings.xml           |  87 +++++
+ res/xml/candyos_backup_reset.xml              |  20 +
  res/xml/candyos_language_input.xml            |  27 ++
- res/xml/candyos_top_level_settings.xml        | 328 ++++++++++++++++++
- .../candyos/CandyBackupResetSettings.java     |  39 +++
- .../candyos/CandyHeaderSwitchPreference.java  | 263 ++++++++++++++
- .../settings/candyos/CandyHomepage.java       | 227 ++++++++++++
- .../candyos/CandyLanguageInputSettings.java   |  39 +++
- .../settings/homepage/TopLevelSettings.java   |  34 +-
- 129 files changed, 1204 insertions(+), 3 deletions(-)
+ res/xml/candyos_top_level_settings.xml        | 345 ++++++++++++++++++
+ res/xml/candyos_wireless_more.xml             |  67 ++++
+ res/xml/my_device_info.xml                    |  36 ++
+ .../candyos/CandyBackupResetSettings.java     |  39 ++
+ .../candyos/CandyHeaderSwitchPreference.java  | 263 +++++++++++++
+ .../settings/candyos/CandyHomepage.java       | 258 +++++++++++++
+ .../candyos/CandyLanguageInputSettings.java   |  39 ++
+ .../settings/candyos/CandyTilePreference.java |  46 +++
+ .../candyos/CandyWirelessMoreSettings.java    |  92 +++++
+ .../settings/homepage/TopLevelSettings.java   |  38 +-
+ 141 files changed, 1499 insertions(+), 4 deletions(-)
  create mode 100644 res/drawable-hdpi/cm11_ic_menu_add_dark.png
  create mode 100644 res/drawable-hdpi/cm11_ic_notify_open_normal.png
  create mode 100644 res/drawable-hdpi/cm11_ic_print.png
@@ -177,6 +189,8 @@ Superuser and Performance have no screen in LineageOS 24 and are left out.
  create mode 100644 res/drawable-hdpi/cm11_ic_settings_mobilenetworks.png
  create mode 100644 res/drawable-hdpi/cm11_ic_settings_multiuser.png
  create mode 100644 res/drawable-hdpi/cm11_ic_settings_nfc_payment.png
+ create mode 100644 res/drawable-hdpi/cm11_ic_settings_passwords.png
+ create mode 100644 res/drawable-hdpi/cm11_ic_settings_priority_modes.png
  create mode 100644 res/drawable-hdpi/cm11_ic_settings_privacy.png
  create mode 100644 res/drawable-hdpi/cm11_ic_settings_profiles.png
  create mode 100644 res/drawable-hdpi/cm11_ic_settings_security.png
@@ -222,6 +236,8 @@ Superuser and Performance have no screen in LineageOS 24 and are left out.
  create mode 100644 res/drawable-mdpi/cm11_ic_settings_mobilenetworks.png
  create mode 100644 res/drawable-mdpi/cm11_ic_settings_multiuser.png
  create mode 100644 res/drawable-mdpi/cm11_ic_settings_nfc_payment.png
+ create mode 100644 res/drawable-mdpi/cm11_ic_settings_passwords.png
+ create mode 100644 res/drawable-mdpi/cm11_ic_settings_priority_modes.png
  create mode 100644 res/drawable-mdpi/cm11_ic_settings_privacy.png
  create mode 100644 res/drawable-mdpi/cm11_ic_settings_profiles.png
  create mode 100644 res/drawable-mdpi/cm11_ic_settings_security.png
@@ -252,6 +268,8 @@ Superuser and Performance have no screen in LineageOS 24 and are left out.
  create mode 100644 res/drawable-xhdpi/cm11_ic_settings_mobilenetworks.png
  create mode 100644 res/drawable-xhdpi/cm11_ic_settings_multiuser.png
  create mode 100644 res/drawable-xhdpi/cm11_ic_settings_nfc_payment.png
+ create mode 100644 res/drawable-xhdpi/cm11_ic_settings_passwords.png
+ create mode 100644 res/drawable-xhdpi/cm11_ic_settings_priority_modes.png
  create mode 100644 res/drawable-xhdpi/cm11_ic_settings_privacy.png
  create mode 100644 res/drawable-xhdpi/cm11_ic_settings_profiles.png
  create mode 100644 res/drawable-xhdpi/cm11_ic_settings_security.png
@@ -268,6 +286,8 @@ Superuser and Performance have no screen in LineageOS 24 and are left out.
  create mode 100644 res/drawable-xxhdpi/cm11_ic_settings_location.png
  create mode 100644 res/drawable-xxhdpi/cm11_ic_settings_mobilenetworks.png
  create mode 100644 res/drawable-xxhdpi/cm11_ic_settings_nfc_payment.png
+ create mode 100644 res/drawable-xxhdpi/cm11_ic_settings_passwords.png
+ create mode 100644 res/drawable-xxhdpi/cm11_ic_settings_priority_modes.png
  create mode 100644 res/drawable-xxhdpi/cm11_ic_settings_privacy.png
  create mode 100644 res/drawable-xxhdpi/cm11_ic_settings_profiles.png
  create mode 100644 res/drawable-xxhdpi/cm11_prd_ic_themepacks.png
@@ -279,10 +299,13 @@ Superuser and Performance have no screen in LineageOS 24 and are left out.
  create mode 100644 res/xml/candyos_backup_reset.xml
  create mode 100644 res/xml/candyos_language_input.xml
  create mode 100644 res/xml/candyos_top_level_settings.xml
+ create mode 100644 res/xml/candyos_wireless_more.xml
  create mode 100644 src/com/android/settings/candyos/CandyBackupResetSettings.java
  create mode 100644 src/com/android/settings/candyos/CandyHeaderSwitchPreference.java
  create mode 100644 src/com/android/settings/candyos/CandyHomepage.java
  create mode 100644 src/com/android/settings/candyos/CandyLanguageInputSettings.java
+ create mode 100644 src/com/android/settings/candyos/CandyTilePreference.java
+ create mode 100644 src/com/android/settings/candyos/CandyWirelessMoreSettings.java
 
 diff --git a/res/drawable-hdpi/cm11_ic_menu_add_dark.png b/res/drawable-hdpi/cm11_ic_menu_add_dark.png
 new file mode 100644
@@ -956,6 +979,64 @@ zd<@%XW4;@Ar0ZOt1Wz^Re?!FggwIYbrbJpRDGcgo)O3R0UpW*(VTR0{zP&A{^qJ5)
 z2mpYjJ0GEklIav|NHm2^rvOWgg(VtegSNCLS=eGRR#=<eXp9{egF#)CsQwo~I};jy
 zGU0y%fqm2`008aZhC^pg(&Na{6o3ysbAqysKqH4yd?@75gtHx#-yaMJ&R+W~9fQ;U
 E0qGH(pa1{>
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-hdpi/cm11_ic_settings_passwords.png b/res/drawable-hdpi/cm11_ic_settings_passwords.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..95302f85b78da591329dda6f752a99294cab9773
+GIT binary patch
+literal 604
+zcmV-i0;BzjP)<h;3K|Lk000e1NJLTq001xm001xu1^@s6R|5Hm00006VoOIv0RI60
+z0RN!9r;`8x0uf0>K~!jg?Uy}kR6!JmpOGk9L{misAqajT5){QIzraQW1@Q+6sVoAD
+zLA0<EQADt_5iA6)v=TqjI%(2q5J6E;5LA?y#AtXdvfy=c_wL+HHfu2tEZlSUoVoA0
+z!_1k1OeT}bWHOmdrdx!%3F=PZAg~MQ2WEixz*FE+2w}Q2QkRIjUwvXVU)51{UAOiA
+zgL*>!)k1ucadmUIb;E-A(Hg>wyjA<VE&hNy9|@aNZ>WdVL3KzSQ721^c&@JMmiQj^
+zWyx3FT@in|q=;iHuYN($kx0llbw@(p^(b#*WfU(Kax)TgHZgC5`X$QU(kY!y`+)ii
+z*j8{2gb?1P465D+juu?A!0#m~g)<?9Yq7JZB4JbE`FpDP29uG!wnlC<)|5F@cZj+j
+zyLN|fm#P9j7M^?6fg0n+i+vWDihe(%nCTY&xf<^;UBu@S^ZFV`ipoW-4o5Njs{GBU
+znt{8KeKKVm1ug-71$!cd@FpRzEvgE*2fQfQ>wyRAp0Z$dwR#0O9{qJ;d8C%pbQcOC
+z%&Q~7{X(Gwz?gcgF+;C`USJ3q2DV1SJOl1@vVfMTr%R3pDYSK%tGfoO`T#7<#6@)q
+zxSA5*U<^1MLim)d{4e9c`GWnSjWHIZ?o}VQ`0Ah4Q|fXwt|Z#IQf_ZtDF=a#z>mU}
+q@^J`ZrZZAAnM@{=$z(E_|BXMN1&?=sA1@XF0000<MNUMnLSTZ84h&@g
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-hdpi/cm11_ic_settings_priority_modes.png b/res/drawable-hdpi/cm11_ic_settings_priority_modes.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..74d2eeb21cae6491c150c5cc9db2f834ccb885fb
+GIT binary patch
+literal 1441
+zcmV;S1z!4zP)<h;3K|Lk000e1NJLTq001xm001xu1^@s6R|5Hm000GONkl<ZcwX(9
+zX{fDZ6vuzZ92qi1O6Cl?NKzt_GNhE^gQ+A#;UXEo@<EbPhEk+RO86j|O1jsShzya)
+z5Qz+t%yIO4TdSV)c&Bae?cAI5uiZZT9iI2U*7~pEdC$V);v(xaHdvp@ixmTw8!Hi5
+zZfrCs0%c@31pWm6n#Z#i*1<BmaTxl?7=vdW0X?s$cL$CKeg`%I-UMDAK}hmRJlE>Q
+zEF+K)+!44N*dO>6*b;ajI2HJzht1}|&%hJF2f$^p#GqEpvI?cfuLX7mz5u=kUIBIn
+zjtK_!GyR?9KL$<&E(OkvXr!d(YCw`Y2RJS~y*2O-a0&1eaCi#??~|aOcc$5`xaQmr
+zgO^|y5lHFm1DqdZJ!bV;1AG;R928_TQhCj9LB7Ppz_D??=Q}YA1Cr1cp?8x|^4|k*
+z#gpF)8EqTCOIg&@<SoF3#ag|X)_}bKY~V=X#~?33_5WEs-EWODH-vpbW2{moO!ODR
+z@crg3p_I;Ezy%?lY+4%dX=qz$jETBSkWy|QD`DAv1lT5$H<NyD5lHD=3{Aq8jVBFA
+zn50hzL6iL5iq*crGcg@M4tyR-?>fC5d{PNz)kqDW9Lbi_N%+w8u=m&pE{fXzbVYuP
+zIG+*y26!FV1DfcHPM(u=V!eEQBx8Ep`fjsQIwd@B^$`;M4!9pUtGaF>D$QxoRH+-F
+zsXDI#r$jTf0CZxE0qGgNZIiLONZ60$yF#2%GCEeHRW0N<jr&iBCTSmvYd?y$jl$G9
+zkOU8jq|`$aw>j0Yx+HP05thl4yw~V?9b=^YJQk5M3c>=Q;aRmh^I&WaNXo^MU`C*X
+z=QayMjsnlNG^kghiMs3U6r_botwWrjgp$*M9fr2OlNewQNU{wcSL@2lCbYJN{5`;7
+zLFfSBQQ)XpOvyOtrN@n)MZjJ$_gP5tPMn`WGrw4I>h5Z(Jr7tNg!QiEvM=~suN%SA
+zsrHV#KrF%72y`LIJG4pO_3G|w;@=6}9uuj0max5{e12DSr%vKN@^(!(DrW$PLL-F|
+zdjn5J7q+5&87Hmp+ZX!-<!3}RtV~#?)N9z-2v{l9XpRalDtWuBnzu>S4Qeak!=l<)
+zG86WQ2V$ot>?f|5vy)QNAZ69NwVcENOIzyEhusHU8Pd3;^1NkI@8u}qw_Z+Y*fqsS
+zVN#n%ZaszT`&$F19wpL9+q;WO<W}G&;CW~gw1ni3fQD3hFJ+)aglm?2-jhN;cHoSN
+z&(djmeJjRv;`D&c#*x_)Y50GMs!@|a0h*cqI^c~ssnJHE+!L1@8}rDK!68ogQowuC
+zfKH4tAffl%9_rP)Oq#rVMkO*LdRGr7{99eOb#D!^N|m0r>-)U7yQvR^rh?wfR~|L_
+z2ZQ`oz~#k!<lBkT0F83eY(vUaW32sFG!xof5mSv4IkT9+HTkQfgx(0vuFTpl)O>bT
+z;Yc99?Jz)sX@r}9?{#NZ_lkdDs0wAG>5)48HmI8;GI}kEYp61lL>{+HO43&?L(l*v
+z_u|lnVkifcjnk(us!BLDIwD)!J?|WE(^57$h3a)j1xE`F(5Ot(Hc8|$^TCAneNwM{
+z#83nzrx6Di?42SdpT?!OjYjr~Y;*_4eU?;bC5OEsSo_@@ryP4RWPr$8Zgbf#c3R~-
+z%+&95z`fCgJf;yx$H?GjMWait_hAgLQ4vVEpk>WZCUuDn|7|fFIeJ_3m6~1J5}J}2
+zgWm32Vv?7;WvOdJCcJvTt9rR>7kA(rC5uTgi2-AfM%1s@UkVA8<HJlaYXkms43*J;
+vi!urScmHCV2&2o@x{4J8mK!S(SZ@3cURYB_WtIPW00000NkvXXu0mjf7u&8-
 
 literal 0
 HcmV?d00001
@@ -3062,6 +3143,50 @@ SSU2^@&w(x00aIh?lkhhWd}?+8
 literal 0
 HcmV?d00001
 
+diff --git a/res/drawable-mdpi/cm11_ic_settings_passwords.png b/res/drawable-mdpi/cm11_ic_settings_passwords.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..73c786d3e1edec754fe757d6b89ddcdba6d3b37d
+GIT binary patch
+literal 387
+zcmV-}0et?6P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F800006VoOIv0RI60
+z0RN!9r;`8x0XRuSK~z|U?UlVs1ThqaPi(Ys7qrk?!C`B0EmgGMm$6ZN0#ST`eF6(%
+zu~fvuR^10sxAJE}K?f{tKAXD`aN^A1j9TP_VMuav&zX=+q(~$Z`D0w30BA{Cku)VK
+zm2}~pyQw`H&;riM<_t*cG+zeNfcc0NXxCxh1fD#jBVY}fw|CDQdjuL)2iWlpb_1Gy
+zPqXzCzb~5*=u29ZG?X;wocqYoj7z$gG$UysX|sgqrE~5%I10SmmmPjr1-Q!DBOy9|
+zov{+he+S^&k`8UDvosUHi|KBGj`y5c{~*ww%?q&YE!SQ^a}e5uK-c>FS?wY#(6Hk*
+zq6e(oG28%-y|D*iveE!Hsa@bl^ad;ys8v3IO-$^Uo5d-xP^w^nB9~DjX;sp+q*uF)
+h?y4}4L?V%Y!6)u*5hfV)S|k7f002ovPDHLkV1jcvrj!5x
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/cm11_ic_settings_priority_modes.png b/res/drawable-mdpi/cm11_ic_settings_priority_modes.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..778dfef52ad30214b8cca5944555dc1cc2924c52
+GIT binary patch
+literal 906
+zcmV;519kj~P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80009~Nkl<ZcwW_)
+zPl%Oe6vlruHBL-~n*l>6hNOs*FbMykn>OvHU=X8CgkWy879s9xGYdftq*g9m8A6EA
+zs-U(trC3mdApR+_M1mrUNVKpMzw3F2?|%2Y|7NhE2QJM0zW2V*bIx<ldEXg{2v!rL
+zt4S_aUBH7Y$Us&6Kg-=`B?1N^Rpc1(H#DzbjsQ26{3&1>xDA{G?$om2x(6Dbx5F+N
+z;xn3SpNNRhBI061{16dy`MkUz%kPtM5B2v;oFmI<!*SpQuo?IgxCA^2yq2N)-fT<)
+zKUcyX0VaT3)f5cV1!e6X;F<LGE8tXG;pX}+`KB8Ank3b(HVi7D`0mELfj@GW3&0KF
+zF0e60%>mz5Sat!k-MVB@0T!KW55iJ3rt-(!*eW;OZvY?G(!LdVHJ^2KPCo&@*HdBS
+z&t~)w0lxvi0FMAK0`tIox%PW#c`iNx)&cADdmCrJHhde{2K<>DnEJ9o`TKX^>l7!>
+z051XW0;hq6v}OjlIY<o@0()HVRK6j5T9`%)&K{TC)6C2W1xxN8j{+~`bBUcB9q47j
+zRQhf7rF!++bS?rrle|E(Ln&I3pFk^Wp@3pR8+r-QXWL2`t>kX<De!WQd<*b7@N^cc
+zxC%U+zt=8nWvC2PA-Nej3A|Y&mt;GzKU-3<24-tk;q##cnD%mrNPZYN4*XTw#Vpy5
+z`ul4Vf01=!-IRG@&6K|fw!i@+nZ@`zw5Hxqm0#OtB`Tw}U2V&^a?SJ58dSo9?C1c|
+zR0CyLT+dnmO8R%cMt-a!z*?~*gks#+!BmEl8NAYDL9df=B2Tn;@<bEg<+Fu|)~Bp_
+zzv09yC*w>+oQ;U-+KJiX?$!lHq_+-{1F76-b^zaGb(<+$Qdo%AKvU7#o?2%{McX)T
+z5}=nBpDC449Lc`dSH(Go*8-2_dyA~@ap?lreU$4u`5G=G<uc)gL+s5pCEfE8v6!EI
+z5iu1JA4kM^my3;7ls!B6n$7~F7tdw!**?V*aWp5KL&r;r1IAO)dq6q1t1#u=?~gsM
+zV?}vYeYLR6(B+7@77?>e1vbc4uiurdDWdA7^zp0}XGF=|Q0OP%zN6oLpcnoZ|Csbe
+gujBYX!Kw@R7s`(=O{L1w!2kdN07*qoM6N<$g5*uFZU6uP
+
+literal 0
+HcmV?d00001
+
 diff --git a/res/drawable-mdpi/cm11_ic_settings_privacy.png b/res/drawable-mdpi/cm11_ic_settings_privacy.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..6fcb4312fedb163e724c1c0c6a4e153deaa778bd
@@ -4034,6 +4159,79 @@ G`hNf{<Si@!
 literal 0
 HcmV?d00001
 
+diff --git a/res/drawable-xhdpi/cm11_ic_settings_passwords.png b/res/drawable-xhdpi/cm11_ic_settings_passwords.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c4a6fa600cdfb5ae4d026dbf3654153e2216492
+GIT binary patch
+literal 724
+zcmV;_0xSKAP)<h;3K|Lk000e1NJLTq002M$002M;1^@s6s%dfF00006VoOIv0RI60
+z0RN!9r;`8x0*OgPK~#90?b$zT6hRor@!unfsAaH<QL)gZu+muDXeyBiieM98fM6j(
+z6sy?UB$`4yK`}`ol7L`>30zvSHa7lA%sYsJNWK=CD6F%ax!t|HfX@f6nVDzyd3JAR
+z?{+2UoO8}O=bUrSIp_W>R&@ekK+;7?=OrDM)EBzeB&|xCmo#f;E7jB8MSwHF9O)K-
+z!A|F08PE+p0ydi{e%mJS5a{l79i;$0z*33AvlfA#PS?|vaOD?kD1O^Au(#87B?Bf4
+zirE0310%rM@VOq^HVWb<I$c*1V6b4#zW{m*Vtaw9oY+m^RC}u_A?)BWV~Ozw+|QZg
+zP3tSD02s(ge5%QL44BE8tG{&>R0Q0PB>WxdO9;=-)tj>?jJ78GopmLQITvYrX=ZE9
+z9?Z<vfmf2QWx8$x$D5rmQNzrhm5v5hB3Epr!h9n+%b-=B6y>ugA?Mf*|GDf5ko2WO
+zZ0%A`KuncCQDu+W5-G{7N7{~7IOdTGv9(Lt1iwl;k!c%}^t9wLhazp?B)!fVe^An;
+zOxp)Z%ZdGsl6h_cMk5=`kD70Tw+doTN5(%+?cYht5}1v&?UVEXNZt#=*l|e*BHeST
+z^VDs}6A+%{EJV7lN*YT!31Q5bq|1@+c{BT%oN>)kcjUX0h_v66Gz}ce3k*wTCXD^3
+zThg8MbnBP03Chgg0h5w$M7pm?x)6Th%}e?e+K+_|Z&=d)oT(?w?0xz4+X(0a-q!HT
+zY+Iv_2O{m*1f{KS!LM+&mr7^**OH`RGy7S?T<sOU2@@3_ijD(GOK(>LP8R&Xk6GA_
+zPk-uoG14Dij0|O7jI3r}jCAZ)=bUrSIp>^n&N=6t`{Or?SA<$6$GVUJ0000<MNUMn
+GLSTZO-&TkK
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/cm11_ic_settings_priority_modes.png b/res/drawable-xhdpi/cm11_ic_settings_priority_modes.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4caa7f2c68d9225a29affe23e581cf75ea0f2ec8
+GIT binary patch
+literal 2068
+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
+
+literal 0
+HcmV?d00001
+
 diff --git a/res/drawable-xhdpi/cm11_ic_settings_privacy.png b/res/drawable-xhdpi/cm11_ic_settings_privacy.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..2faa6d5e546a61cea2c184024c238f270c5fd488
@@ -4621,6 +4819,83 @@ flud>{ZT%Cmr&Ls*ppHBw`+U<Vj^rZCBT@ebYVtE0
 literal 0
 HcmV?d00001
 
+diff --git a/res/drawable-xxhdpi/cm11_ic_settings_passwords.png b/res/drawable-xxhdpi/cm11_ic_settings_passwords.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3cfe5b3e19aa48d80ad82778243cbbf39486e774
+GIT binary patch
+literal 1089
+zcmV-H1it%;P)<h;3K|Lk000e1NJLTq003YB003YJ1^@s6;+S_h00006VoOIv0RI60
+z0RN!9r;`8x1NKQoK~#90?b}IcT~!>%@!wzT08UAWQWeEk!HokbZiEI43Zii>mFiZ+
+zp(s|ZRS=cdVkiotAZ|oZvAA-e5>RO?xNxYt6XS$KRH~%bqG{~cMQ;Ryx%a#~zL)$y
+z+jHLkfBxsZci$b(mCVe{%*@Qp%*@Qp%*@Qp%*@Qp%xtNMHj@D(k}i_8O46xWekA=O
+z=_^T}M#Qgej%mpQRs$P=N#GFq{suk(9s(}ydh7!Y7zf@fnD8RIfor<1WuO4(0dG~D
+z_=R=?=XPCN-vibI`)i*3dHaDIx~{Qr0rxgE@e4iHb*+5|m}qJ8=RMwa&3yyd*z)Ah
+zyR+-s>rm-B02q_>wxpvIKXORYE=li5`cl%Yq~o&dg0+&yBps6&YfjSIh}cu1guw-z
+z0DPVJZT$hb9T+NzIRxAROee<u0ywt4s{07AC2^9T2TtxW_9?&%iSci1uF5_Ii~<J|
+zCg=W&c{V5Hm<CR)uet#MJdiLkTWiX-Eg{!^b>tctz}|uh*#o5hF&E`p0lZ(3@1r_$
+z4Furqg2^}xTwHU`H3>P-sxxO>jw<n)>k8U;M#Lv2$Me4;Vz;Epye^W)>&)4f6(v4%
+zMM3+kCC5@^hoq}=+P4D_Hk7*;(-Cn=YUeTwaDGAi8zo|<c)g(gcuA)>l)Euy4nb$;
+zv`t6EbcOLODk6TAwB(+am05t3a@u~bFqRa*H5|WnWfp)2#<6UbS%BYj+D@x5mJ}lm
+z$8TMk1^7OvZ6&a>!gv-1oFQqriP&8#a~AY@wzXt2<C31MFs8*^ThRVz5C0LPIk&xM
+zBps~Kzmb!We*w1^T$R4rP~ORcytnia>%*KlH&^Z7i!z6x*9zLNZs1nLn4~N7x+ILN
+zFZH|t5%I00y?I?EJzeL`I7t%)-9C<p@9N0cwlco}CERYfT+)`3u@~AZ>9T@8J8H_+
+zy0Q!KjHEvb`rHF-E*W3So;ygoyP(@olAfxPr%R<4AR_ijdLp6gquHayp3dKa5#U8h
+zkEG;?hy%UE?<Zw{0m=?B-z4-~FKG(c1mvE_1H-^3NmG*6CB&YR^lbW&`%jtc0O`oD
+z;2>~gwk@S7&QP{s4+Fa-y_-$mU)f#E)!DX`H9d@JPSQ;gF<Z8VB>}jr;QYKP8(OTf
+zudW0BBO<mZoF>+7A|jq_IcFm(FMy6L!bVAL?M&E~<+Fu=b-+wRhnyMU`mSs2d%!B-
+z<!q-y9S#F80q1mG+du&>0A8s$`ICNEtfB=k>CF~Q_}p@PNw4kKREH&9n4R~JX4~55
+zB<;(#tA7>|OYXU^nVFfHnVFfHnVFfHnVFfHnVFfHEf4<y`O1rjC1%s=00000NkvXX
+Hu0mjfS1A*f
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xxhdpi/cm11_ic_settings_priority_modes.png b/res/drawable-xxhdpi/cm11_ic_settings_priority_modes.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf71c9d57f4b12663aa67781d2c84d725ba6ad3f
+GIT binary patch
+literal 1937
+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
+
+literal 0
+HcmV?d00001
+
 diff --git a/res/drawable-xxhdpi/cm11_ic_settings_privacy.png b/res/drawable-xxhdpi/cm11_ic_settings_privacy.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..52206b1cef81622f43d6b7832424841906ffd5a1
@@ -4923,10 +5198,10 @@ index 0000000..0a93732
 +</resources>
 diff --git a/res/values/candyos_cm11_strings.xml b/res/values/candyos_cm11_strings.xml
 new file mode 100644
-index 0000000..b6b8d96
+index 0000000..9147777
 --- /dev/null
 +++ b/res/values/candyos_cm11_strings.xml
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,87 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +  Copyright (C) 2013 The CyanogenMod Project
@@ -5003,6 +5278,9 @@ index 0000000..b6b8d96
 +    <string name="candyos_cm11_about" product="tablet">About tablet</string>
 +    <string name="candyos_cm11_about" product="default">About phone</string>
 +
++    <!-- Rows that aren't on CM11, placed into its sections. -->
++    <string name="candyos_passwords_autofill">Passwords &amp; autofill</string>
++
 +    <!-- Rows of the Language & input and Backup & reset pages, which Android has
 +         since split across other screens. -->
 +    <string name="candyos_cm11_language">Language</string>
@@ -5072,10 +5350,10 @@ index 0000000..c1407f0
 +</PreferenceScreen>
 diff --git a/res/xml/candyos_top_level_settings.xml b/res/xml/candyos_top_level_settings.xml
 new file mode 100644
-index 0000000..61a5b96
+index 0000000..7c3c44a
 --- /dev/null
 +++ b/res/xml/candyos_top_level_settings.xml
-@@ -0,0 +1,328 @@
+@@ -0,0 +1,345 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +  Copyright (C) 2018 The Android Open Source Project
@@ -5141,15 +5419,15 @@ index 0000000..61a5b96
 +            android:layout="@layout/candyos_header_item"
 +            android:fragment="com.android.settings.datausage.DataUsageSummary" />
 +
-+        <!-- CM11's "More..." (WirelessSettings: airplane mode, VPN, tethering
-+             and hotspot) is Android's Network & internet page now. CM11 gave it
-+             no icon but kept the icon column. -->
++        <!-- CM11's "More..." page: airplane mode, tethering and hotspot, VPN,
++             plus Private DNS and Connected devices (NFC, Cast, Quick Share).
++             CM11 gave it no icon but kept the icon column. -->
 +        <Preference
 +            android:key="candyos_more"
 +            android:title="@string/candyos_cm11_more"
 +            android:layout="@layout/candyos_header_item"
 +            settings:iconSpaceReserved="true"
-+            android:fragment="com.android.settings.network.NetworkDashboardFragment" />
++            android:fragment="com.android.settings.candyos.CandyWirelessMoreSettings" />
 +    </PreferenceCategory>
 +
 +    <!-- PERSONALIZATION -->
@@ -5221,6 +5499,14 @@ index 0000000..61a5b96
 +            android:layout="@layout/candyos_header_item"
 +            android:fragment="com.android.settings.notification.SoundSettings"
 +            settings:highlightableMenuKey="@string/menu_key_sound" />
++
++        <!-- Not on CM11: Android's Do Not Disturb modes, next to Sound. -->
++        <Preference
++            android:key="candyos_priority_modes"
++            android:title="@string/zen_modes_list_title"
++            android:icon="@drawable/cm11_ic_settings_priority_modes"
++            android:layout="@layout/candyos_header_item"
++            android:fragment="com.android.settings.notification.modes.ZenModesListFragment" />
 +
 +        <Preference
 +            android:key="candyos_display"
@@ -5315,6 +5601,14 @@ index 0000000..61a5b96
 +            android:fragment="com.android.settings.security.SecuritySettings"
 +            settings:highlightableMenuKey="@string/menu_key_security" />
 +
++        <!-- Not on CM11: passwords, passkeys and the autofill service. -->
++        <Preference
++            android:key="candyos_passwords"
++            android:title="@string/candyos_passwords_autofill"
++            android:icon="@drawable/cm11_ic_settings_passwords"
++            android:layout="@layout/candyos_header_item"
++            android:fragment="com.android.settings.accounts.AccountDashboardFragment" />
++
 +        <Preference
 +            android:key="candyos_privacy"
 +            android:title="@string/candyos_cm11_privacy"
@@ -5338,8 +5632,9 @@ index 0000000..61a5b96
 +            android:fragment="com.android.settings.candyos.CandyBackupResetSettings" />
 +    </PreferenceCategory>
 +
-+    <!-- ACCOUNTS: one row per type of account on the phone (added by
-+         TopLevelSettings), then Add account. -->
++    <!-- ACCOUNTS: one row per type of account on the phone and Google's
++         settings entry when Google's apps are installed (both added by
++         CandyHomepage), then Add account. -->
 +    <PreferenceCategory
 +        android:key="candyos_accounts_section"
 +        android:title="@string/candyos_cm11_header_accounts"
@@ -5404,6 +5699,126 @@ index 0000000..61a5b96
 +            settings:highlightableMenuKey="@string/menu_key_about_device" />
 +    </PreferenceCategory>
 +</PreferenceScreen>
+diff --git a/res/xml/candyos_wireless_more.xml b/res/xml/candyos_wireless_more.xml
+new file mode 100644
+index 0000000..b803fd6
+--- /dev/null
++++ b/res/xml/candyos_wireless_more.xml
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  Copyright (C) 2026 The CandyOS Project
++
++  Licensed under the Apache License, Version 2.0 (the "License");
++  you may not use this file except in compliance with the License.
++  You may obtain a copy of the License at
++
++       http://www.apache.org/licenses/LICENSE-2.0
++
++  Unless required by applicable law or agreed to in writing, software
++  distributed under the License is distributed on an "AS IS" BASIS,
++  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++  See the License for the specific language governing permissions and
++  limitations under the License.
++  -->
++
++<!-- KitKat UI Project (CM11 Settings): CM11's More... page (WirelessSettings),
++     with the Android 17 entries that belong beside its airplane mode, tethering
++     and VPN. The entries are LineageOS's own (network_provider_internet.xml),
++     without icons, as CM11's page had none. -->
++<PreferenceScreen
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:settings="http://schemas.android.com/apk/res-auto"
++    android:key="candyos_wireless_more_screen"
++    android:title="@string/candyos_cm11_more">
++
++    <com.android.settingslib.RestrictedSwitchPreference
++        android:key="airplane_mode_on"
++        android:title="@string/airplane_mode"
++        android:order="0"
++        settings:controller="com.android.settings.network.AirplaneModePreferenceController"
++        settings:userRestriction="no_airplane_mode" />
++
++    <!-- NFC, Cast, Quick Share and connection preferences; CM11 kept NFC here. -->
++    <Preference
++        android:key="candyos_connected_devices"
++        android:title="@string/connected_devices_dashboard_title"
++        android:order="10"
++        android:fragment="com.android.settings.connecteddevice.ConnectedDeviceDashboardFragment" />
++
++    <com.android.settingslib.RestrictedPreference
++        android:key="tether_settings"
++        android:title="@string/tether_settings_title_all"
++        android:order="20"
++        android:fragment="com.android.settings.network.tether.TetherSettings"
++        settings:controller="com.android.settings.network.TetherPreferenceController"
++        settings:userRestriction="no_config_tethering"
++        settings:useAdminDisabledSummary="true" />
++
++    <com.android.settings.vpn2.VpnInfoPreference
++        android:key="vpn_settings"
++        android:title="@string/vpn_settings_title"
++        android:order="30"
++        android:fragment="com.android.settings.vpn2.VpnSettings"
++        settings:userRestriction="no_config_vpn"
++        settings:useAdminDisabledSummary="true" />
++
++    <com.android.settings.network.PrivateDnsModeDialogPreference
++        android:key="private_dns_settings"
++        android:title="@string/select_private_dns_configuration_title"
++        android:order="40"
++        android:dialogTitle="@string/select_private_dns_configuration_dialog_title"
++        android:dialogLayout="@layout/private_dns_mode_dialog"
++        android:positiveButtonText="@string/save"
++        android:negativeButtonText="@android:string/cancel" />
++</PreferenceScreen>
+diff --git a/res/xml/my_device_info.xml b/res/xml/my_device_info.xml
+index 9148a9d..0b1c4d9 100644
+--- a/res/xml/my_device_info.xml
++++ b/res/xml/my_device_info.xml
+@@ -27,6 +27,42 @@
+         android:selectable="false"
+         settings:isPreferenceVisible="false"/>
+ 
++    <!-- KitKat UI Project (CM11 Settings): Android 17 entries with no place in
++         CM11's homepage go here, as CM11's About phone held "CyanogenMod
++         updates": system updates, safety & emergency, parental controls. -->
++    <PreferenceCategory
++        android:key="candyos_about_extras_category"
++        android:layout="@layout/settingslib_untitled_preference_category">
++
++        <Preference
++            android:key="system_update_settings"
++            android:title="@string/system_update_settings_list_item_title"
++            settings:keywords="@string/keywords_system_update_settings"
++            settings:controller="com.android.settings.system.SystemUpdatePreferenceController">
++            <intent android:action="android.settings.SYSTEM_UPDATE_SETTINGS" />
++        </Preference>
++
++        <Preference
++            android:key="additional_system_update_settings"
++            android:title="@string/additional_system_update_settings_list_item_title"
++            settings:controller="com.android.settings.system.AdditionalSystemUpdatePreferenceController">
++            <intent android:action="android.intent.action.MAIN"
++                android:targetPackage="@string/additional_system_update"
++                android:targetClass="@string/additional_system_update_menu" />
++        </Preference>
++
++        <Preference
++            android:key="candyos_emergency"
++            android:title="@string/emergency_settings_preference_title"
++            android:fragment="com.android.settings.emergency.EmergencyDashboardFragment"
++            settings:isPreferenceVisible="@bool/config_show_emergency_settings" />
++
++        <Preference
++            android:key="top_level_supervision"
++            android:title="@string/supervision_settings_title"
++            settings:controller="com.android.settings.supervision.TopLevelSupervisionPreferenceController" />
++    </PreferenceCategory>
++
+     <PreferenceCategory
+         android:key="basic_info_category"
+         android:selectable="false"
 diff --git a/src/com/android/settings/candyos/CandyBackupResetSettings.java b/src/com/android/settings/candyos/CandyBackupResetSettings.java
 new file mode 100644
 index 0000000..9b16e87
@@ -5720,10 +6135,10 @@ index 0000000..c0054b0
 +}
 diff --git a/src/com/android/settings/candyos/CandyHomepage.java b/src/com/android/settings/candyos/CandyHomepage.java
 new file mode 100644
-index 0000000..455ecf9
+index 0000000..a491ff6
 --- /dev/null
 +++ b/src/com/android/settings/candyos/CandyHomepage.java
-@@ -0,0 +1,227 @@
+@@ -0,0 +1,258 @@
 +/*
 + * Copyright (C) 2026 The CandyOS Project
 + *
@@ -5784,6 +6199,13 @@ index 0000000..455ecf9
 +public final class CandyHomepage {
 +    private static final String TAG = "CandyHomepage";
 +    private static final String ACCOUNT_KEY_PREFIX = "candyos_account_type_";
++    private static final String GOOGLE_PACKAGE = "com.google.android.gms";
++    private static final String WELLBEING_PACKAGE = "com.google.android.apps.wellbeing";
++
++    /** The homepage tiles other apps add that have a place in CM11's layout. */
++    public static boolean isAllowedTile(String packageName) {
++        return GOOGLE_PACKAGE.equals(packageName) || WELLBEING_PACKAGE.equals(packageName);
++    }
 +
 +    private CandyHomepage() {
 +    }
@@ -5816,6 +6238,30 @@ index 0000000..455ecf9
 +        show(screen, "candyos_add_account",
 +                !um.hasUserRestriction(UserManager.DISALLOW_MODIFY_ACCOUNTS));
 +        updateAccounts(context, screen);
++        fileTiles(screen);
++    }
++
++    /**
++     * Settings adds other apps' tiles at the top level; file them into CM11's sections:
++     * Google ahead of Add account, Digital Wellbeing at the end of Personal.
++     */
++    private static void fileTiles(PreferenceScreen screen) {
++        final PreferenceCategory accounts = screen.findPreference("candyos_accounts_section");
++        final PreferenceCategory personal = screen.findPreference("candyos_personal_section");
++        for (int i = screen.getPreferenceCount() - 1; i >= 0; i--) {
++            final Preference pref = screen.getPreference(i);
++            if (pref instanceof PreferenceCategory || pref.getKey() == null) {
++                continue;
++            }
++            final PreferenceCategory target =
++                    pref.getKey().contains(WELLBEING_PACKAGE) ? personal : accounts;
++            if (target == null) {
++                continue;
++            }
++            screen.removePreference(pref);
++            pref.setOrder(target == accounts ? 999 : 1000);
++            target.addPreference(pref);
++        }
 +    }
 +
 +    private static void show(PreferenceScreen screen, String key, boolean visible) {
@@ -5996,8 +6442,158 @@ index 0000000..29c747f
 +        return SettingsEnums.SETTINGS_LANGUAGES_CATEGORY;
 +    }
 +}
+diff --git a/src/com/android/settings/candyos/CandyTilePreference.java b/src/com/android/settings/candyos/CandyTilePreference.java
+new file mode 100644
+index 0000000..f6f128b
+--- /dev/null
++++ b/src/com/android/settings/candyos/CandyTilePreference.java
+@@ -0,0 +1,46 @@
++/*
++ * Copyright (C) 2026 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.candyos;
++
++import android.content.Context;
++
++import androidx.preference.Preference;
++
++import com.android.settings.R;
++
++/**
++ * KitKat UI Project (CM11 Settings): an entry another app adds to the homepage
++ * (Google, Digital Wellbeing), drawn as a CM11 row. CM11's rows are icon and title
++ * only, so the summary the app supplies is not shown.
++ */
++public class CandyTilePreference extends Preference {
++    public CandyTilePreference(Context context) {
++        super(context);
++        setLayoutResource(R.layout.candyos_header_item);
++        setIconSpaceReserved(true);
++    }
++
++    @Override
++    public void setSummary(CharSequence summary) {
++        // CM11 rows have no summary.
++    }
++
++    @Override
++    public void setSummary(int summaryResId) {
++        // CM11 rows have no summary.
++    }
++}
+diff --git a/src/com/android/settings/candyos/CandyWirelessMoreSettings.java b/src/com/android/settings/candyos/CandyWirelessMoreSettings.java
+new file mode 100644
+index 0000000..9692834
+--- /dev/null
++++ b/src/com/android/settings/candyos/CandyWirelessMoreSettings.java
+@@ -0,0 +1,92 @@
++/*
++ * Copyright (C) 2026 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.candyos;
++
++import android.app.settings.SettingsEnums;
++import android.content.Context;
++import android.content.Intent;
++
++import com.android.settings.R;
++import com.android.settings.dashboard.DashboardFragment;
++import com.android.settings.network.AirplaneModePreferenceController;
++import com.android.settings.network.PrivateDnsPreferenceController;
++import com.android.settings.network.VpnPreferenceController;
++import com.android.settingslib.core.AbstractPreferenceController;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * KitKat UI Project (CM11 Settings): CyanogenMod 11's "More..." page under Wireless &amp;
++ * networks (WirelessSettings) - airplane mode, tethering and hotspot, VPN - with the
++ * Android 17 entries that belong beside them (Private DNS, Connected devices for NFC,
++ * Cast and Quick Share). Wired as LineageOS's Network & internet page wires the same
++ * entries.
++ */
++public class CandyWirelessMoreSettings extends DashboardFragment {
++    private static final String TAG = "CandyWirelessMore";
++
++    @Override
++    public int getMetricsCategory() {
++        return SettingsEnums.SETTINGS_NETWORK_CATEGORY;
++    }
++
++    @Override
++    protected String getLogTag() {
++        return TAG;
++    }
++
++    @Override
++    protected int getPreferenceScreenResId() {
++        return R.xml.candyos_wireless_more;
++    }
++
++    @Override
++    public void onAttach(Context context) {
++        super.onAttach(context);
++        final AirplaneModePreferenceController airplane =
++                use(AirplaneModePreferenceController.class);
++        if (airplane != null) {
++            airplane.setFragment(this);
++        }
++    }
++
++    @Override
++    protected List<AbstractPreferenceController> createPreferenceControllers(Context context) {
++        final VpnPreferenceController vpn = new VpnPreferenceController(context);
++        final PrivateDnsPreferenceController privateDns =
++                new PrivateDnsPreferenceController(context);
++        getSettingsLifecycle().addObserver(vpn);
++        getSettingsLifecycle().addObserver(privateDns);
++        final List<AbstractPreferenceController> controllers = new ArrayList<>();
++        controllers.add(vpn);
++        controllers.add(privateDns);
++        return controllers;
++    }
++
++    @Override
++    public void onActivityResult(int requestCode, int resultCode, Intent data) {
++        super.onActivityResult(requestCode, resultCode, data);
++        if (requestCode == AirplaneModePreferenceController.REQUEST_CODE_EXIT_ECM) {
++            final AirplaneModePreferenceController airplane =
++                    use(AirplaneModePreferenceController.class);
++            if (airplane != null) {
++                airplane.onActivityResult(requestCode, resultCode, data);
++            }
++        }
++    }
++}
 diff --git a/src/com/android/settings/homepage/TopLevelSettings.java b/src/com/android/settings/homepage/TopLevelSettings.java
-index cf0b797..c84bb8c 100644
+index cf0b797..72588f9 100644
 --- a/src/com/android/settings/homepage/TopLevelSettings.java
 +++ b/src/com/android/settings/homepage/TopLevelSettings.java
 @@ -40,6 +40,7 @@ import androidx.preference.Preference;
@@ -6031,7 +6627,7 @@ index cf0b797..c84bb8c 100644
      }
  
      @Override
-@@ -349,7 +355,24 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
+@@ -349,12 +355,31 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
              return mHighlightMixin.onCreateAdapter(this, preferenceScreen, mScrollNeeded);
          }
  
@@ -6042,12 +6638,13 @@ index cf0b797..c84bb8c 100644
 +    }
 +
 +    /**
-+     * KitKat UI Project (CM11 Settings): only CM11's rows. Other apps' homepage
-+     * tiles (LineageParts, Google and the like) have no place in its layout.
++     * KitKat UI Project (CM11 Settings): only CM11's rows, plus Google's and Digital
++     * Wellbeing's entries when those apps are installed, which CandyHomepage files
++     * under Accounts and Personal. Other homepage tiles have no place in its layout.
 +     */
 +    @Override
 +    protected boolean displayTile(Tile tile) {
-+        return false;
++        return CandyHomepage.isAllowedTile(tile.getPackageName());
 +    }
 +
 +    @Override
@@ -6057,7 +6654,14 @@ index cf0b797..c84bb8c 100644
      }
  
      @Override
-@@ -395,6 +418,11 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
+     protected Preference createPreference(Tile tile) {
+-        return new HomepagePreference(getPrefContext());
++        // KitKat UI Project (CM11 Settings): drawn as a CM11 row.
++        return new com.android.settings.candyos.CandyTilePreference(getPrefContext());
+     }
+ 
+     void reloadHighlightMenuKey() {
+@@ -395,6 +420,11 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
      }
  
      private static int getPreferenceLayoutResId(Context context) {
