@@ -814,10 +814,13 @@ panel on phones (quick pulldown on the right), two separate panels sideways and 
 - [x] Q4b "Android panel" tile (optional, in the tile editor) opens Android 17's own quick
       settings for anything CM11's shade lacks; a swipe down from the top in full-screen
       apps opens CM11's shade (CommandQueue.showTransient), not just the bars.
-- [ ] Q5 Remaining CM11 tiles: camera, compass, LTE, network mode, NFC already; profile,
-      performance profile, quiet hours, expanded desktop, network ADB, themes (with the
-      theme engine), and the dynamic ones (alarm, bug report, IME, USB tether, equalizer,
-      remote display).
+- [x] Q5 The rest of CM11's tiles: camera (live preview), compass, lock screen, LTE and network
+      mode (on allowed network types), ADB over network (Wireless debugging), profiles
+      (lineage-sdk), performance profile (battery saver), quiet hours (Do Not Disturb), and the
+      dynamic ones - next alarm, bug report (opens a CandyOS GitHub issue), cast display,
+      keyboard switcher, USB tether, equalizer with CM11's live visualizer.
+- [ ] Q5b Themes tile with the CM11 theme engine; expanded desktop needs a frameworks patch
+      (Android 17 has no global bar hiding); dock battery has no hardware left to read.
 - [ ] Q6 CM11 brightness dialog and ribbon (quick access) mode.
 - [ ] Q7 Verify in the emulator ROM build: pulls left/right, flip, landscape panels,
       notification tap / action / swipe / clear all, tiles, rotation rebuild.
