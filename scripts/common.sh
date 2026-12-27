@@ -16,7 +16,6 @@ CANDYOS_PATCHED=(
     "lineage-sdk        lineage-sdk"
     "permission         packages/modules/Permission"
     # P33 KitKat launcher icons (reference/icons via candyos-gen-icons.py)
-    "messaging          packages/apps/Messaging"
     "jelly              packages/apps/Jelly"
     "documentsui        packages/apps/DocumentsUI"
     "aperture           packages/apps/Aperture"
@@ -37,6 +36,7 @@ CANDYOS_VENDORED=(
     "Gallery           packages/apps/Glimpse"
     "Dialer            packages/apps/Dialer"
     "Contacts          packages/apps/Contacts"
+    "Messaging         packages/apps/Messaging"
     # ContactsCommon is a library both apps above link (CandyContactsCommon).
     # LineageOS has no project at this path, so it is a fresh slot.
     "ContactsCommon    packages/apps/ContactsCommon"
