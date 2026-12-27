@@ -54,7 +54,7 @@ android_app {
     ],
     libs: [
         "jsr305",
-        "org.apache.http.legacy",
+        "org.apache.http.legacy.stubs",
     ],
     optional_uses_libs: ["org.apache.http.legacy"],
 
