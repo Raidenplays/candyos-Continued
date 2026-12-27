@@ -3,6 +3,7 @@ package org.candyos.experience
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.os.Bundle
 import android.provider.Settings
@@ -12,7 +13,14 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.ArrayAdapter
+import android.widget.Spinner
+import android.widget.AdapterView
+import android.widget.Toast
 import android.widget.ViewFlipper
+import android.app.KeyguardManager
+import android.hardware.biometrics.BiometricManager
+import com.android.internal.app.LocalePicker
 
 class SetupActivity : Activity() {
 
@@ -21,7 +29,7 @@ class SetupActivity : Activity() {
     private lateinit var next: Button
     private lateinit var networkIcon: ImageView
     private lateinit var networkStatus: TextView
-    private lateinit var dots: LinearLayout
+    private lateinit var lockStatus: TextView
     private var appRows: Map<String, android.widget.CheckBox> = emptyMap()
     private var playRows: Map<String, android.widget.CheckBox> = emptyMap()
 
@@ -59,11 +67,19 @@ class SetupActivity : Activity() {
         next = requireViewById(R.id.next)
         networkIcon = requireViewById(R.id.network_icon)
         networkStatus = requireViewById(R.id.network_status)
-        dots = requireViewById(R.id.dots)
+        lockStatus = requireViewById(R.id.setup_lock_status)
+
+        applyKitKatProportions()
+        setUpLanguagePicker()
+        requireViewById<View>(R.id.start).setOnClickListener {
+            flipper.showNext()
+            updateChrome()
+        }
 
         requireViewById<Button>(R.id.pick_wifi).setOnClickListener {
             startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
         }
+        setUpLockStep()
 
         back.setOnClickListener {
             if (flipper.displayedChild > 0) {
@@ -82,7 +98,6 @@ class SetupActivity : Activity() {
             }
         }
 
-        buildDots()
         appRows = AppsConfig.addRows(this, requireViewById(R.id.apps_rows))
         playRows = PlayConfig.addRows(this, requireViewById(R.id.play_rows))
         updateChrome()
@@ -105,6 +120,7 @@ class SetupActivity : Activity() {
         if (::flipper.isInitialized) {
             playRows = PlayConfig.addRows(this, requireViewById(R.id.play_rows))
             updateNetworkStatus()
+            updateLockStatus()
         }
     }
 
@@ -113,36 +129,116 @@ class SetupActivity : Activity() {
         back.performClick()
     }
 
-    private fun buildDots() {
-        dots.removeAllViews()
-        val dp = resources.displayMetrics.density
+    /**
+     * 4.4's setup proportions (AOSP 4.4 Settings WifiSettings.ProportionalOuterFrame):
+     * 5% side margins, and each page title sits at the bottom of the top 15% of
+     * the screen.
+     */
+    private fun applyKitKatProportions() {
+        val metrics = resources.displayMetrics
+        val side = (metrics.widthPixels *
+            resources.getFraction(R.dimen.setup_border_width, 1, 1)).toInt()
+        val titleHeight = (metrics.heightPixels *
+            resources.getFraction(R.dimen.setup_title_height, 1, 1)).toInt()
+        flipper.setPaddingRelative(side, 0, side, 0)
         for (i in 0 until flipper.childCount) {
-            val dot = ImageView(this).apply {
-                setImageResource(R.drawable.ic_dot)
-                alpha = DOT_ALPHA_INACTIVE
-                val side = (10 * dp).toInt()
-                layoutParams = LinearLayout.LayoutParams(side, side).apply {
-                    setMargins((3 * dp).toInt(), 0, (3 * dp).toInt(), 0)
+            flipper.getChildAt(i).findViewWithTag<TextView>("setup_header")?.minHeight = titleHeight
+        }
+    }
+
+    /** KitKat's welcome screen language list: the system's locales, current one selected. */
+    private fun setUpLanguagePicker() {
+        val spinner = requireViewById<Spinner>(R.id.language)
+        val current = resources.configuration.locales[0]
+        // Platform API: CandyOS Experience is a platform app. If the list is ever
+        // unavailable, show the current language rather than failing the wizard.
+        val locales: List<Pair<String, java.util.Locale>> = try {
+            LocalePicker.getAllAssetLocales(this, false).map { it.label to it.locale }
+        } catch (e: LinkageError) {
+            listOf(current.getDisplayName(current) to current)
+        }
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item,
+            locales.map { it.first })
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinner.adapter = adapter
+        val selected = locales.indexOfFirst { it.second == current }
+            .takeIf { it >= 0 } ?: locales.indexOfFirst { it.second.language == current.language }
+        if (selected >= 0) spinner.setSelection(selected, false)
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
+                val locale = locales[pos].second
+                if (locale != resources.configuration.locales[0]) {
+                    try {
+                        // Restarts this activity in the new language, as 4.4 did.
+                        LocalePicker.updateLocale(locale)
+                    } catch (e: SecurityException) {
+                        Toast.makeText(this@SetupActivity, e.message, Toast.LENGTH_SHORT).show()
+                    } catch (e: LinkageError) {
+                        Toast.makeText(this@SetupActivity, e.message, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
-            dots.addView(dot)
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
+    }
+
+    /** Screen lock and fingerprint, through Settings' own setup screens. */
+    private fun setUpLockStep() {
+        val fingerprint = requireViewById<Button>(R.id.setup_fingerprint)
+        val hasFingerprint = packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
+        if (!hasFingerprint) {
+            fingerprint.visibility = View.GONE
+            requireViewById<View>(R.id.setup_fingerprint_divider).visibility = View.GONE
+        }
+        fingerprint.setOnClickListener {
+            launchSetup(Intent(ACTION_FINGERPRINT_SETUP).setPackage(SETTINGS))
+        }
+        requireViewById<Button>(R.id.setup_screen_lock).setOnClickListener {
+            launchSetup(Intent(ACTION_SETUP_LOCK_SCREEN).setPackage(SETTINGS))
+        }
+        updateLockStatus()
+    }
+
+    private fun launchSetup(intent: Intent) {
+        // Settings shows its setup-wizard versions of these screens for a setup flow.
+        intent.putExtra(EXTRA_IS_SETUP_FLOW, true).putExtra(EXTRA_IS_FIRST_RUN, true)
+        try {
+            startActivity(intent)
+        } catch (e: RuntimeException) {
+            Toast.makeText(this, e.message, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun updateLockStatus() {
+        val secure = getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+        val enrolled = packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT) &&
+            try {
+                getSystemService(BiometricManager::class.java)
+                    ?.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) ==
+                    BiometricManager.BIOMETRIC_SUCCESS
+            } catch (e: SecurityException) {
+                false
+            }
+        lockStatus.setText(when {
+            secure && enrolled -> R.string.setup_lock_status_fingerprint
+            secure -> R.string.setup_lock_status_set
+            else -> R.string.setup_lock_status_none
+        })
     }
 
     private fun updateChrome() {
         val step = flipper.displayedChild
-        back.visibility = if (step == 0) View.INVISIBLE else View.VISIBLE
+        // The welcome page has KitKat's round start button instead of the bar.
+        requireViewById<View>(R.id.button_bar).visibility =
+            if (step == 0) View.GONE else View.VISIBLE
         if (step == flipper.childCount - 1) {
             next.setText(R.string.start_label)
         } else {
             next.setText(R.string.next_label)
         }
-        for (i in 0 until dots.childCount) {
-            dots.getChildAt(i).alpha =
-                if (i == step) DOT_ALPHA_ACTIVE else DOT_ALPHA_INACTIVE
-        }
         when (step) {
             STEP_NETWORK -> updateNetworkStatus()
+            STEP_LOCK -> updateLockStatus()
             STEP_APPS -> appRows = AppsConfig.addRows(this, requireViewById(R.id.apps_rows))
             STEP_PLAY -> playRows = PlayConfig.addRows(this, requireViewById(R.id.play_rows))
         }
@@ -194,9 +290,13 @@ class SetupActivity : Activity() {
         private const val PREFS_SETUP = "candy_setup"
         private const val KEY_SETUP_COMPLETE = "setup_complete"
         private const val STEP_NETWORK = 1
-        private const val STEP_APPS = 2
-        private const val STEP_PLAY = 3
-        private const val DOT_ALPHA_ACTIVE = 1f
-        private const val DOT_ALPHA_INACTIVE = 0.3f
+        private const val STEP_LOCK = 2
+        private const val STEP_APPS = 3
+        private const val STEP_PLAY = 4
+        private const val SETTINGS = "com.android.settings"
+        private const val ACTION_FINGERPRINT_SETUP = "android.settings.FINGERPRINT_SETUP"
+        private const val ACTION_SETUP_LOCK_SCREEN = "com.android.settings.SETUP_LOCK_SCREEN"
+        private const val EXTRA_IS_SETUP_FLOW = "isSetupFlow"
+        private const val EXTRA_IS_FIRST_RUN = "firstRun"
     }
 }

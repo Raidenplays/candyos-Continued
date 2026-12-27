@@ -15,6 +15,16 @@
     <string name="setup_welcome_title">Welcome to CandyOS</string>
     <string name="setup_welcome_body">A few quick choices and your device is ready.</string>
 
+    <string name="setup_welcome_hello">Welcome</string>
+    <string name="setup_language">Language</string>
+    <string name="setup_network_body">Connect to Wi-Fi to set the time and check for CandyOS updates. You can also skip this and connect later.</string>
+    <string name="setup_lock_title">Protect your phone</string>
+    <string name="setup_lock_body">Set a screen lock so nobody else can use your phone. With a fingerprint you can unlock it with a touch.</string>
+    <string name="setup_lock_fingerprint">Fingerprint</string>
+    <string name="setup_lock_screen">Screen lock</string>
+    <string name="setup_lock_status_none">No screen lock yet.</string>
+    <string name="setup_lock_status_set">Screen lock is set.</string>
+    <string name="setup_lock_status_fingerprint">Screen lock and fingerprint are set.</string>
     <string name="setup_network_title">Get online</string>
     <string name="setup_network_connected">Connected to %1$s</string>
     <string name="setup_network_not_connected">Not connected</string>

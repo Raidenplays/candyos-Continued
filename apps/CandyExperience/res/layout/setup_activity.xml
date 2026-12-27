@@ -1,229 +1,330 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+     CandyOS Experience first run in Android 4.4's setup look (AOSP 4.4.4 Settings'
+     setup_preference.xml / SetupWizardWifiTheme): Holo dark background, a light
+     Holo-blue title at the bottom of the top 15% of the screen with a 3dip
+     divider under it, 5% side margins (SetupActivity sets both from the screen
+     size) and plain Holo Back / Next buttons along the bottom. The welcome page
+     follows KitKat's welcome screen instead.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/setup_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/setup_background_holo_dark"
     android:orientation="vertical">
-
-    <Space
-        android:layout_width="match_parent"
-        android:layout_height="24dp" />
-
-    <LinearLayout
-        android:id="@+id/dots"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:orientation="horizontal" />
 
     <ViewFlipper
         android:id="@+id/steps"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:inAnimation="@android:anim/fade_in"
+        android:outAnimation="@android:anim/fade_out">
 
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="64dp"
-                android:paddingEnd="64dp"
-                android:paddingTop="24dp"
-                android:gravity="center_horizontal">
-
-                <ImageView
-                    android:layout_width="112dp"
-                    android:layout_height="112dp"
-                    android:layout_marginTop="32dp"
-                    android:src="@mipmap/ic_launcher" />
-
-                <TextView
-                    style="@style/SetupTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:text="@string/setup_welcome_title" />
-
-                <TextView
-                    style="@style/SetupBody"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:text="@string/setup_welcome_body" />
-            </LinearLayout>
-        </ScrollView>
-
-        <ScrollView
+        <!-- Welcome: KitKat's welcome screen - a big light "Welcome", the language
+             picker under it, and the round blue start button. -->
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
             <LinearLayout
+                android:id="@+id/welcome_block"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="64dp"
-                android:paddingEnd="64dp"
-                android:paddingTop="48dp"
-                android:gravity="center_horizontal">
-
-                <ImageView
-                    android:id="@+id/network_icon"
-                    android:layout_width="96dp"
-                    android:layout_height="96dp"
-                    android:src="@drawable/ic_wifi_off" />
+                android:layout_centerVertical="true"
+                android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/network_status"
-                    style="@style/SetupBody"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/setup_network_not_connected" />
+                    android:fontFamily="sans-serif-light"
+                    android:textSize="@dimen/setup_welcome_size"
+                    android:textColor="#ffffffff"
+                    android:text="@string/setup_welcome_hello" />
+
+                <TextView
+                    style="@style/SetupBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dip"
+                    android:textColor="@color/setup_text_dim"
+                    android:text="@string/setup_welcome_body" />
+
+                <Spinner
+                    android:id="@+id/language"
+                    style="@android:style/Widget.Holo.Spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="32dip"
+                    android:contentDescription="@string/setup_language" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/start"
+                android:layout_width="@dimen/setup_start_size"
+                android:layout_height="@dimen/setup_start_size"
+                android:layout_alignParentEnd="true"
+                android:layout_alignParentBottom="true"
+                android:layout_marginBottom="@dimen/setup_item_margin"
+                android:background="@drawable/setup_start_button"
+                android:src="@drawable/ic_setup_start"
+                android:contentDescription="@string/start_label" />
+        </RelativeLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/SetupTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:tag="setup_header"
+                    android:text="@string/setup_network_title" />
+
+                <View style="@style/SetupDivider" />
+
+                <TextView
+                    style="@style/SetupBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/setup_network_body" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/setup_item_margin"
+                    android:gravity="center_vertical"
+                    android:minHeight="?android:attr/listPreferredItemHeight"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/network_icon"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_wifi_off" />
+
+                    <TextView
+                        android:id="@+id/network_status"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="15dip"
+                        android:textAppearance="?android:attr/textAppearanceMedium"
+                        android:text="@string/setup_network_not_connected" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="1px"
+                    android:layout_marginTop="8dip"
+                    android:background="@color/setup_divider" />
 
                 <Button
                     android:id="@+id/pick_wifi"
-                    android:layout_width="wrap_content"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
+                    android:minHeight="?android:attr/listPreferredItemHeight"
+                    android:gravity="start|center_vertical"
+                    android:textAllCaps="false"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
                     android:text="@string/setup_network_pick" />
             </LinearLayout>
         </ScrollView>
 
         <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:fillViewport="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="64dp"
-                android:paddingEnd="64dp"
-                android:paddingTop="24dp">
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/SetupTitle"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/setup_apps_title" />
+                    android:tag="setup_header"
+                    android:text="@string/setup_lock_title" />
+
+                <View style="@style/SetupDivider" />
 
                 <TextView
                     style="@style/SetupBody"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:text="@string/setup_lock_body" />
+
+                <Button
+                    android:id="@+id/setup_fingerprint"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/setup_item_margin"
+                    android:minHeight="?android:attr/listPreferredItemHeight"
+                    android:gravity="start|center_vertical"
+                    android:drawableStart="@drawable/ic_setup_fingerprint"
+                    android:drawablePadding="15dip"
+                    android:textAllCaps="false"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:text="@string/setup_lock_fingerprint" />
+
+                <ImageView
+                    android:id="@+id/setup_fingerprint_divider"
+                    android:layout_width="match_parent"
+                    android:layout_height="1px"
+                    android:background="@color/setup_divider" />
+
+                <Button
+                    android:id="@+id/setup_screen_lock"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="?android:attr/listPreferredItemHeight"
+                    android:gravity="start|center_vertical"
+                    android:drawableStart="@drawable/ic_setup_lock"
+                    android:drawablePadding="15dip"
+                    android:textAllCaps="false"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:text="@string/setup_lock_screen" />
+
+                <TextView
+                    android:id="@+id/setup_lock_status"
+                    style="@style/SetupBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dip"
+                    android:textColor="@color/setup_text_dim" />
+            </LinearLayout>
+        </ScrollView>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/SetupTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:tag="setup_header"
+                    android:text="@string/setup_apps_title" />
+
+                <View style="@style/SetupDivider" />
+
+                <TextView
+                    style="@style/SetupBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:text="@string/setup_apps_body" />
 
                 <LinearLayout
                     android:id="@+id/apps_rows"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="@dimen/setup_item_margin"
                     android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
 
-
         <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:fillViewport="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="64dp"
-                android:paddingEnd="64dp"
-                android:paddingTop="24dp">
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/SetupTitle"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:tag="setup_header"
                     android:text="@string/setup_play_title" />
+
+                <View style="@style/SetupDivider" />
 
                 <TextView
                     style="@style/SetupBody"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
                     android:text="@string/setup_play_body" />
 
                 <LinearLayout
                     android:id="@+id/play_rows"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="@dimen/setup_item_margin"
                     android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
 
         <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:fillViewport="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="64dp"
-                android:paddingEnd="64dp"
-                android:paddingTop="48dp"
-                android:gravity="center_horizontal">
-
-                <ImageView
-                    android:layout_width="96dp"
-                    android:layout_height="96dp"
-                    android:layout_marginTop="32dp"
-                    android:src="@mipmap/ic_launcher" />
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/SetupTitle"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
+                    android:tag="setup_header"
                     android:text="@string/setup_finish_title" />
+
+                <View style="@style/SetupDivider" />
 
                 <TextView
                     style="@style/SetupBody"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
                     android:text="@string/setup_finish_body" />
             </LinearLayout>
         </ScrollView>
+
     </ViewFlipper>
 
-    <LinearLayout
+    <!-- 4.4's button bar: Holo buttons, 150dip wide, 5dip margins -->
+    <RelativeLayout
+        android:id="@+id/button_bar"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:orientation="horizontal"
-        android:paddingStart="64dp"
-        android:paddingEnd="64dp"
-        android:gravity="center_vertical">
+        android:layout_height="wrap_content">
 
         <Button
             android:id="@+id/back"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
+            android:layout_width="150dip"
             android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_margin="5dip"
             android:text="@string/back_label" />
-
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
 
         <Button
             android:id="@+id/next"
-            android:layout_width="wrap_content"
+            android:layout_width="150dip"
             android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_margin="5dip"
             android:text="@string/next_label" />
-    </LinearLayout>
+    </RelativeLayout>
 </LinearLayout>

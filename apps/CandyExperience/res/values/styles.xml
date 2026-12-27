@@ -24,16 +24,32 @@
         <item name="android:colorAccent">@color/candy_accent_dark</item>
     </style>
 
+    <!-- AOSP 4.4 Settings' SetupTitle: sans-serif-light 25dp holo_blue_light,
+         bottom-aligned (SetupActivity gives it 15% of the screen height). -->
     <style name="SetupTitle">
-        <item name="android:textSize">32sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/setup_text</item>
+        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:textSize">25dp</item>
+        <item name="android:textColor">@android:color/holo_blue_light</item>
+        <item name="android:gravity">start|bottom</item>
+        <item name="android:clickable">false</item>
+        <item name="android:longClickable">false</item>
+    </style>
+
+    <!-- AOSP 4.4 Settings' TopDivider: 3dip, 6dip above, 7dip below -->
+    <style name="SetupDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">3dip</item>
+        <item name="android:background">@color/setup_divider</item>
+        <item name="android:layout_marginTop">6dip</item>
+        <item name="android:layout_marginBottom">7dip</item>
+        <item name="android:focusable">false</item>
+        <item name="android:clickable">false</item>
     </style>
 
     <style name="SetupBody">
         <item name="android:textSize">16sp</item>
-        <item name="android:textColor">@color/setup_text_dim</item>
-        <item name="android:lineSpacingMultiplier">1.2</item>
+        <item name="android:textColor">@color/setup_text</item>
+        <item name="android:lineSpacingMultiplier">1.1</item>
     </style>
 
     <style name="AboutSection">

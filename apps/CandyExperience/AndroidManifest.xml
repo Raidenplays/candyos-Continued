@@ -3,6 +3,13 @@
     package="org.candyos.experience">
 
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- First run: the KitKat welcome screen's language picker sets the system
+         locale, and the lock step opens Settings' fingerprint setup, which is
+         protected by MANAGE_FINGERPRINT. -->
+    <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />
+    <uses-permission android:name="android.permission.MANAGE_FINGERPRINT" />
+    <!-- The lock step shows whether a fingerprint is already set up. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
     <!-- Navigation mode switching (P39.1): enabling the
          com.android.internal.systemui.navbar.* mode overlays, exactly what

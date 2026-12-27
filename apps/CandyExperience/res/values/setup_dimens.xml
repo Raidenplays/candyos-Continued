@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AOSP 4.4 Settings: setup_item_margin, setup_title_height, setup_border_width -->
+    <dimen name="setup_item_margin">16dip</dimen>
+    <item name="setup_title_height" format="fraction" type="dimen">15%</item>
+    <item name="setup_border_width" format="fraction" type="dimen">5%</item>
+    <dimen name="setup_welcome_size">45sp</dimen>
+    <dimen name="setup_start_size">64dp</dimen>
+</resources>

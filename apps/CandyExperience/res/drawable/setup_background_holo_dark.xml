@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 4.4's background_holo_dark (frameworks/base android-4.4.4_r2), the
+     window background of the 4.4 setup screens. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:startColor="#ff000000"
+        android:endColor="#ff272d33"
+        android:angle="270" />
+</shape>
