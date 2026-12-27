@@ -56,7 +56,10 @@ The three ameegos:
   and merged into `main`, tested on emulators (Phone with a simulated
   SIM: incoming/outgoing calls and block-to-reject work).
 - Contacts has been rebuilt on CyanogenMod 11 and merged into `main`.
-- Messaging and Browser are being redone the same way.
+- Messaging has been rebuilt on CyanogenMod 11 and merged into `main`
+  (SMS, group MMS and picture MMS tested on a real phone).
+- Settings is being rebuilt with CM11's exact categories; Browser is
+  being redone on CM11 the same way.
 - After that: the CM11 Camera2 port, then the rest of the KitKat UI in
   [docs/phases/TASKS.md](docs/phases/TASKS.md).
 - The Fairphone 4 is the target device. The server build in this repo
