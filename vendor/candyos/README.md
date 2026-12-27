@@ -19,12 +19,12 @@ higher priority) and ships:
   only the three drawable buckets, nothing else under `overlay/`.
 
 * `frameworks/base/core/res/res/values/candyos_defaults.xml` — **hand-maintained
-  framework defaults** (not touched by the generator). Currently one pin,
-  P39.1: `config_navBarInteractionMode = 0` — KitKat-style 3-button
-  navigation is the system DEFAULT, not a lock; the CandyOS Experience wizard
-  step and menu screen switch modes at runtime by enabling the
-  `com.android.internal.systemui.navbar.*` mode overlays (what Settings does),
-  and a runtime-enabled mode overlay beats this static overlay.
+  framework defaults** (not touched by the generator). P39.1:
+  `config_navBarInteractionMode = 0` — KitKat-style 3-button navigation, the
+  only mode since gesture navigation was removed (2026-12-27; no gestural
+  overlay is built, frameworks-base 0026), and
+  `config_swipe_up_gesture_setting_available = false`, which hides Settings'
+  System navigation screen.
 
 Every image in `assets/wallpapers/` (the default included) is additionally
 bundled into the CandyOS Experience app (`apps/CandyExperience/res/`,

@@ -6,13 +6,18 @@
      buckets under this overlay and leaves everything else alone.
 
      0 = back/home/recents buttons (the 4.4 donor navbar, styled by the
-     frameworks/base P9/P11 patches). A DEFAULT, not a lock: the CandyOS
-     Experience wizard step and menu screen switch modes by enabling the
-     com.android.internal.systemui.navbar.* mode overlays at runtime
-     (IOverlayManager.setEnabledExclusiveInCategory, exactly what Settings
-     does), and a runtime-enabled mode overlay beats this static overlay.
-     The pin exists so a stock base that defaults to gesture nav (a device
-     overlay setting config_navBarInteractionMode=2) boots 3-button here. -->
+     frameworks/base P9/P11 patches). Since 2026-12-27 it is the ONLY mode:
+     gesture navigation is removed (no gestural overlay is installed, see
+     frameworks-base 0026, and nothing offers a mode switch). The pin also
+     keeps a device overlay that defaults to gesture nav
+     (config_navBarInteractionMode=2) from booting into a mode that no
+     longer exists.
+     The per-button layout is CM11's nav bar editor's (Settings → Buttons). -->
 <resources>
     <integer name="config_navBarInteractionMode">0</integer>
+    <!-- CandyOS (Raiden, 2026-12-27): gesture navigation is removed from the ROM; the
+         KitKat 3-button bar is the only navigation. This hides Settings' "System
+         navigation" screen (and the launcher's swipe-up quickstep), and
+         frameworks-base 0026 stops building the gesture navigation overlay. -->
+    <bool name="config_swipe_up_gesture_setting_available">false</bool>
 </resources>

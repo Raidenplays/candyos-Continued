@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 00:31:40 -0400
+Subject: [PATCH] CandyOS: remove gesture navigation
+
+CandyOS is 3-button only, as KitKat was (Raiden, 2026-12-27). The
+gestural navigation overlay is no longer installed (the 2-button one
+already wasn't), so no gesture mode can be selected; vendor/candyos
+also turns off config_swipe_up_gesture_setting_available, which hides
+Settings' System navigation screen.
+---
+ packages/overlays/Android.bp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/packages/overlays/Android.bp b/packages/overlays/Android.bp
+index 44abb9ffb..904899f80 100644
+--- a/packages/overlays/Android.bp
++++ b/packages/overlays/Android.bp
+@@ -30,7 +30,8 @@ phony {
+         "DisplayCutoutEmulationWaterfallOverlay",
+         "FontNotoSerifSourceOverlay",
+         "NavigationBarMode3ButtonOverlay",
+-        "NavigationBarModeGesturalOverlay",
++        // CandyOS: gesture navigation is removed; the KitKat 3-button bar is the
++        // only navigation mode, so the gestural overlay is no longer installed.
+         "TransparentNavigationBarOverlay",
+         "NotesRoleEnabledOverlay",
+         "preinstalled-packages-platform-overlays.xml",
+-- 
+2.43.0
+
