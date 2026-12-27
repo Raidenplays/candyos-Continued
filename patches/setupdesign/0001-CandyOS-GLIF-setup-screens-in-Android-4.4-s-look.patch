@@ -1,0 +1,412 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 02:34:01 -0400
+Subject: [PATCH] CandyOS: GLIF setup screens in Android 4.4's look
+
+Every GlifLayout lays the SudCandyKitKat theme over its activity's theme
+and CandyKitKat.style() applies the rest of AOSP 4.4's setup design: the
+Holo dark background (background_holo_dark), a sans-serif-light 25dp Holo
+blue title at the bottom of the top 15% of the screen with a 3dip divider
+under it, no header icon, 5% side margins, Holo text colours and widgets.
+Settings' setup screens (screen lock, fingerprint, Wi-Fi) get it too.
+---
+ .../color/sud_candyos_text_disable_only.xml   |   7 +
+ .../sud_candyos_background_holo_dark.xml      |  10 ++
+ main/res/values/candyos_kitkat.xml            | 137 +++++++++++++++++
+ .../android/setupdesign/GlifLayout.java       |   9 +-
+ .../setupdesign/template/IconMixin.java       |   5 +
+ .../android/setupdesign/util/CandyKitKat.java | 141 ++++++++++++++++++
+ 6 files changed, 306 insertions(+), 3 deletions(-)
+ create mode 100644 main/res/color/sud_candyos_text_disable_only.xml
+ create mode 100644 main/res/drawable/sud_candyos_background_holo_dark.xml
+ create mode 100644 main/res/values/candyos_kitkat.xml
+ create mode 100644 main/src/com/google/android/setupdesign/util/CandyKitKat.java
+
+diff --git a/main/res/color/sud_candyos_text_disable_only.xml b/main/res/color/sud_candyos_text_disable_only.xml
+new file mode 100644
+index 0000000..c813bbe
+--- /dev/null
++++ b/main/res/color/sud_candyos_text_disable_only.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: Android 4.4's primary_text_dark_disable_only (white, 50% when disabled),
++     the label colour of 4.4's Holo dark checkboxes, radio buttons and switches. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_enabled="false" android:color="#80ffffff" />
++    <item android:color="#ffffffff" />
++</selector>
+diff --git a/main/res/drawable/sud_candyos_background_holo_dark.xml b/main/res/drawable/sud_candyos_background_holo_dark.xml
+new file mode 100644
+index 0000000..9d86146
+--- /dev/null
++++ b/main/res/drawable/sud_candyos_background_holo_dark.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: Android 4.4's background_holo_dark (frameworks/base android-4.4.4_r2,
++     core/res/res/drawable/background_holo_dark.xml), the window background of the
++     4.4 setup screens (Theme.Holo.NoActionBar). -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android">
++    <gradient
++        android:startColor="#ff000000"
++        android:endColor="#ff272d33"
++        android:angle="270" />
++</shape>
+diff --git a/main/res/values/candyos_kitkat.xml b/main/res/values/candyos_kitkat.xml
+new file mode 100644
+index 0000000..a53bb15
+--- /dev/null
++++ b/main/res/values/candyos_kitkat.xml
+@@ -0,0 +1,137 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     CandyOS: setup screens in Android 4.4's look.
++
++     Values are from AOSP 4.4.4 (android-4.4.4_r2) packages/apps/Settings, whose
++     setup-wizard screens (setup_preference.xml, SetupWizardWifiTheme) were 4.4's
++     setup design: Theme.Holo dark, a sans-serif-light 25dp title in holo_blue_light
++     bottom-aligned in the top 15% of the screen, a 3dip #33ffffff divider under it
++     (6dip above, 7dip below), 5% side margins, and plain Holo buttons along the
++     bottom.
++
++     SudCandyKitKat is laid over the activity theme by GlifLayout (CandyKitKat.java),
++     so every GLIF screen gets it whatever theme its app picked.
++-->
++<resources>
++    <color name="sud_candyos_holo_blue">#ff33b5e5</color>
++    <color name="sud_candyos_divider">#33ffffff</color>
++    <color name="sud_candyos_pressed">#6633b5e5</color>
++
++    <dimen name="sud_candyos_margin">18dp</dimen>
++    <dimen name="sud_candyos_title_size">25dp</dimen>
++    <dimen name="sud_candyos_divider_height">3dip</dimen>
++    <dimen name="sud_candyos_divider_margin_top">6dip</dimen>
++    <dimen name="sud_candyos_divider_margin_bottom">7dip</dimen>
++    <item name="sud_candyos_title_height" format="fraction" type="dimen">15%</item>
++
++    <style name="SudCandyKitKat">
++        <!-- Holo dark -->
++        <item name="android:windowBackground">@drawable/sud_candyos_background_holo_dark</item>
++        <item name="android:colorBackground">#ff000000</item>
++        <item name="android:colorForeground">#ffffffff</item>
++        <item name="android:textColorPrimary">@android:color/primary_text_dark</item>
++        <item name="android:textColorSecondary">@android:color/secondary_text_dark</item>
++        <item name="android:textColorTertiary">@android:color/tertiary_text_dark</item>
++        <item name="android:textColorPrimaryDisableOnly">@color/sud_candyos_text_disable_only</item>
++        <item name="android:textColorPrimaryNoDisable">@android:color/primary_text_dark_nodisable</item>
++        <item name="android:textColorSecondaryNoDisable">@android:color/secondary_text_dark_nodisable</item>
++        <item name="android:textColorHighlight">@color/sud_candyos_pressed</item>
++        <item name="android:textColorHint">#ff808080</item>
++        <item name="android:textColorLink">@color/sud_candyos_holo_blue</item>
++        <item name="android:colorAccent">@color/sud_candyos_holo_blue</item>
++        <item name="android:colorPrimary">@color/sud_candyos_holo_blue</item>
++        <item name="android:colorControlActivated">@color/sud_candyos_holo_blue</item>
++        <item name="android:colorControlNormal">#ffbebebe</item>
++        <item name="android:colorControlHighlight">@color/sud_candyos_pressed</item>
++        <item name="android:statusBarColor">@android:color/transparent</item>
++        <item name="android:navigationBarColor">@android:color/transparent</item>
++        <item name="android:windowLightStatusBar">false</item>
++        <item name="android:windowLightNavigationBar">false</item>
++
++        <!-- Holo text -->
++        <item name="android:textAppearance">@android:style/TextAppearance.Holo</item>
++        <item name="android:textAppearanceSmall">@android:style/TextAppearance.Holo.Small</item>
++        <item name="android:textAppearanceMedium">@android:style/TextAppearance.Holo.Medium</item>
++        <item name="android:textAppearanceLarge">@android:style/TextAppearance.Holo.Large</item>
++        <item name="android:textAppearanceListItem">@android:style/TextAppearance.Holo.Medium</item>
++        <item name="android:textAppearanceListItemSmall">@android:style/TextAppearance.Holo.Medium</item>
++        <item name="android:textAppearanceButton">@android:style/TextAppearance.Holo.Widget.Button</item>
++
++        <!-- Holo widgets -->
++        <item name="android:buttonStyle">@android:style/Widget.Holo.Button</item>
++        <item name="android:borderlessButtonStyle">@android:style/Widget.Holo.Button.Borderless</item>
++        <item name="android:checkboxStyle">@android:style/Widget.Holo.CompoundButton.CheckBox</item>
++        <item name="android:radioButtonStyle">@android:style/Widget.Holo.CompoundButton.RadioButton</item>
++        <item name="android:progressBarStyle">@android:style/Widget.Holo.ProgressBar</item>
++        <item name="android:progressBarStyleHorizontal">@android:style/Widget.Holo.ProgressBar.Horizontal</item>
++        <item name="android:editTextStyle">@android:style/Widget.Holo.EditText</item>
++        <item name="android:spinnerStyle">@android:style/Widget.Holo.Spinner</item>
++        <item name="android:seekBarStyle">@android:style/Widget.Holo.SeekBar</item>
++
++        <!-- Material components on these screens follow the same palette -->
++        <item name="colorPrimary">@color/sud_candyos_holo_blue</item>
++        <item name="colorOnPrimary">#ffffffff</item>
++        <item name="colorPrimaryContainer">@color/sud_candyos_holo_blue</item>
++        <item name="colorOnPrimaryContainer">#ffffffff</item>
++        <item name="colorSecondary">@color/sud_candyos_holo_blue</item>
++        <item name="colorOnSecondary">#ffffffff</item>
++        <item name="colorSecondaryContainer">#ff333333</item>
++        <item name="colorOnSecondaryContainer">#ffffffff</item>
++        <item name="colorSurface">#ff000000</item>
++        <item name="colorOnSurface">#ffffffff</item>
++        <item name="colorSurfaceVariant">#ff1f1f1f</item>
++        <item name="colorOnSurfaceVariant">#ffbebebe</item>
++        <item name="colorSurfaceContainer">#ff1f1f1f</item>
++        <item name="colorSurfaceContainerLow">#ff151515</item>
++        <item name="colorSurfaceContainerHigh">#ff282828</item>
++        <item name="colorSurfaceContainerHighest">#ff323232</item>
++        <item name="colorOutline">@color/sud_candyos_divider</item>
++        <item name="colorOutlineVariant">@color/sud_candyos_divider</item>
++
++        <!-- GLIF -->
++        <item name="sudMarginStart">@dimen/sud_candyos_margin</item>
++        <item name="sudMarginEnd">@dimen/sud_candyos_margin</item>
++        <item name="sudGlifHeaderTitleStyle">@style/SudCandyKitKat.Title</item>
++        <item name="sudGlifDescriptionStyle">@style/SudCandyKitKat.Description</item>
++        <item name="sudColorPrimary">@color/sud_candyos_holo_blue</item>
++        <item name="sudBackgroundBaseColor">#ff000000</item>
++        <item name="sudBackgroundPatterned">false</item>
++
++        <!-- Footer: 4.4's button bar, 5dip around the buttons -->
++        <item name="sucFooterBarPaddingTop">5dip</item>
++        <item name="sucFooterBarPaddingBottom">5dip</item>
++        <item name="sucFooterBarPaddingStart">5dip</item>
++        <item name="sucFooterBarPaddingEnd">5dip</item>
++        <item name="sucFooterBarPrimaryFooterBackground">@android:color/transparent</item>
++        <item name="sucFooterBarSecondaryFooterBackground">@android:color/transparent</item>
++    </style>
++
++    <!-- AOSP 4.4 Settings' SetupTitle -->
++    <style name="SudCandyKitKat.Title">
++        <item name="android:layout_marginStart">@dimen/sud_candyos_margin</item>
++        <item name="android:layout_marginEnd">@dimen/sud_candyos_margin</item>
++        <item name="android:layout_marginTop">0dp</item>
++        <item name="android:layout_marginBottom">0dp</item>
++        <item name="android:fontFamily">sans-serif-light</item>
++        <item name="android:textSize">@dimen/sud_candyos_title_size</item>
++        <item name="android:textColor">@color/sud_candyos_holo_blue</item>
++        <item name="android:gravity">start|bottom</item>
++        <item name="android:textAlignment">viewStart</item>
++        <item name="android:clickable">false</item>
++        <item name="android:longClickable">false</item>
++    </style>
++
++    <!-- 4.4 setup body text: textAppearanceMedium on Holo dark -->
++    <style name="SudCandyKitKat.Description">
++        <item name="android:layout_marginStart">@dimen/sud_candyos_margin</item>
++        <item name="android:layout_marginEnd">@dimen/sud_candyos_margin</item>
++        <item name="android:layout_marginTop">8dp</item>
++        <item name="android:layout_marginBottom">8dp</item>
++        <item name="android:fontFamily">sans-serif</item>
++        <item name="android:textSize">16sp</item>
++        <item name="android:textColor">@android:color/primary_text_dark</item>
++        <item name="android:textColorLink">@color/sud_candyos_holo_blue</item>
++        <item name="android:gravity">start</item>
++        <item name="android:textAlignment">viewStart</item>
++    </style>
++</resources>
+diff --git a/main/src/com/google/android/setupdesign/GlifLayout.java b/main/src/com/google/android/setupdesign/GlifLayout.java
+index bbaa143..8d97a25 100644
+--- a/main/src/com/google/android/setupdesign/GlifLayout.java
++++ b/main/src/com/google/android/setupdesign/GlifLayout.java
+@@ -82,6 +82,7 @@ import com.google.android.setupdesign.template.ProfileMixin;
+ import com.google.android.setupdesign.template.ProgressBarMixin;
+ import com.google.android.setupdesign.template.RequireScrollMixin;
+ import com.google.android.setupdesign.template.ScrollViewScrollHandlingDelegate;
++import com.google.android.setupdesign.util.CandyKitKat;
+ import com.google.android.setupdesign.util.DescriptionStyler;
+ import com.google.android.setupdesign.util.ItemStyler;
+ import com.google.android.setupdesign.util.LayoutStyler;
+@@ -145,18 +146,18 @@ public class GlifLayout extends PartnerCustomizationLayout {
+   }
+ 
+   public GlifLayout(Context context, int template, int containerId) {
+-    super(context, template, containerId);
++    super(CandyKitKat.prepare(context), template, containerId);
+     init(null, R.attr.sudLayoutTheme);
+   }
+ 
+   public GlifLayout(Context context, AttributeSet attrs) {
+-    super(context, attrs);
++    super(CandyKitKat.prepare(context), attrs);
+     init(attrs, R.attr.sudLayoutTheme);
+   }
+ 
+   @TargetApi(VERSION_CODES.HONEYCOMB)
+   public GlifLayout(Context context, AttributeSet attrs, int defStyleAttr) {
+-    super(context, attrs, defStyleAttr);
++    super(CandyKitKat.prepare(context), attrs, defStyleAttr);
+     init(attrs, defStyleAttr);
+   }
+ 
+@@ -245,6 +246,8 @@ public class GlifLayout extends PartnerCustomizationLayout {
+     initAccessibilityButton();
+     initialLogging();
+     a.recycle();
++    // CandyOS: Android 4.4's setup look.
++    CandyKitKat.style(this);
+   }
+ 
+   private void updateScrollState() {
+diff --git a/main/src/com/google/android/setupdesign/template/IconMixin.java b/main/src/com/google/android/setupdesign/template/IconMixin.java
+index bac254e..1347c31 100644
+--- a/main/src/com/google/android/setupdesign/template/IconMixin.java
++++ b/main/src/com/google/android/setupdesign/template/IconMixin.java
+@@ -42,6 +42,7 @@ import com.google.android.setupcompat.template.Mixin;
+ import com.google.android.setupcompat.util.DelightHelper;
+ import com.google.android.setupcompat.util.Logger;
+ import com.google.android.setupdesign.R;
++import com.google.android.setupdesign.util.CandyKitKat;
+ import com.google.android.setupdesign.util.HeaderAreaStyler;
+ import com.google.android.setupdesign.util.LottieAnimationHelper;
+ import com.google.android.setupdesign.util.PartnerStyleHelper;
+@@ -400,6 +401,10 @@ public class IconMixin implements Mixin {
+   }
+ 
+   private void setIconContainerVisibility(int visibility) {
++    if (CandyKitKat.isEnabled()) {
++      // CandyOS: 4.4 setup screens had no header icon.
++      visibility = View.GONE;
++    }
+     if (getContainerView() != null) {
+       getContainerView().setVisibility(visibility);
+     }
+diff --git a/main/src/com/google/android/setupdesign/util/CandyKitKat.java b/main/src/com/google/android/setupdesign/util/CandyKitKat.java
+new file mode 100644
+index 0000000..5a94951
+--- /dev/null
++++ b/main/src/com/google/android/setupdesign/util/CandyKitKat.java
+@@ -0,0 +1,141 @@
++/*
++ * Copyright (C) 2026 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.google.android.setupdesign.util;
++
++import android.app.Activity;
++import android.content.Context;
++import android.content.ContextWrapper;
++import android.content.res.Resources;
++import android.graphics.Color;
++import android.view.View;
++import android.view.ViewGroup;
++import android.view.Window;
++import android.widget.LinearLayout;
++import android.widget.TextView;
++import androidx.annotation.Nullable;
++import com.google.android.setupcompat.internal.TemplateLayout;
++import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
++import com.google.android.setupdesign.R;
++
++/**
++ * CandyOS: gives every GLIF setup screen Android 4.4's setup look - Holo dark background, a
++ * light Holo-blue title in the top 15% of the screen with a 3dip divider under it, no header
++ * icon, 5% side margins and Holo buttons (see res/values/candyos_kitkat.xml).
++ */
++public final class CandyKitKat {
++
++  private static final Object DIVIDER_TAG = "candyos_kitkat_divider";
++
++  private CandyKitKat() {}
++
++  /** True while CandyOS's 4.4 setup look is on. */
++  public static boolean isEnabled() {
++    return PartnerConfigHelper.CANDYOS_KITKAT;
++  }
++
++  /**
++   * Lays the 4.4 theme over {@code context}'s theme. Called before a GLIF layout inflates its
++   * template so the template's views pick the 4.4 styles up. Returns {@code context}.
++   */
++  public static Context prepare(Context context) {
++    if (isEnabled() && context != null) {
++      context.getTheme().applyStyle(R.style.SudCandyKitKat, /* force= */ true);
++    }
++    return context;
++  }
++
++  /** Applies the parts of the 4.4 look that are not theme attributes. */
++  public static void style(TemplateLayout layout) {
++    if (!isEnabled() || layout.isInEditMode()) {
++      return;
++    }
++    Context context = layout.getContext();
++    Resources res = context.getResources();
++
++    // Background: background_holo_dark under the whole screen, system bars drawn over it.
++    layout.setBackgroundResource(R.drawable.sud_candyos_background_holo_dark);
++    View status = layout.findManagedViewById(R.id.suc_layout_status);
++    if (status != null) {
++      status.setBackgroundResource(R.drawable.sud_candyos_background_holo_dark);
++    }
++    Activity activity = findActivity(context);
++    if (activity != null) {
++      Window window = activity.getWindow();
++      window.setBackgroundDrawableResource(R.drawable.sud_candyos_background_holo_dark);
++      window.setStatusBarColor(Color.TRANSPARENT);
++      window.setNavigationBarColor(Color.TRANSPARENT);
++      View decor = window.getDecorView();
++      decor.setSystemUiVisibility(
++          decor.getSystemUiVisibility()
++              & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
++              & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
++    }
++
++    // 4.4 setup screens had no header icon.
++    hide(layout.findManagedViewById(R.id.sud_layout_icon_container));
++    hide(layout.findManagedViewById(R.id.sud_layout_icon));
++
++    // Title: bottom of the top 15% of the screen, then the divider.
++    View titleView = layout.findManagedViewById(R.id.suc_layout_title);
++    if (titleView instanceof TextView title) {
++      float fraction = res.getFraction(R.dimen.sud_candyos_title_height, 1, 1);
++      title.setMinHeight((int) (res.getDisplayMetrics().heightPixels * fraction));
++      addDivider(title);
++    }
++  }
++
++  private static void addDivider(TextView title) {
++    if (!(title.getParent() instanceof LinearLayout parent)
++        || parent.getOrientation() != LinearLayout.VERTICAL
++        || parent.findViewWithTag(DIVIDER_TAG) != null) {
++      return;
++    }
++    Resources res = title.getResources();
++    View divider = new View(title.getContext());
++    divider.setTag(DIVIDER_TAG);
++    divider.setBackgroundColor(res.getColor(R.color.sud_candyos_divider, null));
++    divider.setFocusable(false);
++    divider.setClickable(false);
++    LinearLayout.LayoutParams lp =
++        new LinearLayout.LayoutParams(
++            ViewGroup.LayoutParams.MATCH_PARENT,
++            res.getDimensionPixelSize(R.dimen.sud_candyos_divider_height));
++    int margin = res.getDimensionPixelSize(R.dimen.sud_candyos_margin);
++    lp.setMarginStart(margin);
++    lp.setMarginEnd(margin);
++    lp.topMargin = res.getDimensionPixelSize(R.dimen.sud_candyos_divider_margin_top);
++    lp.bottomMargin = res.getDimensionPixelSize(R.dimen.sud_candyos_divider_margin_bottom);
++    parent.addView(divider, parent.indexOfChild(title) + 1, lp);
++  }
++
++  private static void hide(@Nullable View view) {
++    if (view != null) {
++      view.setVisibility(View.GONE);
++    }
++  }
++
++  @Nullable
++  private static Activity findActivity(Context context) {
++    while (context instanceof ContextWrapper) {
++      if (context instanceof Activity activity) {
++        return activity;
++      }
++      context = ((ContextWrapper) context).getBaseContext();
++    }
++    return null;
++  }
++}
+-- 
+2.43.0
+

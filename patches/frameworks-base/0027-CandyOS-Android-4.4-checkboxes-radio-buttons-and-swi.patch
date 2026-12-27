@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:56:54 -0400
+Subject: [PATCH] CandyOS: Android 4.4 checkboxes, radio buttons and switches
+
+Material themes (and so DeviceDefault and every app theme built on them)
+draw 4.4's Holo widgets again: the btn_check/btn_radio_holo drawables as
+listChoiceIndicatorMultiple/Single, and Widget.Material.CompoundButton.Switch
+uses Holo's ON/OFF switch (switch_track/inner_holo, 96dip min width), light
+or dark to match the theme. The Holo artwork still ships in framework-res;
+this only points the Material styles back at it.
+---
+ core/res/res/values/styles_material.xml | 29 +++++++++++++++----------
+ core/res/res/values/themes_material.xml | 10 +++++----
+ 2 files changed, 23 insertions(+), 16 deletions(-)
+
+diff --git a/core/res/res/values/styles_material.xml b/core/res/res/values/styles_material.xml
+index f151e53f8..b4cb3d736 100644
+--- a/core/res/res/values/styles_material.xml
++++ b/core/res/res/values/styles_material.xml
+@@ -659,27 +659,28 @@ please see styles_device_defaults.xml.
+ 
+     <style name="Widget.Material.CompoundButton" parent="Widget.CompoundButton"/>
+ 
+-    <style name="Widget.Material.CompoundButton.CheckBox" parent="Widget.CompoundButton.CheckBox">
+-        <item name="background">@drawable/control_background_40dp_material</item>
+-    </style>
++    <!-- CandyOS: Android 4.4 (Holo) checkboxes and radio buttons: the theme's Holo
++         listChoiceIndicator drawables, without Material's round ripple. -->
++    <style name="Widget.Material.CompoundButton.CheckBox" parent="Widget.CompoundButton.CheckBox" />
+ 
+-    <style name="Widget.Material.CompoundButton.RadioButton" parent="Widget.CompoundButton.RadioButton">
+-        <item name="background">@drawable/control_background_40dp_material</item>
+-    </style>
++    <style name="Widget.Material.CompoundButton.RadioButton" parent="Widget.CompoundButton.RadioButton" />
+ 
+     <style name="Widget.Material.CompoundButton.Star" parent="Widget.CompoundButton.Star">
+         <item name="button">@drawable/btn_star_material</item>
+         <item name="background">@drawable/control_background_40dp_material</item>
+     </style>
+ 
++    <!-- CandyOS: Android 4.4's Holo switch (ON/OFF thumb), as Widget.Holo.CompoundButton.Switch -->
+     <style name="Widget.Material.CompoundButton.Switch">
+-        <item name="track">@drawable/switch_track_material</item>
+-        <item name="thumb">@drawable/switch_thumb_material_anim</item>
+-        <item name="switchTextAppearance">@style/TextAppearance.Material.Widget.Switch</item>
++        <item name="track">@drawable/switch_track_holo_dark</item>
++        <item name="thumb">@drawable/switch_inner_holo_dark</item>
++        <item name="switchTextAppearance">@style/TextAppearance.Holo.Widget.Switch</item>
+         <item name="textOn">@string/capital_on</item>
+         <item name="textOff">@string/capital_off</item>
+-        <item name="background">@drawable/control_background_40dp_material</item>
+-        <item name="showText">false</item>
++        <item name="thumbTextPadding">12dip</item>
++        <item name="switchMinWidth">96dip</item>
++        <item name="switchPadding">16dip</item>
++        <item name="showText">true</item>
+     </style>
+ 
+     <style name="Widget.Material.EditText" parent="Widget.EditText"/>
+@@ -1154,7 +1155,11 @@ please see styles_device_defaults.xml.
+     <style name="Widget.Material.Light.CompoundButton.CheckBox" parent="Widget.Material.CompoundButton.CheckBox"/>
+     <style name="Widget.Material.Light.CompoundButton.RadioButton" parent="Widget.Material.CompoundButton.RadioButton"/>
+     <style name="Widget.Material.Light.CompoundButton.Star" parent="Widget.Material.CompoundButton.Star"/>
+-    <style name="Widget.Material.Light.CompoundButton.Switch" parent="Widget.Material.CompoundButton.Switch" />
++    <style name="Widget.Material.Light.CompoundButton.Switch" parent="Widget.Material.CompoundButton.Switch">
++        <item name="track">@drawable/switch_track_holo_light</item>
++        <item name="thumb">@drawable/switch_inner_holo_light</item>
++        <item name="switchTextAppearance">@style/TextAppearance.Holo.Light.Widget.Switch</item>
++    </style>
+     <style name="Widget.Material.Light.ListView.DropDown" parent="Widget.Material.ListView.DropDown"/>
+     <style name="Widget.Material.Light.EditText" parent="Widget.Material.EditText"/>
+     <style name="Widget.Material.Light.ExpandableListView" parent="Widget.Material.ExpandableListView"/>
+diff --git a/core/res/res/values/themes_material.xml b/core/res/res/values/themes_material.xml
+index b64b4b427..2580a4b82 100644
+--- a/core/res/res/values/themes_material.xml
++++ b/core/res/res/values/themes_material.xml
+@@ -134,8 +134,9 @@ please see themes_device_defaults.xml.
+         <item name="listDivider">@drawable/list_divider_material</item>
+         <item name="listSeparatorTextViewStyle">@style/Widget.Material.TextView.ListSeparator</item>
+ 
+-        <item name="listChoiceIndicatorSingle">@drawable/btn_radio_material_anim</item>
+-        <item name="listChoiceIndicatorMultiple">@drawable/btn_check_material_anim</item>
++        <!-- CandyOS: Android 4.4 (Holo) checkboxes and radio buttons -->
++        <item name="listChoiceIndicatorSingle">@drawable/btn_radio_holo_dark</item>
++        <item name="listChoiceIndicatorMultiple">@drawable/btn_check_holo_dark</item>
+ 
+         <item name="listChoiceBackgroundIndicator">@drawable/list_choice_background_material</item>
+         <item name="activatedBackgroundIndicator">@drawable/activated_background_material</item>
+@@ -512,8 +513,9 @@ please see themes_device_defaults.xml.
+         <item name="listDivider">@drawable/list_divider_material</item>
+         <item name="listSeparatorTextViewStyle">@style/Widget.Material.Light.TextView.ListSeparator</item>
+ 
+-        <item name="listChoiceIndicatorSingle">@drawable/btn_radio_material_anim</item>
+-        <item name="listChoiceIndicatorMultiple">@drawable/btn_check_material_anim</item>
++        <!-- CandyOS: Android 4.4 (Holo) checkboxes and radio buttons -->
++        <item name="listChoiceIndicatorSingle">@drawable/btn_radio_holo_light</item>
++        <item name="listChoiceIndicatorMultiple">@drawable/btn_check_holo_light</item>
+ 
+         <item name="listChoiceBackgroundIndicator">@drawable/list_choice_background_material</item>
+         <item name="activatedBackgroundIndicator">@drawable/activated_background_material</item>
+-- 
+2.43.0
+

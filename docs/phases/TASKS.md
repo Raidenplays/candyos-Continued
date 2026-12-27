@@ -740,3 +740,21 @@ Notes / deltas accepted by this phase (rule 5):
 * P27.3 (MindTheGapps arm64 device build + Play login pass) is superseded:
   the equivalent hardware pass is now 34.6 (microG spoof + Aurora
   download on hardware).
+
+## KitKat setup screens (2026-12-27)
+
+Raiden: setup screens and fingerprint setup/GLIF as if they were AOSP 4.4.
+Reference: AOSP 4.4.4 Settings' setup design (setup_preference.xml,
+SetupWizardWifiTheme, SetupTitle/TopDivider, ProportionalOuterFrame).
+
+- [x] S1 setupcompat + setupdesign series: every GLIF screen in the 4.4 look
+      (Settings' screen lock, fingerprint enrollment, Wi-Fi setup screens).
+- [x] S2 frameworks-base 0027: Material checkbox / radio / switch styles draw
+      4.4's Holo widgets system-wide (Raiden: "should be system wide").
+- [x] S3 CandyOS Experience first run in the 4.4 look: KitKat welcome
+      (big light "Welcome", Holo language picker, round blue start button),
+      4.4 header/divider pages, Holo Back/Next bar; page dots removed.
+- [x] S4 New "Protect your phone" step: Settings' setup screen-lock and
+      fingerprint flows (fingerprint row only on devices with a sensor).
+- [ ] S5 Verify in the emulator ROM build: GLIF screens from Settings during
+      setup, the system-wide Holo widgets, language switching (platform API).

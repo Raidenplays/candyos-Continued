@@ -23,6 +23,18 @@ CANDYOS_PATCHED=(
     "aperture           packages/apps/Aperture"
     "audiofx            packages/apps/AudioFX"
     "stk                packages/apps/Stk"
+    # KitKat setup screens: the setup (GLIF) libraries every setup screen uses
+    "setupcompat        external/setupcompat"
+    "setupdesign        external/setupdesign"
+)
+
+# Patched projects LineageOS takes straight from AOSP rather than forking:
+# "<path> <AOSP project>", fetched at CANDYOS_AOSP_TAG (the tag LineageOS's
+# manifest pins for the aosp remote). Only the stand-alone patch check needs
+# this; in a synced tree repo gives these projects the same m/ ref as the rest.
+CANDYOS_AOSP_TAG="android-17.0.0_r1"
+CANDYOS_AOSP_PROJECTS=(
+    "external/setupdesign   platform/external/setupdesign"
 )
 
 # Self-contained app ports vendored wholesale: "<apps/ directory> <slot in the

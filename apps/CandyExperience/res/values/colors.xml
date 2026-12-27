@@ -2,7 +2,9 @@
 <resources>
     <color name="candy_accent">#33B5E5</color>
     <color name="candy_accent_dark">#0099CC</color>
-    <color name="setup_bg">#1C1C1C</color>
+    <color name="setup_bg">#FF000000</color>
+    <!-- AOSP 4.4 Settings setup_divider_color_dark -->
+    <color name="setup_divider">#33FFFFFF</color>
     <color name="setup_text">#FFFFFFFF</color>
     <color name="setup_text_dim">#B3FFFFFF</color>
     <color name="about_bg">#FFFFFFFF</color>

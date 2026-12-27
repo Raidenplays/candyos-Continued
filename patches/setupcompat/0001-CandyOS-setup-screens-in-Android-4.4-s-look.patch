@@ -1,0 +1,93 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 02:34:01 -0400
+Subject: [PATCH] CandyOS: setup screens in Android 4.4's look
+
+PartnerConfigHelper.CANDYOS_KITKAT turns off partner (OEM) customization
+and the Material 3 Expressive setup style, and FooterBarMixin builds plain
+Holo dark footer buttons (AOSP 4.4 setup_preference.xml: 150dip wide, Back
+at the start, Next at the end) instead of tinted Material buttons. The
+rest of the 4.4 look comes from setupdesign (CandyKitKat).
+---
+ .../setupcompat/template/FooterBarMixin.java     | 16 ++++++++++++++--
+ .../partnerconfig/PartnerConfigHelper.java       | 15 +++++++++++++++
+ 2 files changed, 29 insertions(+), 2 deletions(-)
+
+diff --git a/main/java/com/google/android/setupcompat/template/FooterBarMixin.java b/main/java/com/google/android/setupcompat/template/FooterBarMixin.java
+index 3fcccdf..be07c33 100644
+--- a/main/java/com/google/android/setupcompat/template/FooterBarMixin.java
++++ b/main/java/com/google/android/setupcompat/template/FooterBarMixin.java
+@@ -32,6 +32,8 @@ import android.os.Build.VERSION_CODES;
+ import android.os.PersistableBundle;
+ import androidx.fragment.app.Fragment;
+ import android.util.AttributeSet;
++import android.content.res.Resources;
++import android.util.TypedValue;
+ import android.view.ContextThemeWrapper;
+ import android.view.Gravity;
+ import android.view.LayoutInflater;
+@@ -529,6 +531,16 @@ public class FooterBarMixin implements Mixin {
+    */
+   @SuppressLint("InflateParams")
+   protected IFooterActionButton createThemedButton(Context context, @StyleRes int theme) {
++    if (PartnerConfigHelper.CANDYOS_KITKAT) {
++      // CandyOS: Android 4.4 setup buttons - plain Holo dark buttons (AOSP 4.4 Settings'
++      // setup_preference.xml: 150dip wide, 5dip margins, Back at the start, Next at the end).
++      Context holo = new ContextThemeWrapper(context, android.R.style.Theme_Holo);
++      FooterActionButton button = new FooterActionButton(holo, null);
++      Resources res = context.getResources();
++      button.setMinWidth(
++          (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 150, res.getDisplayMetrics()));
++      return button;
++    }
+     if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+       try {
+         if (theme == R.style.SucGlifMaterialButton_Primary) {
+@@ -1467,8 +1479,8 @@ public class FooterBarMixin implements Mixin {
+    */
+   @CallSuper
+   protected void onFooterButtonInflated(Button button, @ColorInt int defaultButtonBackgroundColor) {
+-    // Try to set default background
+-    if (!applyDynamicColor) {
++    // Try to set default background. CandyOS: keep the Holo button's own background.
++    if (!applyDynamicColor && !PartnerConfigHelper.CANDYOS_KITKAT) {
+       if (defaultButtonBackgroundColor != 0) {
+         FooterButtonStyleUtils.updateButtonBackground(button, defaultButtonBackgroundColor);
+       } else {
+diff --git a/partnerconfig/java/com/google/android/setupcompat/partnerconfig/PartnerConfigHelper.java b/partnerconfig/java/com/google/android/setupcompat/partnerconfig/PartnerConfigHelper.java
+index 1e229f6..41bc296 100644
+--- a/partnerconfig/java/com/google/android/setupcompat/partnerconfig/PartnerConfigHelper.java
++++ b/partnerconfig/java/com/google/android/setupcompat/partnerconfig/PartnerConfigHelper.java
+@@ -284,7 +284,18 @@ public class PartnerConfigHelper {
+    * content provider returns us a non-empty bundle, even if all the values are default, and none
+    * are customized by the overlay APK.
+    */
++  /**
++   * CandyOS: setup screens look like Android 4.4's (Holo). Turns off partner customization and
++   * the Material 3 Expressive style, and makes footer buttons plain Holo buttons.
++   */
++  public static final boolean CANDYOS_KITKAT = true;
++
+   public boolean isAvailable() {
++    if (CANDYOS_KITKAT) {
++      // CandyOS: setup screens use the Android 4.4 look from their own theme; no partner
++      // (OEM) customization is layered over it.
++      return false;
++    }
+     return (resultBundle != null && !resultBundle.isEmpty()) || mContext != null;
+   }
+ 
+@@ -1386,6 +1397,10 @@ public class PartnerConfigHelper {
+    * Returns true if the SetupWizard supports Glif Expressive style inside or outside setup flow.
+    */
+   public static boolean isGlifExpressiveEnabled(@NonNull Context context) {
++    if (CANDYOS_KITKAT) {
++      // CandyOS: never the Material 3 Expressive setup style.
++      return false;
++    }
+     // Synchronize on the class object for a static method. This ensures only one thread can execute
+     // this block at a time
+     synchronized (GLIF_EXPRESSIVE_BUNDLE_LOCK) {
+-- 
+2.43.0
+

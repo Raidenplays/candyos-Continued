@@ -27,15 +27,25 @@ export GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-candyos@localhost}"
 
 # Fetch one project, limited to the files its series touches.
 fetch_project() {
-    local path="$1" series="$2" dir="$TREE/$1" url base
+    local path="$1" series="$2" dir="$TREE/$1" url base ref="refs/heads/$LINEAGE_BRANCH" branch="$LINEAGE_BRANCH" p
     url="https://github.com/LineageOS/android_${path//\//_}"
+    for p in "${CANDYOS_AOSP_PROJECTS[@]}"; do
+        if [ "${p%%[[:space:]]*}" = "$path" ]; then
+            url="https://android.googlesource.com/${p##*[[:space:]]}"
+            ref="refs/tags/$CANDYOS_AOSP_TAG"
+            branch="$CANDYOS_AOSP_TAG"
+        fi
+    done
     base="$(tr -d '[:space:]' < "$CANDYOS_ROOT/patches/$series/BASE")"
     if [ ! -d "$dir/.git" ]; then
         git clone -q --filter=blob:none --no-checkout --depth 1 \
-            -b "$LINEAGE_BRANCH" "$url" "$dir" || return 1
+            -b "$branch" "$url" "$dir" || return 1
+        # A clone at a tag has no remote branch; point origin/<branch> at it.
+        git -C "$dir" rev-parse -q --verify "refs/remotes/origin/$LINEAGE_BRANCH" >/dev/null ||
+            git -C "$dir" update-ref "refs/remotes/origin/$LINEAGE_BRANCH" HEAD || return 1
     else
         git -C "$dir" fetch -q --filter=blob:none --depth 1 origin \
-            "+refs/heads/$LINEAGE_BRANCH:refs/remotes/origin/$LINEAGE_BRANCH" || return 1
+            "+$ref:refs/remotes/origin/$LINEAGE_BRANCH" || return 1
     fi
     # The recorded BASE lets git am fall back to a 3-way merge.
     git -C "$dir" fetch -q --filter=blob:none --depth 1 origin "$base" || return 1
