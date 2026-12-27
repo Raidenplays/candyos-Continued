@@ -794,3 +794,27 @@ tinting and navbar tinting are gone".
       portrait battery levels/charging/percent, hidden clock and battery,
       brightness slide vs. shade pull, count badge (CM11 Messaging sets
       Notification.number), dBm on the simulated SIM.
+
+## CM11 notification shade (2026-12-27)
+
+Raiden: "Lets do whole CM11 shade" — left notifications / right quick settings as one flip
+panel on phones (quick pulldown on the right), two separate panels sideways and on tablets.
+
+- [x] Q1 frameworks-base 0032: CM11 PanelBar/PanelHolder, NotificationPanelView,
+      SettingsPanelView, flip, quick pulldown (right by default, lineage-sdk 0004),
+      landscape/tablet side panels, header clear of corner camera holes.
+- [x] Q2 CM11 tiles on Android 17 backends: user, brightness, settings, Wi-Fi, mobile data,
+      location, torch, battery, airplane, Bluetooth, auto-rotate, ringer, sync, hotspot,
+      screen timeout, NFC, volume, sleep, heads-up. Tile editor + options in LineageParts
+      (lineageparts 0004).
+- [x] Q3 CM11 notification rows with 4.4 templates (big text, inbox, big picture,
+      messaging as lines, progress, actions), swipe/expand/clear all, fed from the
+      notification pipeline.
+- [x] Q4 Heads-up off by default (frameworks-base 0031), as in CM11.
+- [ ] Q5 Remaining CM11 tiles: camera, compass, LTE, network mode, NFC already; profile,
+      performance profile, quiet hours, expanded desktop, network ADB, themes (with the
+      theme engine), and the dynamic ones (alarm, bug report, IME, USB tether, equalizer,
+      remote display).
+- [ ] Q6 CM11 brightness dialog and ribbon (quick access) mode.
+- [ ] Q7 Verify in the emulator ROM build: pulls left/right, flip, landscape panels,
+      notification tap / action / swipe / clear all, tiles, rotation rebuild.

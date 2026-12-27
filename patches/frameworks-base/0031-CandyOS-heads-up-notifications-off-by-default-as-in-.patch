@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 15:27:20 -0400
+Subject: [PATCH 31/32] CandyOS: heads-up notifications off by default, as in
+ CM11
+
+CM11 had heads-up as an opt-in (its Quick Settings Heads up tile); Android 17
+turns it on out of the box. def_heads_up_enabled 0 makes it opt-in again.
+---
+ packages/SettingsProvider/res/values/defaults.xml | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/packages/SettingsProvider/res/values/defaults.xml b/packages/SettingsProvider/res/values/defaults.xml
+index 580dce2c6..c08c455dd 100644
+--- a/packages/SettingsProvider/res/values/defaults.xml
++++ b/packages/SettingsProvider/res/values/defaults.xml
+@@ -173,7 +173,8 @@
+     <bool name="def_lock_screen_show_only_unseen_notifications">false</bool>
+ 
+     <!-- Default for Settings.Global.HEADS_UP_NOTIFICATIONS_ENABLED, 1==on -->
+-    <integer name="def_heads_up_enabled">1</integer>
++    <!-- CandyOS: heads-up notifications are opt-in, as in CM11 (Quick Settings Heads up tile) -->
++    <integer name="def_heads_up_enabled">0</integer>
+ 
+     <!-- Default for Settings.Global.DEVICE_NAME $1=MANUFACTURER $2=MODEL-->
+     <string name="def_device_name">%1$s %2$s</string>
+-- 
+2.43.0
+

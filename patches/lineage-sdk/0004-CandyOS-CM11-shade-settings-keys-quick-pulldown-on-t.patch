@@ -1,0 +1,106 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 15:27:30 -0400
+Subject: [PATCH] CandyOS: CM11 shade settings keys, quick pulldown on the
+ right by default
+
+- candyshade_qs_* keys for the CM11 shade's quick settings (tile list,
+  small icons, quick access ribbon, collapse on tap, ringer / screen
+  timeout / location tile modes).
+- def_qs_quick_pulldown 1: pulling down at the right edge opens quick
+  settings, as on CM11.
+---
+ .../res/values/defaults.xml                   |  3 +-
+ .../lineageos/providers/LineageSettings.java  | 55 +++++++++++++++++++
+ 2 files changed, 57 insertions(+), 1 deletion(-)
+
+diff --git a/packages/LineageSettingsProvider/res/values/defaults.xml b/packages/LineageSettingsProvider/res/values/defaults.xml
+index c670552..c30404c 100644
+--- a/packages/LineageSettingsProvider/res/values/defaults.xml
++++ b/packages/LineageSettingsProvider/res/values/defaults.xml
+@@ -29,7 +29,8 @@
+          0. Off
+          1. Right
+          2. Left -->
+-    <integer name="def_qs_quick_pulldown">0</integer>
++    <!-- CandyOS: CM11-style quick pulldown on the right edge by default -->
++    <integer name="def_qs_quick_pulldown">1</integer>
+ 
+     <!-- Default value for the battery LEDs brightness -->
+     <integer name="def_battery_brightness_level">255</integer>
+diff --git a/sdk/src/java/lineageos/providers/LineageSettings.java b/sdk/src/java/lineageos/providers/LineageSettings.java
+index 7676212..296d6db 100644
+--- a/sdk/src/java/lineageos/providers/LineageSettings.java
++++ b/sdk/src/java/lineageos/providers/LineageSettings.java
+@@ -1746,6 +1746,54 @@ public final class LineageSettings {
+         public static final Validator STATUS_BAR_IME_SWITCHER_VALIDATOR =
+                 sBooleanValidator;
+ 
++        /**
++         * CandyOS (CM11): the CM11 shade's quick settings tiles, in order, separated by "|"
++         * (CM11's QUICK_SETTINGS_TILES). Unset means CM11's default tiles.
++         */
++        public static final String QS_TILES = "candyshade_qs_tiles";
++
++        /** @hide */
++        public static final Validator QS_TILES_VALIDATOR = sAlwaysTrueValidator;
++
++        /** CandyOS (CM11): small quick settings tiles. 0 = off, 1 = on */
++        public static final String QS_SMALL_ICONS = "candyshade_qs_small_icons";
++
++        /** @hide */
++        public static final Validator QS_SMALL_ICONS_VALIDATOR = sBooleanValidator;
++
++        /** CandyOS (CM11): the quick access ribbon above the notifications. 0 = off */
++        public static final String QS_QUICK_ACCESS = "candyshade_qs_quick_access";
++
++        /** @hide */
++        public static final Validator QS_QUICK_ACCESS_VALIDATOR =
++                new InclusiveIntegerRangeValidator(0, 3);
++
++        /** CandyOS (CM11): collapse the shade after a tile is tapped. 0 = off, 1 = on */
++        public static final String QS_COLLAPSE_PANEL = "candyshade_qs_collapse_panel";
++
++        /** @hide */
++        public static final Validator QS_COLLAPSE_PANEL_VALIDATOR = sBooleanValidator;
++
++        /** CandyOS (CM11): ringer tile modes the tile cycles through ("1|2|3"). */
++        public static final String QS_RING_MODE = "candyshade_qs_ring_mode";
++
++        /** @hide */
++        public static final Validator QS_RING_MODE_VALIDATOR = sAlwaysTrueValidator;
++
++        /** CandyOS (CM11): screen timeout tile set. 0 = 15s/60s/300s, 1 = 30s/120s/600s, ... */
++        public static final String QS_SCREEN_TIMEOUT_MODE = "candyshade_qs_screen_timeout_mode";
++
++        /** @hide */
++        public static final Validator QS_SCREEN_TIMEOUT_MODE_VALIDATOR =
++                new InclusiveIntegerRangeValidator(0, 4);
++
++        /** CandyOS (CM11): location tile modes the tile cycles through. */
++        public static final String QS_LOCATION_MODE = "candyshade_qs_location_mode";
++
++        /** @hide */
++        public static final Validator QS_LOCATION_MODE_VALIDATOR =
++                new InclusiveIntegerRangeValidator(0, 3);
++
+         /**
+          * CandyOS (CM11): slide a finger along the status bar to change the screen brightness.
+          * 0 = off, 1 = on
+@@ -2274,6 +2322,13 @@ public final class LineageSettings {
+             VALIDATORS.put(STATUS_BAR_BRIGHTNESS_CONTROL,
+                     STATUS_BAR_BRIGHTNESS_CONTROL_VALIDATOR);
+             VALIDATORS.put(STATUS_BAR_NOTIF_COUNT, STATUS_BAR_NOTIF_COUNT_VALIDATOR);
++            VALIDATORS.put(QS_TILES, QS_TILES_VALIDATOR);
++            VALIDATORS.put(QS_SMALL_ICONS, QS_SMALL_ICONS_VALIDATOR);
++            VALIDATORS.put(QS_QUICK_ACCESS, QS_QUICK_ACCESS_VALIDATOR);
++            VALIDATORS.put(QS_COLLAPSE_PANEL, QS_COLLAPSE_PANEL_VALIDATOR);
++            VALIDATORS.put(QS_RING_MODE, QS_RING_MODE_VALIDATOR);
++            VALIDATORS.put(QS_SCREEN_TIMEOUT_MODE, QS_SCREEN_TIMEOUT_MODE_VALIDATOR);
++            VALIDATORS.put(QS_LOCATION_MODE, QS_LOCATION_MODE_VALIDATOR);
+             VALIDATORS.put(STATUS_BAR_SIGNAL_DBM, STATUS_BAR_SIGNAL_DBM_VALIDATOR);
+             VALIDATORS.put(QS_SHOW_BRIGHTNESS_SLIDER, QS_SHOW_BRIGHTNESS_SLIDER_VALIDATOR);
+             VALIDATORS.put(VOLBTN_MUSIC_CONTROLS, VOLBTN_MUSIC_CONTROLS_VALIDATOR);
+-- 
+2.43.0
+

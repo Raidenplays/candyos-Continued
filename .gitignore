@@ -5,3 +5,7 @@
 vendor/partner_gms/**/*.apk
 migrate.sh
 webview.apk/results/
+
+# stand-alone test builds of the vendored apps
+apps/*/standalone/build/
+apps/*/standalone/.gradle/
