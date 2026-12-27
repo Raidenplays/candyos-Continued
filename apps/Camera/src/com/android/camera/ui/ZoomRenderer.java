@@ -89,6 +89,8 @@ public class ZoomRenderer extends OverlayRenderer
     }
 
     public void setZoomValue(int value) {
+        // CandyOS: count from the open lens's optical zoom (see Lenses.currentZoom()).
+        value = Math.round(value * com.android.camera.Lenses.currentZoom());
         value = value / 10;
         mZoomSig = value / 10;
         mZoomFraction = value % 10;
@@ -121,7 +123,8 @@ public class ZoomRenderer extends OverlayRenderer
         mPaint.setStrokeWidth(mOuterStroke);
         canvas.drawCircle((float) mCenterX, (float) mCenterY,
                 (float) mCircleSize, mPaint);
-        String txt = mZoomSig+"."+mZoomFraction+"x";
+        // CandyOS: whole numbers from 10x up ("25x", "100x"), as zoom readouts do.
+        String txt = mZoomSig >= 10 ? mZoomSig + "x" : mZoomSig + "." + mZoomFraction + "x";
         mTextPaint.getTextBounds(txt, 0, txt.length(), mTextBounds);
         canvas.drawText(txt, mCenterX - mTextBounds.centerX(), mCenterY - mTextBounds.centerY(),
                 mTextPaint);

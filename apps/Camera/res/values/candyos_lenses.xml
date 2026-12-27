@@ -7,6 +7,9 @@
     <!-- CandyOS: the lens button's spoken label, e.g. "Lens, 0.6x" -->
     <string name="accessibility_lens_switcher">Lens, <xliff:g id="zoom" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
 
+    <!-- CandyOS: lens button label for a macro (close-up) camera -->
+    <string name="lens_macro">Macro</string>
+
     <style name="LensSwitcher">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">32dp</item>

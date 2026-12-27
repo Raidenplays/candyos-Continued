@@ -29,7 +29,9 @@ import java.util.Locale;
  * <p>4.4 knew one back and one front camera. Here the back cameras are the "lenses":
  * the front/back switch goes between the current lens and the front camera, and a lens
  * button above the shutter steps through the back lenses, widest first, labelled by
- * zoom ("0.6x", "1x", "2x") from each lens's field of view relative to the main one.
+ * zoom ("0.6x", "1x", "5x") from each lens's field of view relative to the main one, or
+ * "Macro" for a lens that focuses much closer than the main one; all of it from what the
+ * camera driver reports (focal length, sensor size, closest focus).
  * Left out: depth-only and monochrome cameras, second ids for a lens already listed (the
  * same field of view, such as the FP4's camera 3, which LineageOS's own camera ignores
  * too), and any id in config_ignoredCameraIds.
@@ -37,12 +39,19 @@ import java.util.Locale;
 public final class Lenses {
 
     private static final String PREFS = "candyos_lenses";
+    /** 5 cm: macro cameras focus at least this close. */
+    private static final float MACRO_MIN_DIOPTERS = 20f;
+    /** ...and at least this many times closer than the main lens. */
+    private static final float MACRO_VS_MAIN = 1.5f;
     private static final String KEY_LAST_BACK = "last_back_lens";
 
     private static Lenses sInstance;
 
     private final List<Integer> mBack = new ArrayList<Integer>();
     private final List<String> mLabels = new ArrayList<String>();
+    private final List<Float> mZooms = new ArrayList<Float>();
+    private final List<Integer> mMacros = new ArrayList<Integer>();
+    private static float sCurrentZoom = 1f;
     private int mFront = -1;
     private final SharedPreferences mPrefs;
 
@@ -59,6 +68,7 @@ public final class Lenses {
         }
         CameraInfo[] infos = CameraHolder.instance().getCameraInfo();
         final float[] fov = new float[infos.length];
+        final float[] minFocus = new float[infos.length];
         CameraManager manager = context.getSystemService(CameraManager.class);
         for (int id = 0; id < infos.length; id++) {
             if (ignored.contains(id)) continue;
@@ -67,21 +77,35 @@ public final class Lenses {
             } else {
                 if (!isPhotoCamera(manager, id)) continue;
                 fov[id] = fieldOfView(manager, id);
-                if (duplicatesLens(fov, id)) continue;
+                minFocus[id] = minimumFocusDiopters(manager, id);
+                if (duplicatesLens(fov, minFocus, id)) continue;
                 mBack.add(id);
             }
         }
         // The main lens is the first back camera, as 4.4 used it.
-        final float mainFov = mBack.isEmpty() ? 0f : fov[mBack.get(0)];
+        final int main = mBack.isEmpty() ? -1 : mBack.get(0);
+        final float mainFov = main < 0 ? 0f : fov[main];
+        // Macro: focuses much closer than the main lens (macro cameras reach a few cm,
+        // 20+ diopters; main cameras around 10 cm). Reported by the camera driver.
+        for (int id : mBack) {
+            if (id != main && minFocus[id] >= MACRO_MIN_DIOPTERS
+                    && minFocus[id] >= MACRO_VS_MAIN * Math.max(minFocus[main], 1f)) {
+                mMacros.add(id);
+            }
+        }
         Collections.sort(mBack, new Comparator<Integer>() {
             @Override
             public int compare(Integer a, Integer b) {
+                boolean ma = mMacros.contains(a), mb = mMacros.contains(b);
+                if (ma != mb) return ma ? 1 : -1; // macro last
                 return Float.compare(fov[b], fov[a]); // widest first
             }
         });
         for (int id : mBack) {
             float zoom = fov[id] > 0f && mainFov > 0f ? mainFov / fov[id] : 1f;
-            mLabels.add(label(zoom));
+            mZooms.add(zoom);
+            mLabels.add(mMacros.contains(id)
+                    ? context.getString(R.string.lens_macro) : label(zoom));
         }
     }
 
@@ -106,15 +130,30 @@ public final class Lenses {
         }
     }
 
-    /** A back camera with the same field of view as one already listed (a second id for it). */
-    private boolean duplicatesLens(float[] fov, int id) {
+    /**
+     * A back camera that is a second id for a lens already listed: the same field of view
+     * and the same closest focus (so a macro beside the main lens is kept).
+     */
+    private boolean duplicatesLens(float[] fov, float[] minFocus, int id) {
         if (fov[id] <= 0f) return false;
         for (int other : mBack) {
-            if (fov[other] > 0f && Math.abs(fov[other] - fov[id]) / fov[other] < 0.02f) {
+            if (fov[other] > 0f && Math.abs(fov[other] - fov[id]) / fov[other] < 0.02f
+                    && Math.abs(minFocus[other] - minFocus[id]) < 1f) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Closest focus in diopters (1 / metres), 0 for fixed focus or unknown. */
+    private static float minimumFocusDiopters(CameraManager manager, int id) {
+        try {
+            Float d = manager.getCameraCharacteristics(Integer.toString(id))
+                    .get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE);
+            return d == null ? 0f : d;
+        } catch (CameraAccessException | IllegalArgumentException | SecurityException e) {
+            return 0f;
+        }
     }
 
     /** Horizontal field of view (radians) of a camera, or 0 if unknown. */
@@ -159,7 +198,18 @@ public final class Lenses {
 
     /** Remembers the lens in use, so switching back from the front camera returns to it. */
     public void onCameraOpened(int id) {
-        if (mBack.contains(id)) mPrefs.edit().putInt(KEY_LAST_BACK, id).apply();
+        int i = mBack.indexOf(id);
+        sCurrentZoom = i < 0 || mMacros.contains(id) ? 1f : mZooms.get(i);
+        if (i >= 0) mPrefs.edit().putInt(KEY_LAST_BACK, id).apply();
+    }
+
+    /**
+     * Optical zoom of the open lens relative to the main lens (1 for the front camera and
+     * macro). The pinch-zoom readout multiplies the lens's digital zoom by it, so a 10x
+     * periscope zooming digitally reads 10x up to its total (100x on such phones).
+     */
+    public static float currentZoom() {
+        return sCurrentZoom;
     }
 
     public int nextLens(int id) {
