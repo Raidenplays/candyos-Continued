@@ -10,10 +10,10 @@ Collapse after tapping a tile.
 ---
  AndroidManifest.xml                           |  11 ++
  res/layout/qs_tile_item.xml                   |  32 ++++
- res/values/strings.xml                        |  30 ++++
+ res/values/strings.xml                        |  31 ++++
  res/xml/status_bar_settings.xml               |  25 +++
- .../statusbar/QuickSettingsTilesActivity.java | 159 ++++++++++++++++++
- 5 files changed, 257 insertions(+)
+ .../statusbar/QuickSettingsTilesActivity.java | 161 ++++++++++++++++++
+ 5 files changed, 260 insertions(+)
  create mode 100644 res/layout/qs_tile_item.xml
  create mode 100644 src/org/lineageos/lineageparts/statusbar/QuickSettingsTilesActivity.java
 
@@ -77,10 +77,10 @@ index 0000000..9bf89bf
 +        android:src="@android:drawable/arrow_down_float" />
 +</LinearLayout>
 diff --git a/res/values/strings.xml b/res/values/strings.xml
-index f920a66..912b81e 100644
+index f920a66..88db914 100644
 --- a/res/values/strings.xml
 +++ b/res/values/strings.xml
-@@ -530,6 +530,36 @@
+@@ -530,6 +530,37 @@
      <string name="status_bar_battery_style_circle">Circle</string>
      <string name="status_bar_battery_style_dotted_circle">Dotted circle</string>
      <string name="status_bar_battery_style_text">Text</string>
@@ -113,6 +113,7 @@ index f920a66..912b81e 100644
 +    <string name="qs_tile_toggleVolume">Volume</string>
 +    <string name="qs_tile_toggleSleepMode">Sleep</string>
 +    <string name="qs_tile_toggleHeadsUp">Heads up</string>
++    <string name="qs_tile_toggleSystemPanel">Android panel</string>
 +
      <!-- CandyOS: CM11 status bar extras -->
      <string name="status_bar_notif_count_title">Show notification count</string>
@@ -155,10 +156,10 @@ index 1cb9ad2..838b686 100644
  
 diff --git a/src/org/lineageos/lineageparts/statusbar/QuickSettingsTilesActivity.java b/src/org/lineageos/lineageparts/statusbar/QuickSettingsTilesActivity.java
 new file mode 100644
-index 0000000..4f7779c
+index 0000000..ad20c1c
 --- /dev/null
 +++ b/src/org/lineageos/lineageparts/statusbar/QuickSettingsTilesActivity.java
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,161 @@
 +/*
 + * SPDX-FileCopyrightText: 2026 CandyOS
 + * SPDX-License-Identifier: Apache-2.0
@@ -201,6 +202,8 @@ index 0000000..4f7779c
 +    private static final String[] MORE_TILES = {
 +        "toggleSound", "toggleSync", "toggleWifiAp", "toggleScreenTimeout", "toggleNfc",
 +        "toggleVolume", "toggleSleepMode", "toggleHeadsUp",
++        // CandyOS: opens Android 17's own quick settings panel
++        "toggleSystemPanel",
 +    };
 +
 +    private static final class Tile {

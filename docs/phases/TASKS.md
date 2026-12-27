@@ -811,6 +811,9 @@ panel on phones (quick pulldown on the right), two separate panels sideways and 
       messaging as lines, progress, actions), swipe/expand/clear all, fed from the
       notification pipeline.
 - [x] Q4 Heads-up off by default (frameworks-base 0031), as in CM11.
+- [x] Q4b "Android panel" tile (optional, in the tile editor) opens Android 17's own quick
+      settings for anything CM11's shade lacks; a swipe down from the top in full-screen
+      apps opens CM11's shade (CommandQueue.showTransient), not just the bars.
 - [ ] Q5 Remaining CM11 tiles: camera, compass, LTE, network mode, NFC already; profile,
       performance profile, quiet hours, expanded desktop, network ADB, themes (with the
       theme engine), and the dynamic ones (alarm, bug report, IME, USB tether, equalizer,

@@ -479,6 +479,7 @@ is ported.
  .../cm11_status_bar_close_on.9.png            | Bin 0 -> 1444 bytes
  .../k44_notification_bg_low_pressed.9.png     | Bin 0 -> 1061 bytes
  .../k44_notification_bg_normal_pressed.9.png  | Bin 0 -> 1061 bytes
+ .../candyshade_ic_qs_system_panel.xml         |   8 +
  .../res/drawable/cm11_ic_notifications.xml    |  23 +
  .../res/drawable/cm11_ic_notify_button_bg.xml |  20 +
  .../res/drawable/cm11_ic_notify_clear.xml     |  21 +
@@ -600,14 +601,14 @@ is ported.
  .../res/values-zh-rHK/cm11_values.xml         |  48 +
  .../res/values-zh-rTW/cm11_values.xml         |  48 +
  .../SystemUI/res/values-zu/cm11_values.xml    |  28 +
- packages/SystemUI/res/values/candyshade.xml   |  12 +
+ packages/SystemUI/res/values/candyshade.xml   |  14 +
  packages/SystemUI/res/values/cm11_values.xml  | 181 ++++
  .../SystemUI/res/values/k44_notification.xml  |  33 +
  .../systemui/candyshade/BatteryMeterView.java | 960 ++++++++++++++++++
  .../candyshade/CandyNotifications.java        | 266 +++++
  .../systemui/candyshade/CandyPanelBar.java    | 260 +++++
- .../systemui/candyshade/CandyShade.java       | 828 +++++++++++++++
- .../systemui/candyshade/CandyShadeHost.java   | 290 ++++++
+ .../systemui/candyshade/CandyShade.java       | 836 +++++++++++++++
+ .../systemui/candyshade/CandyShadeHost.java   | 315 ++++++
  .../candyshade/CandyShadeWindowView.java      | 157 +++
  .../android/systemui/candyshade/Clock.java    | 264 +++++
  .../android/systemui/candyshade/Compat.java   | 192 ++++
@@ -623,7 +624,7 @@ is ported.
  .../systemui/candyshade/PanelHolder.java      |  89 ++
  .../systemui/candyshade/PanelView.java        | 698 +++++++++++++
  .../QuickSettingsContainerView.java           | 309 ++++++
- .../candyshade/QuickSettingsController.java   | 421 ++++++++
+ .../candyshade/QuickSettingsController.java   | 424 ++++++++
  .../QuickSettingsHorizontalScrollView.java    | 114 +++
  .../candyshade/QuickSettingsScrollView.java   |  59 ++
  .../candyshade/QuickSettingsTileView.java     | 160 +++
@@ -645,13 +646,14 @@ is ported.
  .../candyshade/tiles/NetworkTile.java         |  77 ++
  .../systemui/candyshade/tiles/NfcTile.java    | 112 ++
  .../candyshade/tiles/PreferencesTile.java     |  55 +
- .../candyshade/tiles/QSConstants.java         |  55 +
+ .../candyshade/tiles/QSConstants.java         |  57 ++
  .../systemui/candyshade/tiles/QSUtils.java    | 109 ++
  .../candyshade/tiles/QuickSettingsTile.java   | 187 ++++
  .../candyshade/tiles/RingerModeTile.java      | 207 ++++
  .../candyshade/tiles/ScreenTimeoutTile.java   | 165 +++
  .../candyshade/tiles/SleepScreenTile.java     |  67 ++
  .../systemui/candyshade/tiles/SyncTile.java   | 110 ++
+ .../candyshade/tiles/SystemPanelTile.java     |  42 +
  .../systemui/candyshade/tiles/TorchTile.java  | 117 +++
  .../systemui/candyshade/tiles/UserTile.java   | 239 +++++
  .../systemui/candyshade/tiles/VolumeTile.java |  90 ++
@@ -660,7 +662,7 @@ is ported.
  .../dagger/SystemUICoreStartableModule.kt     |   8 +
  .../CentralSurfacesCommandQueueCallbacks.java |  26 +
  .../statusbar/phone/PhoneStatusBarView.java   |  15 +
- 626 files changed, 16162 insertions(+)
+ 628 files changed, 16252 insertions(+)
  create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_bottom_divider_glow.png
  create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_menu_add.png
  create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_notify_clear_normal.png
@@ -1106,6 +1108,7 @@ is ported.
  create mode 100644 packages/SystemUI/res/drawable-xxhdpi/cm11_status_bar_close_on.9.png
  create mode 100644 packages/SystemUI/res/drawable-xxhdpi/k44_notification_bg_low_pressed.9.png
  create mode 100644 packages/SystemUI/res/drawable-xxhdpi/k44_notification_bg_normal_pressed.9.png
+ create mode 100644 packages/SystemUI/res/drawable/candyshade_ic_qs_system_panel.xml
  create mode 100644 packages/SystemUI/res/drawable/cm11_ic_notifications.xml
  create mode 100644 packages/SystemUI/res/drawable/cm11_ic_notify_button_bg.xml
  create mode 100644 packages/SystemUI/res/drawable/cm11_ic_notify_clear.xml
@@ -1279,6 +1282,7 @@ is ported.
  create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/tiles/ScreenTimeoutTile.java
  create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/tiles/SleepScreenTile.java
  create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/tiles/SyncTile.java
+ create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/tiles/SystemPanelTile.java
  create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/tiles/TorchTile.java
  create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/tiles/UserTile.java
  create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/tiles/VolumeTile.java
@@ -21883,6 +21887,20 @@ k?@v5_a^~Ty4eN__5`n1;XL+`>DkmSeUY#{I^qcqo0`k&JH2?qr
 literal 0
 HcmV?d00001
 
+diff --git a/packages/SystemUI/res/drawable/candyshade_ic_qs_system_panel.xml b/packages/SystemUI/res/drawable/candyshade_ic_qs_system_panel.xml
+new file mode 100644
+index 000000000..6e91e8d0d
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/candyshade_ic_qs_system_panel.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: Holo-style tile icon for "Android panel" (a 2x2 grid of tiles) -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="32dp" android:height="32dp"
++    android:viewportWidth="32" android:viewportHeight="32">
++    <path android:fillColor="#ffffffff"
++        android:pathData="M5,5h9v9h-9z M18,5h9v9h-9z M5,18h9v9h-9z M18,18h9v9h-9z" />
++</vector>
 diff --git a/packages/SystemUI/res/drawable/cm11_ic_notifications.xml b/packages/SystemUI/res/drawable/cm11_ic_notifications.xml
 new file mode 100644
 index 000000000..9be6a533c
@@ -27064,10 +27082,10 @@ index 000000000..53c692a3d
 +</resources>
 diff --git a/packages/SystemUI/res/values/candyshade.xml b/packages/SystemUI/res/values/candyshade.xml
 new file mode 100644
-index 000000000..eb2893012
+index 000000000..f24df2ebf
 --- /dev/null
 +++ b/packages/SystemUI/res/values/candyshade.xml
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,14 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Overridden in SystemUI by the real status bar height -->
@@ -27077,6 +27095,8 @@ index 000000000..eb2893012
 +    <!-- CM11 notification_panel_layout_gravity / settings_panel_layout_gravity (TOP|FILL_HORIZONTAL) -->
 +    <integer name="candyshade_notification_panel_gravity">0x37</integer>
 +    <integer name="candyshade_settings_panel_gravity">0x37</integer>
++    <!-- CandyOS: tile that opens Android 17's own quick settings panel -->
++    <string name="candyshade_qs_system_panel">Android panel</string>
 +    <!-- CandyOS: CM11's notification shade replaces Android 17's (CandyShadeHost) -->
 +    <bool name="config_candyShade">true</bool>
 +</resources>
@@ -28812,10 +28832,10 @@ index 000000000..329cb542e
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShade.java b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShade.java
 new file mode 100644
-index 000000000..a16dfa6d0
+index 000000000..3d2b37e7e
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShade.java
-@@ -0,0 +1,828 @@
+@@ -0,0 +1,836 @@
 +/*
 + * Copyright (C) 2012 The Android Open Source Project
 + * Copyright (C) 2013-2014 The CyanogenMod Project
@@ -28888,6 +28908,8 @@ index 000000000..a16dfa6d0
 +        int getStatusBarHeight();
 +        /** Starts an activity from the shade, dismissing the keyguard if needed. */
 +        void startActivity(Intent intent);
++        /** Opens Android 17's own quick settings panel. */
++        void openSystemPanel();
 +    }
 +
 +    final Context mContext;
@@ -29637,6 +29659,12 @@ index 000000000..a16dfa6d0
 +        });
 +    }
 +
++    /** "Android panel" tile: close CM11's shade and open Android 17's quick settings. */
++    public void openSystemPanel() {
++        animateCollapsePanels();
++        mHandler.postDelayed(mHost::openSystemPanel, 300);
++    }
++
 +    public void startActivity(Intent intent) {
 +        if (!mHost.isDeviceProvisioned()) return;
 +        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -29646,10 +29674,10 @@ index 000000000..a16dfa6d0
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
 new file mode 100644
-index 000000000..84e1dd70c
+index 000000000..f758f4672
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
-@@ -0,0 +1,290 @@
+@@ -0,0 +1,315 @@
 +/*
 + * Copyright (C) 2026 CandyOS
 + *
@@ -29690,6 +29718,8 @@ index 000000000..84e1dd70c
 +import com.android.systemui.dagger.SysUISingleton;
 +import com.android.systemui.plugins.ActivityStarter;
 +import com.android.systemui.res.R;
++import com.android.systemui.shade.ShadeController;
++import com.android.systemui.statusbar.CommandQueue;
 +import com.android.systemui.statusbar.notification.collection.BundleEntry;
 +import com.android.systemui.statusbar.notification.collection.GroupEntry;
 +import com.android.systemui.statusbar.notification.collection.ListEntry;
@@ -29730,6 +29760,8 @@ index 000000000..84e1dd70c
 +    private final IStatusBarService mBarService;
 +    private final DeviceProvisionedController mProvisionedController;
 +    private final ConfigurationController mConfigurationController;
++    private final ShadeController mShadeController;
++    private final CommandQueue mCommandQueue;
 +
 +    private CandyShade mShade;
 +    private View mWindowView;
@@ -29742,7 +29774,8 @@ index 000000000..84e1dd70c
 +            NotifPipeline notifPipeline, NotifCollection notifCollection,
 +            ActivityStarter activityStarter, IStatusBarService barService,
 +            DeviceProvisionedController provisionedController,
-+            ConfigurationController configurationController) {
++            ConfigurationController configurationController,
++            ShadeController shadeController, CommandQueue commandQueue) {
 +        mContext = context;
 +        mWindowManager = windowManager;
 +        mNotifPipeline = notifPipeline;
@@ -29751,6 +29784,8 @@ index 000000000..84e1dd70c
 +        mBarService = barService;
 +        mProvisionedController = provisionedController;
 +        mConfigurationController = configurationController;
++        mShadeController = shadeController;
++        mCommandQueue = commandQueue;
 +    }
 +
 +    /** The running CM11 shade, or null when it is turned off (config_candyShade). */
@@ -29771,6 +29806,18 @@ index 000000000..84e1dd70c
 +        addWindow();
 +
 +        mNotifPipeline.addOnAfterRenderListListener(this::onShadeListChanged);
++        mCommandQueue.addCallback(new CommandQueue.Callbacks() {
++            @Override
++            public void showTransient(int displayId, int types, boolean isGestureOnSystemBar) {
++                // CandyOS: in a full-screen app (status and nav bars hidden) a swipe down from
++                // the top edge brings CM11's shade down, rather than only flashing the bars
++                if (displayId == mContext.getDisplayId() && isGestureOnSystemBar
++                        && (types & android.view.WindowInsets.Type.statusBars()) != 0
++                        && isDeviceProvisioned()) {
++                    mShade.animateExpandNotificationsPanel();
++                }
++            }
++        });
 +        mConfigurationController.addCallback(new ConfigurationController.ConfigurationListener() {
 +            @Override
 +            public void onConfigChanged(Configuration newConfig) {
@@ -29855,6 +29902,12 @@ index 000000000..84e1dd70c
 +    @Override
 +    public void startActivity(Intent intent) {
 +        mActivityStarter.startActivity(intent, true /* dismissShade */);
++    }
++
++    @Override
++    public void openSystemPanel() {
++        // straight to Android 17's shade controller: the command queue now opens CM11's shade
++        mShadeController.animateExpandQs();
 +    }
 +
 +    // ---- Status bar and command queue entry points ---------------------------------------
@@ -33861,10 +33914,10 @@ index 000000000..0f9e91d03
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/QuickSettingsController.java b/packages/SystemUI/src/com/android/systemui/candyshade/QuickSettingsController.java
 new file mode 100644
-index 000000000..b2576738e
+index 000000000..98a804e62
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/candyshade/QuickSettingsController.java
-@@ -0,0 +1,421 @@
+@@ -0,0 +1,424 @@
 +/*
 + * Copyright (C) 2012 The Android Open Source Project
 + *
@@ -33895,6 +33948,7 @@ index 000000000..b2576738e
 +import static com.android.systemui.candyshade.tiles.QSConstants.TILE_EXPANDEDDESKTOP;
 +import static com.android.systemui.candyshade.tiles.QSConstants.TILE_GPS;
 +import static com.android.systemui.candyshade.tiles.QSConstants.TILE_HEADS_UP;
++import static com.android.systemui.candyshade.tiles.QSConstants.TILE_SYSTEM_PANEL;
 +import static com.android.systemui.candyshade.tiles.QSConstants.TILE_LOCKSCREEN;
 +import static com.android.systemui.candyshade.tiles.QSConstants.TILE_LTE;
 +import static com.android.systemui.candyshade.tiles.QSConstants.TILE_MOBILEDATA;
@@ -34111,6 +34165,8 @@ index 000000000..b2576738e
 +                qs = new VolumeTile(mContext, this);
 +            } else if (tile.equals(TILE_HEADS_UP)) {
 +                qs = new HeadsUpTile(mContext, this);
++            } else if (tile.equals(TILE_SYSTEM_PANEL)) {
++                qs = new com.android.systemui.candyshade.tiles.SystemPanelTile(mContext, this);
 +            }
 +
 +            if (qs != null) {
@@ -37461,10 +37517,10 @@ index 000000000..949dc6e75
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/tiles/QSConstants.java b/packages/SystemUI/src/com/android/systemui/candyshade/tiles/QSConstants.java
 new file mode 100644
-index 000000000..b1c812199
+index 000000000..c47354adc
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/candyshade/tiles/QSConstants.java
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,57 @@
 +package com.android.systemui.candyshade.tiles;
 +
 +import java.util.ArrayList;
@@ -37502,6 +37558,8 @@ index 000000000..b1c812199
 +        public static final String TILE_COMPASS = "toggleCompass";
 +        public static final String TILE_HEADS_UP = "toggleHeadsUp";
 +        public static final String TILE_THEMES = "toggleThemes";
++        /** CandyOS: opens Android 17's own quick settings panel. */
++        public static final String TILE_SYSTEM_PANEL = "toggleSystemPanel";
 +
 +        public static final String TILE_DELIMITER = "|";
 +        public static ArrayList<String> TILES_DEFAULT = new ArrayList<String>();
@@ -38399,6 +38457,54 @@ index 000000000..170aac2ac
 +
 +    private boolean isSyncEnabled() {
 +        return ContentResolver.getMasterSyncAutomatically();
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/tiles/SystemPanelTile.java b/packages/SystemUI/src/com/android/systemui/candyshade/tiles/SystemPanelTile.java
+new file mode 100644
+index 000000000..cff5f0df6
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/tiles/SystemPanelTile.java
+@@ -0,0 +1,42 @@
++/*
++ * Copyright (C) 2026 CandyOS
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.systemui.candyshade.tiles;
++
++import android.content.Context;
++import android.view.View;
++
++import com.android.systemui.candyshade.QuickSettingsController;
++import com.android.systemui.res.R;
++
++/**
++ * CandyOS: opens Android 17's own quick settings panel, for the tiles and controls CM11's
++ * shade doesn't have (apps' custom tiles, Cast, device controls, ...). An optional tile in the
++ * tile editor (Raiden's request).
++ */
++public class SystemPanelTile extends QuickSettingsTile {
++    public SystemPanelTile(Context context, QuickSettingsController qsc) {
++        super(context, qsc);
++        mDrawable = R.drawable.candyshade_ic_qs_system_panel;
++        mLabel = mContext.getString(R.string.candyshade_qs_system_panel);
++        mOnClick = new View.OnClickListener() {
++            @Override
++            public void onClick(View v) {
++                mStatusbarService.openSystemPanel();
++            }
++        };
 +    }
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/tiles/TorchTile.java b/packages/SystemUI/src/com/android/systemui/candyshade/tiles/TorchTile.java
