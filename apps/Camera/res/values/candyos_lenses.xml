@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- CandyOS: camera ids the app leaves out (internal or depth cameras some phones
+         expose). Device overlays fill this in; the FP4 lists 3. -->
+    <integer-array name="config_ignoredCameraIds" />
+
+    <!-- CandyOS: the lens button's spoken label, e.g. "Lens, 0.6x" -->
+    <string name="accessibility_lens_switcher">Lens, <xliff:g id="zoom" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
+
+    <!-- CandyOS: lens button label for a macro (close-up) camera -->
+    <string name="lens_macro">Macro</string>
+
+    <style name="LensSwitcher">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:minWidth">52dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/lens_switcher_background</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">#ffffffff</item>
+        <item name="android:visibility">gone</item>
+    </style>
+</resources>

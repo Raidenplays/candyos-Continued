@@ -20,7 +20,6 @@ Regenerates (never hand-edit):
 With a LineageOS tree argument the in-tree copies are ALSO refreshed:
 
   packages/apps/DocumentsUI     reference Downloads.png
-  packages/apps/Aperture        reference Camera.png
   packages/apps/AudioFX         synthesized EQ tile
   packages/apps/Stk             synthesized SIM tile
   packages/apps/Settings        donor settings-4.4 ic_launcher_settings
@@ -64,7 +63,6 @@ DENSITY = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 #                  synth:<audiofx|stk>
 TREE_APPS = [
     ("documentsui", "packages/apps/DocumentsUI",      "res",                  "mipmap",   "ic_launcher.png",        "ref:Downloads.png"),
-    ("aperture",    "packages/apps/Aperture",         "app/src/main/res",     "mipmap",   "ic_launcher.png",        "ref:Camera.png"),
     ("audiofx",     "packages/apps/AudioFX",           "res",                  "mipmap",   "ic_launcher.png",        "synth:audiofx"),
     ("stk",         "packages/apps/Stk",               "res",                  "mipmap",   "ic_launcher.png",        "synth:stk"),
     ("settings",    "packages/apps/Settings",          "res",                  "drawable", "ic_launcher_settings.png", "donor:settings"),
@@ -74,8 +72,6 @@ TREE_APPS = [
 # adaptive-icon machinery each swap removes (relative to the res root).
 TREE_REMOVE = {
     "documentsui": ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",
-                    "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
-    "aperture":    ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",
                     "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
     "audiofx":     ["mipmap-anydpi/ic_launcher.xml", "drawable/ic_launcher_background.xml",
                     "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
