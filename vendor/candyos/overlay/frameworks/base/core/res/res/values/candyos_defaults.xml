@@ -20,4 +20,9 @@
          navigation" screen (and the launcher's swipe-up quickstep), and
          frameworks-base 0026 stops building the gesture navigation overlay. -->
     <bool name="config_swipe_up_gesture_setting_available">false</bool>
+
+    <!-- KitKat UI P16 Tier 3: the CyanogenMod 11 Messaging port (apps/Messaging, package
+         com.android.mms) is the default SMS app. LineageOS defaults to
+         com.android.messaging, which the port replaces. -->
+    <string name="config_defaultSms" translatable="false">com.android.mms</string>
 </resources>

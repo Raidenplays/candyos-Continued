@@ -632,6 +632,14 @@ mark (already period-styled; user direction).
   link (fresh slot packages/apps/ContactsCommon). patches/contacts (33.2)
   is retired, leaving 12 patch series. Still open: the first Soong build,
   synced accounts, and the items listed as untested in apps/Contacts/README.md.
+* Messaging (P16 Tier 3): PORTED 2026-12-26 - CyanogenMod 11's Mms app
+  (cm-11.0) is vendored as apps/Messaging in the Messaging slot (module
+  messaging, package com.android.mms, default SMS app via
+  config_defaultSms). MMS goes through the platform MMS service, on each
+  message's own SIM; group MMS tested against a stand-in MMSC.
+  patches/messaging (33.2) is retired, leaving 11 patch series. Still
+  open: the first Soong build, MMS on a real carrier, and the items listed
+  as untested in apps/Messaging/README.md.
 * Camera (P16 Tier 3): camera1 legacy-mode spike; needs a working
   capture HAL (the emulator camera HAL is unreliable for capture) —
   real hardware or a dedicated AVD. Modern Aperture rides the cascade.

@@ -25,6 +25,9 @@ higher priority) and ships:
   overlay is built, frameworks-base 0026), and
   `config_swipe_up_gesture_setting_available = false`, which hides Settings'
   System navigation screen.
+  P16 Tier 3: `config_defaultSms = com.android.mms`, so the CyanogenMod 11 Messaging port
+  (`apps/Messaging`) is the default SMS app on first boot; the user can still
+  pick another in Default apps.
 
 Every image in `assets/wallpapers/` (the default included) is additionally
 bundled into the CandyOS Experience app (`apps/CandyExperience/res/`,
