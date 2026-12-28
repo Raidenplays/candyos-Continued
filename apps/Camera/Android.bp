@@ -64,6 +64,8 @@ cc_library_shared {
     ],
     // 4.4's registration test tool (uses C++ exceptions); not part of the library.
     exclude_srcs: ["jni/feature_stab/src/dbregtest/**/*"],
+    // jni.h: the SDK sysroot here doesn't carry it.
+    header_libs: ["jni_headers"],
     local_include_dirs: [
         "jni/feature_stab/db_vlvm",
         "jni/feature_stab/src",

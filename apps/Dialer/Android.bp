@@ -42,6 +42,10 @@ android_app {
         "--auto-add-overlay",
         "--extra-packages com.android.incallui",
     ],
+    // InCallUI's code imports com.android.incallui.R. Soong's resource processor makes an R
+    // only for the app's own package and ignores --extra-packages, so let aapt2 write the
+    // R classes itself, both of them.
+    use_resource_processor: false,
     aidl: {
         local_include_dirs: ["src"],
     },
@@ -83,6 +87,7 @@ cc_library_shared {
         "third_party/variablespeed/jni/decode_buffer.cc",
     ],
     local_include_dirs: ["third_party/variablespeed/jni"],
+    header_libs: ["jni_headers"],
     cflags: [
         "-Wall",
         "-Wno-unused-parameter",
