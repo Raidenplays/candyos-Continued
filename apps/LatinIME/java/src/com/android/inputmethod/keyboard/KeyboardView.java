@@ -276,7 +276,10 @@ public class KeyboardView extends View {
             }
         }
         if (!isHardwareAccelerated) {
-            canvas.clipRegion(mClipRegion, Region.Op.REPLACE);
+            // CandyOS: Canvas.clipRegion is gone (API 26+). The canvas is the keyboard's own
+            // offscreen buffer, fresh each draw, so intersecting with the region's outline
+            // clips the same keys as REPLACE did.
+            canvas.clipPath(mClipRegion.getBoundaryPath());
             // Draw keyboard background.
             canvas.drawColor(Color.BLACK, PorterDuff.Mode.CLEAR);
             final Drawable background = getBackground();

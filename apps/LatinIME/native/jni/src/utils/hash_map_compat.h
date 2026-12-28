@@ -17,18 +17,11 @@
 #ifndef LATINIME_HASH_MAP_COMPAT_H
 #define LATINIME_HASH_MAP_COMPAT_H
 
-// TODO: Use std::unordered_map that has been standardized in C++11
+// CandyOS: the pre-C++11 hash_map (stlport / __gnu_cxx) is gone from the NDK's libc++;
+// std::unordered_map is the standard one, as the TODO here asked for.
+#include <unordered_map>
 
-#ifdef __APPLE__
-#include <ext/hash_map>
-#else // __APPLE__
-#include <hash_map>
-#endif // __APPLE__
-
-#ifdef __SGI_STL_PORT
-#define hash_map_compat stlport::hash_map
-#else // __SGI_STL_PORT
-#define hash_map_compat __gnu_cxx::hash_map
-#endif // __SGI_STL_PORT
+template <typename K, typename V>
+using hash_map_compat = std::unordered_map<K, V>;
 
 #endif // LATINIME_HASH_MAP_COMPAT_H
