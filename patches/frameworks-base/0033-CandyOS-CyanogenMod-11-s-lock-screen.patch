@@ -1,4 +1,4 @@
-From 22ef01d48e60583307037f1d5462d2d7e54793ea Mon Sep 17 00:00:00 2001
+From 429886a790efd556ae4d048f282a420fd0627412 Mon Sep 17 00:00:00 2001
 From: Raiden Brundin <bre866536@gmail.com>
 Date: Mon, 28 Dec 2026 03:07:16 -0400
 Subject: [PATCH] CandyOS: CyanogenMod 11's lock screen
@@ -30,6 +30,7 @@ Ports CM11's lock screen (cm-11.0 frameworks/base/policy keyguard) into SystemUI
 - config_candyLock and LineageSettings.System candylock_enabled turn it off;
   Android 17's lock screen then works as shipped.
 ---
+ packages/SystemUI/proguard.flags              |    3 +
  .../cm11kg_keyguard_action_assist_enter.xml   |   32 +
  .../cm11kg_keyguard_action_assist_exit.xml    |   23 +
  .../res/anim/cm11kg_lock_screen_enter.xml     |   24 +
@@ -677,7 +678,7 @@ Ports CM11's lock screen (cm-11.0 frameworks/base/policy keyguard) into SystemUI
  .../candylock/KeyguardPatternView.java        |  409 +++
  .../candylock/KeyguardSecurityCallback.java   |   69 +
  .../candylock/KeyguardSecurityContainer.java  |   46 +
- .../candylock/KeyguardSecurityModel.java      |  174 +
+ .../candylock/KeyguardSecurityModel.java      |  175 +
  .../candylock/KeyguardSecurityView.java       |   87 +
  .../KeyguardSecurityViewFlipper.java          |  278 ++
  .../candylock/KeyguardSecurityViewHelper.java |   95 +
@@ -687,7 +688,7 @@ Ports CM11's lock screen (cm-11.0 frameworks/base/policy keyguard) into SystemUI
  .../candylock/KeyguardStatusView.java         |  204 ++
  .../candylock/KeyguardStatusViewManager.java  |    0
  .../KeyguardTransportControlView.java         |  715 +++++
- .../candylock/KeyguardUpdateMonitor.java      | 1302 ++++++++
+ .../candylock/KeyguardUpdateMonitor.java      | 1308 ++++++++
  .../KeyguardUpdateMonitorCallback.java        |  206 ++
  .../systemui/candylock/KeyguardViewBase.java  |  205 ++
  .../candylock/KeyguardViewStateManager.java   |  373 +++
@@ -726,7 +727,7 @@ Ports CM11's lock screen (cm-11.0 frameworks/base/policy keyguard) into SystemUI
  .../systemui/candylock/widget/Tweener.java    |  178 +
  .../dagger/SystemUICoreStartableModule.kt     |    8 +
  .../phone/StatusBarKeyguardViewManager.java   |    5 +
- 696 files changed, 40552 insertions(+)
+ 697 files changed, 40562 insertions(+)
  create mode 100644 packages/SystemUI/res/anim/cm11kg_keyguard_action_assist_enter.xml
  create mode 100644 packages/SystemUI/res/anim/cm11kg_keyguard_action_assist_exit.xml
  create mode 100644 packages/SystemUI/res/anim/cm11kg_lock_screen_enter.xml
@@ -1421,6 +1422,20 @@ Ports CM11's lock screen (cm-11.0 frameworks/base/policy keyguard) into SystemUI
  create mode 100644 packages/SystemUI/src/com/android/systemui/candylock/widget/TargetDrawable.java
  create mode 100644 packages/SystemUI/src/com/android/systemui/candylock/widget/Tweener.java
 
+diff --git a/packages/SystemUI/proguard.flags b/packages/SystemUI/proguard.flags
+index 25022fffc..13dc095bd 100644
+--- a/packages/SystemUI/proguard.flags
++++ b/packages/SystemUI/proguard.flags
+@@ -4,6 +4,9 @@
+ # (ObjectAnimator "expandedHeight", PropertyValuesHolder) and inflates views from layouts R8
+ # can't always see into; keep it whole rather than chase each name.
+ -keep class com.android.systemui.candyshade.** { *; }
++# CandyOS: the same for CM11's lock screen (GlowPad's Tweener sets TargetDrawable's x, y,
++# scaleX, alpha... by name; the widget pager animates contentAlpha, backgroundAlpha).
++-keep class com.android.systemui.candylock.** { *; }
+ 
+ -keep class com.android.systemui.SystemUIInitializerImpl {
+     *;
 diff --git a/packages/SystemUI/res/anim/cm11kg_keyguard_action_assist_enter.xml b/packages/SystemUI/res/anim/cm11kg_keyguard_action_assist_enter.xml
 new file mode 100644
 index 000000000..f3333b7cd
@@ -69330,7 +69345,7 @@ index 000000000..7603d7f2f
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/candylock/CarrierText.java b/packages/SystemUI/src/com/android/systemui/candylock/CarrierText.java
 new file mode 100644
-index 000000000..6709e12ac
+index 000000000..3a17260eb
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/candylock/CarrierText.java
 @@ -0,0 +1,309 @@
@@ -69446,7 +69461,7 @@ index 000000000..6709e12ac
 +    @Override
 +    protected void onAttachedToWindow() {
 +        super.onAttachedToWindow();
-+        if (KeyguardUpdateMonitor.sIsMultiSimEnabled) {
++        if (KeyguardUpdateMonitor.USE_MSIM_VIEWS) {
 +            return;
 +        }
 +        KeyguardUpdateMonitor.getInstance(getContext()).registerCallback(mCallback);
@@ -70298,7 +70313,7 @@ index 000000000..705a0bbd7
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/candylock/EmergencyCarrierArea.java b/packages/SystemUI/src/com/android/systemui/candylock/EmergencyCarrierArea.java
 new file mode 100644
-index 000000000..358b5d818
+index 000000000..8404fe27f
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/candylock/EmergencyCarrierArea.java
 @@ -0,0 +1,74 @@
@@ -70345,7 +70360,7 @@ index 000000000..358b5d818
 +    protected void onFinishInflate() {
 +        super.onFinishInflate();
 +
-+        if (!KeyguardUpdateMonitor.sIsMultiSimEnabled) {
++        if (!KeyguardUpdateMonitor.USE_MSIM_VIEWS) {
 +            // For MSIM, we need to wait until the view has been inflated to find it
 +            mCarrierText = (CarrierText) findViewById(R.id.cm11kg_carrier_text);
 +        }
@@ -71603,7 +71618,7 @@ index 000000000..cb1bb2f0a
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/candylock/KeyguardHostView.java b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardHostView.java
 new file mode 100644
-index 000000000..a9fb6b17e
+index 000000000..b82e1735f
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardHostView.java
 @@ -0,0 +1,1944 @@
@@ -72601,7 +72616,7 @@ index 000000000..a9fb6b17e
 +            final LayoutInflater inflater = LayoutInflater.from(getContext());
 +            if (DEBUG) Log.v(TAG, "inflating id = " + layoutId);
 +            View v = inflater.inflate(layoutId, mSecurityViewContainer, false);
-+            if (KeyguardUpdateMonitor.sIsMultiSimEnabled) {
++            if (KeyguardUpdateMonitor.USE_MSIM_VIEWS) {
 +                ViewStub vStub = (ViewStub) (v.findViewById(R.id.cm11kg_stub_msim_carrier_text));
 +                if (vStub != null) {
 +                    vStub.inflate();
@@ -72792,12 +72807,12 @@ index 000000000..a9fb6b17e
 +            case Biometric: return R.id.candylock_keyguard_fingerprint_view;
 +            case Account: return R.id.cm11kg_keyguard_account_view;
 +            case SimPin:
-+                if (KeyguardUpdateMonitor.sIsMultiSimEnabled) {
++                if (KeyguardUpdateMonitor.USE_MSIM_VIEWS) {
 +                    return R.id.cm11kg_msim_keyguard_sim_pin_view;
 +                }
 +                return R.id.cm11kg_keyguard_sim_pin_view;
 +            case SimPuk:
-+                if (KeyguardUpdateMonitor.sIsMultiSimEnabled) {
++                if (KeyguardUpdateMonitor.USE_MSIM_VIEWS) {
 +                    return R.id.cm11kg_msim_keyguard_sim_puk_view;
 +                }
 +                return R.id.cm11kg_keyguard_sim_puk_view;
@@ -72814,12 +72829,12 @@ index 000000000..a9fb6b17e
 +            case Biometric: return R.layout.candylock_keyguard_fingerprint_view;
 +            case Account: return R.layout.cm11kg_keyguard_account_view;
 +            case SimPin:
-+                if (KeyguardUpdateMonitor.sIsMultiSimEnabled) {
++                if (KeyguardUpdateMonitor.USE_MSIM_VIEWS) {
 +                    return R.layout.cm11kg_msim_keyguard_sim_pin_view;
 +                }
 +                return R.layout.cm11kg_keyguard_sim_pin_view;
 +            case SimPuk:
-+                if (KeyguardUpdateMonitor.sIsMultiSimEnabled) {
++                if (KeyguardUpdateMonitor.USE_MSIM_VIEWS) {
 +                    return R.layout.cm11kg_msim_keyguard_sim_puk_view;
 +                }
 +                return R.layout.cm11kg_keyguard_sim_puk_view;
@@ -75285,10 +75300,10 @@ index 000000000..1ea844db6
 +
 diff --git a/packages/SystemUI/src/com/android/systemui/candylock/KeyguardSecurityModel.java b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardSecurityModel.java
 new file mode 100644
-index 000000000..b19de7015
+index 000000000..253cd00c2
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardSecurityModel.java
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,175 @@
 +/*
 + * Copyright (c) 2013, The Linux Foundation. All rights reserved.
 + * Not a Contribution.
@@ -75458,7 +75473,8 @@ index 000000000..b19de7015
 +            case Biometric:
 +                return getSecurityMode();
 +            case Pattern:
-+                return SecurityMode.Account;
++                // CandyOS: no Google-account unlock on Android 17; the pattern stays
++                return mode;
 +        }
 +        return mode; // no backup, return current security mode
 +    }
@@ -78025,10 +78041,10 @@ index 000000000..9ac6bab95
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/candylock/KeyguardUpdateMonitor.java b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardUpdateMonitor.java
 new file mode 100644
-index 000000000..0f04a871f
+index 000000000..f14d54a01
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardUpdateMonitor.java
-@@ -0,0 +1,1302 @@
+@@ -0,0 +1,1308 @@
 +/*
 + * Copyright (c) 2012-2013, The Linux Foundation. All rights reserved.
 + * Not a Contribution.
@@ -78171,6 +78187,12 @@ index 000000000..0f04a871f
 +    private boolean mScreenOn;
 +    /** CandyOS: CM11 shipped a separate MSim keyguard; Android 17 reports the SIM count. */
 +    public static boolean sIsMultiSimEnabled;
++    /**
++     * CandyOS: CM11's separate multi-SIM screens (MSim*) aren't ported. The single-SIM PIN/PUK
++     * screens unlock whichever slot asks (KeyguardSimPinView.simSlot), and the carrier line
++     * names every SIM's network, so dual-SIM phones use those.
++     */
++    public static final boolean USE_MSIM_VIEWS = false;
 +    private int mPhoneCount = 1;
 +
 +    private final Handler mHandler = new Handler() {
