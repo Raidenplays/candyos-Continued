@@ -86,6 +86,9 @@ cc_library_shared {
     cflags: [
         "-Wall",
         "-Wno-unused-parameter",
+        // Donor code (4.4): a compile-time size check typedef and an unused helper.
+        "-Wno-unused-local-typedef",
+        "-Wno-unused-function",
     ],
     shared_libs: [
         "libOpenSLES",

@@ -27,7 +27,7 @@
     <string name="tab_snapshots" msgid="1449241204980265186">"सहेजे गए पृष्ठ"</string>
     <string name="added_to_bookmarks" msgid="4028710765672851635">"बुकमार्क में जोड़ा गया."</string>
     <string name="removed_from_bookmarks" msgid="546648923924996722">"बुकमार्क से निकाला गया."</string>
-    <string name="sign_in_to" msgid="5939425800148759165">"<xliff:g id="HOSTNAME">%s1</xliff:g> \"<xliff:g id="REALM">%s2</xliff:g>\" में साइन इन करें"</string>
+    <string name="sign_in_to" msgid="5939425800148759165">"<xliff:g id="HOSTNAME">%1$s1</xliff:g> \"<xliff:g id="REALM">%2$s2</xliff:g>\" में साइन इन करें"</string>
     <string name="username" msgid="5057566336518215922">"नाम"</string>
     <string name="password" msgid="1177138552305184404">"पासवर्ड"</string>
     <string name="action" msgid="183105774472071343">"साइन इन करें"</string>

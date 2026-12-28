@@ -163,7 +163,7 @@
   <string name="cancel_export_confirmation_message">Export vum Fichier <xliff:g id="filename" example="import.vcf">%s</xliff:g> ofbriechen?</string>
   <string name="cancel_vcard_import_or_export_failed">Konnt den Import/Export vun der vCard net ofbriechen</string>
   <string name="fail_reason_unknown">Onbekannte Feeler.</string>
-  <string name="fail_reason_could_not_open_file">Konnt \"<xliff:g id="file_name">%s</xliff:g>" net opmaachen: <xliff:g id="exact_reason">%s</xliff:g>.</string>
+  <string name="fail_reason_could_not_open_file">Konnt \"<xliff:g id="file_name">%1$s</xliff:g>" net opmaachen: <xliff:g id="exact_reason">%2$s</xliff:g>.</string>
   <string name="fail_reason_could_not_initialize_exporter">Konnt den Exportéierprogramm net starten: \"<xliff:g id="exact_reason">%s</xliff:g>\".</string>
   <string name="fail_reason_no_exportable_contact">Et gëtt kee Kontakt deen exportéiert ka ginn.</string>
   <string name="fail_reason_error_occurred_during_export">Beim Exportéieren ass e Feeler opgetrueden: \"<xliff:g id="exact_reason">%s</xliff:g>\".</string>
@@ -210,7 +210,7 @@
   <string name="searching_vcard_message">Sichen no vCard-Daten op der SD-Kaart\u2026</string>
   <string name="caching_vcard_title">Tëschespäicher gëtt gefëllt</string>
   <string name="scanning_sdcard_failed_message">D\'SD-Kaart konnt net duerchsicht ginn. (Grond: \"<xliff:g id="fail_reason">%s</xliff:g>\")</string>
-  <string name="progress_notifier_message"><xliff:g id="current_number">%s</xliff:g>/<xliff:g id="total_number">%s</xliff:g>: <xliff:g id="name" example="Joe Due">%s</xliff:g> gëtt importéiert</string>
+  <string name="progress_notifier_message"><xliff:g id="current_number">%1$s</xliff:g>/<xliff:g id="total_number">%2$s</xliff:g>: <xliff:g id="name" example="Joe Due">%3$s</xliff:g> gëtt importéiert</string>
   <string name="export_to_sdcard">An de Späicher exportéieren</string>
   <string name="share_visible_contacts">Siichtbar Kontakter deelen</string>
   <string name="dialog_import_export">Kontakter importéieren/exportéieren</string>

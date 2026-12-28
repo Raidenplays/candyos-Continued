@@ -27,7 +27,7 @@
     <string name="tab_snapshots" msgid="1449241204980265186">"Uložené stránky"</string>
     <string name="added_to_bookmarks" msgid="4028710765672851635">"Přidáno k záložkám."</string>
     <string name="removed_from_bookmarks" msgid="546648923924996722">"Odebráno ze záložek."</string>
-    <string name="sign_in_to" msgid="5939425800148759165">"Přihlásit se k <xliff:g id="HOSTNAME">%s1</xliff:g> \u201e<xliff:g id="REALM">%s2</xliff:g>\u201c"</string>
+    <string name="sign_in_to" msgid="5939425800148759165">"Přihlásit se k <xliff:g id="HOSTNAME">%1$s1</xliff:g> \u201e<xliff:g id="REALM">%2$s2</xliff:g>\u201c"</string>
     <string name="username" msgid="5057566336518215922">"Jméno"</string>
     <string name="password" msgid="1177138552305184404">"Heslo"</string>
     <string name="action" msgid="183105774472071343">"Přihlásit se"</string>

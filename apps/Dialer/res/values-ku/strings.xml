@@ -145,7 +145,7 @@
   <string name="payphone">کڕینی مۆبایل</string>
   <string name="dialerKeyboardHintText">به‌کارهێنانی ته‌خته‌کلیل بۆ لێدانی ژماره‌</string>
   <string name="dialerDialpadHintText">ژماره‌ لێده‌ر بۆ زیادکردنی په‌یوه‌ندی</string>
-  <string name="callDetailsDurationFormat"><xliff:g id="minutes" example="42">%s</xliff:g> خوله‌ک <xliff:g id="seconds" example="28">%s</xliff:g> چرکه‌</string>
+  <string name="callDetailsDurationFormat"><xliff:g id="minutes" example="42">%1$s</xliff:g> خوله‌ک <xliff:g id="seconds" example="28">%2$s</xliff:g> چرکه‌</string>
   <string name="dialog_phone_call_prohibited_message" msgid="4313552620858880999">په‌یوه‌ندی نه‌نێردرا</string>
   <string name="dialog_voicemail_not_ready_message">بۆ دامه‌زراندنی ده‌نگه‌نامه‌، بڕۆ بۆ به‌شی لیست وgt; دوایی ڕێکخستن.</string>
   <string name="dialog_voicemail_airplane_mode_message">بۆ په‌یوه‌ندی ده‌نگه‌نامه‌، یه‌که‌مجار باری فڕۆکه‌یی بکوژێنه‌ره‌وه‌.</string>

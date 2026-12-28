@@ -33,7 +33,7 @@
     <skip />
     <!-- no translation found for removed_from_bookmarks (546648923924996722) -->
     <skip />
-    <string name="sign_in_to" msgid="5939425800148759165">"S\'annunziar tar <xliff:g id="HOSTNAME">%s1</xliff:g> «<xliff:g id="REALM">%s2</xliff:g>»"</string>
+    <string name="sign_in_to" msgid="5939425800148759165">"S\'annunziar tar <xliff:g id="HOSTNAME">%1$s1</xliff:g> «<xliff:g id="REALM">%2$s2</xliff:g>»"</string>
     <string name="username" msgid="5057566336518215922">"Num"</string>
     <string name="password" msgid="1177138552305184404">"Pled-clav"</string>
     <string name="action" msgid="183105774472071343">"S\'annunziar"</string>

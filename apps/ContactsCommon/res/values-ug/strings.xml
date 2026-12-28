@@ -162,7 +162,7 @@
   <string name="cancel_export_confirmation_message"><xliff:g id="FILENAME">%S</xliff:g> چىقىرىشتىن ۋاز كېچەمسىز؟</string>
   <string name="cancel_vcard_import_or_export_failed">vCard ئەكىر/چىقاردىن ۋاز كېچەلمەيدۇ</string>
   <string name="fail_reason_unknown">يوچۇن خاتالىق.</string>
-  <string name="fail_reason_could_not_open_file"><xliff:g id="FILE_NAME">%s</xliff:g> ئاچالمايدۇ: <xliff:g id="EXACT_REASON">%s</xliff:g>.</string>
+  <string name="fail_reason_could_not_open_file"><xliff:g id="FILE_NAME">%1$s</xliff:g> ئاچالمايدۇ: <xliff:g id="EXACT_REASON">%2$s</xliff:g>.</string>
   <string name="fail_reason_could_not_initialize_exporter">چىقارغۇچنى قوزغىتالمايدۇ: <xliff:g id="EXACT_REASON">%s</xliff:g>.</string>
   <string name="fail_reason_no_exportable_contact">چىقىرىشقا بولىدىغان ئالاقەداش يوق.</string>
   <string name="fail_reason_error_occurred_during_export">چىقىرىۋاتقاندا خاتالىق كۆرۈلدى: <xliff:g id="EXACT_REASON">%s</xliff:g>.</string>
@@ -209,7 +209,7 @@
   <string name="searching_vcard_message">SD كارتىدىن vCard سانلىق مەلۇماتىنى ئىزدەۋاتىدۇ</string>
   <string name="caching_vcard_title">غەملەۋاتىدۇ</string>
   <string name="scanning_sdcard_failed_message">SD كارتا تەكشۈرەلمىدى(سەۋەبى: <xliff:g id="FAIL_REASON">%s</xliff:g>)</string>
-  <string name="progress_notifier_message">ئەكىرىۋاتىدۇ <xliff:g id="CURRENT_NUMBER">%s</xliff:g>/<xliff:g id="TOTAL_NUMBER">%s</xliff:g>: <xliff:g id="NAME">%s</xliff:g></string>
+  <string name="progress_notifier_message">ئەكىرىۋاتىدۇ <xliff:g id="CURRENT_NUMBER">%1$s</xliff:g>/<xliff:g id="TOTAL_NUMBER">%2$s</xliff:g>: <xliff:g id="NAME">%3$s</xliff:g></string>
   <string name="export_to_sdcard">ساقلىغۇچقا چىقار</string>
   <string name="share_visible_contacts">كۆرۈنىدىغان ئالاقەداش ھەمبەھىر</string>
   <string name="dialog_import_export">ئالاقەداش ئەكىر/چىقار</string>

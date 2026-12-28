@@ -113,7 +113,7 @@
   <string name="add_contact_dlg_message_fmt">\"<xliff:g id="email">%s</xliff:g>\" bei d\'Kontakter dobäisetzen?</string>
   <string name="description_contact_photo">Kontaktfoto</string>
   <string name="description_plus_button">méi</string>
-  <string name="exporting_contact_list_progress"><xliff:g id="current_number">%s</xliff:g> vu(n) <xliff:g id="total_number">%s</xliff:g> Kontakter</string>
+  <string name="exporting_contact_list_progress"><xliff:g id="current_number">%1$s</xliff:g> vu(n) <xliff:g id="total_number">%2$s</xliff:g> Kontakter</string>
   <string name="search_settings_description">Nimm vun denge Kontakter</string>
   <string name="quickcontact_missing_app">Fir dës Aktioun gouf keng App fonnt.</string>
   <string name="missing_app">Fir dës Aktioun gouf keng App fonnt.</string>

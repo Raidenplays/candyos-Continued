@@ -101,7 +101,7 @@
   <string name="add_contact_dlg_message_fmt">\"<xliff:g id="email">%s</xliff:g>\" زیاد ده‌که‌یت بۆ ناوه‌کان؟</string>
   <string name="description_contact_photo">وێنەی ناو</string>
   <string name="description_plus_button">له‌گه‌ڵ</string>
-  <string name="exporting_contact_list_progress"><xliff:g id="current_number">%s</xliff:g> of <xliff:g id="total_number">%s</xliff:g> ناوەکان</string>
+  <string name="exporting_contact_list_progress"><xliff:g id="current_number">%1$s</xliff:g> of <xliff:g id="total_number">%2$s</xliff:g> ناوەکان</string>
   <string name="search_settings_description">لسیتی ناوه‌کانت</string>
   <string name="quickcontact_missing_app">هیچ بەرنامەیەک نەدۆزرایەوە بۆ هەڵگرتنی ئەم چالاکیە.</string>
   <string name="missing_app">هیچ بەرنامەیەک نەدۆزرایەوە بۆ هه‌ڵسوڕانی ئەم چالاکییە.</string>

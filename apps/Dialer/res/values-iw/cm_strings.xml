@@ -26,7 +26,7 @@
   <string name="call_stats_outgoing">יוצאות: <xliff:g id="percent">%d</xliff:g>%%</string>
   <string name="call_stats_missed">פוספסו</string>
   <string name="call_stats_missed_percent">פוספסו: <xliff:g id="percent">%d</xliff:g>%%</string>
-  <string name="call_stats_header_total">סך הכל: <xliff:g id="call_count">%s</xliff:g>, <xliff:g id="duration">%s</xliff:g></string>
+  <string name="call_stats_header_total">סך הכל: <xliff:g id="call_count">%1$s</xliff:g>, <xliff:g id="duration">%2$s</xliff:g></string>
   <string name="call_stats_header_total_callsonly">סך הכל: <xliff:g id="call_count">%s</xliff:g></string>
   <string name="call_stats_filter_from">תאריך התחלה</string>
   <string name="call_stats_filter_to">תאריך סיום</string>

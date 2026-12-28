@@ -26,7 +26,7 @@
   <string name="call_stats_outgoing">สายโทรออก: <xliff:g id="percent">%d</xliff:g>%%</string>
   <string name="call_stats_missed">สายที่ไม่ได้รับ</string>
   <string name="call_stats_missed_percent">สายที่ไม่ได้รับ: <xliff:g id="percent">%d</xliff:g>%%</string>
-  <string name="call_stats_header_total">ทั้งหมด: <xliff:g id="call_count">%s</xliff:g>, <xliff:g id="duration">%s</xliff:g></string>
+  <string name="call_stats_header_total">ทั้งหมด: <xliff:g id="call_count">%1$s</xliff:g>, <xliff:g id="duration">%2$s</xliff:g></string>
   <string name="call_stats_header_total_callsonly">ทั้งหมด: <xliff:g id="call_count">%s</xliff:g></string>
   <string name="call_stats_filter_from">วันเริ่มต้น</string>
   <string name="call_stats_filter_to">วันสิ้นสุด</string>

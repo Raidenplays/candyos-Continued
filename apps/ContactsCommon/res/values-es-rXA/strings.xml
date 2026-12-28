@@ -164,7 +164,7 @@
   <string name="cancel_export_confirmation_message">¿Quies encaboxar la esportación de <xliff:g id="FILENAME">%s</xliff:g>?</string>
   <string name="cancel_vcard_import_or_export_failed">Fallu al encaboxar la importación/esportación de vCard</string>
   <string name="fail_reason_unknown">Fallu desconocíu</string>
-  <string name="fail_reason_could_not_open_file">Nun pudo abrise\'l ficheru \"<xliff:g id="FILE_NAME">%s</xliff:g>" (<xliff:g id="EXACT_REASON">%s</xliff:g>).</string>
+  <string name="fail_reason_could_not_open_file">Nun pudo abrise\'l ficheru \"<xliff:g id="FILE_NAME">%1$s</xliff:g>" (<xliff:g id="EXACT_REASON">%2$s</xliff:g>).</string>
   <string name="fail_reason_could_not_initialize_exporter">Nun pudo aniciase l\'esportador (\"<xliff:g id="EXACT_REASON">%s</xliff:g>\").</string>
   <string name="fail_reason_no_exportable_contact">Nun hai contautos qu\'esportar.</string>
   <string name="fail_reason_error_occurred_during_export">Hebo un fallu al esportar (\"<xliff:g id="EXACT_REASON">%s</xliff:g>\").</string>
@@ -211,7 +211,7 @@
   <string name="searching_vcard_message">Guetando por datos de vCard na tarxeta SD...</string>
   <string name="caching_vcard_title">Almacenando na caché...</string>
   <string name="scanning_sdcard_failed_message">Nun pudo analizase la tarxeta SD (motivu: \"<xliff:g id="FAIL_REASON">%s</xliff:g>\").</string>
-  <string name="progress_notifier_message">Importando <xliff:g id="CURRENT_NUMBER">%s</xliff:g>/<xliff:g id="TOTAL_NUMBER">%s</xliff:g>: <xliff:g id="NAME">%s</xliff:g></string>
+  <string name="progress_notifier_message">Importando <xliff:g id="CURRENT_NUMBER">%1$s</xliff:g>/<xliff:g id="TOTAL_NUMBER">%2$s</xliff:g>: <xliff:g id="NAME">%3$s</xliff:g></string>
   <string name="export_to_sdcard">Esportar a almacenamientu</string>
   <string name="share_visible_contacts">Compartir contautos visibles</string>
   <string name="dialog_import_export">Importar/esportar contautos</string>

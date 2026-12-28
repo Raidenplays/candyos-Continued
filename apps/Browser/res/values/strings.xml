@@ -41,7 +41,7 @@
     <!-- Sign-in dialog -->
     <!-- This is used as the title of a dialog which is used to sign in to a secure site.
             "%s1"is replaced with the host and "%s2" with realm -->
-    <string name="sign_in_to">Sign in to <xliff:g id="hostname">%s1</xliff:g> \"<xliff:g id="realm">%s2</xliff:g>\"</string>
+    <string name="sign_in_to">Sign in to <xliff:g id="hostname">%1$s1</xliff:g> \"<xliff:g id="realm">%2$s2</xliff:g>\"</string>
     <!-- Prompt for an input box that allows the user to enter their login name -->
     <string name="username">Name</string>
     <!-- Prompt for an input box that allows the user to enter their password -->

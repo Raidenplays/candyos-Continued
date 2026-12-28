@@ -26,7 +26,7 @@
   <string name="call_stats_outgoing">Utgående: <xliff:g id="percent">%d</xliff:g>%%</string>
   <string name="call_stats_missed">Ubesvart</string>
   <string name="call_stats_missed_percent">Ubesvarte: <xliff:g id="percent">%d</xliff:g>%%</string>
-  <string name="call_stats_header_total">Totalt: <xliff:g id="call_count">%s</xliff:g>, <xliff:g id="duration">%s</xliff:g></string>
+  <string name="call_stats_header_total">Totalt: <xliff:g id="call_count">%1$s</xliff:g>, <xliff:g id="duration">%2$s</xliff:g></string>
   <string name="call_stats_header_total_callsonly">Totalt: <xliff:g id="call_count">%s</xliff:g></string>
   <string name="call_stats_filter_from">Startdato</string>
   <string name="call_stats_filter_to">Sluttdato</string>

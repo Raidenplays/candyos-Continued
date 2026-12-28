@@ -26,7 +26,7 @@
   <string name="call_stats_outgoing">Išeinantys: <g id="percent">%d</g>%%</string>
   <string name="call_stats_missed">Praleisti</string>
   <string name="call_stats_missed_percent">Praleisti: <g id="percent">%d</g>%%</string>
-  <string name="call_stats_header_total">Viso: <g id="call_count">%s</g>, <g id="duration">%s</g></string>
+  <string name="call_stats_header_total">Viso: <g id="call_count">%1$s</g>, <g id="duration">%2$s</g></string>
   <string name="call_stats_header_total_callsonly">Viso: <g id="call_count">%s</g></string>
   <string name="call_stats_filter_from">Pradžios data</string>
   <string name="call_stats_filter_to">Pabaigos data</string>

@@ -27,7 +27,7 @@
     <string name="tab_snapshots" msgid="1449241204980265186">"Kayıtlı sayfalar"</string>
     <string name="added_to_bookmarks" msgid="4028710765672851635">"Yer işaretlerine eklendi."</string>
     <string name="removed_from_bookmarks" msgid="546648923924996722">"Yer işaretlerinden kaldırıldı."</string>
-    <string name="sign_in_to" msgid="5939425800148759165">"<xliff:g id="HOSTNAME">%s1</xliff:g> \"<xliff:g id="REALM">%s2</xliff:g>\" oturumu aç"</string>
+    <string name="sign_in_to" msgid="5939425800148759165">"<xliff:g id="HOSTNAME">%1$s1</xliff:g> \"<xliff:g id="REALM">%2$s2</xliff:g>\" oturumu aç"</string>
     <string name="username" msgid="5057566336518215922">"Ad"</string>
     <string name="password" msgid="1177138552305184404">"Şifre"</string>
     <string name="action" msgid="183105774472071343">"Oturum açın"</string>
