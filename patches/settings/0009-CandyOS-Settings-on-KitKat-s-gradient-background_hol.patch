@@ -1,0 +1,76 @@
+From 713c71d5890b304a86d8b09a1667a258fc7c3f0d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 07:33:52 -0400
+Subject: [PATCH] CandyOS: Settings on KitKat's gradient (background_holo_dark)
+ instead of a flat surface
+
+---
+ res/drawable/candyos_background_holo_dark.xml          | 10 ++++++++++
+ res/layout/settings_homepage_container.xml             |  2 +-
+ res/values/themes.xml                                  |  2 ++
+ .../settings/homepage/SettingsHomepageActivity.java    |  4 +++-
+ 4 files changed, 16 insertions(+), 2 deletions(-)
+ create mode 100644 res/drawable/candyos_background_holo_dark.xml
+
+diff --git a/res/drawable/candyos_background_holo_dark.xml b/res/drawable/candyos_background_holo_dark.xml
+new file mode 100644
+index 0000000..39523b9
+--- /dev/null
++++ b/res/drawable/candyos_background_holo_dark.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: KitKat's background_holo_dark (4.4 frameworks/base
++     core/res/res/drawable/background_holo_dark.xml), the window background of
++     4.4 Settings (Theme.Holo): black at the top fading to blue-grey. -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android">
++    <gradient
++        android:startColor="#ff000000"
++        android:endColor="#ff272d33"
++        android:angle="270" />
++</shape>
+diff --git a/res/layout/settings_homepage_container.xml b/res/layout/settings_homepage_container.xml
+index 1d9d6fa..0dbf62d 100644
+--- a/res/layout/settings_homepage_container.xml
++++ b/res/layout/settings_homepage_container.xml
+@@ -74,7 +74,7 @@
+             android:paddingBottom="@dimen/settingslib_expressive_space_extrasmall4"
+             android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+             android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-            android:background="?android:attr/colorBackground">
++            android:background="@android:color/transparent">
+ 
+             <include layout="@layout/search_bar"/>
+ 
+diff --git a/res/values/themes.xml b/res/values/themes.xml
+index ba922e4..1b70e2b 100644
+--- a/res/values/themes.xml
++++ b/res/values/themes.xml
+@@ -29,6 +29,8 @@
+     </style>
+ 
+     <style name="Theme.Settings" parent="Theme.SettingsBase">
++        <!-- CandyOS: 4.4 Settings sat on Holo's gradient, not a flat surface -->
++        <item name="android:windowBackground">@drawable/candyos_background_holo_dark</item>
+         <item name="android:clipToPadding">false</item>
+         <item name="android:clipChildren">false</item>
+         <item name="preferenceTheme">@style/SettingsPreferenceTheme</item>
+diff --git a/src/com/android/settings/homepage/SettingsHomepageActivity.java b/src/com/android/settings/homepage/SettingsHomepageActivity.java
+index 2da5db5..f315653 100644
+--- a/src/com/android/settings/homepage/SettingsHomepageActivity.java
++++ b/src/com/android/settings/homepage/SettingsHomepageActivity.java
+@@ -432,9 +432,11 @@ public class SettingsHomepageActivity extends FragmentActivity implements
+         }
+ 
+         final Window window = getWindow();
++        // CandyOS: one pane shows the window's KitKat gradient (Theme.Settings
++        // windowBackground) through, as 4.4 Settings did
+         final int color = mIsTwoPane
+                 ? getColor(R.color.settings_two_pane_background_color)
+-                : Utils.getColorAttrDefaultColor(this, android.R.attr.colorBackground);
++                : android.graphics.Color.TRANSPARENT;
+ 
+         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+ 
+-- 
+2.43.0
+
