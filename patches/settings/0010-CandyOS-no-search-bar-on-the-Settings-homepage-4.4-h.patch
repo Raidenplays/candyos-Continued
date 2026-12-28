@@ -1,0 +1,77 @@
+From 8bab2acf58915aa999662cff3d4a1463a1c2c872 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 07:37:11 -0400
+Subject: [PATCH] CandyOS: no search bar on the Settings homepage (4.4 had
+ none); the Holo action bar instead
+
+---
+ res/layout/settings_homepage_container.xml    | 33 +++++++++++++++++--
+ .../homepage/SettingsHomepageActivity.java    |  4 +--
+ 2 files changed, 32 insertions(+), 5 deletions(-)
+
+diff --git a/res/layout/settings_homepage_container.xml b/res/layout/settings_homepage_container.xml
+index 0dbf62d..b178a67 100644
+--- a/res/layout/settings_homepage_container.xml
++++ b/res/layout/settings_homepage_container.xml
+@@ -70,13 +70,40 @@
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:orientation="horizontal"
+-            android:paddingTop="@dimen/search_bar_container_top_padding"
+-            android:paddingBottom="@dimen/settingslib_expressive_space_extrasmall4"
++            android:paddingTop="0dp"
++            android:paddingBottom="0dp"
+             android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+             android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+             android:background="@android:color/transparent">
+ 
+-            <include layout="@layout/search_bar"/>
++            <!-- CandyOS: 4.4 Settings had no search; its top was the Holo action bar
++                 (app icon and "Settings"). The search bar stays inflated but hidden
++                 (SettingsHomepageActivity looks its views up). -->
++            <include layout="@layout/search_bar"
++                android:visibility="gone"/>
++
++            <LinearLayout
++                android:id="@+id/candyos_kitkat_action_bar"
++                android:layout_width="match_parent"
++                android:layout_height="48dp"
++                android:orientation="horizontal"
++                android:gravity="center_vertical">
++                <ImageView
++                    android:layout_width="32dp"
++                    android:layout_height="32dp"
++                    android:layout_marginEnd="8dp"
++                    android:src="@drawable/ic_launcher_settings"
++                    android:importantForAccessibility="no"/>
++                <TextView
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:text="@string/settings_label"
++                    android:textSize="18sp"
++                    android:textColor="#ffffffff"
++                    android:fontFamily="sans-serif"
++                    android:singleLine="true"
++                    android:accessibilityHeading="true"/>
++            </LinearLayout>
+ 
+         </LinearLayout>
+     </com.google.android.material.appbar.AppBarLayout>
+diff --git a/src/com/android/settings/homepage/SettingsHomepageActivity.java b/src/com/android/settings/homepage/SettingsHomepageActivity.java
+index f315653..12e9d5a 100644
+--- a/src/com/android/settings/homepage/SettingsHomepageActivity.java
++++ b/src/com/android/settings/homepage/SettingsHomepageActivity.java
+@@ -399,8 +399,8 @@ public class SettingsHomepageActivity extends FragmentActivity implements
+                     // reset the top padding of search bar container to original top padding
+                     // plus insets top.
+                     View container = findViewById(R.id.app_bar_container);
+-                    final int top_padding = getResources().getDimensionPixelSize(
+-                            R.dimen.search_bar_container_top_padding);
++                    // CandyOS: the KitKat action bar sits right under the status bar
++                    final int top_padding = 0;
+                     container.setPadding(container.getPaddingLeft(), top_padding + insets.top,
+                             container.getPaddingRight(), container.getPaddingBottom());
+ 
+-- 
+2.43.0
+
