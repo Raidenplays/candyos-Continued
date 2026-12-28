@@ -1,0 +1,104 @@
+From ac9b805387a6b5da05c494e926f05dd15053cbd1 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 02:13:09 -0400
+Subject: [PATCH] CandyOS: CM11 lock screen settings keys
+
+candylock_* keys for CM11's lock screen: on/off (falls back to Android's),
+the ring's slider shortcuts in CM11's format, battery status visibility,
+quick unlock, widgets (on, camera page, maximized) and the menu/home/camera
+key unlock options.
+---
+ .../lineageos/providers/LineageSettings.java  | 70 +++++++++++++++++++
+ 1 file changed, 70 insertions(+)
+
+diff --git a/sdk/src/java/lineageos/providers/LineageSettings.java b/sdk/src/java/lineageos/providers/LineageSettings.java
+index 296d6db..d33e079 100644
+--- a/sdk/src/java/lineageos/providers/LineageSettings.java
++++ b/sdk/src/java/lineageos/providers/LineageSettings.java
+@@ -1746,6 +1746,66 @@ public final class LineageSettings {
+         public static final Validator STATUS_BAR_IME_SWITCHER_VALIDATOR =
+                 sBooleanValidator;
+ 
++        /** CandyOS (CM11): use CM11's lock screen. 0 = Android's, 1 = CM11's (default) */
++        public static final String CANDYLOCK_ENABLED = "candylock_enabled";
++
++        /** @hide */
++        public static final Validator CANDYLOCK_ENABLED_VALIDATOR = sBooleanValidator;
++
++        /** CandyOS (CM11): the lock screen ring's shortcuts (CM11's LOCKSCREEN_TARGETS): intent URIs separated by "|". Unset means CM11's default ring. */
++        public static final String CANDYLOCK_TARGETS = "candylock_targets";
++
++        /** @hide */
++        public static final Validator CANDYLOCK_TARGETS_VALIDATOR = sAlwaysTrueValidator;
++
++        /** CandyOS (CM11): lock screen battery status. 0 = when charging or low, 1 = always, 2 = never */
++        public static final String LOCKSCREEN_BATTERY_VISIBILITY = "candylock_battery_visibility";
++
++        /** @hide */
++        public static final Validator LOCKSCREEN_BATTERY_VISIBILITY_VALIDATOR = new InclusiveIntegerRangeValidator(0, 2);
++
++        /** CandyOS (CM11): unlock as soon as the PIN or password is complete. 0 = off, 1 = on */
++        public static final String LOCKSCREEN_QUICK_UNLOCK_CONTROL = "candylock_quick_unlock";
++
++        /** @hide */
++        public static final Validator LOCKSCREEN_QUICK_UNLOCK_CONTROL_VALIDATOR = sBooleanValidator;
++
++        /** CandyOS (CM11): open the lock screen with the widgets expanded. 0 = off, 1 = on */
++        public static final String LOCKSCREEN_MAXIMIZE_WIDGETS = "candylock_maximize_widgets";
++
++        /** @hide */
++        public static final Validator LOCKSCREEN_MAXIMIZE_WIDGETS_VALIDATOR = sBooleanValidator;
++
++        /** CandyOS (CM11): the menu key unlocks an insecure lock screen. 0 = off, 1 = on */
++        public static final String MENU_UNLOCK_SCREEN = "candylock_menu_unlock";
++
++        /** @hide */
++        public static final Validator MENU_UNLOCK_SCREEN_VALIDATOR = sBooleanValidator;
++
++        /** CandyOS (CM11): the home key unlocks an insecure lock screen. 0 = off, 1 = on */
++        public static final String HOME_UNLOCK_SCREEN = "candylock_home_unlock";
++
++        /** @hide */
++        public static final Validator HOME_UNLOCK_SCREEN_VALIDATOR = sBooleanValidator;
++
++        /** CandyOS (CM11): the camera key unlocks an insecure lock screen. 0 = off, 1 = on */
++        public static final String CAMERA_UNLOCK_SCREEN = "candylock_camera_unlock";
++
++        /** @hide */
++        public static final Validator CAMERA_UNLOCK_SCREEN_VALIDATOR = sBooleanValidator;
++
++        /** CandyOS (CM11): lock screen widgets. 0 = off, 1 = on */
++        public static final String CANDYLOCK_WIDGETS_ENABLED = "candylock_widgets_enabled";
++
++        /** @hide */
++        public static final Validator CANDYLOCK_WIDGETS_ENABLED_VALIDATOR = sBooleanValidator;
++
++        /** CandyOS (CM11): swipe the lock screen sideways for the camera. 0 = off, 1 = on */
++        public static final String CANDYLOCK_CAMERA_WIDGET = "candylock_camera_widget";
++
++        /** @hide */
++        public static final Validator CANDYLOCK_CAMERA_WIDGET_VALIDATOR = sBooleanValidator;
++
+         /**
+          * CandyOS (CM11): the CM11 shade's quick settings tiles, in order, separated by "|"
+          * (CM11's QUICK_SETTINGS_TILES). Unset means CM11's default tiles.
+@@ -2329,6 +2389,16 @@ public final class LineageSettings {
+             VALIDATORS.put(QS_RING_MODE, QS_RING_MODE_VALIDATOR);
+             VALIDATORS.put(QS_SCREEN_TIMEOUT_MODE, QS_SCREEN_TIMEOUT_MODE_VALIDATOR);
+             VALIDATORS.put(QS_LOCATION_MODE, QS_LOCATION_MODE_VALIDATOR);
++            VALIDATORS.put(CANDYLOCK_ENABLED, CANDYLOCK_ENABLED_VALIDATOR);
++            VALIDATORS.put(CANDYLOCK_TARGETS, CANDYLOCK_TARGETS_VALIDATOR);
++            VALIDATORS.put(LOCKSCREEN_BATTERY_VISIBILITY, LOCKSCREEN_BATTERY_VISIBILITY_VALIDATOR);
++            VALIDATORS.put(LOCKSCREEN_QUICK_UNLOCK_CONTROL, LOCKSCREEN_QUICK_UNLOCK_CONTROL_VALIDATOR);
++            VALIDATORS.put(LOCKSCREEN_MAXIMIZE_WIDGETS, LOCKSCREEN_MAXIMIZE_WIDGETS_VALIDATOR);
++            VALIDATORS.put(MENU_UNLOCK_SCREEN, MENU_UNLOCK_SCREEN_VALIDATOR);
++            VALIDATORS.put(HOME_UNLOCK_SCREEN, HOME_UNLOCK_SCREEN_VALIDATOR);
++            VALIDATORS.put(CAMERA_UNLOCK_SCREEN, CAMERA_UNLOCK_SCREEN_VALIDATOR);
++            VALIDATORS.put(CANDYLOCK_WIDGETS_ENABLED, CANDYLOCK_WIDGETS_ENABLED_VALIDATOR);
++            VALIDATORS.put(CANDYLOCK_CAMERA_WIDGET, CANDYLOCK_CAMERA_WIDGET_VALIDATOR);
+             VALIDATORS.put(STATUS_BAR_SIGNAL_DBM, STATUS_BAR_SIGNAL_DBM_VALIDATOR);
+             VALIDATORS.put(QS_SHOW_BRIGHTNESS_SLIDER, QS_SHOW_BRIGHTNESS_SLIDER_VALIDATOR);
+             VALIDATORS.put(VOLBTN_MUSIC_CONTROLS, VOLBTN_MUSIC_CONTROLS_VALIDATOR);
+-- 
+2.43.0
+

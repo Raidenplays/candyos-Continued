@@ -1,0 +1,4257 @@
+From fd428a86d4358802e47c210a2862252a677bb24e Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 02:14:52 -0400
+Subject: [PATCH] CandyOS: CM11 lock screen settings and slider shortcuts
+
+A Lock screen page in the System settings, from CM11's lockscreen interface
+settings: KitKat lock screen on/off, battery status, Slider shortcuts,
+quick unlock, scramble PIN, menu/home/camera key unlock, and the widget
+switches (custom widgets, camera widget, maximize widgets).
+
+Slider shortcuts is CM11 Settings' LockscreenTargets editor: drag the ring
+to a slot, pick an app, activity or shortcut and an icon. It draws with the
+lock screen's own GlowPadView (copied here) and saves CM11's target format
+to LineageSettings.System.CANDYLOCK_TARGETS.
+---
+ AndroidManifest.xml                           |   45 +
+ res/drawable-hdpi/ic_settings_lockscreen.png  |  Bin 0 -> 1370 bytes
+ res/drawable-hdpi/lockscreen_ic_empty.png     |  Bin 0 -> 1364 bytes
+ .../lockscreen_ic_lockscreen_glowdot.png      |  Bin 0 -> 738 bytes
+ res/drawable-mdpi/ic_settings_lockscreen.png  |  Bin 0 -> 861 bytes
+ res/drawable-mdpi/lockscreen_ic_empty.png     |  Bin 0 -> 1231 bytes
+ .../lockscreen_ic_lockscreen_glowdot.png      |  Bin 0 -> 538 bytes
+ res/drawable-xhdpi/ic_settings_lockscreen.png |  Bin 0 -> 1851 bytes
+ res/drawable-xhdpi/lockscreen_ic_empty.png    |  Bin 0 -> 1423 bytes
+ .../lockscreen_ic_lockscreen_glowdot.png      |  Bin 0 -> 964 bytes
+ .../lockscreen_ic_lockscreen_outerring.xml    |   24 +
+ res/layout/lockscreen_targets.xml             |   43 +
+ .../lockscreen_targets_shortcut_dialog.xml    |   46 +
+ res/values/candyos_lockscreen.xml             |   89 +
+ res/values/strings.xml                        |   37 +
+ res/xml/lockscreen_settings.xml               |  101 ++
+ res/xml/parts_catalog.xml                     |    5 +
+ .../lineageparts/lockscreen/Compat.java       |   15 +
+ .../lineageparts/lockscreen/IconPicker.java   |  109 ++
+ .../lockscreen/LockscreenSettings.java        |   18 +
+ .../lockscreen/LockscreenTargetUtils.java     |  327 ++++
+ .../lockscreen/LockscreenTargetsActivity.java |  439 +++++
+ .../lockscreen/ShortcutPickHelper.java        |  227 +++
+ .../lineageparts/lockscreen/glowpad/Ease.java |  133 ++
+ .../lockscreen/glowpad/GlowPadView.java       | 1444 +++++++++++++++++
+ .../lockscreen/glowpad/PointCloud.java        |  235 +++
+ .../lockscreen/glowpad/TargetDrawable.java    |  251 +++
+ .../lockscreen/glowpad/Tweener.java           |  178 ++
+ 28 files changed, 3766 insertions(+)
+ create mode 100644 res/drawable-hdpi/ic_settings_lockscreen.png
+ create mode 100644 res/drawable-hdpi/lockscreen_ic_empty.png
+ create mode 100644 res/drawable-hdpi/lockscreen_ic_lockscreen_glowdot.png
+ create mode 100644 res/drawable-mdpi/ic_settings_lockscreen.png
+ create mode 100644 res/drawable-mdpi/lockscreen_ic_empty.png
+ create mode 100644 res/drawable-mdpi/lockscreen_ic_lockscreen_glowdot.png
+ create mode 100644 res/drawable-xhdpi/ic_settings_lockscreen.png
+ create mode 100644 res/drawable-xhdpi/lockscreen_ic_empty.png
+ create mode 100644 res/drawable-xhdpi/lockscreen_ic_lockscreen_glowdot.png
+ create mode 100644 res/drawable/lockscreen_ic_lockscreen_outerring.xml
+ create mode 100644 res/layout/lockscreen_targets.xml
+ create mode 100644 res/layout/lockscreen_targets_shortcut_dialog.xml
+ create mode 100644 res/values/candyos_lockscreen.xml
+ create mode 100644 res/xml/lockscreen_settings.xml
+ create mode 100644 src/org/lineageos/lineageparts/lockscreen/Compat.java
+ create mode 100644 src/org/lineageos/lineageparts/lockscreen/IconPicker.java
+ create mode 100644 src/org/lineageos/lineageparts/lockscreen/LockscreenSettings.java
+ create mode 100644 src/org/lineageos/lineageparts/lockscreen/LockscreenTargetUtils.java
+ create mode 100644 src/org/lineageos/lineageparts/lockscreen/LockscreenTargetsActivity.java
+ create mode 100644 src/org/lineageos/lineageparts/lockscreen/ShortcutPickHelper.java
+ create mode 100644 src/org/lineageos/lineageparts/lockscreen/glowpad/Ease.java
+ create mode 100644 src/org/lineageos/lineageparts/lockscreen/glowpad/GlowPadView.java
+ create mode 100644 src/org/lineageos/lineageparts/lockscreen/glowpad/PointCloud.java
+ create mode 100644 src/org/lineageos/lineageparts/lockscreen/glowpad/TargetDrawable.java
+ create mode 100644 src/org/lineageos/lineageparts/lockscreen/glowpad/Tweener.java
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 7d3c71e..e6c4ec7 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -32,6 +32,9 @@
+     <protected-broadcast android:name="org.lineageos.lineageparts.REFRESH_PART" />
+     <protected-broadcast android:name="org.lineageos.lineageparts.gestures.UPDATE_SETTINGS" />
+ 
++    <!-- CandyOS: the lock screen shortcut picker lists every app's activities -->
++    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
++
+     <application
+         android:defaultToDeviceProtectedStorage="true"
+         android:directBootAware="true"
+@@ -245,6 +248,37 @@
+             </intent-filter>
+         </activity-alias>
+ 
++        <!-- CandyOS: CM11 lock screen settings (System category) -->
++        <activity-alias
++            android:name=".lockscreen.LockscreenSettings"
++            android:exported="true"
++            android:label="@string/lockscreen_settings_title"
++            android:targetActivity="PartsActivity">
++            <intent-filter>
++                <action android:name="com.android.settings.action.IA_SETTINGS" />
++                <action android:name="org.lineageos.lineageparts.LOCKSCREEN_SETTINGS" />
++                <category android:name="android.intent.category.DEFAULT" />
++            </intent-filter>
++            <meta-data
++                android:name="com.android.settings.category"
++                android:value="com.android.settings.category.ia.system" />
++            <meta-data
++                android:name="com.android.settings.icon"
++                android:resource="@drawable/ic_settings_lockscreen" />
++            <meta-data
++                android:name="com.android.settings.icon_tintable"
++                android:value="true" />
++            <meta-data
++                android:name="com.android.settings.order"
++                android:value="-255" />
++            <meta-data
++                android:name="com.android.settings.summary"
++                android:resource="@string/lockscreen_settings_summary" />
++            <meta-data
++                android:name="com.android.settings.profile"
++                android:value="primary_profile_only" />
++        </activity-alias>
++
+         <!-- Status bar settings (System category) -->
+         <activity-alias
+             android:name=".statusbar.StatusBarSettings"
+@@ -429,5 +463,16 @@
+                 <category android:name="android.intent.category.DEFAULT" />
+             </intent-filter>
+         </activity>
++        <!-- CandyOS: CM11's slider shortcuts editor for the lock screen ring -->
++        <activity
++            android:name=".lockscreen.LockscreenTargetsActivity"
++            android:exported="true"
++            android:label="@string/lockscreen_target_title"
++            android:theme="@android:style/Theme.Holo">
++            <intent-filter>
++                <action android:name="org.lineageos.lineageparts.LOCKSCREEN_TARGETS" />
++                <category android:name="android.intent.category.DEFAULT" />
++            </intent-filter>
++        </activity>
+     </application>
+ </manifest>
+diff --git a/res/drawable-hdpi/ic_settings_lockscreen.png b/res/drawable-hdpi/ic_settings_lockscreen.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a08d513360713fc77c5f918b219f4c0476574bae
+GIT binary patch
+literal 1370
+zcmV-g1*Q6lP)<h;3K|Lk000e1NJLTq001xm001xu1^@s6R|5Hm00001b5ch_0Itp)
+z=>Px#1ZP1_K>z@;j|==^1poj532;bRa{vGmbN~PnbOGLGA9w%&02y>eSaefwW^{L9
+za%BKPWN%_+AW3auXJt}lVPtu6$z?nM00hcOL_t(&L+zMZh!sZ^hR0peU=ochf#~Rj
+zD7X+DhzlyB@j=0HBP!@q99&Qo4fqh3_#!U2fXjn|3yS-^M8^dZNqkUL)Fj3Q6%&m}
+ze2C(Tni;>-oVpxqy6?5SFM1zt!%tV8K6UE+r>ag>S4m0nDMp|efno%T5h$bx)YjHE
+zs;Q|N04f#Zd3P=(A47e?@e&*rXAgsi)H4tDKfrSEMZpolsm5RgI1Zi}zyG6t$0KqV
+z*{XsW5gh3Sc7j*VQOfthW-v$`1ylL<vq$6_@>$3}d@mzH=O2OZ!QaO5N7OffuY9MF
+zeE=qdQy!6@kPUmMBs8+Wc#a$uc`ipJ;^=+n5r0U18EBKMeX8$t-il6^f(It*SE)~<
+z-cXEF{um6`XiLN$CQ$C<9H86{>;Nx}ty9#$PUU1&V+@yr6JFG}QUBbvp*&Eg2zY7r
+zjDz?1woay#v_W2v@;LCj(UH+u=yXz((bV`22Jf0qZc1cb)HU+mk=-yl|5Jagc<K>f
+zOTB>^jgIJT0+|d(`2c92ngB+6fPai*GVEm`i*%*YxsA?DFj6s&Z+pCv=pAB1_K?d)
+zZ@mptA~G1P6ob5<%Fx=#S%ZArYC4`5;+$ly^J?ok<<QK7yel}VdJ>2Zi5xd`G>9yQ
+zZh;nA*2oq^V3MyVk)-`$we^JekSw-j-v}PsbWcN|83qojp-b5ep|{!0^C=-CAiMQZ
+zM}YF+ECj|F0wdB8Xii6mwA1RhB|w|WAtN9MytgG#Zh|p3F#$UK1pKB1c83|_TPJi@
+z0J|ffroId8703eSy&v3DTdyep3MNvoA2M2{W(4LWCV-K)E-Ucf7iI|gY7?!vMLF!1
+zhY%<;1eT;F@TW#Cia=FduZ?q(_v=g%NLd1l(-H{sGDeq2jDSp$IuH7?8_U#L?53fw
+zgj_bdQ8`8+Zv<AyB(M>O>uEafiKDmQ7Xdeg4#pv1r-l%LK=nH(K&S1%l^kmzY6|V6
+zZLsn2?ho!KB(OB`8qhR)K|9_Pa|C4FR4Ref5$hys4cIg~I}L#rIN`ScBMAruXCiD|
+zjY(jT$yB2g6TnCl-H0Tbp+^b#J;K2SY9pA2F{aRXLttcL0vf%nhdJ5cqV@s4$&ZSp
+z(l@SHjB_%DDnioe3|)6GWKT#%07KuZF*yRubx80x<sRx)Q3P_yWv}oFQ11)QYoFI8
+zk)$Gkfi4=!z#q!Tfc>|fNBseK0^A>%eTT_KCb$Sb)4f7YzOz7ZUedmn@UC-KicJV3
+z{V*Kt2WnXEedYs~CI?d<4MxR41-hkXqdQ<njBjh4{n!piWScS!?({l&V>IG+gslb|
+z^}kGTq%6}m*v0euU{ucZ(?RA~Kv_oP2hciBXXwl3cFYUNA!J|1v6D!bPJ4pPPr6R4
+zb964}`zG0pq9gyjk_;Z3sNbMI8#GPiP?AP6{9uYKL@$azBCGSmj?SmZ<z$+<bx`8l
+zktP4{P2#+lM%!ydGiM#@aycdIqe4e(5#`LCkrF<GY=TV7v_9meJ<jw2a%W_(*X`iA
+z40Z{fxl~%_rQ>`X!MUMeJ^0s~T4#~X072?3_y_0ZXMY%w+cvpZjg_Seo?y|zVg!m2
+c$X^6r0~YN&j;&803jhEB07*qoM6N<$f};LsKmY&$
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-hdpi/lockscreen_ic_empty.png b/res/drawable-hdpi/lockscreen_ic_empty.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a45c6cfca43d9de1a48f773b6d442e8aa59f40b1
+GIT binary patch
+literal 1364
+zcmV-a1*`grP)<h;3K|Lk000e1NJLTq001Na001Ni1ONa4O9@aD00009a7bBm000XU
+z000XU0RWnu7ytkR7->U8P*7-ZbZ>KLZ*U+<Lqi~Na&Km7Y-Iodc-muNV4mRU;^fLC
+zz`#&YR8r&~<QN$d8KuB}o`H>lnSp_Ufq@}0xwybFAi#%#fq@|}KQEO56)-X|e7nZL
+z$iTqBa9P*U#mSX{G{Bl%P*lRez;J+pfx##xwK$o9f#C}S14DXwNkIt%17i#W1A|CX
+zc0maP17iUL1A|C*NRTrF17iyV0~1e4YDEbH0|SF|enDkXW_m`6f}y3QrGjHhep0GJ
+zaAk2xYHqQDXI^rCQ9*uDVo7QW0|Nup4h9AW240u^5(W3f%sd4n162kpgNVo|1qcff
+zJ_s=cNG>fZg9jx8g8+j9g8_pBLjXe}Lp{R+hNBE`7{wV~7)u#fFy3PlV+vxLz;uCG
+zm^qSpA@ds+OO_6nTdaDlt*rOhEZL^9ePa)2-_4=K(Z%tFGm-NGmm}8}ZcXk5JW@PU
+zd4+f<@d@)y<Co!IETAK>L(o<5icqT158+-B6_LH7;i6x}CW#w~Uy-Pgl#@Irl`kzV
+zeL|*8R$ca%T%Wv){2zs_iiJvgN^h0dsuZZ2sQy$tsNSU!s;Q*;LF<6_B%M@UD?LHI
+zSNcZ`78uqV#TeU~$eS{ozBIdFzSClf<pirb>s*^S+dw;4dus<{M;#|MXC)T}S9v!D
+zcV!QCPhBq)ZyO(X-(bH4|NMaZz==UigLj2o41F2S6d@OB6%`R(5i>J(Puzn9wnW{e
+zu;hl6HK{k#IWjCVGqdJqU(99Cv(K+6*i`tgSi2;vbXD1#3jNBGs$DgVwO(~o>mN4i
+zHPtkqZIx>)Y(Ls5-Br|mx>vQYvH$Kwn@O`L|D75??eGkZnf<fA&q<hjdcOIBrHe!s
+zw=Vg%EOYt2l_9H6uW?zsZ@uM)ZJSIsZ`o?HZTk+Zo%?sY?m4?JZ2yCUIfs58X+I`@
+ze8oxYQ|HbkpZ#@y(nak{N3SGa{daxNO`BVH@6_K@zJKCj-ea*R`=4dL5P5m<b^crV
+zcNac1eKP(0>g$5<;Xeg_o%+-I&+-3%01W^SH2RkDT>t<8AY({UO#lFTB>(_`g8%^e
+z{{R4h=>PzAFaQARU;qF*m;eA5Z<1fdMgRZ-wn;=mRCwC#*2{9EFc5{|PZzK=dH+Y9
+zDI1V93ltLDkV{o&R$&1Jh+n5$-A9DxdyeP_^wE(I-vmMESDMz(?W>?<kR(||wJ3_&
+z@_A5@<c^6_R}@u6Hd~ZOU7_v4&(5N_g=Y(^sxB^%y7Er?#|{c2Z$MN{MOD@JLCLd|
+zj9@ev3_VA)*=)k#S@v5w21Ute6eTAoqhU+-U^a=af~dK4bvvLa^$)Ybld~*|0;1Sg
+zu$e8gp$EGI3X(w(WhYNYX{#WTBngV93I^q^qId(!5~9JWhxEFrjXuSiwIpu~aR*w(
+zub{El&trv+9khmhpeRaPL53SWFPc`>fh~InpxB?r2h3}DuVcbLwvo2g>w4YGk()8?
+z7*x;{OV7wXrfn@-jzLwi^mdr`I$TpsW);hE9j&vipsVFBywF|g+CeX>cPhInX6HUU
+zX>VGjDT>9VPtnY`n)6L)%ofR_3F=MLE@qRfN$GdxsA<<MO@iD_Y}v7qRoQfl*>lL~
+z?AN=-cJasMBV(hQ#I17ot#-P{?0fdU`4@HDM?Pu(FIvB}9UX(dxIu=W-<tmi`a1yH
+W4&Hj|1ZiCW0000<MNUMnLSTZ|m|mm+
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-hdpi/lockscreen_ic_lockscreen_glowdot.png b/res/drawable-hdpi/lockscreen_ic_lockscreen_glowdot.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..983c45e2c38c52bfb90cc15689e2646684d57e04
+GIT binary patch
+literal 738
+zcmZ{iX-Ja+0EXXU%1o=JWjAV=D5>mQ^JtZ|HQP~>{A}h*$Q|Fr#&GGDPFI=EFdBJv
+z(vmQ!RJ1b74kQJS%w>nE*>V$tR+A1gDUUMjUq9mI`T6ktc~9(05X_&qVjh6`A|amy
+z;4=%|6F{;d)dhf-&XsV1TczI9at{D=vPl6C4ZW*A0ti$JNePe_0u-2mNdN^O00R?n
+zrvaSvz*3#{LE<I=o{Aj;K4xZjx#e0V056?TmJLAom+jq}IABhrh|k>}`fPI<ang^w
+z?6`A6t**3pY&-ofn4Vn2el1wAu5R?(mg%V9<y*xkQ{tzxxsSct%;uZrL#iD0C7U|V
+z+b<w@B%;c_#F1}i0J5`T@Ivv?CY&00<Bz5RhEy8V!<zft<7<=F?jkxh2&^t5-7y8e
+ztpOVCVp}+mz9-0h&M_6k|9-5*6AY!PggEk9&vD)vSXXbjg6mf^sy4VBhaL`>l210m
+z2jr6++w`O^)+FwGl~Lc^Zp&-753|NvNVo6Io-jj~?MHm#Th{Fmmo>8I+wl@l9^JZ)
+z)5D`PUZg#8I%8dInWmVy>c=ZXtL>g{D2SF}`Iw^d=r^pk5YoiObz|!bpE1f&P#v1w
+zdA_z`bgN@(#A<(UjN2FPUkZLju&{!LcEzn++nDLS)t>jID66-)wl=!=ekLVT|2i^r
+z_{Lzq2S&#y2TgG^FWFBA*^(GZA1&&_&Y!uPJ}WH?dGzMgNSC-~DfsrgE7wdeQcl<0
+zakz}Vis*~-*i{Pl3Q_&|8PdI1JV8UkwWR*LpW5=BmacbwdQQjw#sHt@g%eT&z*>EL
+zie4qxQygU$CD&76F$q=#GdhA`?Ixl*tPLDiYy>lg!(<)^mMH!aw3(_5wekPLO5?Z#
+r!1CEbQl?s;BhRA1Rb?uuK#^9SPLY&cWjxqT&3+A{_ym3fFRkzoU`Qg%
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/ic_settings_lockscreen.png b/res/drawable-mdpi/ic_settings_lockscreen.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..ac18347a0bfcb8278931ea84f6e6db0d2a5891e4
+GIT binary patch
+literal 861
+zcmV-j1ETziP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F800001b5ch_0Itp)
+z=>Px#1ZP1_K>z@;j|==^1poj532;bRa{vGmbN~PnbOGLGA9w%&02y>eSaefwW^{L9
+za%BKPWN%_+AW3auXJt}lVPtu6$z?nM00PZPL_t(oN9~qPNYp_X#!V_Hld?!jD}p-M
+zp@on>FV)SU=!57W5+-#EI!GQO0_zZcARSY)sEmrBJXldeXh=jI>SkC(s1<!6T{2DE
+z?e{M4$oR6`&gvQjyYMjY%zxhJd1l_3|9^9GvcK#O{Es^jjYijlhFC22g7!YB1hc1n
+zEr^sMdJDvV^xuO~jk}5W6X#~!2*eA)X-~MFemR&4mV<L(NR2#}9m<#q$ac$0y;W{c
+zM9!QNaLt*dJw-o%!bTvN2f+mu{!Ls*oF}zb@($uI@B~~3>qLxp7wFNvm&6;=HbGJ;
+zc%>xI9SQwe#816ae5XIG^Q7IRCgwAKUdMkCSEprygxi{YR#xniMZi0JYlw?@z6`YJ
+zc(X6W_%`qr41%RWCUlj3By`&Z#<r-?BO|m|$FC&FsnKU!gA5?D82kVa5|FJ`vi2kf
+z8f^~q_h?R4sDYJ;kAka4B*Iv$l6@d<0?nWibn5s!;!5JNRIhBcp#~yK)?y4ac~>lH
+zh=DJl(B*n%I~i(Vl^Uow1}^!k5Pt?|K!+LsC}m7wpe|hl4aUGlBXn4vGqwc50q<(|
+z(=VBffn+5ZX8^&=V7gwlpUDh(XCSx)D<B;KH&g6@ykHiAyJlzX4wP$24~3SX5K?)=
+zb*3;d#GH-bVG0BL)Idd$0Vd}{`Wk!!#a=DrZ#yG4R(r1m1LhFMZx3VPUq~h&(WJM;
+z@i!Rl0niI%iyh=OE2rM|CBCEcr9AEx{fu}{&<^Oyo<_n^Z&mfgbA?3fE}veDV&*IW
+zGk8`ZJE)6jlbm32Q}@jzyRYIK2zUIANUx+@^)R`$Qql>Dd$rGp=mZ$i6}1wV8Kbh@
+z$HAb^xkntCl(0>Pa5ZT2%5sCgd~QYfn+o^R9t0WH9!G}QPS9m;gM7Y^$r+eBWy6f1
+n{57wVb3t41&xEr=ncjgvh+^>TZX5Om00000NkvXXu0mjf2~&DL
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/lockscreen_ic_empty.png b/res/drawable-mdpi/lockscreen_ic_empty.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..ede2c834a1494cfac66fd561139bdc1e96ab3e3a
+GIT binary patch
+literal 1231
+zcmV;=1Tg!FP)<h;3K|Lk000e1NJLTq001Na001Ni1ONa4O9@aD00009a7bBm000XU
+z000XU0RWnu7ytkR7->U8P*7-ZbZ>KLZ*U+<Lqi~Na&Km7Y-Iodc-muNV4mRU;^fLC
+zz`#&YR8r&~<QN$d8KuB}o`H>lnSp_Ufq@}0xwybFAi#%#fq@|}KQEO56)-X|e7nZL
+z$iTqBa9P*U#mSX{G{Bl%P*lRez;J+pfx##xwK$o9f#C}S14DXwNkIt%17i#W1A|CX
+zc0maP17iUL1A|C*NRTrF17iyV0~1e4YDEbH0|SF|enDkXW_m`6f}y3QrGjHhep0GJ
+zaAk2xYHqQDXI^rCQ9*uDVo7QW0|Nup4h9AW240u^5(W3f%sd4n162kpgNVo|1qcff
+zJ_s=cNG>fZg9jx8g8+j9g8_pBLjXe}Lp{R+hNBE`7{wV~7)u#fFy3PlV+vxLz;uCG
+zm^qSpA@ds+OO_6nTdaDlt*rOhEZL^9ePa)2-_4=K(Z%tFGm-NGmm}8}ZcXk5JW@PU
+zd4+f<@d@)y<Co!IETAK>L(o<5icqT158+-B6_LH7;i6x}CW#w~Uy-Pgl#@Irl`kzV
+zeL|*8R$ca%T%Wv){2zs_iiJvgN^h0dsuZZ2sQy$tsNSU!s;Q*;LF<6_B%M@UD?LHI
+zSNcZ`78uqV#TeU~$eS{ozBIdFzSClf<pirb>s*^S+dw;4dus<{M;#|MXC)T}S9v!D
+zcV!QCPhBq)ZyO(X-(bH4|NMaZz==UigLj2o41F2S6d@OB6%`R(5i>J(Puzn9wnW{e
+zu;hl6HK{k#IWjCVGqdJqU(99Cv(K+6*i`tgSi2;vbXD1#3jNBGs$DgVwO(~o>mN4i
+zHPtkqZIx>)Y(Ls5-Br|mx>vQYvH$Kwn@O`L|D75??eGkZnf<fA&q<hjdcOIBrHe!s
+zw=Vg%EOYt2l_9H6uW?zsZ@uM)ZJSIsZ`o?HZTk+Zo%?sY?m4?JZ2yCUIfs58X+I`@
+ze8oxYQ|HbkpZ#@y(nak{N3SGa{daxNO`BVH@6_K@zJKCj-ea*R`=4dL5P5m<b^crV
+zcNac1eKP(0>g$5<;Xeg_o%+-I&+-3%01W^SH2RkDT>t<8AY({UO#lFTB>(_`g8%^e
+z{{R4h=>PzAFaQARU;qF*m;eA5Z<1fdMgRZ-F-b&0RCwC#)yt0CFbsv^PqKW;bc(+J
+zV-{`UtK=@?2~gM>I7PZ@xTWxmBF~}1>Nyd;K>sl)eUb|T0$8zH{|;1ZB(<oREhf_^
+zx32dfomwTTKvrb4!Td-?(ZyF${Nrgw5oF~oDEg)qB%M|(Dn_Hh>`mqS5h@*EYOO}{
+z#YH0t)~#Q^MAYUzY7eTkqDtpoD_RjWl1kQ#T4fK42cR0Yi)O=IdlWS;Tdq1I$SWx6
+zcDbmN&V#N4kJ2_Px0*;Isv|%AL$4JX#d6cohhbQhO`In{*^I@oJ6;SH%<_5AtT!pQ
+znu21|Z@GL%klE->HmKyAAZL@_AS=dmpkg+nSS>q?EXE^U-*bQTe#f*w{5)@3ir#u>
+tjg-gs5j4+OY!9#6@cR2-peMxd0RT7Xe{7O`C({4`002ovPDHLkV1lg57mWY_
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/lockscreen_ic_lockscreen_glowdot.png b/res/drawable-mdpi/lockscreen_ic_lockscreen_glowdot.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..056c3f175471310c5d152c3964f2efa5be999c4f
+GIT binary patch
+literal 538
+zcmeAS@N?(olHy`uVBq!ia0y~yVBi2@4mJh`h9ms@x)~T4SkfJR9T^xl_H+M9WMyDr
+zU@Q)DcVbv~PUa;81A{`cN02WALzNl>LqiJ#!!HH~hK3gm45bDP46hOx7_4S6Fo+k-
+z*%fHRz`($k<n8Xl@E-&h>|H*Yfq{Xuz$3Dlfq}sTjNMLV+c7XOyz+E$43W63deAnj
+z#X*AY!F9>w@*Z7Nw5J`6Ug9}9>Gj$oj`vAZxu0-3Ic)RX`ZXc7X~Bjh7UKsTbsNr2
+zS33XL(3qiu!HGfeUoHa&!*2!_LED_$-&B^?FgDcQw_l|3i|6nMaTgK(!v#jiVy34)
+zOpUxDQ7qf`(8Xorg{b?M&-;Q-F*isz%%1Y;!5r(XweMYTZ`-%kOw6fa=D{-pP6wi-
+zx94iJ3f|ncPXDt_^wKHor+j)|xvexdzT-sIV~egu8giFSYR_(ZBgrspndSG||MQ;z
+zoNn(sIr{q7-K$n@-=yQsz|pk8d(xBTudTkbYtCt2xwt6bi-CbbwZt`|BqgyV)hf9t
+zHL)a>!N|bSNY}tj*U%`$(9Fun(#ps}*TCG$z#vP-Hwi^UZhlH;S|x4`(v@HDF)%Pl
+uf@}!RPb(=;EJ|f?Ovz75Rq)JBOiv9;O-!jQJedlLBL+`bKbLh*2~7YH)xZt_
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/ic_settings_lockscreen.png b/res/drawable-xhdpi/ic_settings_lockscreen.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..f669da1907f4b8d1cb5ff2ce46d5df214a020539
+GIT binary patch
+literal 1851
+zcmbVNYfuwc6uv=%R7COFDn*x-DhNq-H-RK8LGsv`2oVS<2!e#{LRQ%9nq5o~95X7_
+z7Ad3F7SY;PI!>!rt!-&(wFO1!!?r%~(UziC+L3A%6vfv}J3*uU;rOFx=FZ$XbH4AK
+z@7#0dzLGv~PUwiqBLD!QW|P4R07&+o;2;3NE_!J<0AP|p<OrE;vEa73D4-?TA__7y
+zwi3!p*~p5e-%^PH3?u2R93jV&irZO6YV*ZNJq!nYmN?tP+3cm102NUsv{M6L|MF`X
+zqDc*$9dAJ_oSt&frsXawbNRe1`|?t|nuKR3L5UvR!*C2G*dPy6=HzjY1|H(YojmSy
+z%V20IL@3q34~xpNq(gevMM3dWL}Eu05GVnaqH={&sf>d#1Vv;BCPOg^s>J0Ojv&w@
+zgOi{{7g>y34aP^gTx78Zb_fE8%Vci1Tk4ieSyzb+RjbuL4h)mH$YKd!;S_8hiIbn^
+zXE0E_-9>W(%{n0;qpgT77c?;Jm%wlq%VT0E|EN)RmXUdEoD7vBGKTT#8WPM4R_aL^
+zPmSiYDmY4JrFgd7Wv8rE@iaf!!*I_|<O}317Cg;Gm(WgInSr&JGn7*>8#J(o;iM!@
+z;z})|HOiHG0#(Qf6h*ZJfoWB!T8F9B1SXgJIi7}9V3-2cVsf=!AxBXHRm%;C-iWAB
+zWkS4KrHc1s%}!phIqj4`FHMtvEcQ$+u6I#3fpulEY?*%o(jBb8@(z}R^qKKcHti%?
+zH}89#hguDki(W>NMi<LKL*2#cr({=Y2|}$*(CRUT!lzngP$&o@L5HbSN<+L}1wX=)
+z|EFWJBq&kl8;$>rir-~57=72rgP#OFSsltrYG4;UJ1IXS!wtYN#%$1Ld49Q?cZK;C
+z32R#apw4(aX#VtdxK_Rj(;m`per|p0J3_!`<IaVf!oS&)d@b;=2%R{twId_yr3t@_
+z*3{PTxb{`$#*U~X$knFQ`@glv1cZs!0Rw=+7;osQ2+F!Ks(bNBaZb>c0(~%*+4aK`
+zQA^HqmlRdpxzMSdN8Y#f)YO9;MU%G&P8FXyG0BLoO?~@7bzqB*+m{?S3SgrfGlJJn
+zUuoF1w!iJzV&YET?ehTenYGE$o@$;Hofzo)OXRH>-X6D*6Nk+ZhlQS&6pOv+iUr7u
+z2FGFidAy-zTPUbKGb`;x)yaFUBE)gX>i8sqTw~mszdG;5lHp$BT0vy;UQ=~KXY85C
+zuaz%=RDINke8bziLvY@EBT8HDrey+CbjFmyfXj7#^A*h#+vN|sX9C9sednLy>)jXG
+z^HDbo3iBuIk1h+<2lk38KH8Q4{zRz%{4^W0VN^qNQL1{}l2QFz@O2^klMQ1H!$IV&
+z4WbL%FXiv}SnT~Gd^~@5-vp+2W$B%PrU>bpdM<wq$Zmyign>RG?`~w;<N$AF<c)nV
+zw@j9`*0n{&%ng6*;;_{{jd3UQ9MY1Ti?yb$^{WpSR1GWCM?V-nH!iXs`?2F{-)Y?`
+z`tl2fJ32t=#CI1(PpL`sw9g4^>%6r|eD>s-vNwY+)Loi2CV8MYJY;=vTSZLR?T|Zn
+zzK>2!vH!hs^B=iIEldiidb2b1k2gScI}_Vj{4Hb>w+#L{ga5g8(&e!M-a+rkSsSkO
+z-t5k(+#0hc7v=gtC>yb^>2K*S9rsfqKi#85gT}wsJnK|heOYf!${x5G#4hmE+BY>W
+zIyacP45{R1o|4R~jwP<AUG2$Qy>e{$)aD)ToOJ5IwUGVQrREc>-snFzH5a+kHz7{;
+zU?Hf9zy`Hbx{csq9?%|{F*l^EwP$|r^`lv;IlLlUf&W8iR1B2I9xtKm>a-@lW5!LW
+z>Rr*j3q_}sWTx>AP44)kl97_7(?0)r@dmV>o@3e4g&(S^lvJ2!o?Wypy}KU`PU@bR
+zvLfjA@v}X1Ymtci8fxd>aR;{?_<7+`!n|rhd1rH0!|vvo@5G<{qU-xke>-P17+Z6B
+z{LX^qdm;|Met62HW1m}_%e!(@MDJL!ww2quh@mwIP7W;GJ&^4cfpO`ddS7jnhx@)W
+MGcnJwS68^|UllH_<^TWy
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/lockscreen_ic_empty.png b/res/drawable-xhdpi/lockscreen_ic_empty.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5742d1391661eac83f55aa453415c5ff28c05a03
+GIT binary patch
+literal 1423
+zcmV;A1#tR_P)<h;3K|Lk000e1NJLTq002k;002k`1ONa4|Kxkj00009a7bBm000XU
+z000XU0RWnu7ytkR7->U8P*7-ZbZ>KLZ*U+<Lqi~Na&Km7Y-Iodc-muNV4mRU;^fLC
+zz`#&YR8r&~<QN$d8KuB}o`H>lnSp_Ufq@}0xwybFAi#%#fq@|}KQEO56)-X|e7nZL
+z$iTqBa9P*U#mSX{G{Bl%P*lRez;J+pfx##xwK$o9f#C}S14DXwNkIt%17i#W1A|CX
+zc0maP17iUL1A|C*NRTrF17iyV0~1e4YDEbH0|SF|enDkXW_m`6f}y3QrGjHhep0GJ
+zaAk2xYHqQDXI^rCQ9*uDVo7QW0|Nup4h9AW240u^5(W3f%sd4n162kpgNVo|1qcff
+zJ_s=cNG>fZg9jx8g8+j9g8_pBLjXe}Lp{R+hNBE`7{wV~7)u#fFy3PlV+vxLz;uCG
+zm^qSpA@ds+OO_6nTdaDlt*rOhEZL^9ePa)2-_4=K(Z%tFGm-NGmm}8}ZcXk5JW@PU
+zd4+f<@d@)y<Co!IETAK>L(o<5icqT158+-B6_LH7;i6x}CW#w~Uy-Pgl#@Irl`kzV
+zeL|*8R$ca%T%Wv){2zs_iiJvgN^h0dsuZZ2sQy$tsNSU!s;Q*;LF<6_B%M@UD?LHI
+zSNcZ`78uqV#TeU~$eS{ozBIdFzSClf<pirb>s*^S+dw;4dus<{M;#|MXC)T}S9v!D
+zcV!QCPhBq)ZyO(X-(bH4|NMaZz==UigLj2o41F2S6d@OB6%`R(5i>J(Puzn9wnW{e
+zu;hl6HK{k#IWjCVGqdJqU(99Cv(K+6*i`tgSi2;vbXD1#3jNBGs$DgVwO(~o>mN4i
+zHPtkqZIx>)Y(Ls5-Br|mx>vQYvH$Kwn@O`L|D75??eGkZnf<fA&q<hjdcOIBrHe!s
+zw=Vg%EOYt2l_9H6uW?zsZ@uM)ZJSIsZ`o?HZTk+Zo%?sY?m4?JZ2yCUIfs58X+I`@
+ze8oxYQ|HbkpZ#@y(nak{N3SGa{daxNO`BVH@6_K@zJKCj-ea*R`=4dL5P5m<b^crV
+zcNac1eKP(0>g$5<;Xeg_o%+-I&+-3%01W^SH2RkDT>t<8AY({UO#lFTB>(_`g8%^e
+z{{R4h=>PzAFaQARU;qF*m;eA5Z<1fdMgRZ-@kvBMRCwC#*==v5Fbu%)f1Cu^?fZY!
+zJ5lm<FL2X!LnoD8x=AxHiYkHn!#0kiy2kf91Opk!Kn609fed6I0~yFb1{!&UPu=Zs
+zI6Xt7>1X>YkSF5t1O%vL3WY>|KFHw-$`QOqNT?J7iA*^cC)dtC$ijjkJ#F-KRVpj%
+zxj2QBufn7thrk;UR2mhiRO)j;o>yi9;FyR+qSjC%k=TI9D}mpX@gTu7F(G(nW+q}U
+z>PTWkxZn^Pt43=eNbm{>L|#}3cmxLsqHkOykqJai;y{qY6LAQEnHMH}??B-3cpQaB
+z#StlwMo1n81w0@`W=+-YMQxzey{bH+7yKa5o|GLlY5(~c!%0DVItNEc@Vzm*yZBsV
+zv`5iFudcx$(L3b>=a#nHHG@IlZv1Gy|L*6b8shGnHXc-fMj>m(yyvvOw3hLpN+Ihq
+zu^q1HjlxEv0(pEN+Mj+0UC8g!=5#8$DCio+ft|WhNG$rZp7v(xXcP*WRjG~i_*4`g
+zP8lRJo=n40?-tigV&lR_(Qjq+;<{JSh9l@OmJh~{JyP4_oU;?7u<+}j1KP?T)@Kc9
+zP}z{)iH}Fv?F{GqOnp4$7i!;kJbB2!#`nK(gFXiuuu*jO2cCfpWFP|>$Up`%kbw+j
+dpq~Z$I{>1C-oljHOWObd002ovPDHLkV1gcsaxwq_
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/lockscreen_ic_lockscreen_glowdot.png b/res/drawable-xhdpi/lockscreen_ic_lockscreen_glowdot.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..cbd039afd5cda65e02ed583a79708c8c2c79416f
+GIT binary patch
+literal 964
+zcmZ{jZ&1<)9EZQG)eOgive4yHIcu_J0y<JAnhJq<i2K!Pa+~xM@lOb(V2;WiQ)|p~
+zty@16|FpGhwA=!xmo>X#FIZe&MCY8e$pYJ!V1leo=TLU++`GNleeQYr-1F-5en~Np
+zfPWDW0E9w52LS-$8c`bnAmNV)3INa6<O%ZthCYlAqw4_xr$%`BV0OgM0YIXZj|c&d
+z?*h=Z1FQgm&Iiy$19);6fMoz6AML;SMm7L!s4U`fAhNcLme0=tz{aEeay0<(|7HKU
+zJO|(ztdNs;F!QbgVXI!^#;}(i{=ZB~tCZ)@Z1&@e?hv^6FH*XSe8|d!P})B4`Drc|
+zwZ-yt`S~Gz?o7bp_n&<D>2LVkDLmGceRO%pg#sv%uZOpTXeSCC`WUdS`^+f@EcVhh
+zMKmN*&gyk~&_OMv>H<C0JBYZ>bha-1)s6i7314HCdf#2_y9botuVTaNX2!!gDaHju
+zXz+5KQf?}xZpB4)Ay=H!-^O+uF_pCQInE+NUFy(R*tbPqHHJ&&>~z~z3@Ni22&A3&
+z?D6@B+KI=cou1vscaHSV)=<O_S02Yhn%G3QNo)<_sn~Odta^oF>jibS_b0Mrlq?uX
+za9wXH;6y{KXdkCYYVSj1b50W%xW86VAD7Ebwg!K{`u+#>!5%H{qGRJp0Xln%K0Bgb
+z7*(4m#k&Lj2b|N2;NLHh*nPK~iXTsq;1yEfc(57jU-x3$NSWRrPN)RbaNMIyNyeCC
+zjyMuZ!o5fA7-15uG;MIN`sJL#U9HPw38&Fv=VfC4BkZHa7L{qFd46f7B`S%YJ{5Vl
+zhuVJDIlpv59(c>M%rqvmyl>hX;``NQ?$u_&fW>OHb}L*;dTvHJXU4M0>-E-<$>d<8
+zqm079kPf%U(_PnV8w;l4z8P`uQ7V-yZEbB<^E?ZDt78&V=`D#w@`(|1JH=^T$S-d9
+z$F<P(r)Ik}Th+Ut*>}(L<<ygc$qW%L(YPpbgc#m1PcYX;pDmTMaaS^gTW*@IPoEA|
+z?CEx8c?b2iH|ly-hR}FD%BMd3UYxsm!lG7YXJw6BY1wD|KA+xo{WZbBDg8C!q#@LL
+z$3BKJgp)BMktiacyG2MIW=cwgKLWr`4fl|y3f0J1(ncAokpY87XQa}YsdUCcI+Ml7
+zVlgsPX?s~T+L2^o<$nZ)s;aJ9`~Sjr?UEY+;?@cWRMnbhv{43mRjNu^Vxa=9ks&g)
+UO4~3lTYD1}a*H|U{KKvP0FE}As{jB1
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable/lockscreen_ic_lockscreen_outerring.xml b/res/drawable/lockscreen_ic_lockscreen_outerring.xml
+new file mode 100644
+index 0000000..015baef
+--- /dev/null
++++ b/res/drawable/lockscreen_ic_lockscreen_outerring.xml
+@@ -0,0 +1,24 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2011 The Android Open Source Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="oval"
++    >
++    <size android:height="@dimen/lockscreen_keyguard_lockscreen_outerring_diameter"
++          android:width="@dimen/lockscreen_keyguard_lockscreen_outerring_diameter" />
++    <solid android:color="#00000000" />
++    <stroke android:color="#1affffff" android:width="2dp" />
++</shape>
+diff --git a/res/layout/lockscreen_targets.xml b/res/layout/lockscreen_targets.xml
+new file mode 100644
+index 0000000..9609f96
+--- /dev/null
++++ b/res/layout/lockscreen_targets.xml
+@@ -0,0 +1,43 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CM11 Settings' "Slider shortcuts" screen (lockscreen_targets.xml), on CandyOS's GlowPadView. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:orientation="vertical"
++    android:background="#ff000000">
++
++    <TextView
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:background="@android:color/holo_blue_light"
++        android:layout_margin="8dip"
++        android:padding="4dip"
++        android:gravity="center_horizontal"
++        android:textColor="#FFFFFF"
++        android:textAppearance="?android:attr/textAppearanceSmall"
++        android:text="@string/lockscreen_target_info" />
++
++    <View
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="0.4" />
++
++    <org.lineageos.lineageparts.lockscreen.glowpad.GlowPadView
++        android:id="@+id/lockscreen_lock_target"
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="0.6"
++        android:orientation="horizontal"
++        android:gravity="top"
++        app:outerRingDrawable="@drawable/lockscreen_ic_lockscreen_outerring"
++        app:outerRadius="@dimen/lockscreen_glowpadview_target_placement_radius"
++        app:innerRadius="@dimen/lockscreen_glowpadview_inner_radius"
++        app:snapMargin="@dimen/lockscreen_glowpadview_snap_margin"
++        app:magneticTargets="false"
++        app:feedbackCount="1"
++        app:vibrationDuration="20"
++        app:glowRadius="@dimen/lockscreen_glowpadview_glow_radius"
++        app:pointDrawable="@drawable/lockscreen_ic_lockscreen_glowdot"
++        app:allowScaling="true" />
++</LinearLayout>
+diff --git a/res/layout/lockscreen_targets_shortcut_dialog.xml b/res/layout/lockscreen_targets_shortcut_dialog.xml
+new file mode 100644
+index 0000000..4c265a2
+--- /dev/null
++++ b/res/layout/lockscreen_targets_shortcut_dialog.xml
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:padding="8dp"
++    android:orientation="vertical">
++
++    <TextView
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        style="?android:attr/textAppearanceSmall"
++        android:text="@string/lockscreen_target_edit_msg" />
++
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:minHeight="?android:attr/listPreferredItemHeight"
++        android:gravity="center_vertical"
++        android:orientation="horizontal">
++
++        <ImageButton
++            android:id="@+id/lockscreen_target_icon"
++            android:padding="5dp"
++            android:layout_width="@android:dimen/app_icon_size"
++            android:layout_height="@android:dimen/app_icon_size"
++            android:scaleType="fitCenter"
++            style="?android:attr/borderlessButtonStyle" />
++
++        <View
++            android:layout_width="2dp"
++            android:layout_height="match_parent"
++            android:layout_marginTop="5dp"
++            android:layout_marginBottom="5dp"
++            android:layout_marginEnd="5dp"
++            android:layout_marginStart="5dp"
++            android:background="@android:drawable/divider_horizontal_dark" />
++
++        <Button
++            android:id="@+id/lockscreen_target_label"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:gravity="start|center_vertical"
++            android:paddingStart="5dp"
++            style="?android:attr/borderlessButtonStyle" />
++    </LinearLayout>
++</LinearLayout>
+diff --git a/res/values/candyos_lockscreen.xml b/res/values/candyos_lockscreen.xml
+new file mode 100644
+index 0000000..4d7fb7d
+--- /dev/null
++++ b/res/values/candyos_lockscreen.xml
+@@ -0,0 +1,89 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: CM11 lock screen settings and slider shortcuts (generated from the
++     candylock port by tools/to_lineageparts.py). -->
++<resources>
++    <declare-styleable name="LockGlowPadView">
++        <attr name="targetDrawables" format="reference" />
++        <attr name="targetDescriptions" format="reference" />
++        <attr name="directionDescriptions" format="reference" />
++        <attr name="handleDrawable" format="reference" />
++        <attr name="outerRingDrawable" format="reference" />
++        <attr name="pointDrawable" format="reference" />
++        <attr name="innerRadius" format="dimension" />
++        <attr name="outerRadius" format="dimension" />
++        <attr name="glowRadius" format="dimension" />
++        <attr name="vibrationDuration" format="integer" />
++        <attr name="snapMargin" format="dimension" />
++        <attr name="feedbackCount" format="integer" />
++        <attr name="alwaysTrackFinger" format="boolean" />
++        <attr name="firstItemOffset" format="float" />
++        <attr name="magneticTargets" format="boolean" />
++        <attr name="android:gravity" />
++        <attr name="allowScaling" format="boolean" />
++    </declare-styleable>
++    <dimen name="lockscreen_glowpadview_target_placement_radius">135dip</dimen>
++    <dimen name="lockscreen_glowpadview_glow_radius">75dip</dimen>
++    <dimen name="lockscreen_glowpadview_snap_margin">40dip</dimen>
++    <dimen name="lockscreen_glowpadview_inner_radius">15dip</dimen>
++    <dimen name="lockscreen_keyguard_lockscreen_outerring_diameter">270dp</dimen>
++    <!-- The lock screen (and its icons) live in SystemUI. -->
++    <string name="lockscreen_keyguard_package" translatable="false">com.android.systemui</string>
++    <string name="lockscreen_target_title">Slider shortcuts</string>
++    <string name="lockscreen_target_summary">View or change custom lock screen shortcuts</string>
++    <string name="lockscreen_target_info">Drag the slider to targets to assign shortcuts</string>
++    <string name="lockscreen_target_reset">Lock screen shortcuts reset to default</string>
++    <string name="lockscreen_target_reset_title">Reset</string>
++    <string name="lockscreen_target_reset_message">Delete all user created lock screen shortcuts and restore to default?</string>
++    <string name="lockscreen_target_empty">Empty</string>
++    <string name="lockscreen_target_edit_title">Edit shortcut and icon</string>
++    <string name="lockscreen_target_edit_msg">Select or change the desired app or activity and the associated icon</string>
++    <string name="lockscreen_picker_title">Select custom app</string>
++    <string name="lockscreen_picker_applications">Applications</string>
++    <string name="lockscreen_picker_activities">Activities</string>
++    <string name="lockscreen_picker_shortcuts">Shortcuts</string>
++    <string name="lockscreen_picker_activity_title">Select custom activity</string>
++    <string name="lockscreen_icon_picker_title">Choose icon source</string>
++    <string name="lockscreen_icon_picker_system_icons_title">System icons</string>
++    <string name="lockscreen_icon_picker_pack_title">Icon pack</string>
++    <string name="lockscreen_icon_picker_choose_icon_title">Choose icon</string>
++    <string-array name="lockscreen_icon_picker_labels" translatable="false">
++        <item>Alarm</item>
++        <item>Browser</item>
++        <item>Calendar</item>
++        <item>Camera</item>
++        <item>Contacts</item>
++        <item>Email</item>
++        <item>Email (2)</item>
++        <item>Gallery</item>
++        <item>Maps</item>
++        <item>Messaging</item>
++        <item>Movie</item>
++        <item>Music</item>
++        <item>Navigation</item>
++        <item>Phone</item>
++        <item>Podcast</item>
++        <item>RSS</item>
++        <item>Silent</item>
++        <item>Sound on</item>
++    </string-array>
++    <string-array name="lockscreen_icon_picker_icons" translatable="false">
++        <item>ic_lockscreen_alarm_normal</item>
++        <item>ic_lockscreen_browser_normal</item>
++        <item>ic_lockscreen_calendar_normal</item>
++        <item>ic_lockscreen_camera_normal</item>
++        <item>ic_lockscreen_contacts_normal</item>
++        <item>ic_lockscreen_email_normal</item>
++        <item>ic_lockscreen_email2_normal</item>
++        <item>ic_lockscreen_gallery_normal</item>
++        <item>ic_lockscreen_maps_normal</item>
++        <item>ic_lockscreen_sms_normal</item>
++        <item>ic_lockscreen_movie_normal</item>
++        <item>ic_lockscreen_music_normal</item>
++        <item>ic_lockscreen_nav_normal</item>
++        <item>ic_lockscreen_phone_normal</item>
++        <item>ic_lockscreen_podcast_normal</item>
++        <item>ic_lockscreen_rss_normal</item>
++        <item>ic_lockscreen_silent_normal</item>
++        <item>ic_lockscreen_soundon_normal</item>
++    </string-array>
++</resources>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 7ca758d..62e3d06 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -782,4 +782,41 @@
+     <string name="sms_security_check_limit_summary">Apps can send %s messages in 1 minute before requiring confirmation</string>
+     <string name="sms_security_check_limit_summary_none">Apps are not allowed to send any messages without confirmation</string>
+     <string name="sms_security_check_limit_always_confirm">Always confirm</string>
++
++    <!-- CandyOS: CM11 lock screen settings (CM11 cm_strings.xml) -->
++    <string name="lockscreen_settings_title">Lock screen</string>
++    <string name="lockscreen_settings_summary">KitKat lock screen, slider shortcuts, widgets</string>
++    <string name="lockscreen_general_title">General</string>
++    <string name="lockscreen_kitkat_title">KitKat lock screen</string>
++    <string name="lockscreen_kitkat_summary">CyanogenMod 11\'s lock screen. Off uses Android\'s.</string>
++    <string name="lockscreen_unlock_title">Unlocking</string>
++    <string name="lockscreen_battery_status_title">Battery status</string>
++    <string name="lockscreen_battery_status_charging">Only when charging</string>
++    <string name="lockscreen_battery_status_alwayson">Always on</string>
++    <string name="lockscreen_battery_status_alwaysoff">Always off</string>
++    <string name="unlock_scramble_pin_layout_title">Scramble layout</string>
++    <string name="unlock_scramble_pin_layout_summary">Scramble PIN layout when unlocking device</string>
++    <string name="unlock_menu_unlock_title">Menu unlock</string>
++    <string name="unlock_menu_unlock_summary">Pressing the menu button unlocks the device</string>
++    <string name="unlock_home_unlock_title">Home unlock</string>
++    <string name="unlock_home_unlock_summary">Pressing the home button unlocks the device</string>
++    <string name="unlock_camera_unlock_title">Camera unlock</string>
++    <string name="unlock_camera_unlock_summary">Pressing the camera button unlocks the device</string>
++    <string name="unlock_quick_unlock_control_title">Quick unlock</string>
++    <string name="unlock_quick_unlock_control_summary">Unlock automatically when the correct PIN/password is entered</string>
++    <string name="lockscreen_widgets_category_title">Widgets</string>
++    <string name="lockscreen_custom_widgets_title">Custom widgets</string>
++    <string name="lockscreen_enable_camera_title">Camera widget</string>
++    <string name="lockscreen_maximize_widgets_title">Maximize widgets</string>
++    <string name="lockscreen_maximize_widgets_summary">Expand widgets when the screen is turned on</string>
++    <string-array name="lockscreen_battery_status_entries" translatable="false">
++        <item>@string/lockscreen_battery_status_charging</item>
++        <item>@string/lockscreen_battery_status_alwayson</item>
++        <item>@string/lockscreen_battery_status_alwaysoff</item>
++    </string-array>
++    <string-array name="lockscreen_battery_status_values" translatable="false">
++        <item>0</item>
++        <item>1</item>
++        <item>2</item>
++    </string-array>
+ </resources>
+diff --git a/res/xml/lockscreen_settings.xml b/res/xml/lockscreen_settings.xml
+new file mode 100644
+index 0000000..54da3fe
+--- /dev/null
++++ b/res/xml/lockscreen_settings.xml
+@@ -0,0 +1,101 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: CM11's "Lock screen" settings (lockscreen_interface_settings.xml). Screen
++     security itself stays in Android's Security settings. -->
++<PreferenceScreen
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:lineage="http://schemas.android.com/apk/res-auto"
++    android:key="lockscreen_settings"
++    android:title="@string/lockscreen_settings_title">
++
++    <PreferenceCategory
++        android:key="lockscreen_general_category"
++        android:title="@string/lockscreen_general_title">
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="candylock_enabled"
++            android:title="@string/lockscreen_kitkat_title"
++            android:summary="@string/lockscreen_kitkat_summary"
++            android:defaultValue="true" />
++
++        <lineageos.preference.LineageSystemSettingListPreference
++            android:key="candylock_battery_visibility"
++            android:title="@string/lockscreen_battery_status_title"
++            android:dialogTitle="@string/lockscreen_battery_status_title"
++            android:entries="@array/lockscreen_battery_status_entries"
++            android:entryValues="@array/lockscreen_battery_status_values"
++            android:summary="%s"
++            android:defaultValue="0"
++            android:dependency="candylock_enabled" />
++
++        <Preference
++            android:key="lockscreen_targets"
++            android:title="@string/lockscreen_target_title"
++            android:summary="@string/lockscreen_target_summary"
++            android:dependency="candylock_enabled">
++            <intent android:action="org.lineageos.lineageparts.LOCKSCREEN_TARGETS" />
++        </Preference>
++    </PreferenceCategory>
++
++    <PreferenceCategory
++        android:key="lockscreen_unlock_category"
++        android:title="@string/lockscreen_unlock_title">
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="candylock_quick_unlock"
++            android:title="@string/unlock_quick_unlock_control_title"
++            android:summary="@string/unlock_quick_unlock_control_summary"
++            android:defaultValue="false"
++            android:dependency="candylock_enabled" />
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="lockscreen_scramble_pin_layout"
++            android:title="@string/unlock_scramble_pin_layout_title"
++            android:summary="@string/unlock_scramble_pin_layout_summary"
++            android:defaultValue="false" />
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="candylock_menu_unlock"
++            android:title="@string/unlock_menu_unlock_title"
++            android:summary="@string/unlock_menu_unlock_summary"
++            android:defaultValue="false"
++            android:dependency="candylock_enabled" />
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="candylock_home_unlock"
++            android:title="@string/unlock_home_unlock_title"
++            android:summary="@string/unlock_home_unlock_summary"
++            android:defaultValue="false"
++            android:dependency="candylock_enabled" />
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="candylock_camera_unlock"
++            android:title="@string/unlock_camera_unlock_title"
++            android:summary="@string/unlock_camera_unlock_summary"
++            android:defaultValue="false"
++            android:dependency="candylock_enabled" />
++    </PreferenceCategory>
++
++    <PreferenceCategory
++        android:key="lockscreen_widgets_category"
++        android:title="@string/lockscreen_widgets_category_title">
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="candylock_widgets_enabled"
++            android:title="@string/lockscreen_custom_widgets_title"
++            android:defaultValue="true"
++            android:dependency="candylock_enabled" />
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="candylock_camera_widget"
++            android:title="@string/lockscreen_enable_camera_title"
++            android:defaultValue="true"
++            android:dependency="candylock_enabled" />
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="candylock_maximize_widgets"
++            android:title="@string/lockscreen_maximize_widgets_title"
++            android:summary="@string/lockscreen_maximize_widgets_summary"
++            android:defaultValue="false"
++            android:dependency="candylock_widgets_enabled" />
++    </PreferenceCategory>
++</PreferenceScreen>
+diff --git a/res/xml/parts_catalog.xml b/res/xml/parts_catalog.xml
+index aed9849..22a06a1 100644
+--- a/res/xml/parts_catalog.xml
++++ b/res/xml/parts_catalog.xml
+@@ -64,6 +64,11 @@
+           android:fragment="org.lineageos.lineageparts.hardware.DisplayRotation"
+           lineage:xmlRes="@xml/display_rotation" />
+ 
++    <part android:key="lockscreen_settings"
++          android:title="@string/lockscreen_settings_title"
++          android:fragment="org.lineageos.lineageparts.lockscreen.LockscreenSettings"
++          lineage:xmlRes="@xml/lockscreen_settings" />
++
+     <part android:key="status_bar_settings"
+           android:title="@string/status_bar_title"
+           android:fragment="org.lineageos.lineageparts.statusbar.StatusBarSettings"
+diff --git a/src/org/lineageos/lineageparts/lockscreen/Compat.java b/src/org/lineageos/lineageparts/lockscreen/Compat.java
+new file mode 100644
+index 0000000..0eb4f9c
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/lockscreen/Compat.java
+@@ -0,0 +1,15 @@
++package org.lineageos.lineageparts.lockscreen;
++
++import android.content.ContentResolver;
++import android.provider.Settings;
++
++/** The two platform helpers the lock screen editor needs (hidden on the SDK side). */
++public final class Compat {
++    public static final int USER_CURRENT = -2;
++
++    public static int getSystemInt(ContentResolver cr, String key, int def) {
++        return Settings.System.getInt(cr, key, def);
++    }
++
++    private Compat() {}
++}
+diff --git a/src/org/lineageos/lineageparts/lockscreen/IconPicker.java b/src/org/lineageos/lineageparts/lockscreen/IconPicker.java
+new file mode 100644
+index 0000000..8b30135
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/lockscreen/IconPicker.java
+@@ -0,0 +1,109 @@
++/*
++ * CandyOS: CM11 Settings' IconPicker: the keyguard's own target icons, or an icon from an
++ * installed icon pack (CM's pick action, or the ADW one most packs answer today).
++ * CM11 had already switched its gallery option off; it stays off.
++ */
++package org.lineageos.lineageparts.lockscreen;
++
++import android.app.Activity;
++import android.app.AlertDialog;
++import android.content.Intent;
++import android.content.res.Resources;
++import android.graphics.drawable.Drawable;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.BaseAdapter;
++import android.widget.TextView;
++
++import org.lineageos.lineageparts.lockscreen.LockscreenTargetUtils;
++import org.lineageos.lineageparts.R;
++
++public class IconPicker {
++    private static final String[] ICON_ACTIONS = {
++        "com.cyanogenmod.ACTION_PICK_ICON", "org.adw.launcher.icons.ACTION_PICK_ICON",
++    };
++    public static final String RESOURCE_NAME = "resource_name";
++    public static final String PACKAGE_NAME = "package_name";
++
++    public static final int REQUEST_PICK_SYSTEM = 0;
++    public static final int REQUEST_PICK_ICON_PACK = 1;
++    public static final int REQUEST_PICK_GALLERY = 2;
++
++    public interface OnIconPickListener {
++        void iconPicked(int requestCode, int resultCode, Intent in);
++    }
++
++    private final Activity mParent;
++    private final Resources mResources;
++    private final OnIconPickListener mIconListener;
++
++    public IconPicker(Activity parent, OnIconPickListener listener) {
++        mParent = parent;
++        mResources = parent.getResources();
++        mIconListener = listener;
++    }
++
++    public void onActivityResult(int requestCode, int resultCode, Intent data) {
++        mIconListener.iconPicked(requestCode, resultCode, data);
++    }
++
++    private Intent iconPackIntent() {
++        for (String action : ICON_ACTIONS) {
++            Intent i = new Intent(action);
++            if (i.resolveActivity(mParent.getPackageManager()) != null) return i;
++        }
++        return null;
++    }
++
++    public void pickIcon() {
++        final Intent pack = iconPackIntent();
++        String[] items = pack != null
++                ? new String[] {mResources.getString(R.string.lockscreen_icon_picker_system_icons_title),
++                        mResources.getString(R.string.lockscreen_icon_picker_pack_title)}
++                : new String[] {mResources.getString(R.string.lockscreen_icon_picker_system_icons_title)};
++        new AlertDialog.Builder(mParent)
++                .setTitle(R.string.lockscreen_icon_picker_title)
++                .setItems(items, (d, item) -> {
++                    if (item == REQUEST_PICK_SYSTEM) {
++                        showSystemIcons();
++                    } else if (pack != null) {
++                        mParent.startActivityForResult(pack, REQUEST_PICK_ICON_PACK);
++                    }
++                })
++                .show();
++    }
++
++    private void showSystemIcons() {
++        final String[] labels = mResources.getStringArray(R.array.lockscreen_icon_picker_labels);
++        final String[] icons = mResources.getStringArray(R.array.lockscreen_icon_picker_icons);
++        final int bound = mResources.getDimensionPixelSize(android.R.dimen.app_icon_size);
++        new AlertDialog.Builder(mParent)
++                .setTitle(R.string.lockscreen_icon_picker_choose_icon_title)
++                .setAdapter(new BaseAdapter() {
++                    @Override public int getCount() { return labels.length; }
++                    @Override public Object getItem(int i) { return icons[i]; }
++                    @Override public long getItemId(int i) { return i; }
++                    @Override
++                    public View getView(int i, View v, ViewGroup parent) {
++                        if (v == null) {
++                            v = View.inflate(mParent, android.R.layout.simple_list_item_1, null);
++                        }
++                        TextView label = (TextView) v.findViewById(android.R.id.text1);
++                        label.setText(labels[i]);
++                        Drawable icon = LockscreenTargetUtils.getDrawableFromResources(
++                                mParent, null, icons[i], false);
++                        if (icon != null) {
++                            icon = icon.mutate();
++                            icon.setBounds(0, 0, bound, bound);
++                        }
++                        label.setCompoundDrawables(icon, null, null, null);
++                        return v;
++                    }
++                }, (d, which) -> {
++                    Intent intent = new Intent();
++                    intent.putExtra(RESOURCE_NAME, icons[which]);
++                    mIconListener.iconPicked(REQUEST_PICK_SYSTEM, Activity.RESULT_OK, intent);
++                })
++                .show();
++    }
++}
+diff --git a/src/org/lineageos/lineageparts/lockscreen/LockscreenSettings.java b/src/org/lineageos/lineageparts/lockscreen/LockscreenSettings.java
+new file mode 100644
+index 0000000..18195e9
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/lockscreen/LockscreenSettings.java
+@@ -0,0 +1,18 @@
++/*
++ * CandyOS: CM11's "Lock screen" settings page. Everything on it is a plain LineageSettings
++ * switch or list (see res/xml/lockscreen_settings.xml); Slider shortcuts opens the editor.
++ */
++package org.lineageos.lineageparts.lockscreen;
++
++import android.os.Bundle;
++
++import org.lineageos.lineageparts.R;
++import org.lineageos.lineageparts.SettingsPreferenceFragment;
++
++public class LockscreenSettings extends SettingsPreferenceFragment {
++    @Override
++    public void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        addPreferencesFromResource(R.xml.lockscreen_settings);
++    }
++}
+diff --git a/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetUtils.java b/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetUtils.java
+new file mode 100644
+index 0000000..8af049a
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetUtils.java
+@@ -0,0 +1,327 @@
++/*
++ * Copyright (C) 2013 The CyanogenMod Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.lineageos.lineageparts.lockscreen;
++
++import org.lineageos.lineageparts.R;
++import android.content.Context;
++import android.content.Intent;
++import android.content.pm.ActivityInfo;
++import android.content.pm.PackageManager;
++import android.content.res.Configuration;
++import android.content.res.Resources;
++import android.graphics.Bitmap;
++import android.graphics.Bitmap.Config;
++import android.graphics.BitmapFactory;
++import android.graphics.Canvas;
++import android.graphics.Paint;
++import android.graphics.PorterDuffXfermode;
++import android.graphics.PorterDuff.Mode;
++import android.graphics.Rect;
++import android.graphics.RectF;
++import android.graphics.drawable.BitmapDrawable;
++import android.graphics.drawable.Drawable;
++import android.graphics.drawable.InsetDrawable;
++import android.graphics.drawable.LayerDrawable;
++import android.graphics.drawable.PaintDrawable;
++import android.graphics.drawable.StateListDrawable;
++import android.text.TextUtils;
++import android.util.Log;
++
++
++import org.lineageos.lineageparts.lockscreen.glowpad.GlowPadView;
++import org.lineageos.lineageparts.lockscreen.glowpad.TargetDrawable;
++
++import java.io.File;
++
++public final class LockscreenTargetUtils {
++    private static final String TAG = "LockscreenTargetUtils";
++
++    /**
++     * @hide
++     */
++    public final static String ICON_RESOURCE = "icon_resource";
++
++    /**
++     * @hide
++     */
++    public final static String ICON_PACKAGE = "icon_package";
++
++    /**
++     * @hide
++     */
++    public final static String ICON_FILE = "icon_file";
++
++    /**
++     * Number of customizable lockscreen targets for tablets
++     * @hide
++     */
++    public final static int MAX_TABLET_TARGETS = 7;
++
++    /**
++     * Number of customizable lockscreen targets for phones
++     * @hide
++     */
++    public final static int MAX_PHONE_TARGETS = 4;
++
++    /**
++     * Empty target used to reference unused lockscreen targets
++     * @hide
++     */
++    public final static String EMPTY_TARGET = "empty";
++
++    private LockscreenTargetUtils() {
++    }
++
++    public static boolean isScreenLarge(Context context) {
++        final int screenSize = context.getResources().getConfiguration().screenLayout &
++                Configuration.SCREENLAYOUT_SIZE_MASK;
++        boolean isScreenLarge = screenSize == Configuration.SCREENLAYOUT_SIZE_LARGE ||
++                screenSize == Configuration.SCREENLAYOUT_SIZE_XLARGE;
++        return isScreenLarge;
++    }
++
++    public static int getMaxTargets(Context context) {
++        if (isScreenLarge(context)) {
++            return MAX_TABLET_TARGETS;
++        }
++
++        return MAX_PHONE_TARGETS;
++    }
++
++    public static int getTargetOffset(Context context) {
++        boolean isLandscape = context.getResources().getConfiguration().orientation
++                == Configuration.ORIENTATION_LANDSCAPE;
++        return isLandscape && !isScreenLarge(context) ? 2 : 0;
++    }
++
++    /**
++     * Create a layered drawable
++     * @param back - Background image to use when target is active
++     * @param front - Front image to use for target
++     * @param inset - Target inset padding
++     * @param frontBlank - Whether the front image for active target should be blank
++     * @return StateListDrawable
++     */
++    public static StateListDrawable getLayeredDrawable(Context context,
++            Drawable back, Drawable front, int inset, boolean frontBlank) {
++        final Resources res = context.getResources();
++        InsetDrawable[] inactivelayer = new InsetDrawable[2];
++        InsetDrawable[] activelayer = new InsetDrawable[2];
++
++        final String keyguardPackage = context.getString(
++                R.string.lockscreen_keyguard_package);
++
++        inactivelayer[0] = new InsetDrawable(getDrawableFromResources(context,
++                keyguardPackage, "ic_lockscreen_lock_pressed", false), 0, 0, 0, 0);
++        inactivelayer[1] = new InsetDrawable(front, inset, inset, inset, inset);
++
++        activelayer[0] = new InsetDrawable(back, 0, 0, 0, 0);
++        activelayer[1] = new InsetDrawable(
++                frontBlank ? res.getDrawable(android.R.color.transparent) : front,
++                inset, inset, inset, inset);
++
++        LayerDrawable inactiveLayerDrawable = new LayerDrawable(inactivelayer);
++        inactiveLayerDrawable.setId(0, 0);
++        inactiveLayerDrawable.setId(1, 1);
++
++        LayerDrawable activeLayerDrawable = new LayerDrawable(activelayer);
++        activeLayerDrawable.setId(0, 0);
++        activeLayerDrawable.setId(1, 1);
++
++        StateListDrawable states = new StateListDrawable();
++        states.addState(TargetDrawable.STATE_INACTIVE, inactiveLayerDrawable);
++        states.addState(TargetDrawable.STATE_ACTIVE, activeLayerDrawable);
++        states.addState(TargetDrawable.STATE_FOCUSED, activeLayerDrawable);
++
++        return states;
++    }
++
++    private static Bitmap getRoundedCornerBitmap(Bitmap bitmap) {
++        Bitmap output = Bitmap.createBitmap(bitmap.getWidth(), bitmap.getHeight(),
++                Config.ARGB_8888);
++        Canvas canvas = new Canvas(output);
++
++        final int color = 0xff424242;
++        final Paint paint = new Paint();
++        final Rect rect = new Rect(0, 0, bitmap.getWidth(), bitmap.getHeight());
++        final RectF rectF = new RectF(rect);
++        final float roundPx = 24;
++        paint.setAntiAlias(true);
++        canvas.drawARGB(0, 0, 0, 0);
++        paint.setColor(color);
++        canvas.drawRoundRect(rectF, roundPx, roundPx, paint);
++        paint.setXfermode(new PorterDuffXfermode(Mode.SRC_IN));
++        canvas.drawBitmap(bitmap, rect, rect, paint);
++        return output;
++    }
++
++    public static Drawable getDrawableFromFile(Context context, String fileName) {
++        File file = new File(fileName);
++        if (!file.exists()) {
++            return null;
++        }
++
++        return new BitmapDrawable(context.getResources(),
++                LockscreenTargetUtils.getRoundedCornerBitmap(BitmapFactory.decodeFile(fileName)));
++    }
++
++    public static int getInsetForIconType(Context context, String type) {
++        if (TextUtils.equals(type, ICON_RESOURCE)) {
++            return 0;
++        }
++
++        int inset = 0;
++
++        final String keyguardPackage = context.getString(
++                R.string.lockscreen_keyguard_package);
++
++        try {
++            Context packageContext = context.createPackageContext(keyguardPackage, 0);
++            Resources res = packageContext.getResources();
++            int targetInsetIdentifier = keyguardIdentifier(context, res, "lockscreen_target_inset",
++                    "dimen", keyguardPackage);
++            inset = res.getDimensionPixelSize(targetInsetIdentifier);
++            if (TextUtils.equals(type, ICON_FILE)) {
++                int targetIconFileInsetIdentifier = keyguardIdentifier(context, res,
++                    "lockscreen_target_icon_file_inset", "dimen", keyguardPackage);
++                inset += res.getDimensionPixelSize(targetIconFileInsetIdentifier);
++            }
++        } catch (PackageManager.NameNotFoundException e) {
++            Log.w(TAG, "Could not fetch icons from " + keyguardPackage);
++        } catch (Resources.NotFoundException e) {
++            Log.w(TAG, "Could not resolve lockscreen_target_inset", e);
++        }
++
++        return inset;
++    }
++
++    /**
++     * CandyOS: CM11 stored and looked up the keyguard's icons by their 4.4 names
++     * (ic_lockscreen_camera_normal). They live in SystemUI under a cm11kg_ prefix now; the
++     * stored names stay 4.4's so CM11-format target strings keep working.
++     */
++    static int keyguardIdentifier(Context context, Resources res, String name, String type,
++            String packageName) {
++        String keyguard = context.getString(R.string.lockscreen_keyguard_package);
++        if (keyguard.equals(packageName)) {
++            int id = res.getIdentifier("cm11kg_" + name, type, packageName);
++            if (id != 0) return id;
++        }
++        return res.getIdentifier(name, type, packageName);
++    }
++
++    public static Drawable getDrawableFromResources(Context context,
++            String packageName, String identifier, boolean activated) {
++        Resources res;
++
++        if (TextUtils.isEmpty(packageName)) {
++            final String keyguardPackage = context.getString(
++                    R.string.lockscreen_keyguard_package);
++            packageName = keyguardPackage;
++        }
++
++        try {
++            Context packageContext = context.createPackageContext(packageName, 0);
++            res = packageContext.getResources();
++        } catch (PackageManager.NameNotFoundException e) {
++            Log.w(TAG, "Could not fetch icons from package " + packageName);
++            return null;
++        }
++
++        if (activated) {
++            identifier = identifier.replaceAll("_normal", "_activated");
++        }
++
++        try {
++            int id = keyguardIdentifier(context, res, identifier, "drawable", packageName);
++            return res.getDrawable(id);
++        } catch (Resources.NotFoundException e) {
++            Log.w(TAG, "Could not resolve icon " + identifier + " in " + packageName, e);
++        }
++
++        return null;
++    }
++
++    public static Drawable getDrawableFromIntent(Context context, Intent intent) {
++        final Resources res = context.getResources();
++        final PackageManager pm = context.getPackageManager();
++        ActivityInfo info = intent.resolveActivityInfo(pm, PackageManager.GET_ACTIVITIES);
++
++        if (info == null) {
++            return res.getDrawable(android.R.drawable.sym_def_app_icon);
++        }
++
++        Drawable icon = info.loadIcon(pm);
++        return new BitmapDrawable(res, resizeIconTarget(context, icon));
++    }
++
++    private static Bitmap resizeIconTarget(Context context, Drawable icon) {
++        Resources res = context.getResources();
++        int size = (int) res.getDimension(android.R.dimen.app_icon_size);
++
++        int width = size;
++        int height = size;
++
++        if (icon instanceof PaintDrawable) {
++            PaintDrawable painter = (PaintDrawable) icon;
++            painter.setIntrinsicWidth(width);
++            painter.setIntrinsicHeight(height);
++        } else if (icon instanceof BitmapDrawable) {
++            // Ensure the bitmap has a density.
++            BitmapDrawable bitmapDrawable = (BitmapDrawable) icon;
++            Bitmap bitmap = bitmapDrawable.getBitmap();
++            if (bitmap.getDensity() == Bitmap.DENSITY_NONE) {
++                bitmapDrawable.setTargetDensity(context.getResources().getDisplayMetrics());
++            }
++        }
++        int sourceWidth = icon.getIntrinsicWidth();
++        int sourceHeight = icon.getIntrinsicHeight();
++        if (sourceWidth > 0 && sourceHeight > 0) {
++            // There are intrinsic sizes.
++            if (width < sourceWidth || height < sourceHeight) {
++                // It's too big, scale it down.
++                final float ratio = (float) sourceWidth / sourceHeight;
++                if (sourceWidth > sourceHeight) {
++                    height = (int) (width / ratio);
++                } else if (sourceHeight > sourceWidth) {
++                    width = (int) (height * ratio);
++                }
++            } else if (sourceWidth < width && sourceHeight < height) {
++                // Don't scale up the icon
++                width = sourceWidth;
++                height = sourceHeight;
++            }
++        }
++
++        final Bitmap bitmap = Bitmap.createBitmap(size, size,
++                Bitmap.Config.ARGB_8888);
++        final Canvas canvas = new Canvas();
++        canvas.setBitmap(bitmap);
++
++        final int left = (size - width) / 2;
++        final int top = (size - height) / 2;
++
++        Rect oldBounds = new Rect();
++        oldBounds.set(icon.getBounds());
++        icon.setBounds(left, top, left + width, top + height);
++        icon.draw(canvas);
++        icon.setBounds(oldBounds);
++        canvas.setBitmap(null);
++
++        return bitmap;
++    }
++}
+diff --git a/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetsActivity.java b/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetsActivity.java
+new file mode 100644
+index 0000000..cdb9080
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetsActivity.java
+@@ -0,0 +1,439 @@
++/*
++ * CandyOS: CM11 Settings' LockscreenTargets ("Slider shortcuts"), as an activity. Drag the
++ * ring to a slot, pick an app, activity or shortcut and an icon; the slots are saved in
++ * CM11's own format (intent URIs joined by '|') under LineageSettings.System.CANDYLOCK_TARGETS,
++ * which the lock screen's KeyguardSelectorView reads.
++ */
++package org.lineageos.lineageparts.lockscreen;
++
++import android.app.Activity;
++import android.app.AlertDialog;
++import android.content.Intent;
++import android.content.res.Resources;
++import android.graphics.drawable.Drawable;
++import android.graphics.drawable.InsetDrawable;
++import android.graphics.drawable.LayerDrawable;
++import android.graphics.drawable.StateListDrawable;
++import android.os.Bundle;
++import android.text.TextUtils;
++import android.util.Log;
++import android.view.Menu;
++import android.view.MenuItem;
++import android.view.View;
++import android.widget.Button;
++import android.widget.ImageButton;
++import android.widget.Toast;
++
++import org.lineageos.lineageparts.lockscreen.Compat;
++import org.lineageos.lineageparts.lockscreen.LockscreenTargetUtils;
++import org.lineageos.lineageparts.lockscreen.glowpad.GlowPadView;
++import org.lineageos.lineageparts.lockscreen.glowpad.TargetDrawable;
++import org.lineageos.lineageparts.R;
++
++import lineageos.providers.LineageSettings;
++
++import java.io.File;
++import java.net.URISyntaxException;
++import java.util.ArrayList;
++
++public class LockscreenTargetsActivity extends Activity implements
++        ShortcutPickHelper.OnPickListener, GlowPadView.OnTriggerListener,
++        IconPicker.OnIconPickListener {
++    private static final String TAG = "LockscreenTargets";
++    private static final int MENU_RESET = Menu.FIRST;
++
++    private Resources mResources;
++    private ShortcutPickHelper mPicker;
++    private IconPicker mIconPicker;
++    private GlowPadView mWaveView;
++    private ImageButton mDialogIcon;
++    private Button mDialogLabel;
++
++    private final ArrayList<TargetInfo> mTargetStore = new ArrayList<>();
++    private int mTargetOffset;
++    private int mMaxTargets;
++    private int mTargetIndex = 0;
++    private String mEmptyLabel;
++
++    private static class TargetInfo {
++        String uri;
++        String packageName;
++        StateListDrawable icon;
++        Drawable defaultIcon;
++        String iconType;
++        String iconSource;
++    }
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        setTitle(R.string.lockscreen_target_title);
++        mResources = getResources();
++        mTargetOffset = LockscreenTargetUtils.getTargetOffset(this);
++        mMaxTargets = LockscreenTargetUtils.getMaxTargets(this);
++        mIconPicker = new IconPicker(this, this);
++        mPicker = new ShortcutPickHelper(this, this);
++        mEmptyLabel = mResources.getString(R.string.lockscreen_target_empty);
++
++        setContentView(R.layout.lockscreen_targets);
++        mWaveView = (GlowPadView) findViewById(R.id.lockscreen_lock_target);
++        Drawable handle = LockscreenTargetUtils.getDrawableFromResources(this, null,
++                "ic_lockscreen_handle", false);
++        mWaveView.setHandleDrawable(handle);
++        mWaveView.setOnTriggerListener(this);
++        initializeView(readTargets());
++    }
++
++    private String readTargets() {
++        return LineageSettings.System.getStringForUser(getContentResolver(),
++                LineageSettings.System.CANDYLOCK_TARGETS, Compat.USER_CURRENT);
++    }
++
++    private void writeTargets(String targets) {
++        LineageSettings.System.putStringForUser(getContentResolver(),
++                LineageSettings.System.CANDYLOCK_TARGETS, targets, Compat.USER_CURRENT);
++    }
++
++    @Override
++    public boolean onCreateOptionsMenu(Menu menu) {
++        menu.add(0, MENU_RESET, 0, R.string.lockscreen_target_reset_title)
++                .setIcon(android.R.drawable.ic_menu_revert)
++                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM
++                        | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
++        return true;
++    }
++
++    @Override
++    public boolean onOptionsItemSelected(MenuItem item) {
++        if (item.getItemId() == MENU_RESET) {
++            resetAll();
++            return true;
++        }
++        return super.onOptionsItemSelected(item);
++    }
++
++    private void initializeView(String input) {
++        if (input == null) {
++            input = LockscreenTargetUtils.EMPTY_TARGET;
++        }
++        mTargetStore.clear();
++
++        final Drawable activeBack = LockscreenTargetUtils.getDrawableFromResources(
++                this, null, "ic_lockscreen_target_activated", false);
++        final String[] targetStore = input.split("\\|");
++
++        for (int i = 0; i < mTargetOffset; i++) {
++            mTargetStore.add(new TargetInfo());
++        }
++
++        // the unlock target can't be changed
++        Drawable unlockFront = LockscreenTargetUtils.getDrawableFromResources(
++                this, null, "ic_lockscreen_unlock_normal", false);
++        Drawable unlockBack = LockscreenTargetUtils.getDrawableFromResources(
++                this, null, "ic_lockscreen_unlock_activated", false);
++        TargetInfo unlockTarget = new TargetInfo();
++        unlockTarget.icon = LockscreenTargetUtils.getLayeredDrawable(
++                this, unlockBack, unlockFront, 0, true);
++        mTargetStore.add(unlockTarget);
++
++        for (int i = 0; i < 8 - mTargetOffset - 1; i++) {
++            if (i >= mMaxTargets) {
++                mTargetStore.add(new TargetInfo());
++                continue;
++            }
++
++            Drawable front = null;
++            Drawable back = activeBack;
++            boolean frontBlank = false;
++            TargetInfo info = new TargetInfo();
++            info.uri = i < targetStore.length ? targetStore[i] : LockscreenTargetUtils.EMPTY_TARGET;
++
++            if (!info.uri.equals(LockscreenTargetUtils.EMPTY_TARGET)) {
++                try {
++                    Intent intent = Intent.parseUri(info.uri, 0);
++                    if (intent.hasExtra(LockscreenTargetUtils.ICON_FILE)) {
++                        info.iconType = LockscreenTargetUtils.ICON_FILE;
++                        info.iconSource = intent.getStringExtra(LockscreenTargetUtils.ICON_FILE);
++                        front = LockscreenTargetUtils.getDrawableFromFile(this, info.iconSource);
++                    } else if (intent.hasExtra(LockscreenTargetUtils.ICON_RESOURCE)) {
++                        info.iconType = LockscreenTargetUtils.ICON_RESOURCE;
++                        info.iconSource = intent.getStringExtra(LockscreenTargetUtils.ICON_RESOURCE);
++                        info.packageName = intent.getStringExtra(LockscreenTargetUtils.ICON_PACKAGE);
++                        if (info.iconSource != null) {
++                            front = LockscreenTargetUtils.getDrawableFromResources(this,
++                                    info.packageName, info.iconSource, false);
++                            back = LockscreenTargetUtils.getDrawableFromResources(this,
++                                    info.packageName, info.iconSource, true);
++                            frontBlank = true;
++                        }
++                    }
++                    if (front == null) {
++                        info.iconType = null;
++                        front = LockscreenTargetUtils.getDrawableFromIntent(this, intent);
++                    }
++                } catch (URISyntaxException e) {
++                    Log.w(TAG, "Invalid lockscreen target " + info.uri);
++                }
++            }
++
++            if (front == null) {
++                front = mResources.getDrawable(R.drawable.lockscreen_ic_empty, getTheme());
++            }
++            if (back == null) {
++                back = activeBack;
++            }
++
++            int inset = LockscreenTargetUtils.getInsetForIconType(this, info.iconType);
++            info.icon = LockscreenTargetUtils.getLayeredDrawable(this, back, front, inset,
++                    frontBlank);
++            info.defaultIcon = front;
++            mTargetStore.add(info);
++        }
++
++        ArrayList<TargetDrawable> targetDrawables = new ArrayList<>();
++        for (TargetInfo i : mTargetStore) {
++            targetDrawables.add(new TargetDrawable(mResources, i != null ? i.icon : null));
++        }
++        mWaveView.setTargetResources(targetDrawables);
++    }
++
++    private void resetAll() {
++        new AlertDialog.Builder(this)
++                .setTitle(R.string.lockscreen_target_reset_title)
++                .setIconAttribute(android.R.attr.alertDialogIcon)
++                .setMessage(R.string.lockscreen_target_reset_message)
++                .setPositiveButton(android.R.string.ok, (dialog, id) -> {
++                    initializeView(null);
++                    writeTargets(null);
++                    Toast.makeText(this, R.string.lockscreen_target_reset, Toast.LENGTH_LONG).show();
++                })
++                .setNegativeButton(android.R.string.cancel, null)
++                .show();
++    }
++
++    private void saveAll() {
++        StringBuilder targetLayout = new StringBuilder();
++        ArrayList<String> existingImages = new ArrayList<>();
++        boolean hasValidTargets = false;
++
++        for (int i = mTargetOffset + 1; i <= mTargetOffset + mMaxTargets; i++) {
++            TargetInfo info = mTargetStore.get(i);
++            String uri = info.uri;
++            if (info.iconSource != null) {
++                existingImages.add(info.iconSource);
++            }
++            if (!TextUtils.equals(uri, LockscreenTargetUtils.EMPTY_TARGET)) {
++                try {
++                    Intent intent = Intent.parseUri(info.uri, 0);
++                    // make sure to remove any outdated icon references
++                    intent.removeExtra(LockscreenTargetUtils.ICON_RESOURCE);
++                    intent.removeExtra(LockscreenTargetUtils.ICON_FILE);
++                    if (info.iconType != null) {
++                        intent.putExtra(info.iconType, info.iconSource);
++                    }
++                    if (LockscreenTargetUtils.ICON_RESOURCE.equals(info.iconType)
++                            && info.packageName != null) {
++                        intent.putExtra(LockscreenTargetUtils.ICON_PACKAGE, info.packageName);
++                    } else {
++                        intent.removeExtra(LockscreenTargetUtils.ICON_PACKAGE);
++                    }
++                    uri = intent.toUri(0);
++                    hasValidTargets = true;
++                } catch (URISyntaxException e) {
++                    Log.w(TAG, "Invalid uri " + info.uri + " on save, ignoring");
++                    uri = LockscreenTargetUtils.EMPTY_TARGET;
++                }
++            }
++            if (targetLayout.length() > 0) {
++                targetLayout.append("|");
++            }
++            targetLayout.append(uri);
++        }
++
++        writeTargets(hasValidTargets ? targetLayout.toString() : null);
++
++        File[] files = getFilesDir().listFiles();
++        if (files != null) {
++            for (File image : files) {
++                if (image.getName().startsWith("lockscreen_")
++                        && !existingImages.contains(image.getAbsolutePath())) {
++                    image.delete();
++                }
++            }
++        }
++    }
++
++    private void setTarget(int position, String uri, Drawable drawable,
++            String iconType, String iconSource, String packageName) {
++        TargetInfo item = mTargetStore.get(position);
++        StateListDrawable state = item.icon;
++        LayerDrawable inactiveLayer = (LayerDrawable) state.getStateDrawable(0);
++        LayerDrawable activeLayer = (LayerDrawable) state.getStateDrawable(1);
++        boolean hasBackground = false;
++
++        inactiveLayer.setDrawableByLayerId(1, drawable);
++
++        if (LockscreenTargetUtils.ICON_RESOURCE.equals(iconType) && iconSource != null) {
++            InsetDrawable empty = new InsetDrawable(
++                    mResources.getDrawable(android.R.color.transparent, getTheme()), 0, 0, 0, 0);
++            activeLayer.setDrawableByLayerId(1, empty);
++            Drawable back = LockscreenTargetUtils.getDrawableFromResources(this,
++                    packageName, iconSource, true);
++            if (back != null) {
++                activeLayer.setDrawableByLayerId(0, back);
++                hasBackground = true;
++            }
++        } else {
++            activeLayer.setDrawableByLayerId(1, drawable);
++        }
++
++        if (!hasBackground) {
++            final Drawable activeBack = LockscreenTargetUtils.getDrawableFromResources(
++                    this, null, "ic_lockscreen_target_activated", false);
++            activeLayer.setDrawableByLayerId(0, new InsetDrawable(activeBack, 0, 0, 0, 0));
++        }
++
++        item.defaultIcon = getPickedIconFromDialog();
++        item.uri = uri;
++        item.iconType = iconType;
++        item.iconSource = iconSource;
++        item.packageName = packageName;
++        mWaveView.invalidate();
++        saveAll();
++    }
++
++    private Drawable getPickedIconFromDialog() {
++        return mDialogIcon.getDrawable().mutate();
++    }
++
++    private void setIconForDialog(Drawable icon) {
++        // mutate so the dialog doesn't share drawable state with the GlowPadView
++        mDialogIcon.setImageDrawable(icon.getConstantState().newDrawable().mutate());
++    }
++
++    @Override
++    public void shortcutPicked(String uri, String friendlyName, boolean isApplication) {
++        if (uri == null) return;
++        try {
++            Intent intent = Intent.parseUri(uri, 0);
++            Drawable icon = LockscreenTargetUtils.getDrawableFromIntent(this, intent);
++            mDialogLabel.setText(friendlyName);
++            mDialogLabel.setTag(uri);
++            mDialogIcon.setImageDrawable(icon);
++            mDialogIcon.setTag(null);
++        } catch (URISyntaxException e) {
++            Log.wtf(TAG, "Invalid uri " + uri + " on pick");
++        }
++    }
++
++    @Override
++    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
++        if (requestCode == IconPicker.REQUEST_PICK_SYSTEM
++                || requestCode == IconPicker.REQUEST_PICK_GALLERY
++                || requestCode == IconPicker.REQUEST_PICK_ICON_PACK) {
++            mIconPicker.onActivityResult(requestCode, resultCode, data);
++        } else {
++            mPicker.onActivityResult(requestCode, resultCode, data);
++        }
++    }
++
++    @Override public void onGrabbed(View v, int handle) {}
++    @Override public void onReleased(View v, int handle) {}
++    @Override public void onGrabbedStateChange(View v, int handle) {}
++    @Override public void onFinishFinalAnimation() {}
++
++    @Override
++    public void onTrigger(View v, final int target) {
++        mWaveView.reset(false);
++        mTargetIndex = target;
++
++        if (target == mTargetOffset) {
++            mWaveView.reset(true);
++            return;
++        }
++
++        new AlertDialog.Builder(this)
++                .setTitle(R.string.lockscreen_target_edit_title)
++                .setView(createShortcutDialogView(target))
++                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
++                    TargetInfo info = (TargetInfo) mDialogIcon.getTag();
++                    String type = info != null ? info.iconType : null;
++                    String source = info != null ? info.iconSource : null;
++                    String packageName = info != null ? info.packageName : null;
++                    int inset = LockscreenTargetUtils.getInsetForIconType(this, type);
++                    InsetDrawable drawable = new InsetDrawable(getPickedIconFromDialog(),
++                            inset, inset, inset, inset);
++                    setTarget(mTargetIndex, mDialogLabel.getTag().toString(),
++                            drawable, type, source, packageName);
++                })
++                .setNegativeButton(android.R.string.cancel, null)
++                .setCancelable(false)
++                .show();
++    }
++
++    private View createShortcutDialogView(int target) {
++        View view = View.inflate(this, R.layout.lockscreen_targets_shortcut_dialog, null);
++        mDialogIcon = (ImageButton) view.findViewById(R.id.lockscreen_target_icon);
++        mDialogLabel = (Button) view.findViewById(R.id.lockscreen_target_label);
++
++        mDialogIcon.setOnClickListener(v -> {
++            if (!mDialogLabel.getText().equals(mEmptyLabel)) {
++                mIconPicker.pickIcon();
++            }
++        });
++        mDialogLabel.setOnClickListener(v -> mPicker.pickShortcut(
++                new String[] {mEmptyLabel},
++                new Runnable[] {() -> {
++                    mDialogLabel.setText(mEmptyLabel);
++                    mDialogLabel.setTag(LockscreenTargetUtils.EMPTY_TARGET);
++                    mDialogIcon.setImageResource(R.drawable.lockscreen_ic_empty);
++                    mDialogIcon.setTag(null);
++                }}));
++
++        TargetInfo item = mTargetStore.get(target);
++        setIconForDialog(item.defaultIcon);
++
++        TargetInfo icon = new TargetInfo();
++        icon.iconType = item.iconType;
++        icon.iconSource = item.iconSource;
++        icon.packageName = item.packageName;
++        mDialogIcon.setTag(icon);
++
++        if (TextUtils.equals(item.uri, LockscreenTargetUtils.EMPTY_TARGET)) {
++            mDialogLabel.setText(mEmptyLabel);
++        } else {
++            mDialogLabel.setText(mPicker.getFriendlyNameForUri(item.uri));
++        }
++        mDialogLabel.setTag(item.uri);
++        return view;
++    }
++
++    @Override
++    public void iconPicked(int requestCode, int resultCode, Intent intent) {
++        TargetInfo icon = new TargetInfo();
++        Drawable iconDrawable;
++        if (requestCode == IconPicker.REQUEST_PICK_SYSTEM && intent != null) {
++            icon.iconType = LockscreenTargetUtils.ICON_RESOURCE;
++            icon.iconSource = intent.getStringExtra(IconPicker.RESOURCE_NAME);
++            iconDrawable = LockscreenTargetUtils.getDrawableFromResources(this,
++                    null, icon.iconSource, false);
++        } else if (requestCode == IconPicker.REQUEST_PICK_ICON_PACK
++                && resultCode == Activity.RESULT_OK && intent != null) {
++            icon.packageName = intent.getStringExtra(IconPicker.PACKAGE_NAME);
++            icon.iconType = LockscreenTargetUtils.ICON_RESOURCE;
++            icon.iconSource = intent.getStringExtra(IconPicker.RESOURCE_NAME);
++            iconDrawable = LockscreenTargetUtils.getDrawableFromResources(this,
++                    icon.packageName, icon.iconSource, false);
++        } else {
++            return;
++        }
++
++        if (iconDrawable != null) {
++            mDialogIcon.setTag(icon);
++            setIconForDialog(iconDrawable);
++        } else {
++            Log.w(TAG, "Could not fetch icon, keeping old one (type=" + icon.iconType
++                    + ", source=" + icon.iconSource + ", package= " + icon.packageName + ")");
++        }
++    }
++}
+diff --git a/src/org/lineageos/lineageparts/lockscreen/ShortcutPickHelper.java b/src/org/lineageos/lineageparts/lockscreen/ShortcutPickHelper.java
+new file mode 100644
+index 0000000..29f9ab4
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/lockscreen/ShortcutPickHelper.java
+@@ -0,0 +1,227 @@
++/*
++ * CandyOS: CM11 Settings' ShortcutPickHelper. 4.4 handed the "Applications / Activities /
++ * shortcut apps" menu to the framework's ACTION_PICK_ACTIVITY picker; that picker is not
++ * something CandyOS can count on, so the same menu is built here as dialogs. What comes
++ * back is unchanged: an intent URI and a friendly name.
++ */
++package org.lineageos.lineageparts.lockscreen;
++
++import android.app.Activity;
++import android.app.AlertDialog;
++import android.content.Intent;
++import android.content.pm.ActivityInfo;
++import android.content.pm.PackageInfo;
++import android.content.pm.PackageManager;
++import android.content.pm.ResolveInfo;
++import android.graphics.drawable.Drawable;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.BaseAdapter;
++import android.widget.BaseExpandableListAdapter;
++import android.widget.ExpandableListView;
++import android.widget.TextView;
++
++import org.lineageos.lineageparts.R;
++
++import java.net.URISyntaxException;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++
++public class ShortcutPickHelper {
++    static final int REQUEST_CREATE_SHORTCUT = 102;
++
++    public interface OnPickListener {
++        void shortcutPicked(String uri, String friendlyName, boolean isApplication);
++    }
++
++    private final Activity mParent;
++    private final OnPickListener mListener;
++    private final PackageManager mPm;
++    private final int mIconSize;
++
++    public ShortcutPickHelper(Activity parent, OnPickListener listener) {
++        mParent = parent;
++        mListener = listener;
++        mPm = parent.getPackageManager();
++        mIconSize = parent.getResources().getDimensionPixelSize(android.R.dimen.app_icon_size);
++    }
++
++    /** @param extraNames items above the standard ones (CM11 put "Empty" here); index passed back */
++    public void pickShortcut(String[] extraNames, Runnable[] extraActions) {
++        final List<String> names = new ArrayList<>();
++        if (extraNames != null) Collections.addAll(names, extraNames);
++        names.add(mParent.getString(R.string.lockscreen_picker_applications));
++        names.add(mParent.getString(R.string.lockscreen_picker_activities));
++        names.add(mParent.getString(R.string.lockscreen_picker_shortcuts));
++        final int extra = extraNames != null ? extraNames.length : 0;
++        new AlertDialog.Builder(mParent)
++                .setTitle(R.string.lockscreen_picker_title)
++                .setItems(names.toArray(new String[0]), (d, which) -> {
++                    if (which < extra) {
++                        extraActions[which].run();
++                    } else if (which == extra) {
++                        pickFrom(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
++                                false);
++                    } else if (which == extra + 1) {
++                        pickActivity();
++                    } else {
++                        pickFrom(new Intent(Intent.ACTION_CREATE_SHORTCUT), true);
++                    }
++                })
++                .show();
++    }
++
++    /** A list of activities answering an intent, with icons (apps, or shortcut makers). */
++    private void pickFrom(Intent query, final boolean shortcutMakers) {
++        final List<ResolveInfo> list = mPm.queryIntentActivities(query, 0);
++        Collections.sort(list, new ResolveInfo.DisplayNameComparator(mPm));
++        new AlertDialog.Builder(mParent)
++                .setTitle(shortcutMakers ? R.string.lockscreen_picker_shortcuts
++                        : R.string.lockscreen_picker_applications)
++                .setAdapter(new BaseAdapter() {
++                    @Override public int getCount() { return list.size(); }
++                    @Override public Object getItem(int i) { return list.get(i); }
++                    @Override public long getItemId(int i) { return i; }
++                    @Override
++                    public View getView(int i, View v, ViewGroup parent) {
++                        if (v == null) {
++                            v = View.inflate(mParent, android.R.layout.simple_list_item_1, null);
++                        }
++                        TextView t = (TextView) v.findViewById(android.R.id.text1);
++                        ResolveInfo ri = list.get(i);
++                        t.setText(ri.loadLabel(mPm));
++                        Drawable icon = ri.loadIcon(mPm);
++                        icon.setBounds(0, 0, mIconSize, mIconSize);
++                        t.setCompoundDrawables(icon, null, null, null);
++                        t.setCompoundDrawablePadding(mIconSize / 4);
++                        return v;
++                    }
++                }, (d, which) -> {
++                    ActivityInfo ai = list.get(which).activityInfo;
++                    if (shortcutMakers) {
++                        Intent create = new Intent(Intent.ACTION_CREATE_SHORTCUT)
++                                .setClassName(ai.packageName, ai.name);
++                        mParent.startActivityForResult(create, REQUEST_CREATE_SHORTCUT);
++                    } else {
++                        Intent launch = new Intent(Intent.ACTION_MAIN)
++                                .addCategory(Intent.CATEGORY_LAUNCHER)
++                                .setClassName(ai.packageName, ai.name);
++                        completeSetCustomApp(launch);
++                    }
++                })
++                .show();
++    }
++
++    /** CM11's "Activities": every app, expandable to its activities. */
++    private void pickActivity() {
++        final List<PackageInfo> infos = mPm.getInstalledPackages(PackageManager.GET_ACTIVITIES);
++        final List<PackageInfo> pkgs = new ArrayList<>();
++        final List<String> labels = new ArrayList<>();
++        for (PackageInfo p : infos) {
++            if (p.activities == null || p.activities.length == 0) continue;
++            pkgs.add(p);
++        }
++        Collections.sort(pkgs, (a, b) -> a.applicationInfo.loadLabel(mPm).toString()
++                .compareToIgnoreCase(b.applicationInfo.loadLabel(mPm).toString()));
++        for (PackageInfo p : pkgs) labels.add(p.applicationInfo.loadLabel(mPm).toString());
++        final int pad = mIconSize;
++        ExpandableListView view = new ExpandableListView(mParent);
++        view.setAdapter(new BaseExpandableListAdapter() {
++            @Override public int getGroupCount() { return pkgs.size(); }
++            @Override public int getChildrenCount(int g) { return pkgs.get(g).activities.length; }
++            @Override public Object getGroup(int g) { return pkgs.get(g); }
++            @Override public Object getChild(int g, int c) { return pkgs.get(g).activities[c]; }
++            @Override public long getGroupId(int g) { return g; }
++            @Override public long getChildId(int g, int c) { return c; }
++            @Override public boolean hasStableIds() { return true; }
++            @Override public boolean isChildSelectable(int g, int c) { return true; }
++            @Override
++            public View getGroupView(int g, boolean expanded, View v, ViewGroup parent) {
++                if (v == null) {
++                    v = View.inflate(mParent, android.R.layout.simple_list_item_1, null);
++                    v.setPadding(pad, 0, 0, 0);
++                }
++                ((TextView) v.findViewById(android.R.id.text1)).setText(labels.get(g));
++                return v;
++            }
++            @Override
++            public View getChildView(int g, int c, boolean last, View v, ViewGroup parent) {
++                if (v == null) {
++                    v = View.inflate(mParent, android.R.layout.simple_list_item_1, null);
++                    v.setPadding(pad * 3 / 2, 0, 0, 0);
++                }
++                PackageInfo p = pkgs.get(g);
++                ((TextView) v.findViewById(android.R.id.text1)).setText(
++                        p.activities[c].name.replaceFirst(p.packageName + ".", ""));
++                return v;
++            }
++        });
++        final AlertDialog dialog = new AlertDialog.Builder(mParent)
++                .setTitle(R.string.lockscreen_picker_activity_title)
++                .setView(view)
++                .create();
++        view.setOnChildClickListener((parent, v, g, c, id) -> {
++            PackageInfo p = pkgs.get(g);
++            completeSetCustomApp(new Intent(Intent.ACTION_MAIN)
++                    .setClassName(p.packageName, p.activities[c].name));
++            dialog.dismiss();
++            return true;
++        });
++        dialog.show();
++    }
++
++    public void onActivityResult(int requestCode, int resultCode, Intent data) {
++        if (requestCode == REQUEST_CREATE_SHORTCUT && resultCode == Activity.RESULT_OK
++                && data != null) {
++            completeSetCustomShortcut(data);
++        }
++    }
++
++    private void completeSetCustomApp(Intent data) {
++        mListener.shortcutPicked(data.toUri(0), getFriendlyActivityName(data, false), true);
++    }
++
++    @SuppressWarnings("deprecation")
++    private void completeSetCustomShortcut(Intent data) {
++        Intent intent = data.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT);
++        if (intent == null) return;
++        // preserve shortcut name, we want to restore it later
++        intent.putExtra(Intent.EXTRA_SHORTCUT_NAME, data.getStringExtra(Intent.EXTRA_SHORTCUT_NAME));
++        String appUri = intent.toUri(0);
++        appUri = appUri.replaceAll("com.android.contacts.action.QUICK_CONTACT",
++                "android.intent.action.VIEW");
++        mListener.shortcutPicked(appUri, getFriendlyShortcutName(intent), false);
++    }
++
++    private String getFriendlyActivityName(Intent intent, boolean labelOnly) {
++        ActivityInfo ai = intent.resolveActivityInfo(mPm, PackageManager.GET_ACTIVITIES);
++        String friendlyName = null;
++        if (ai != null) {
++            friendlyName = ai.loadLabel(mPm).toString();
++            if (friendlyName == null && !labelOnly) friendlyName = ai.name;
++        }
++        return friendlyName != null || labelOnly ? friendlyName : intent.toUri(0);
++    }
++
++    @SuppressWarnings("deprecation")
++    private String getFriendlyShortcutName(Intent intent) {
++        String activityName = getFriendlyActivityName(intent, true);
++        String name = intent.getStringExtra(Intent.EXTRA_SHORTCUT_NAME);
++        if (activityName != null && name != null) return activityName + ": " + name;
++        return name != null ? name : intent.toUri(0);
++    }
++
++    public String getFriendlyNameForUri(String uri) {
++        if (uri == null) return null;
++        try {
++            Intent intent = Intent.parseUri(uri, 0);
++            if (Intent.ACTION_MAIN.equals(intent.getAction())) {
++                return getFriendlyActivityName(intent, false);
++            }
++            return getFriendlyShortcutName(intent);
++        } catch (URISyntaxException e) {
++            return uri;
++        }
++    }
++}
+diff --git a/src/org/lineageos/lineageparts/lockscreen/glowpad/Ease.java b/src/org/lineageos/lineageparts/lockscreen/glowpad/Ease.java
+new file mode 100644
+index 0000000..be4ce46
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/lockscreen/glowpad/Ease.java
+@@ -0,0 +1,133 @@
++/*
++ * Copyright (C) 2011 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.lineageos.lineageparts.lockscreen.glowpad;
++
++import org.lineageos.lineageparts.R;
++import android.animation.TimeInterpolator;
++
++class Ease {
++    private static final float DOMAIN = 1.0f;
++    private static final float DURATION = 1.0f;
++    private static final float START = 0.0f;
++
++    static class Linear {
++        public static final TimeInterpolator easeNone = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return input;
++            }
++        };
++    }
++
++    static class Cubic {
++        public static final TimeInterpolator easeIn = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return DOMAIN*(input/=DURATION)*input*input + START;
++            }
++        };
++        public static final TimeInterpolator easeOut = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return DOMAIN*((input=input/DURATION-1)*input*input + 1) + START;
++            }
++        };
++        public static final TimeInterpolator easeInOut = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return ((input/=DURATION/2) < 1.0f) ?
++                        (DOMAIN/2*input*input*input + START)
++                            : (DOMAIN/2*((input-=2)*input*input + 2) + START);
++            }
++        };
++    }
++
++    static class Quad {
++        public static final TimeInterpolator easeIn = new TimeInterpolator() {
++            public float getInterpolation (float input) {
++                return DOMAIN*(input/=DURATION)*input + START;
++            }
++        };
++        public static final TimeInterpolator easeOut = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return -DOMAIN *(input/=DURATION)*(input-2) + START;
++            }
++        };
++        public static final TimeInterpolator easeInOut = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return ((input/=DURATION/2) < 1) ?
++                        (DOMAIN/2*input*input + START)
++                            : (-DOMAIN/2 * ((--input)*(input-2) - 1) + START);
++            }
++        };
++    }
++
++    static class Quart {
++        public static final TimeInterpolator easeIn = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return DOMAIN*(input/=DURATION)*input*input*input + START;
++            }
++        };
++        public static final TimeInterpolator easeOut = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return -DOMAIN * ((input=input/DURATION-1)*input*input*input - 1) + START;
++            }
++        };
++        public static final TimeInterpolator easeInOut = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return ((input/=DURATION/2) < 1) ?
++                        (DOMAIN/2*input*input*input*input + START)
++                            : (-DOMAIN/2 * ((input-=2)*input*input*input - 2) + START);
++            }
++        };
++    }
++
++    static class Quint {
++        public static final TimeInterpolator easeIn = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return DOMAIN*(input/=DURATION)*input*input*input*input + START;
++            }
++        };
++        public static final TimeInterpolator easeOut = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return DOMAIN*((input=input/DURATION-1)*input*input*input*input + 1) + START;
++            }
++        };
++        public static final TimeInterpolator easeInOut = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return ((input/=DURATION/2) < 1) ?
++                        (DOMAIN/2*input*input*input*input*input + START)
++                            : (DOMAIN/2*((input-=2)*input*input*input*input + 2) + START);
++            }
++        };
++    }
++
++    static class Sine {
++        public static final TimeInterpolator easeIn = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return -DOMAIN * (float) Math.cos(input/DURATION * (Math.PI/2)) + DOMAIN + START;
++            }
++        };
++        public static final TimeInterpolator easeOut = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return DOMAIN * (float) Math.sin(input/DURATION * (Math.PI/2)) + START;
++            }
++        };
++        public static final TimeInterpolator easeInOut = new TimeInterpolator() {
++            public float getInterpolation(float input) {
++                return -DOMAIN/2 * ((float)Math.cos(Math.PI*input/DURATION) - 1.0f) + START;
++            }
++        };
++    }
++
++}
+diff --git a/src/org/lineageos/lineageparts/lockscreen/glowpad/GlowPadView.java b/src/org/lineageos/lineageparts/lockscreen/glowpad/GlowPadView.java
+new file mode 100644
+index 0000000..0c31e7a
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/lockscreen/glowpad/GlowPadView.java
+@@ -0,0 +1,1444 @@
++/*
++ * Copyright (C) 2012 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.lineageos.lineageparts.lockscreen.glowpad;
++
++import org.lineageos.lineageparts.lockscreen.Compat;
++import org.lineageos.lineageparts.R;
++import org.lineageos.lineageparts.lockscreen.Compat;
++import android.animation.Animator;
++import android.animation.Animator.AnimatorListener;
++import android.animation.AnimatorListenerAdapter;
++import android.animation.TimeInterpolator;
++import android.animation.ValueAnimator;
++import android.animation.ValueAnimator.AnimatorUpdateListener;
++import android.content.ComponentName;
++import android.content.Context;
++import android.content.pm.PackageManager;
++import android.content.pm.PackageManager.NameNotFoundException;
++import android.content.res.Resources;
++import android.content.res.TypedArray;
++import android.graphics.Canvas;
++import android.graphics.drawable.Drawable;
++import android.os.Bundle;
++import android.os.UserHandle;
++import android.os.Vibrator;
++import android.provider.Settings;
++import android.text.TextUtils;
++import android.util.AttributeSet;
++import android.util.Log;
++import android.util.TypedValue;
++import android.view.Gravity;
++import android.view.MotionEvent;
++import android.view.View;
++import android.view.accessibility.AccessibilityManager;
++
++
++
++import java.util.ArrayList;
++
++/**
++ * A re-usable widget containing a center, outer ring and wave animation.
++ */
++public class GlowPadView extends View {
++    private static final String TAG = "GlowPadView";
++    private static final boolean DEBUG = false;
++
++    // Wave state machine
++    private static final int STATE_IDLE = 0;
++    private static final int STATE_START = 1;
++    private static final int STATE_FIRST_TOUCH = 2;
++    private static final int STATE_TRACKING = 3;
++    private static final int STATE_SNAP = 4;
++    private static final int STATE_FINISH = 5;
++
++    // Animation properties.
++    private static final float SNAP_MARGIN_DEFAULT = 20.0f; // distance to ring before we snap to it
++
++    public interface OnTriggerListener {
++        int NO_HANDLE = 0;
++        int CENTER_HANDLE = 1;
++        public void onGrabbed(View v, int handle);
++        public void onReleased(View v, int handle);
++        public void onTrigger(View v, int target);
++        public void onGrabbedStateChange(View v, int handle);
++        public void onFinishFinalAnimation();
++    }
++
++    // Tuneable parameters for animation
++    private static final int WAVE_ANIMATION_DURATION = 1000;
++    private static final int RETURN_TO_HOME_DELAY = 1200;
++    private static final int RETURN_TO_HOME_DURATION = 200;
++    private static final int HIDE_ANIMATION_DELAY = 200;
++    private static final int HIDE_ANIMATION_DURATION = 200;
++    private static final int SHOW_ANIMATION_DURATION = 200;
++    private static final int SHOW_ANIMATION_DELAY = 50;
++    private static final int INITIAL_SHOW_HANDLE_DURATION = 200;
++    private static final int REVEAL_GLOW_DELAY = 0;
++    private static final int REVEAL_GLOW_DURATION = 0;
++
++    private static final float TAP_RADIUS_SCALE_ACCESSIBILITY_ENABLED = 1.3f;
++    private static final float TARGET_SCALE_EXPANDED = 1.0f;
++    private static final float TARGET_SCALE_COLLAPSED = 0.8f;
++    private static final float RING_SCALE_EXPANDED = 1.0f;
++    private static final float RING_SCALE_COLLAPSED = 0.5f;
++
++    private ArrayList<TargetDrawable> mTargetDrawables = new ArrayList<TargetDrawable>();
++    private AnimationBundle mWaveAnimations = new AnimationBundle();
++    private AnimationBundle mTargetAnimations = new AnimationBundle();
++    private AnimationBundle mGlowAnimations = new AnimationBundle();
++    private ArrayList<String> mTargetDescriptions;
++    private ArrayList<String> mDirectionDescriptions;
++    private OnTriggerListener mOnTriggerListener;
++    private TargetDrawable mHandleDrawable;
++    private TargetDrawable mOuterRing;
++    private Vibrator mVibrator;
++
++    private int mFeedbackCount = 3;
++    private int mVibrationDuration = 0;
++    private int mGrabbedState;
++    private int mActiveTarget = -1;
++    private float mGlowRadius;
++    private float mWaveCenterX;
++    private float mWaveCenterY;
++    private int mMaxTargetHeight;
++    private int mMaxTargetWidth;
++    private float mRingScaleFactor = 1f;
++    private boolean mAllowScaling;
++
++    private float mOuterRadius = 0.0f;
++    private float mSnapMargin = 0.0f;
++    private float mFirstItemOffset = 0.0f;
++    private boolean mMagneticTargets = false;
++    private boolean mDragging;
++    private int mNewTargetResources;
++    private ArrayList<TargetDrawable> mNewTargetDrawables;
++
++    private class AnimationBundle extends ArrayList<Tweener> {
++        private static final long serialVersionUID = 0xA84D78726F127468L;
++        private boolean mSuspended;
++
++        public void start() {
++            if (mSuspended) return; // ignore attempts to start animations
++            final int count = size();
++            for (int i = 0; i < count; i++) {
++                Tweener anim = get(i);
++                anim.animator.start();
++            }
++        }
++
++        public void cancel() {
++            final int count = size();
++            for (int i = 0; i < count; i++) {
++                Tweener anim = get(i);
++                anim.animator.cancel();
++            }
++            clear();
++        }
++
++        public void stop() {
++            final int count = size();
++            for (int i = 0; i < count; i++) {
++                Tweener anim = get(i);
++                anim.animator.end();
++            }
++            clear();
++        }
++
++        public void setSuspended(boolean suspend) {
++            mSuspended = suspend;
++        }
++    };
++
++    private AnimatorListener mResetListener = new AnimatorListenerAdapter() {
++        public void onAnimationEnd(Animator animator) {
++            switchToState(STATE_IDLE, mWaveCenterX, mWaveCenterY);
++            dispatchOnFinishFinalAnimation();
++        }
++    };
++
++    private AnimatorListener mResetListenerWithPing = new AnimatorListenerAdapter() {
++        public void onAnimationEnd(Animator animator) {
++            ping();
++            switchToState(STATE_IDLE, mWaveCenterX, mWaveCenterY);
++            dispatchOnFinishFinalAnimation();
++        }
++    };
++
++    private AnimatorUpdateListener mUpdateListener = new AnimatorUpdateListener() {
++        public void onAnimationUpdate(ValueAnimator animation) {
++            invalidate();
++        }
++    };
++
++    private boolean mAnimatingTargets;
++    private AnimatorListener mTargetUpdateListener = new AnimatorListenerAdapter() {
++        public void onAnimationEnd(Animator animator) {
++            if (mNewTargetResources != 0) {
++                internalSetTargetResources(mNewTargetResources);
++                mNewTargetResources = 0;
++                hideTargets(false, false);
++            } else if (mNewTargetDrawables != null) {
++                internalSetTargetResources(mNewTargetDrawables);
++                mNewTargetDrawables = null;
++                hideTargets(false, false);
++            }
++            mAnimatingTargets = false;
++        }
++    };
++    private int mTargetResourceId;
++    private int mTargetDescriptionsResourceId;
++    private int mDirectionDescriptionsResourceId;
++    private boolean mAlwaysTrackFinger;
++    private int mHorizontalInset;
++    private int mVerticalInset;
++    private int mGravity = Gravity.TOP;
++    private boolean mInitialLayout = true;
++    private Tweener mBackgroundAnimator;
++    private PointCloud mPointCloud;
++    private float mInnerRadius;
++    private int mPointerId;
++
++    public GlowPadView(Context context) {
++        this(context, null);
++    }
++
++    public GlowPadView(Context context, AttributeSet attrs) {
++        super(context, attrs);
++        Resources res = context.getResources();
++
++        TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.LockGlowPadView);
++        mInnerRadius = a.getDimension(R.styleable.LockGlowPadView_innerRadius, mInnerRadius);
++        mOuterRadius = a.getDimension(R.styleable.LockGlowPadView_outerRadius, mOuterRadius);
++        mSnapMargin = a.getDimension(R.styleable.LockGlowPadView_snapMargin, mSnapMargin);
++        mFirstItemOffset = (float) Math.toRadians(
++                a.getFloat(R.styleable.LockGlowPadView_firstItemOffset,
++                        (float) Math.toDegrees(mFirstItemOffset)));
++        mVibrationDuration = a.getInt(R.styleable.LockGlowPadView_vibrationDuration,
++                mVibrationDuration);
++        mFeedbackCount = a.getInt(R.styleable.LockGlowPadView_feedbackCount,
++                mFeedbackCount);
++        mAllowScaling = a.getBoolean(R.styleable.LockGlowPadView_allowScaling, false);
++        TypedValue handle = a.peekValue(R.styleable.LockGlowPadView_handleDrawable);
++        mHandleDrawable = new TargetDrawable(res, handle != null ? handle.resourceId : 0);
++        mHandleDrawable.setState(TargetDrawable.STATE_INACTIVE);
++        mOuterRing = new TargetDrawable(res,
++                getResourceId(a, R.styleable.LockGlowPadView_outerRingDrawable));
++
++        mAlwaysTrackFinger = a.getBoolean(R.styleable.LockGlowPadView_alwaysTrackFinger, false);
++        mMagneticTargets = a.getBoolean(R.styleable.LockGlowPadView_magneticTargets, mMagneticTargets);
++
++        int pointId = getResourceId(a, R.styleable.LockGlowPadView_pointDrawable);
++        Drawable pointDrawable = pointId != 0 ? res.getDrawable(pointId) : null;
++        mGlowRadius = a.getDimension(R.styleable.LockGlowPadView_glowRadius, 0.0f);
++
++        TypedValue outValue = new TypedValue();
++
++        // Read array of target drawables
++        if (a.getValue(R.styleable.LockGlowPadView_targetDrawables, outValue)) {
++            internalSetTargetResources(outValue.resourceId);
++        }
++
++        // Read array of target descriptions
++        if (a.getValue(R.styleable.LockGlowPadView_targetDescriptions, outValue)) {
++            final int resourceId = outValue.resourceId;
++            if (resourceId == 0) {
++                throw new IllegalStateException("Must specify target descriptions");
++            }
++            setTargetDescriptionsResourceId(resourceId);
++        }
++
++        // Read array of direction descriptions
++        if (a.getValue(R.styleable.LockGlowPadView_directionDescriptions, outValue)) {
++            final int resourceId = outValue.resourceId;
++            if (resourceId == 0) {
++                throw new IllegalStateException("Must specify direction descriptions");
++            }
++            setDirectionDescriptionsResourceId(resourceId);
++        }
++
++        mGravity = a.getInt(R.styleable.LockGlowPadView_android_gravity, Gravity.TOP);
++
++        a.recycle();
++
++        setVibrateEnabled(mVibrationDuration > 0);
++
++        assignDefaultsIfNeeded();
++
++        mPointCloud = new PointCloud(pointDrawable);
++        mPointCloud.makePointCloud(mInnerRadius, mOuterRadius);
++        mPointCloud.glowManager.setRadius(mGlowRadius);
++    }
++
++    private int getResourceId(TypedArray a, int id) {
++        TypedValue tv = a.peekValue(id);
++        return tv == null ? 0 : tv.resourceId;
++    }
++
++    private void dump() {
++        Log.v(TAG, "Outer Radius = " + mOuterRadius);
++        Log.v(TAG, "SnapMargin = " + mSnapMargin);
++        Log.v(TAG, "FeedbackCount = " + mFeedbackCount);
++        Log.v(TAG, "VibrationDuration = " + mVibrationDuration);
++        Log.v(TAG, "GlowRadius = " + mGlowRadius);
++        Log.v(TAG, "WaveCenterX = " + mWaveCenterX);
++        Log.v(TAG, "WaveCenterY = " + mWaveCenterY);
++    }
++
++    public void suspendAnimations() {
++        mWaveAnimations.setSuspended(true);
++        mTargetAnimations.setSuspended(true);
++        mGlowAnimations.setSuspended(true);
++    }
++
++    public void resumeAnimations() {
++        mWaveAnimations.setSuspended(false);
++        mTargetAnimations.setSuspended(false);
++        mGlowAnimations.setSuspended(false);
++        mWaveAnimations.start();
++        mTargetAnimations.start();
++        mGlowAnimations.start();
++    }
++
++    @Override
++    protected int getSuggestedMinimumWidth() {
++        // View should be large enough to contain the background + handle and
++        // target drawable on either edge.
++        return (int) (Math.max(mOuterRing.getWidth(), 2 * mOuterRadius) + mMaxTargetWidth);
++    }
++
++    @Override
++    protected int getSuggestedMinimumHeight() {
++        // View should be large enough to contain the unlock ring + target and
++        // target drawable on either edge
++        return (int) (Math.max(mOuterRing.getHeight(), 2 * mOuterRadius) + mMaxTargetHeight);
++    }
++
++    /**
++     * This gets the suggested width accounting for the ring's scale factor.
++     */
++    protected int getScaledSuggestedMinimumWidth() {
++        return (int) (mRingScaleFactor * Math.max(mOuterRing.getWidth(), 2 * mOuterRadius)
++                + mMaxTargetWidth);
++    }
++
++    /**
++     * This gets the suggested height accounting for the ring's scale factor.
++     */
++    protected int getScaledSuggestedMinimumHeight() {
++        return (int) (mRingScaleFactor * Math.max(mOuterRing.getHeight(), 2 * mOuterRadius)
++                + mMaxTargetHeight);
++    }
++
++    private int resolveMeasured(int measureSpec, int desired)
++    {
++        int result = 0;
++        int specSize = MeasureSpec.getSize(measureSpec);
++        switch (MeasureSpec.getMode(measureSpec)) {
++            case MeasureSpec.UNSPECIFIED:
++                result = desired;
++                break;
++            case MeasureSpec.AT_MOST:
++                result = Math.min(specSize, desired);
++                break;
++            case MeasureSpec.EXACTLY:
++            default:
++                result = specSize;
++        }
++        return result;
++    }
++
++    private void switchToState(int state, float x, float y) {
++        switch (state) {
++            case STATE_IDLE:
++                deactivateTargets();
++                hideGlow(0, 0, 0.0f, null);
++                startBackgroundAnimation(0, 0.0f);
++                mHandleDrawable.setState(TargetDrawable.STATE_INACTIVE);
++                mHandleDrawable.setAlpha(1.0f);
++                break;
++
++            case STATE_START:
++                startBackgroundAnimation(0, 0.0f);
++                break;
++
++            case STATE_FIRST_TOUCH:
++                mHandleDrawable.setAlpha(0.0f);
++                deactivateTargets();
++                showTargets(true);
++                startBackgroundAnimation(INITIAL_SHOW_HANDLE_DURATION, 1.0f);
++                setGrabbedState(OnTriggerListener.CENTER_HANDLE);
++                if (getContext().getSystemService(AccessibilityManager.class).isEnabled()) {
++                    announceTargets();
++                }
++                break;
++
++            case STATE_TRACKING:
++                mHandleDrawable.setAlpha(0.0f);
++                showGlow(REVEAL_GLOW_DURATION , REVEAL_GLOW_DELAY, 1.0f, null);
++                break;
++
++            case STATE_SNAP:
++                // TODO: Add transition states (see list_selector_background_transition.xml)
++                mHandleDrawable.setAlpha(0.0f);
++                showGlow(REVEAL_GLOW_DURATION , REVEAL_GLOW_DELAY, 0.0f, null);
++                break;
++
++            case STATE_FINISH:
++                doFinish();
++                break;
++        }
++    }
++
++    private void showGlow(int duration, int delay, float finalAlpha,
++            AnimatorListener finishListener) {
++        mGlowAnimations.cancel();
++        mGlowAnimations.add(Tweener.to(mPointCloud.glowManager, duration,
++                "ease", Ease.Cubic.easeIn,
++                "delay", delay,
++                "alpha", finalAlpha,
++                "onUpdate", mUpdateListener,
++                "onComplete", finishListener));
++        mGlowAnimations.start();
++    }
++
++    private void hideGlow(int duration, int delay, float finalAlpha,
++            AnimatorListener finishListener) {
++        mGlowAnimations.cancel();
++        mGlowAnimations.add(Tweener.to(mPointCloud.glowManager, duration,
++                "ease", Ease.Quart.easeOut,
++                "delay", delay,
++                "alpha", finalAlpha,
++                "x", 0.0f,
++                "y", 0.0f,
++                "onUpdate", mUpdateListener,
++                "onComplete", finishListener));
++        mGlowAnimations.start();
++    }
++
++    private void deactivateTargets() {
++        final int count = mTargetDrawables.size();
++        for (int i = 0; i < count; i++) {
++            TargetDrawable target = mTargetDrawables.get(i);
++            target.setState(TargetDrawable.STATE_INACTIVE);
++        }
++        mActiveTarget = -1;
++    }
++
++    /**
++     * Dispatches a trigger event to listener. Ignored if a listener is not set.
++     * @param whichTarget the target that was triggered.
++     */
++    private void dispatchTriggerEvent(int whichTarget) {
++        vibrate();
++        if (mOnTriggerListener != null) {
++            mOnTriggerListener.onTrigger(this, whichTarget);
++        }
++    }
++
++    private void dispatchOnFinishFinalAnimation() {
++        if (mOnTriggerListener != null) {
++            mOnTriggerListener.onFinishFinalAnimation();
++        }
++    }
++
++    private void doFinish() {
++        final int activeTarget = mActiveTarget;
++        final boolean targetHit =  activeTarget != -1;
++
++        if (targetHit) {
++            if (DEBUG) Log.v(TAG, "Finish with target hit = " + targetHit);
++
++            highlightSelected(activeTarget);
++
++            // Inform listener of any active targets.  Typically only one will be active.
++            hideGlow(RETURN_TO_HOME_DURATION, RETURN_TO_HOME_DELAY, 0.0f, mResetListener);
++            dispatchTriggerEvent(activeTarget);
++            if (!mAlwaysTrackFinger) {
++                // Force ring and targets to finish animation to final expanded state
++                mTargetAnimations.stop();
++            }
++        } else {
++            // Animate handle back to the center based on current state.
++            hideGlow(HIDE_ANIMATION_DURATION, 0, 0.0f, mResetListenerWithPing);
++            hideTargets(true, false);
++        }
++
++        setGrabbedState(OnTriggerListener.NO_HANDLE);
++    }
++
++    private void highlightSelected(int activeTarget) {
++        // Highlight the given target and fade others
++        mTargetDrawables.get(activeTarget).setState(TargetDrawable.STATE_ACTIVE);
++        hideUnselected(activeTarget);
++    }
++
++    private void hideUnselected(int active) {
++        for (int i = 0; i < mTargetDrawables.size(); i++) {
++            if (i != active) {
++                mTargetDrawables.get(i).setAlpha(0.0f);
++            }
++        }
++    }
++
++    private void hideTargets(boolean animate, boolean expanded) {
++        mTargetAnimations.cancel();
++        // Note: these animations should complete at the same time so that we can swap out
++        // the target assets asynchronously from the setTargetResources() call.
++        mAnimatingTargets = animate;
++        final int duration = animate ? HIDE_ANIMATION_DURATION : 0;
++        final int delay = animate ? HIDE_ANIMATION_DELAY : 0;
++
++        final float targetScale = expanded ?
++                TARGET_SCALE_EXPANDED : TARGET_SCALE_COLLAPSED;
++        final int length = mTargetDrawables.size();
++        final TimeInterpolator interpolator = Ease.Cubic.easeOut;
++        for (int i = 0; i < length; i++) {
++            TargetDrawable target = mTargetDrawables.get(i);
++            target.setState(TargetDrawable.STATE_INACTIVE);
++            mTargetAnimations.add(Tweener.to(target, duration,
++                    "ease", interpolator,
++                    "alpha", 0.0f,
++                    "scaleX", targetScale,
++                    "scaleY", targetScale,
++                    "delay", delay,
++                    "onUpdate", mUpdateListener));
++        }
++
++        float ringScaleTarget = expanded ?
++                RING_SCALE_EXPANDED : RING_SCALE_COLLAPSED;
++        ringScaleTarget *= mRingScaleFactor;
++        mTargetAnimations.add(Tweener.to(mOuterRing, duration,
++                "ease", interpolator,
++                "alpha", 0.0f,
++                "scaleX", ringScaleTarget,
++                "scaleY", ringScaleTarget,
++                "delay", delay,
++                "onUpdate", mUpdateListener,
++                "onComplete", mTargetUpdateListener));
++
++        mTargetAnimations.start();
++    }
++
++    private void showTargets(boolean animate) {
++        mTargetAnimations.stop();
++        mAnimatingTargets = animate;
++        final int delay = animate ? SHOW_ANIMATION_DELAY : 0;
++        final int duration = animate ? SHOW_ANIMATION_DURATION : 0;
++        final int length = mTargetDrawables.size();
++        for (int i = 0; i < length; i++) {
++            TargetDrawable target = mTargetDrawables.get(i);
++            target.setState(TargetDrawable.STATE_INACTIVE);
++            mTargetAnimations.add(Tweener.to(target, duration,
++                    "ease", Ease.Cubic.easeOut,
++                    "alpha", 1.0f,
++                    "scaleX", 1.0f,
++                    "scaleY", 1.0f,
++                    "delay", delay,
++                    "onUpdate", mUpdateListener));
++        }
++
++        float ringScale = mRingScaleFactor * RING_SCALE_EXPANDED;
++        mTargetAnimations.add(Tweener.to(mOuterRing, duration,
++                "ease", Ease.Cubic.easeOut,
++                "alpha", 1.0f,
++                "scaleX", ringScale,
++                "scaleY", ringScale,
++                "delay", delay,
++                "onUpdate", mUpdateListener,
++                "onComplete", mTargetUpdateListener));
++
++        mTargetAnimations.start();
++    }
++
++    private void vibrate() {
++        final boolean hapticEnabled = Compat.getSystemInt(
++                getContext().getContentResolver(), Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0;
++        if (mVibrator != null && hapticEnabled) {
++            mVibrator.vibrate(mVibrationDuration);
++        }
++    }
++
++    private ArrayList<TargetDrawable> loadDrawableArray(int resourceId) {
++        Resources res = getContext().getResources();
++        TypedArray array = res.obtainTypedArray(resourceId);
++        final int count = array.length();
++        ArrayList<TargetDrawable> drawables = new ArrayList<TargetDrawable>(count);
++        for (int i = 0; i < count; i++) {
++            TypedValue value = array.peekValue(i);
++            TargetDrawable target = new TargetDrawable(res, value != null ? value.resourceId : 0);
++            drawables.add(target);
++        }
++        array.recycle();
++        return drawables;
++    }
++
++    private void internalSetTargetResources(int resourceId) {
++        final ArrayList<TargetDrawable> targets = loadDrawableArray(resourceId);
++        if (targets.size() == 0) {
++            throw new IllegalStateException("Must specify at least one target drawable");
++        }
++
++        mTargetDrawables = targets;
++        mTargetResourceId = resourceId;
++
++        int maxWidth = mHandleDrawable.getWidth();
++        int maxHeight = mHandleDrawable.getHeight();
++        final int count = targets.size();
++        for (int i = 0; i < count; i++) {
++            TargetDrawable target = targets.get(i);
++            maxWidth = Math.max(maxWidth, target.getWidth());
++            maxHeight = Math.max(maxHeight, target.getHeight());
++        }
++        if (mMaxTargetWidth != maxWidth || mMaxTargetHeight != maxHeight) {
++            mMaxTargetWidth = maxWidth;
++            mMaxTargetHeight = maxHeight;
++            requestLayout(); // required to resize layout and call updateTargetPositions()
++        } else {
++            updateTargetPositions(mWaveCenterX, mWaveCenterY);
++            updatePointCloudPosition(mWaveCenterX, mWaveCenterY);
++        }
++    }
++
++    private void internalSetTargetResources(ArrayList<TargetDrawable> targets) {
++        if (targets == null || targets.size() == 0) {
++            throw new IllegalStateException("Must specify at least one target drawable");
++        }
++        mTargetResourceId = 0;
++        mTargetDrawables = targets;
++
++        int maxWidth = mHandleDrawable.getWidth();
++        int maxHeight = mHandleDrawable.getHeight();
++        final int count = targets.size();
++        for (int i = 0; i < count; i++) {
++            TargetDrawable target = targets.get(i);
++            maxWidth = Math.max(maxWidth, target.getWidth());
++            maxHeight = Math.max(maxHeight, target.getHeight());
++        }
++        if (mMaxTargetWidth != maxWidth || mMaxTargetHeight != maxHeight) {
++            mMaxTargetWidth = maxWidth;
++            mMaxTargetHeight = maxHeight;
++            requestLayout(); // required to resize layout and call updateTargetPositions()
++        } else {
++            updateTargetPositions(mWaveCenterX, mWaveCenterY);
++            updatePointCloudPosition(mWaveCenterX, mWaveCenterY);
++            hideTargets(false, false);
++        }
++    }
++
++    /**
++     * Loads an array of drawables from the given resourceId.
++     *
++     * @param resourceId
++     */
++    public void setTargetResources(int resourceId) {
++        if (mAnimatingTargets) {
++            // postpone this change until we return to the initial state
++            mNewTargetResources = resourceId;
++        } else {
++            internalSetTargetResources(resourceId);
++        }
++    }
++
++    public void setTargetResources(ArrayList<TargetDrawable> drawList) {
++        if (mAnimatingTargets) {
++            // postpone this change until we return to the initial state
++            mNewTargetDrawables = drawList;
++        } else {
++            internalSetTargetResources(drawList);
++        }
++    }
++
++    public int getTargetResourceId() {
++        return mTargetResourceId;
++    }
++
++    public ArrayList<TargetDrawable> getTargetDrawables() {
++        return mTargetDrawables;
++    }
++
++    /**
++     * Sets the resource id specifying the target descriptions for accessibility.
++     *
++     * @param resourceId The resource id.
++     */
++    public void setTargetDescriptionsResourceId(int resourceId) {
++        mTargetDescriptionsResourceId = resourceId;
++        if (mTargetDescriptions != null) {
++            mTargetDescriptions.clear();
++        }
++    }
++
++    /**
++     * Gets the resource id specifying the target descriptions for accessibility.
++     *
++     * @return The resource id.
++     */
++    public int getTargetDescriptionsResourceId() {
++        return mTargetDescriptionsResourceId;
++    }
++
++    /**
++     * Sets the resource id specifying the target direction descriptions for accessibility.
++     *
++     * @param resourceId The resource id.
++     */
++    public void setDirectionDescriptionsResourceId(int resourceId) {
++        mDirectionDescriptionsResourceId = resourceId;
++        if (mDirectionDescriptions != null) {
++            mDirectionDescriptions.clear();
++        }
++    }
++
++    /**
++     * Gets the resource id specifying the target direction descriptions.
++     *
++     * @return The resource id.
++     */
++    public int getDirectionDescriptionsResourceId() {
++        return mDirectionDescriptionsResourceId;
++    }
++
++    public boolean getMagneticTargets() {
++        return mMagneticTargets;
++    }
++
++    public void setMagneticTargets(boolean enabled) {
++        mMagneticTargets = enabled;
++    }
++
++    /**
++     * Enable or disable vibrate on touch.
++     *
++     * @param enabled
++     */
++    public void setVibrateEnabled(boolean enabled) {
++        if (enabled && mVibrator == null) {
++            mVibrator = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
++        } else {
++            mVibrator = null;
++        }
++    }
++
++    /**
++     * Starts wave animation.
++     *
++     */
++    public void ping() {
++        if (mFeedbackCount > 0) {
++            boolean doWaveAnimation = true;
++            final AnimationBundle waveAnimations = mWaveAnimations;
++
++            // Don't do a wave if there's already one in progress
++            if (waveAnimations.size() > 0 && waveAnimations.get(0).animator.isRunning()) {
++                long t = waveAnimations.get(0).animator.getCurrentPlayTime();
++                if (t < WAVE_ANIMATION_DURATION/2) {
++                    doWaveAnimation = false;
++                }
++            }
++
++            if (doWaveAnimation) {
++                startWaveAnimation();
++            }
++        }
++    }
++
++    private void stopAndHideWaveAnimation() {
++        mWaveAnimations.cancel();
++        mPointCloud.waveManager.setAlpha(0.0f);
++    }
++
++    private void startWaveAnimation() {
++        mWaveAnimations.cancel();
++        mPointCloud.waveManager.setAlpha(1.0f);
++        mPointCloud.waveManager.setRadius(mHandleDrawable.getWidth()/2.0f);
++        mWaveAnimations.add(Tweener.to(mPointCloud.waveManager, WAVE_ANIMATION_DURATION,
++                "ease", Ease.Quad.easeOut,
++                "delay", 0,
++                "radius", 2.0f * mOuterRadius,
++                "onUpdate", mUpdateListener,
++                "onComplete",
++                new AnimatorListenerAdapter() {
++                    public void onAnimationEnd(Animator animator) {
++                        mPointCloud.waveManager.setRadius(0.0f);
++                        mPointCloud.waveManager.setAlpha(0.0f);
++                    }
++                }));
++        mWaveAnimations.start();
++    }
++
++    /**
++     * Resets the widget to default state and cancels all animation. If animate is 'true', will
++     * animate objects into place. Otherwise, objects will snap back to place.
++     *
++     * @param animate
++     */
++    public void reset(boolean animate) {
++        mGlowAnimations.stop();
++        mTargetAnimations.stop();
++        startBackgroundAnimation(0, 0.0f);
++        stopAndHideWaveAnimation();
++        hideTargets(animate, false);
++        hideGlow(0, 0, 0.0f, null);
++        Tweener.reset();
++    }
++
++    private void startBackgroundAnimation(int duration, float alpha) {
++        final Drawable background = getBackground();
++        if (mAlwaysTrackFinger && background != null) {
++            if (mBackgroundAnimator != null) {
++                mBackgroundAnimator.animator.cancel();
++            }
++            mBackgroundAnimator = Tweener.to(background, duration,
++                    "ease", Ease.Cubic.easeIn,
++                    "alpha", (int)(255.0f * alpha),
++                    "delay", SHOW_ANIMATION_DELAY);
++            mBackgroundAnimator.animator.start();
++        }
++    }
++
++    @Override
++    public boolean onTouchEvent(MotionEvent event) {
++        final int action = event.getActionMasked();
++        boolean handled = false;
++        switch (action) {
++            case MotionEvent.ACTION_POINTER_DOWN:
++            case MotionEvent.ACTION_DOWN:
++                if (DEBUG) Log.v(TAG, "*** DOWN ***");
++                handleDown(event);
++                handleMove(event);
++                handled = true;
++                break;
++
++            case MotionEvent.ACTION_MOVE:
++                if (DEBUG) Log.v(TAG, "*** MOVE ***");
++                handleMove(event);
++                handled = true;
++                break;
++
++            case MotionEvent.ACTION_POINTER_UP:
++            case MotionEvent.ACTION_UP:
++                if (DEBUG) Log.v(TAG, "*** UP ***");
++                handleMove(event);
++                handleUp(event);
++                handled = true;
++                break;
++
++            case MotionEvent.ACTION_CANCEL:
++                if (DEBUG) Log.v(TAG, "*** CANCEL ***");
++                handleMove(event);
++                handleCancel(event);
++                handled = true;
++                break;
++
++        }
++        invalidate();
++        return handled ? true : super.onTouchEvent(event);
++    }
++
++    private void updateGlowPosition(float x, float y) {
++        float dx = x - mOuterRing.getX();
++        float dy = y - mOuterRing.getY();
++        dx *= 1f / mRingScaleFactor;
++        dy *= 1f / mRingScaleFactor;
++        mPointCloud.glowManager.setX(mOuterRing.getX() + dx);
++        mPointCloud.glowManager.setY(mOuterRing.getY() + dy);
++    }
++
++    private void handleDown(MotionEvent event) {
++        int actionIndex = event.getActionIndex();
++        float eventX = event.getX(actionIndex);
++        float eventY = event.getY(actionIndex);
++        switchToState(STATE_START, eventX, eventY);
++        if (!trySwitchToFirstTouchState(eventX, eventY)) {
++            mDragging = false;
++        } else {
++            mPointerId = event.getPointerId(actionIndex);
++            updateGlowPosition(eventX, eventY);
++        }
++    }
++
++    private void handleUp(MotionEvent event) {
++        if (DEBUG && mDragging) Log.v(TAG, "** Handle RELEASE");
++        int actionIndex = event.getActionIndex();
++        if (event.getPointerId(actionIndex) == mPointerId) {
++            switchToState(STATE_FINISH, event.getX(actionIndex), event.getY(actionIndex));
++        }
++    }
++
++    private void handleCancel(MotionEvent event) {
++        if (DEBUG && mDragging) Log.v(TAG, "** Handle CANCEL");
++
++        // Drop the active target if canceled.
++        mActiveTarget = -1; 
++
++        int actionIndex = event.findPointerIndex(mPointerId);
++        actionIndex = actionIndex == -1 ? 0 : actionIndex;
++        switchToState(STATE_FINISH, event.getX(actionIndex), event.getY(actionIndex));
++    }
++
++    private void handleMove(MotionEvent event) {
++        int activeTarget = -1;
++        final int historySize = event.getHistorySize();
++        ArrayList<TargetDrawable> targets = mTargetDrawables;
++        int ntargets = targets.size();
++        float x = 0.0f;
++        float y = 0.0f;
++        float activeAngle = 0.0f;
++        int actionIndex = event.findPointerIndex(mPointerId);
++
++        if (actionIndex == -1) {
++            return;  // no data for this pointer
++        }
++
++        for (int k = 0; k < historySize + 1; k++) {
++            float eventX = k < historySize ? event.getHistoricalX(actionIndex, k)
++                    : event.getX(actionIndex);
++            float eventY = k < historySize ? event.getHistoricalY(actionIndex, k)
++                    : event.getY(actionIndex);
++            // tx and ty are relative to wave center
++            float tx = eventX - mWaveCenterX;
++            float ty = eventY - mWaveCenterY;
++            float touchRadius = (float) Math.sqrt(dist2(tx, ty));
++            final float scale = touchRadius > mOuterRadius ? mOuterRadius / touchRadius : 1.0f;
++            float limitX = tx * scale;
++            float limitY = ty * scale;
++            double angleRad = Math.atan2(-ty, tx);
++
++            if (!mDragging) {
++                trySwitchToFirstTouchState(eventX, eventY);
++            }
++
++            if (mDragging) {
++                // For multiple targets, snap to the one that matches
++                final float snapRadius = mRingScaleFactor * mOuterRadius - mSnapMargin;
++                final float snapDistance2 = snapRadius * snapRadius;
++                // Find first target in range
++                for (int i = 0; i < ntargets; i++) {
++                    TargetDrawable target = targets.get(i);
++
++                    double targetMinRad = mFirstItemOffset + (i - 0.5) * 2 * Math.PI / ntargets;
++                    double targetMaxRad = mFirstItemOffset + (i + 0.5) * 2 * Math.PI / ntargets;
++                    if (target.isEnabled()) {
++                        boolean angleMatches =
++                            (angleRad > targetMinRad && angleRad <= targetMaxRad) ||
++                            (angleRad + 2 * Math.PI > targetMinRad &&
++                             angleRad + 2 * Math.PI <= targetMaxRad) ||
++                            (angleRad - 2 * Math.PI > targetMinRad &&
++                             angleRad - 2 * Math.PI <= targetMaxRad);
++                        if (angleMatches && (dist2(tx, ty) > snapDistance2)) {
++                            activeTarget = i;
++                            activeAngle = (float) -angleRad;
++                        }
++                    }
++                }
++            }
++            x = limitX;
++            y = limitY;
++        }
++
++        if (!mDragging) {
++            return;
++        }
++
++        if (activeTarget != -1) {
++            switchToState(STATE_SNAP, x,y);
++            updateGlowPosition(x, y);
++        } else {
++            switchToState(STATE_TRACKING, x, y);
++            updateGlowPosition(x, y);
++        }
++
++        if (mActiveTarget != activeTarget) {
++            // Defocus the old target
++            if (mActiveTarget != -1) {
++                TargetDrawable target = targets.get(mActiveTarget);
++                if (target.hasState(TargetDrawable.STATE_FOCUSED)) {
++                    target.setState(TargetDrawable.STATE_INACTIVE);
++                }
++                if (mMagneticTargets) {
++                    updateTargetPosition(mActiveTarget, mWaveCenterX, mWaveCenterY);
++                }
++            }
++            // Focus the new target
++            if (activeTarget != -1) {
++                TargetDrawable target = targets.get(activeTarget);
++                if (target.hasState(TargetDrawable.STATE_FOCUSED)) {
++                    target.setState(TargetDrawable.STATE_FOCUSED);
++                }
++                if (mMagneticTargets) {
++                    updateTargetPosition(activeTarget, mWaveCenterX, mWaveCenterY, activeAngle);
++                }
++                if (getContext().getSystemService(AccessibilityManager.class).isEnabled()) {
++                    String targetContentDescription = getTargetDescription(activeTarget);
++                    announceForAccessibility(targetContentDescription);
++                }
++            }
++        }
++        mActiveTarget = activeTarget;
++    }
++
++    @Override
++    public boolean onHoverEvent(MotionEvent event) {
++        if (getContext().getSystemService(AccessibilityManager.class).isTouchExplorationEnabled()) {
++            final int action = event.getAction();
++            switch (action) {
++                case MotionEvent.ACTION_HOVER_ENTER:
++                    event.setAction(MotionEvent.ACTION_DOWN);
++                    break;
++                case MotionEvent.ACTION_HOVER_MOVE:
++                    event.setAction(MotionEvent.ACTION_MOVE);
++                    break;
++                case MotionEvent.ACTION_HOVER_EXIT:
++                    event.setAction(MotionEvent.ACTION_UP);
++                    break;
++            }
++            onTouchEvent(event);
++            event.setAction(action);
++        }
++        super.onHoverEvent(event);
++        return true;
++    }
++
++    /**
++     * Sets the current grabbed state, and dispatches a grabbed state change
++     * event to our listener.
++     */
++    private void setGrabbedState(int newState) {
++        if (newState != mGrabbedState) {
++            if (newState != OnTriggerListener.NO_HANDLE) {
++                vibrate();
++            }
++            mGrabbedState = newState;
++            if (mOnTriggerListener != null) {
++                if (newState == OnTriggerListener.NO_HANDLE) {
++                    mOnTriggerListener.onReleased(this, OnTriggerListener.CENTER_HANDLE);
++                } else {
++                    mOnTriggerListener.onGrabbed(this, OnTriggerListener.CENTER_HANDLE);
++                }
++                mOnTriggerListener.onGrabbedStateChange(this, newState);
++            }
++        }
++    }
++
++    private boolean trySwitchToFirstTouchState(float x, float y) {
++        final float tx = x - mWaveCenterX;
++        final float ty = y - mWaveCenterY;
++        if (mAlwaysTrackFinger || dist2(tx,ty) <= getScaledGlowRadiusSquared()) {
++            if (DEBUG) Log.v(TAG, "** Handle HIT");
++            switchToState(STATE_FIRST_TOUCH, x, y);
++            updateGlowPosition(tx, ty);
++            mDragging = true;
++            return true;
++        }
++        return false;
++    }
++
++    private void assignDefaultsIfNeeded() {
++        if (mOuterRadius == 0.0f) {
++            mOuterRadius = Math.max(mOuterRing.getWidth(), mOuterRing.getHeight())/2.0f;
++        }
++        if (mSnapMargin == 0.0f) {
++            mSnapMargin = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
++                    SNAP_MARGIN_DEFAULT, getContext().getResources().getDisplayMetrics());
++        }
++        if (mInnerRadius == 0.0f) {
++            mInnerRadius = mHandleDrawable.getWidth() / 10.0f;
++        }
++    }
++
++    private void computeInsets(int dx, int dy) {
++        final int layoutDirection = getLayoutDirection();
++        final int absoluteGravity = Gravity.getAbsoluteGravity(mGravity, layoutDirection);
++
++        switch (absoluteGravity & Gravity.HORIZONTAL_GRAVITY_MASK) {
++            case Gravity.LEFT:
++                mHorizontalInset = 0;
++                break;
++            case Gravity.RIGHT:
++                mHorizontalInset = dx;
++                break;
++            case Gravity.CENTER_HORIZONTAL:
++            default:
++                mHorizontalInset = dx / 2;
++                break;
++        }
++        switch (absoluteGravity & Gravity.VERTICAL_GRAVITY_MASK) {
++            case Gravity.TOP:
++                mVerticalInset = 0;
++                break;
++            case Gravity.BOTTOM:
++                mVerticalInset = dy;
++                break;
++            case Gravity.CENTER_VERTICAL:
++            default:
++                mVerticalInset = dy / 2;
++                break;
++        }
++    }
++
++    /**
++     * Given the desired width and height of the ring and the allocated width and height, compute
++     * how much we need to scale the ring.
++     */
++    private float computeScaleFactor(int desiredWidth, int desiredHeight,
++            int actualWidth, int actualHeight) {
++
++        // Return unity if scaling is not allowed.
++        if (!mAllowScaling) return 1f;
++
++        final int layoutDirection = getLayoutDirection();
++        final int absoluteGravity = Gravity.getAbsoluteGravity(mGravity, layoutDirection);
++
++        float scaleX = 1f;
++        float scaleY = 1f;
++
++        // We use the gravity as a cue for whether we want to scale on a particular axis.
++        // We only scale to fit horizontally if we're not pinned to the left or right. Likewise,
++        // we only scale to fit vertically if we're not pinned to the top or bottom. In these
++        // cases, we want the ring to hang off the side or top/bottom, respectively.
++        switch (absoluteGravity & Gravity.HORIZONTAL_GRAVITY_MASK) {
++            case Gravity.LEFT:
++            case Gravity.RIGHT:
++                break;
++            case Gravity.CENTER_HORIZONTAL:
++            default:
++                if (desiredWidth > actualWidth) {
++                    scaleX = (1f * actualWidth - mMaxTargetWidth) /
++                            (desiredWidth - mMaxTargetWidth);
++                }
++                break;
++        }
++        switch (absoluteGravity & Gravity.VERTICAL_GRAVITY_MASK) {
++            case Gravity.TOP:
++            case Gravity.BOTTOM:
++                break;
++            case Gravity.CENTER_VERTICAL:
++            default:
++                if (desiredHeight > actualHeight) {
++                    scaleY = (1f * actualHeight - mMaxTargetHeight) /
++                            (desiredHeight - mMaxTargetHeight);
++                }
++                break;
++        }
++        return Math.min(scaleX, scaleY);
++    }
++
++    @Override
++    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
++        final int minimumWidth = getSuggestedMinimumWidth();
++        final int minimumHeight = getSuggestedMinimumHeight();
++        int computedWidth = resolveMeasured(widthMeasureSpec, minimumWidth);
++        int computedHeight = resolveMeasured(heightMeasureSpec, minimumHeight);
++
++        mRingScaleFactor = computeScaleFactor(minimumWidth, minimumHeight,
++                computedWidth, computedHeight);
++
++        int scaledWidth = getScaledSuggestedMinimumWidth();
++        int scaledHeight = getScaledSuggestedMinimumHeight();
++
++        computeInsets(computedWidth - scaledWidth, computedHeight - scaledHeight);
++        setMeasuredDimension(computedWidth, computedHeight);
++    }
++
++    private float getRingWidth() {
++        return mRingScaleFactor * Math.max(mOuterRing.getWidth(), 2 * mOuterRadius);
++    }
++
++    private float getRingHeight() {
++        return mRingScaleFactor * Math.max(mOuterRing.getHeight(), 2 * mOuterRadius);
++    }
++
++    @Override
++    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
++        super.onLayout(changed, left, top, right, bottom);
++
++        // Target placement width/height. This puts the targets on the greater of the ring
++        // width or the specified outer radius.
++        final float placementWidth = getRingWidth();
++        final float placementHeight = getRingHeight();
++        float newWaveCenterX = mHorizontalInset + (mMaxTargetWidth + placementWidth) / 2;
++        float newWaveCenterY = mVerticalInset + (mMaxTargetHeight + placementHeight) / 2;
++
++        if (mInitialLayout) {
++            stopAndHideWaveAnimation();
++            hideTargets(false, false);
++            mInitialLayout = false;
++        }
++
++        mOuterRing.setPositionX(newWaveCenterX);
++        mOuterRing.setPositionY(newWaveCenterY);
++
++        mPointCloud.setScale(mRingScaleFactor);
++
++        mHandleDrawable.setPositionX(newWaveCenterX);
++        mHandleDrawable.setPositionY(newWaveCenterY);
++
++        updateTargetPositions(newWaveCenterX, newWaveCenterY);
++        updatePointCloudPosition(newWaveCenterX, newWaveCenterY);
++        updateGlowPosition(newWaveCenterX, newWaveCenterY);
++
++        mWaveCenterX = newWaveCenterX;
++        mWaveCenterY = newWaveCenterY;
++
++        if (DEBUG) dump();
++    }
++
++    private void updateTargetPosition(int i, float centerX, float centerY) {
++        final float angle = getAngle(getSliceAngle(), i);
++        updateTargetPosition(i, centerX, centerY, angle);
++    }
++
++    private void updateTargetPosition(int i, float centerX, float centerY, float angle) {
++        final float placementRadiusX = getRingWidth() / 2;
++        final float placementRadiusY = getRingHeight() / 2;
++        if (i >= 0) {
++            ArrayList<TargetDrawable> targets = mTargetDrawables;
++            final TargetDrawable targetIcon = targets.get(i);
++            targetIcon.setPositionX(centerX);
++            targetIcon.setPositionY(centerY);
++            targetIcon.setX(placementRadiusX * (float) Math.cos(angle));
++            targetIcon.setY(placementRadiusY * (float) Math.sin(angle));
++        }
++    }
++
++    private void updateTargetPositions(float centerX, float centerY) {
++        updateTargetPositions(centerX, centerY, false);
++    }
++
++    private void updateTargetPositions(float centerX, float centerY, boolean skipActive) {
++        final int size = mTargetDrawables.size();
++        final float alpha = getSliceAngle();
++        // Reposition the target drawables if the view changed.
++        for (int i = 0; i < size; i++) {
++            if (!skipActive || i != mActiveTarget) {
++                updateTargetPosition(i, centerX, centerY, getAngle(alpha, i));
++            }
++        }
++    }
++
++    private float getAngle(float alpha, int i) {
++        return mFirstItemOffset + alpha * i;
++    }
++
++    private float getSliceAngle() {
++        return (float) (-2.0f * Math.PI / mTargetDrawables.size());
++    }
++
++    private void updatePointCloudPosition(float centerX, float centerY) {
++        mPointCloud.setCenter(centerX, centerY);
++    }
++
++    @Override
++    protected void onDraw(Canvas canvas) {
++        mPointCloud.draw(canvas);
++        mOuterRing.draw(canvas);
++        final int ntargets = mTargetDrawables.size();
++        for (int i = 0; i < ntargets; i++) {
++            TargetDrawable target = mTargetDrawables.get(i);
++            if (target != null) {
++                target.draw(canvas);
++            }
++        }
++        mHandleDrawable.draw(canvas);
++    }
++
++    public void setOnTriggerListener(OnTriggerListener listener) {
++        mOnTriggerListener = listener;
++    }
++
++    private float square(float d) {
++        return d * d;
++    }
++
++    private float dist2(float dx, float dy) {
++        return dx*dx + dy*dy;
++    }
++
++    private float getScaledGlowRadiusSquared() {
++        final float scaledTapRadius;
++        if (getContext().getSystemService(AccessibilityManager.class).isEnabled()) {
++            scaledTapRadius = TAP_RADIUS_SCALE_ACCESSIBILITY_ENABLED * mGlowRadius;
++        } else {
++            scaledTapRadius = mGlowRadius;
++        }
++        return square(scaledTapRadius);
++    }
++
++    private void announceTargets() {
++        StringBuilder utterance = new StringBuilder();
++        final int targetCount = mTargetDrawables.size();
++        for (int i = 0; i < targetCount; i++) {
++            String targetDescription = getTargetDescription(i);
++            String directionDescription = getDirectionDescription(i);
++            if (!TextUtils.isEmpty(targetDescription)
++                    && !TextUtils.isEmpty(directionDescription)) {
++                String text = String.format(directionDescription, targetDescription);
++                utterance.append(text);
++            }
++        }
++        if (utterance.length() > 0) {
++            announceForAccessibility(utterance.toString());
++        }
++    }
++
++    private String getTargetDescription(int index) {
++        if (mTargetDescriptionsResourceId == 0) {
++            return null;
++        }
++        if (mTargetDescriptions == null || mTargetDescriptions.isEmpty()) {
++            mTargetDescriptions = loadDescriptions(mTargetDescriptionsResourceId);
++            if (mTargetDrawables.size() != mTargetDescriptions.size()) {
++                if (DEBUG) Log.v(TAG, "The number of target drawables must be"
++                        + " equal to the number of target descriptions.");
++                return null;
++            }
++        }
++        return mTargetDescriptions.get(index);
++    }
++
++    private String getDirectionDescription(int index) {
++        if (mDirectionDescriptionsResourceId == 0) {
++            return null;
++        }
++        if (mDirectionDescriptions == null || mDirectionDescriptions.isEmpty()) {
++            mDirectionDescriptions = loadDescriptions(mDirectionDescriptionsResourceId);
++            if (mTargetDrawables.size() != mDirectionDescriptions.size()) {
++                if (DEBUG) Log.v(TAG, "The number of target drawables must be"
++                        + " equal to the number of direction descriptions.");
++                return null;
++            }
++        }
++        return mDirectionDescriptions.get(index);
++    }
++
++    private ArrayList<String> loadDescriptions(int resourceId) {
++        TypedArray array = getContext().getResources().obtainTypedArray(resourceId);
++        final int count = array.length();
++        ArrayList<String> targetContentDescriptions = new ArrayList<String>(count);
++        for (int i = 0; i < count; i++) {
++            String contentDescription = array.getString(i);
++            targetContentDescriptions.add(contentDescription);
++        }
++        array.recycle();
++        return targetContentDescriptions;
++    }
++
++    public int getResourceIdForTarget(int index) {
++        final TargetDrawable drawable = mTargetDrawables.get(index);
++        return drawable == null ? 0 : drawable.getResourceId();
++    }
++
++    public void setEnableTarget(int resourceId, boolean enabled) {
++        for (int i = 0; i < mTargetDrawables.size(); i++) {
++            final TargetDrawable target = mTargetDrawables.get(i);
++            if (target.getResourceId() == resourceId) {
++                target.setEnabled(enabled);
++                break; // should never be more than one match
++            }
++        }
++    }
++
++    /**
++     * Gets the position of a target in the array that matches the given resource.
++     * @param resourceId
++     * @return the index or -1 if not found
++     */
++    public int getTargetPosition(int resourceId) {
++        for (int i = 0; i < mTargetDrawables.size(); i++) {
++            final TargetDrawable target = mTargetDrawables.get(i);
++            if (target.getResourceId() == resourceId) {
++                return i; // should never be more than one match
++            }
++        }
++        return -1;
++    }
++
++    private boolean replaceTargetDrawables(Resources res, int existingResourceId,
++            int newResourceId) {
++        if (existingResourceId == 0 || newResourceId == 0) {
++            return false;
++        }
++
++        boolean result = false;
++        final ArrayList<TargetDrawable> drawables = mTargetDrawables;
++        final int size = drawables.size();
++        for (int i = 0; i < size; i++) {
++            final TargetDrawable target = drawables.get(i);
++            if (target != null && target.getResourceId() == existingResourceId) {
++                target.setDrawable(res, newResourceId);
++                result = true;
++            }
++        }
++
++        if (result) {
++            requestLayout(); // in case any given drawable's size changes
++        }
++
++        return result;
++    }
++
++    /**
++     * Searches the given package for a resource to use to replace the Drawable on the
++     * target with the given resource id
++     * @param component of the .apk that contains the resource
++     * @param name of the metadata in the .apk
++     * @param existingResId the resource id of the target to search for
++     * @return true if found in the given package and replaced at least one target Drawables
++     */
++    public boolean replaceTargetDrawablesIfPresent(ComponentName component, String name,
++                int existingResId) {
++        if (existingResId == 0) return false;
++
++        boolean replaced = false;
++        if (component != null) {
++            try {
++                PackageManager packageManager = getContext().getPackageManager();
++                // Look for the search icon specified in the activity meta-data
++                Bundle metaData = packageManager.getActivityInfo(
++                        component, PackageManager.GET_META_DATA).metaData;
++                if (metaData != null) {
++                    int iconResId = metaData.getInt(name);
++                    if (iconResId != 0) {
++                        Resources res = packageManager.getResourcesForActivity(component);
++                        replaced = replaceTargetDrawables(res, existingResId, iconResId);
++                    }
++                }
++            } catch (NameNotFoundException e) {
++                Log.w(TAG, "Failed to swap drawable; "
++                        + component.flattenToShortString() + " not found", e);
++            } catch (Resources.NotFoundException nfe) {
++                Log.w(TAG, "Failed to swap drawable from "
++                        + component.flattenToShortString(), nfe);
++            }
++        }
++        if (!replaced) {
++            // Restore the original drawable
++            replaceTargetDrawables(getContext().getResources(), existingResId, existingResId);
++        }
++        return replaced;
++    }
++
++    public void setHandleDrawable(Drawable handle) {
++        Resources res = getContext().getResources();
++        if (handle != null) {
++            mHandleDrawable = new TargetDrawable(res, handle);
++        } else {
++            mHandleDrawable = new TargetDrawable(res, 0);
++        }
++        mHandleDrawable.setState(TargetDrawable.STATE_INACTIVE);
++    }
++}
+diff --git a/src/org/lineageos/lineageparts/lockscreen/glowpad/PointCloud.java b/src/org/lineageos/lineageparts/lockscreen/glowpad/PointCloud.java
+new file mode 100644
+index 0000000..9078a5a
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/lockscreen/glowpad/PointCloud.java
+@@ -0,0 +1,235 @@
++/*
++ * Copyright (C) 2012 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.lineageos.lineageparts.lockscreen.glowpad;
++
++import org.lineageos.lineageparts.R;
++import java.util.ArrayList;
++
++import android.graphics.Canvas;
++import android.graphics.Color;
++import android.graphics.Paint;
++import android.graphics.drawable.Drawable;
++import android.util.FloatMath;
++import android.util.Log;
++
++public class PointCloud {
++    private static final float MIN_POINT_SIZE = 2.0f;
++    private static final float MAX_POINT_SIZE = 4.0f;
++    private static final int INNER_POINTS = 8;
++    private static final String TAG = "PointCloud";
++    private ArrayList<Point> mPointCloud = new ArrayList<Point>();
++    private Drawable mDrawable;
++    private float mCenterX;
++    private float mCenterY;
++    private Paint mPaint;
++    private float mScale = 1.0f;
++    private static final float PI = (float) Math.PI;
++
++    // These allow us to have multiple concurrent animations.
++    WaveManager waveManager = new WaveManager();
++    GlowManager glowManager = new GlowManager();
++    private float mOuterRadius;
++
++    public class WaveManager {
++        private float radius = 50;
++        private float alpha = 0.0f;
++
++        public void setRadius(float r) {
++            radius = r;
++        }
++
++        public float getRadius() {
++            return radius;
++        }
++
++        public void setAlpha(float a) {
++            alpha = a;
++        }
++
++        public float getAlpha() {
++            return alpha;
++        }
++    };
++
++    public class GlowManager {
++        private float x;
++        private float y;
++        private float radius = 0.0f;
++        private float alpha = 0.0f;
++
++        public void setX(float x1) {
++            x = x1;
++        }
++
++        public float getX() {
++            return x;
++        }
++
++        public void setY(float y1) {
++            y = y1;
++        }
++
++        public float getY() {
++            return y;
++        }
++
++        public void setAlpha(float a) {
++            alpha = a;
++        }
++
++        public float getAlpha() {
++            return alpha;
++        }
++
++        public void setRadius(float r) {
++            radius = r;
++        }
++
++        public float getRadius() {
++            return radius;
++        }
++    }
++
++    class Point {
++        float x;
++        float y;
++        float radius;
++
++        public Point(float x2, float y2, float r) {
++            x = (float) x2;
++            y = (float) y2;
++            radius = r;
++        }
++    }
++
++    public PointCloud(Drawable drawable) {
++        mPaint = new Paint();
++        mPaint.setFilterBitmap(true);
++        mPaint.setColor(Color.rgb(255, 255, 255)); // TODO: make configurable
++        mPaint.setAntiAlias(true);
++        mPaint.setDither(true);
++
++        mDrawable = drawable;
++        if (mDrawable != null) {
++            drawable.setBounds(0, 0, drawable.getIntrinsicWidth(), drawable.getIntrinsicHeight());
++        }
++    }
++
++    public void setCenter(float x, float y) {
++        mCenterX = x;
++        mCenterY = y;
++    }
++
++    public void makePointCloud(float innerRadius, float outerRadius) {
++        if (innerRadius == 0) {
++            Log.w(TAG, "Must specify an inner radius");
++            return;
++        }
++        mOuterRadius = outerRadius;
++        mPointCloud.clear();
++        final float pointAreaRadius =  (outerRadius - innerRadius);
++        final float ds = (2.0f * PI * innerRadius / INNER_POINTS);
++        final int bands = (int) Math.round(pointAreaRadius / ds);
++        final float dr = pointAreaRadius / bands;
++        float r = innerRadius;
++        for (int b = 0; b <= bands; b++, r += dr) {
++            float circumference = 2.0f * PI * r;
++            final int pointsInBand = (int) (circumference / ds);
++            float eta = PI/2.0f;
++            float dEta = 2.0f * PI / pointsInBand;
++            for (int i = 0; i < pointsInBand; i++) {
++                float x = r * (float) Math.cos(eta);
++                float y = r * (float) Math.sin(eta);
++                eta += dEta;
++                mPointCloud.add(new Point(x, y, r));
++            }
++        }
++    }
++
++    public void setScale(float scale) {
++        mScale  = scale;
++    }
++
++    public float getScale() {
++        return mScale;
++    }
++
++    private static float hypot(float x, float y) {
++        return (float) Math.sqrt(x*x + y*y);
++    }
++
++    private static float max(float a, float b) {
++        return a > b ? a : b;
++    }
++
++    public int getAlphaForPoint(Point point) {
++        // Contribution from positional glow
++        float glowDistance = hypot(glowManager.x - point.x, glowManager.y - point.y);
++        float glowAlpha = 0.0f;
++        if (glowDistance < glowManager.radius) {
++            float cosf = (float) Math.cos(PI * 0.25f * glowDistance / glowManager.radius);
++            glowAlpha = glowManager.alpha * max(0.0f, (float) Math.pow(cosf, 10.0f));
++        }
++
++        // Compute contribution from Wave
++        float radius = hypot(point.x, point.y);
++        float waveAlpha = 0.0f;
++        if (radius < waveManager.radius * 2) {
++            float distanceToWaveRing = (radius - waveManager.radius);
++            float cosf = (float) Math.cos(PI * 0.5f * distanceToWaveRing / waveManager.radius);
++            waveAlpha = waveManager.alpha * max(0.0f, (float) Math.pow(cosf, 6.0f));
++        }
++        return (int) (max(glowAlpha, waveAlpha) * 255);
++    }
++
++    private float interp(float min, float max, float f) {
++        return min + (max - min) * f;
++    }
++
++    public void draw(Canvas canvas) {
++        ArrayList<Point> points = mPointCloud;
++        canvas.save();
++        canvas.scale(mScale, mScale, mCenterX, mCenterY);
++        for (int i = 0; i < points.size(); i++) {
++            Point point = points.get(i);
++            final float pointSize = interp(MAX_POINT_SIZE, MIN_POINT_SIZE,
++                    point.radius / mOuterRadius);
++            final float px = point.x + mCenterX;
++            final float py = point.y + mCenterY;
++            int alpha = getAlphaForPoint(point);
++
++            if (alpha == 0) continue;
++
++            if (mDrawable != null) {
++                canvas.save();
++                final float cx = mDrawable.getIntrinsicWidth() * 0.5f;
++                final float cy = mDrawable.getIntrinsicHeight() * 0.5f;
++                final float s = pointSize / MAX_POINT_SIZE;
++                canvas.scale(s, s, px, py);
++                canvas.translate(px - cx, py - cy);
++                mDrawable.setAlpha(alpha);
++                mDrawable.draw(canvas);
++                canvas.restore();
++            } else {
++                mPaint.setAlpha(alpha);
++                canvas.drawCircle(px, py, pointSize, mPaint);
++            }
++        }
++        canvas.restore();
++    }
++
++}
+diff --git a/src/org/lineageos/lineageparts/lockscreen/glowpad/TargetDrawable.java b/src/org/lineageos/lineageparts/lockscreen/glowpad/TargetDrawable.java
+new file mode 100644
+index 0000000..7855cd2
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/lockscreen/glowpad/TargetDrawable.java
+@@ -0,0 +1,251 @@
++/*
++ * Copyright (C) 2011 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.lineageos.lineageparts.lockscreen.glowpad;
++
++import org.lineageos.lineageparts.R;
++import android.content.res.Resources;
++import android.graphics.Canvas;
++import android.graphics.ColorFilter;
++import android.graphics.drawable.Drawable;
++import android.graphics.drawable.StateListDrawable;
++import android.util.Log;
++
++public class TargetDrawable {
++    private static final String TAG = "TargetDrawable";
++    private static final boolean DEBUG = false;
++
++    public static final int[] STATE_ACTIVE =
++            { android.R.attr.state_enabled, android.R.attr.state_active,
++                -android.R.attr.state_focused };
++    public static final int[] STATE_INACTIVE =
++            { android.R.attr.state_enabled, -android.R.attr.state_active,
++                -android.R.attr.state_focused };
++    public static final int[] STATE_FOCUSED =
++            { android.R.attr.state_enabled, -android.R.attr.state_active,
++                android.R.attr.state_focused };
++
++    private float mTranslationX = 0.0f;
++    private float mTranslationY = 0.0f;
++    private float mPositionX = 0.0f;
++    private float mPositionY = 0.0f;
++    private float mScaleX = 1.0f;
++    private float mScaleY = 1.0f;
++    private float mAlpha = 1.0f;
++    private Drawable mDrawable;
++    private boolean mEnabled = true;
++    private final int mResourceId;
++
++    public TargetDrawable(Resources res, int resId) {
++        mResourceId = resId;
++        setDrawable(res, resId);
++    }
++
++    public void setDrawable(Resources res, int resId) {
++        // Note we explicitly don't set mResourceId to resId since we allow the drawable to be
++        // swapped at runtime and want to re-use the existing resource id for identification.
++        Drawable drawable = resId == 0 ? null : res.getDrawable(resId);
++        // Mutate the drawable so we can animate shared drawable properties.
++        mDrawable = drawable != null ? drawable.mutate() : null;
++        resizeDrawables();
++        setState(STATE_INACTIVE);
++    }
++
++    public void setDrawable(Drawable drawable) {
++        mDrawable = drawable != null ? drawable.mutate() : null;
++        resizeDrawables();
++        setState(STATE_INACTIVE);
++    }
++
++    public TargetDrawable(Resources res, Drawable drawable) {
++        mResourceId = 0;
++        // Mutate the drawable so we can animate shared drawable properties.
++        mDrawable = drawable != null ? drawable.mutate() : null;
++        resizeDrawables();
++        setState(STATE_INACTIVE);
++    }
++
++    public TargetDrawable(TargetDrawable other) {
++        mResourceId = other.mResourceId;
++        // Mutate the drawable so we can animate shared drawable properties.
++        mDrawable = other.mDrawable != null ? other.mDrawable.mutate() : null;
++        resizeDrawables();
++        setState(STATE_INACTIVE);
++    }
++
++    public void setState(int [] state) {
++        if (mDrawable instanceof StateListDrawable) {
++            StateListDrawable d = (StateListDrawable) mDrawable;
++            d.setState(state);
++        }
++    }
++
++    public boolean hasState(int [] state) {
++        if (mDrawable instanceof StateListDrawable) {
++            StateListDrawable d = (StateListDrawable) mDrawable;
++            // TODO: this doesn't seem to work
++            return d.findStateDrawableIndex(state) != -1;
++        }
++        return false;
++    }
++
++    /**
++     * Returns true if the drawable is a StateListDrawable and is in the focused state.
++     *
++     * @return
++     */
++    public boolean isActive() {
++        if (mDrawable instanceof StateListDrawable) {
++            StateListDrawable d = (StateListDrawable) mDrawable;
++            int[] states = d.getState();
++            for (int i = 0; i < states.length; i++) {
++                if (states[i] == android.R.attr.state_focused) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    /**
++     * Returns true if this target is enabled. Typically an enabled target contains a valid
++     * drawable in a valid state. Currently all targets with valid drawables are valid.
++     *
++     * @return
++     */
++    public boolean isEnabled() {
++        return mDrawable != null && mEnabled;
++    }
++
++    /**
++     * Makes drawables in a StateListDrawable all the same dimensions.
++     * If not a StateListDrawable, then justs sets the bounds to the intrinsic size of the
++     * drawable.
++     */
++    private void resizeDrawables() {
++        if (mDrawable instanceof StateListDrawable) {
++            StateListDrawable d = (StateListDrawable) mDrawable;
++            int maxWidth = 0;
++            int maxHeight = 0;
++            for (int i = 0; i < d.getStateCount(); i++) {
++                Drawable childDrawable = d.getStateDrawable(i);
++                maxWidth = Math.max(maxWidth, childDrawable.getIntrinsicWidth());
++                maxHeight = Math.max(maxHeight, childDrawable.getIntrinsicHeight());
++            }
++            if (DEBUG) Log.v(TAG, "union of childDrawable rects " + d + " to: "
++                        + maxWidth + "x" + maxHeight);
++            d.setBounds(0, 0, maxWidth, maxHeight);
++            for (int i = 0; i < d.getStateCount(); i++) {
++                Drawable childDrawable = d.getStateDrawable(i);
++                if (DEBUG) Log.v(TAG, "sizing drawable " + childDrawable + " to: "
++                            + maxWidth + "x" + maxHeight);
++                childDrawable.setBounds(0, 0, maxWidth, maxHeight);
++            }
++        } else if (mDrawable != null) {
++            mDrawable.setBounds(0, 0,
++                    mDrawable.getIntrinsicWidth(), mDrawable.getIntrinsicHeight());
++        }
++    }
++
++    public void setX(float x) {
++        mTranslationX = x;
++    }
++
++    public void setY(float y) {
++        mTranslationY = y;
++    }
++
++    public void setScaleX(float x) {
++        mScaleX = x;
++    }
++
++    public void setScaleY(float y) {
++        mScaleY = y;
++    }
++
++    public void setAlpha(float alpha) {
++        mAlpha = alpha;
++    }
++
++    public float getX() {
++        return mTranslationX;
++    }
++
++    public float getY() {
++        return mTranslationY;
++    }
++
++    public float getScaleX() {
++        return mScaleX;
++    }
++
++    public float getScaleY() {
++        return mScaleY;
++    }
++
++    public float getAlpha() {
++        return mAlpha;
++    }
++
++    public void setPositionX(float x) {
++        mPositionX = x;
++    }
++
++    public void setPositionY(float y) {
++        mPositionY = y;
++    }
++
++    public float getPositionX() {
++        return mPositionX;
++    }
++
++    public float getPositionY() {
++        return mPositionY;
++    }
++
++    public int getWidth() {
++        return mDrawable != null ? mDrawable.getIntrinsicWidth() : 0;
++    }
++
++    public int getHeight() {
++        return mDrawable != null ? mDrawable.getIntrinsicHeight() : 0;
++    }
++
++    public Drawable getDrawable() {
++        return mDrawable;
++    }
++
++    public void draw(Canvas canvas) {
++        if (mDrawable == null || !mEnabled) {
++            return;
++        }
++        canvas.save();
++        canvas.scale(mScaleX, mScaleY, mPositionX, mPositionY);
++        canvas.translate(mTranslationX + mPositionX, mTranslationY + mPositionY);
++        canvas.translate(-0.5f * getWidth(), -0.5f * getHeight());
++        mDrawable.setAlpha((int) Math.round(mAlpha * 255f));
++        mDrawable.draw(canvas);
++        canvas.restore();
++    }
++
++    public void setEnabled(boolean enabled) {
++        mEnabled  = enabled;
++    }
++
++    public int getResourceId() {
++        return mResourceId;
++    }
++}
+diff --git a/src/org/lineageos/lineageparts/lockscreen/glowpad/Tweener.java b/src/org/lineageos/lineageparts/lockscreen/glowpad/Tweener.java
+new file mode 100644
+index 0000000..2a0f36a
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/lockscreen/glowpad/Tweener.java
+@@ -0,0 +1,178 @@
++/*
++ * Copyright (C) 2011 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.lineageos.lineageparts.lockscreen.glowpad;
++
++import org.lineageos.lineageparts.R;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.Iterator;
++import java.util.Map.Entry;
++
++import android.animation.Animator.AnimatorListener;
++import android.animation.Animator;
++import android.animation.AnimatorListenerAdapter;
++import android.animation.ObjectAnimator;
++import android.animation.PropertyValuesHolder;
++import android.animation.TimeInterpolator;
++import android.animation.ValueAnimator.AnimatorUpdateListener;
++import android.util.Log;
++
++class Tweener {
++    private static final String TAG = "Tweener";
++    private static final boolean DEBUG = false;
++
++    ObjectAnimator animator;
++    private static HashMap<Object, Tweener> sTweens = new HashMap<Object, Tweener>();
++
++    public Tweener(ObjectAnimator anim) {
++        animator = anim;
++    }
++
++    private static void remove(Animator animator) {
++        Iterator<Entry<Object, Tweener>> iter = sTweens.entrySet().iterator();
++        while (iter.hasNext()) {
++            Entry<Object, Tweener> entry = iter.next();
++            if (entry.getValue().animator == animator) {
++                if (DEBUG) Log.v(TAG, "Removing tweener " + sTweens.get(entry.getKey())
++                        + " sTweens.size() = " + sTweens.size());
++                iter.remove();
++                break; // an animator can only be attached to one object
++            }
++        }
++    }
++
++    public static Tweener to(Object object, long duration, Object... vars) {
++        long delay = 0;
++        AnimatorUpdateListener updateListener = null;
++        AnimatorListener listener = null;
++        TimeInterpolator interpolator = null;
++
++        // Iterate through arguments and discover properties to animate
++        ArrayList<PropertyValuesHolder> props = new ArrayList<PropertyValuesHolder>(vars.length/2);
++        for (int i = 0; i < vars.length; i+=2) {
++            if (!(vars[i] instanceof String)) {
++                throw new IllegalArgumentException("Key must be a string: " + vars[i]);
++            }
++            String key = (String) vars[i];
++            Object value = vars[i+1];
++            if ("simultaneousTween".equals(key)) {
++                // TODO
++            } else if ("ease".equals(key)) {
++                interpolator = (TimeInterpolator) value; // TODO: multiple interpolators?
++            } else if ("onUpdate".equals(key) || "onUpdateListener".equals(key)) {
++                updateListener = (AnimatorUpdateListener) value;
++            } else if ("onComplete".equals(key) || "onCompleteListener".equals(key)) {
++                listener = (AnimatorListener) value;
++            } else if ("delay".equals(key)) {
++                delay = ((Number) value).longValue();
++            } else if ("syncWith".equals(key)) {
++                // TODO
++            } else if (value instanceof float[]) {
++                props.add(PropertyValuesHolder.ofFloat(key,
++                        ((float[])value)[0], ((float[])value)[1]));
++            } else if (value instanceof int[]) {
++                props.add(PropertyValuesHolder.ofInt(key,
++                        ((int[])value)[0], ((int[])value)[1]));
++            } else if (value instanceof Number) {
++                float floatValue = ((Number)value).floatValue();
++                props.add(PropertyValuesHolder.ofFloat(key, floatValue));
++            } else {
++                throw new IllegalArgumentException(
++                        "Bad argument for key \"" + key + "\" with value " + value.getClass());
++            }
++        }
++
++        // Re-use existing tween, if present
++        Tweener tween = sTweens.get(object);
++        ObjectAnimator anim = null;
++        if (tween == null) {
++            anim = ObjectAnimator.ofPropertyValuesHolder(object,
++                    props.toArray(new PropertyValuesHolder[props.size()]));
++            tween = new Tweener(anim);
++            sTweens.put(object, tween);
++            if (DEBUG) Log.v(TAG, "Added new Tweener " + tween);
++        } else {
++            anim = sTweens.get(object).animator;
++            replace(props, object); // Cancel all animators for given object
++        }
++
++        if (interpolator != null) {
++            anim.setInterpolator(interpolator);
++        }
++
++        // Update animation with properties discovered in loop above
++        anim.setStartDelay(delay);
++        anim.setDuration(duration);
++        if (updateListener != null) {
++            anim.removeAllUpdateListeners(); // There should be only one
++            anim.addUpdateListener(updateListener);
++        }
++        if (listener != null) {
++            anim.removeAllListeners(); // There should be only one.
++            anim.addListener(listener);
++        }
++        anim.addListener(mCleanupListener);
++
++        return tween;
++    }
++
++    Tweener from(Object object, long duration, Object... vars) {
++        // TODO:  for v of vars
++        //            toVars[v] = object[v]
++        //            object[v] = vars[v]
++        return Tweener.to(object, duration, vars);
++    }
++
++    // Listener to watch for completed animations and remove them.
++    private static AnimatorListener mCleanupListener = new AnimatorListenerAdapter() {
++
++        @Override
++        public void onAnimationEnd(Animator animation) {
++            remove(animation);
++        }
++
++        @Override
++        public void onAnimationCancel(Animator animation) {
++            remove(animation);
++        }
++    };
++
++    public static void reset() {
++        if (DEBUG) {
++            Log.v(TAG, "Reset()");
++            if (sTweens.size() > 0) {
++                Log.v(TAG, "Cleaning up " + sTweens.size() + " animations");
++            }
++        }
++        sTweens.clear();
++    }
++
++    private static void replace(ArrayList<PropertyValuesHolder> props, Object... args) {
++        for (final Object killobject : args) {
++            Tweener tween = sTweens.get(killobject);
++            if (tween != null) {
++                tween.animator.cancel();
++                if (props != null) {
++                    tween.animator.setValues(
++                            props.toArray(new PropertyValuesHolder[props.size()]));
++                } else {
++                    sTweens.remove(tween);
++                }
++            }
++        }
++    }
++}
+-- 
+2.43.0
+
