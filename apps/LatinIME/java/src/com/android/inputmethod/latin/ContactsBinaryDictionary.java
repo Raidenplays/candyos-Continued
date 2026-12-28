@@ -87,13 +87,18 @@ public class ContactsBinaryDictionary extends ExpandableBinaryDictionary {
         // when needed.
         if (mObserver != null) return;
         ContentResolver cres = context.getContentResolver();
-        cres.registerContentObserver(Contacts.CONTENT_URI, true, mObserver =
-                new ContentObserver(null) {
-                    @Override
-                    public void onChange(boolean self) {
-                        setRequiresReload(true);
-                    }
-                });
+        try {
+            cres.registerContentObserver(Contacts.CONTENT_URI, true, mObserver =
+                    new ContentObserver(null) {
+                        @Override
+                        public void onChange(boolean self) {
+                            setRequiresReload(true);
+                        }
+                    });
+        } catch (SecurityException e) {
+            // CandyOS: no contacts permission (a runtime permission since Android 6)
+            mObserver = null;
+        }
     }
 
     public void reopen(final Context context) {
@@ -109,9 +114,19 @@ public class ContactsBinaryDictionary extends ExpandableBinaryDictionary {
         super.close();
     }
 
+    /**
+     * CandyOS: contacts are a runtime permission since Android 6. Without it there are simply no
+     * contact names in the suggestions (4.4 had them at install).
+     */
+    private boolean canReadContacts() {
+        return mContext.checkSelfPermission(android.Manifest.permission.READ_CONTACTS)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
     @Override
     public void loadDictionaryAsync() {
         loadDeviceAccountsEmailAddresses();
+        if (!canReadContacts()) return;
         loadDictionaryAsyncForUri(ContactsContract.Profile.CONTENT_URI);
         // TODO: Switch this URL to the newer ContactsContract too
         loadDictionaryAsyncForUri(Contacts.CONTENT_URI);
@@ -133,6 +148,7 @@ public class ContactsBinaryDictionary extends ExpandableBinaryDictionary {
     }
 
     private void loadDictionaryAsyncForUri(final Uri uri) {
+        if (!canReadContacts()) return;
         try {
             Cursor cursor = mContext.getContentResolver()
                     .query(uri, PROJECTION, null, null, null);
@@ -174,6 +190,7 @@ public class ContactsBinaryDictionary extends ExpandableBinaryDictionary {
     }
 
     private int getContactCount() {
+        if (!canReadContacts()) return 0;
         // TODO: consider switching to a rawQuery("select count(*)...") on the database if
         // performance is a bottleneck.
         try {
@@ -265,6 +282,7 @@ public class ContactsBinaryDictionary extends ExpandableBinaryDictionary {
             }
             return true;
         }
+        if (!canReadContacts()) return false;
         // Check all contacts since it's not possible to find out which names have changed.
         // This is needed because it's possible to receive extraneous onChange events even when no
         // name has changed.

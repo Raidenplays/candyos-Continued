@@ -111,8 +111,9 @@ final public class BinaryDictionaryGetter {
         final SharedPreferences mDictPreferences;
         public DictPackSettings(final Context context) {
             mDictPreferences = null == context ? null
-                    : context.getSharedPreferences(COMMON_PREFERENCES_NAME,
-                            Context.MODE_WORLD_READABLE | Context.MODE_MULTI_PROCESS);
+                    // CandyOS: MODE_WORLD_READABLE throws since Android 7; the dictionary
+                    // pack is this same app, so its private preferences are readable here.
+                    : context.getSharedPreferences(COMMON_PREFERENCES_NAME, Context.MODE_PRIVATE);
         }
         public boolean isWordListActive(final String dictId) {
             if (null == mDictPreferences) {

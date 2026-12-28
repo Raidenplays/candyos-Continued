@@ -23,7 +23,9 @@ public final class CommonPreferences {
     private static final String COMMON_PREFERENCES_NAME = "LatinImeDictPrefs";
 
     public static SharedPreferences getCommonPreferences(final Context context) {
-        return context.getSharedPreferences(COMMON_PREFERENCES_NAME, Context.MODE_WORLD_READABLE);
+        // CandyOS: world-readable preferences throw since Android 7. The dictionary pack is
+        // part of this app, so private ones are all it needs.
+        return context.getSharedPreferences(COMMON_PREFERENCES_NAME, Context.MODE_PRIVATE);
     }
 
     public static void enable(final SharedPreferences pref, final String id) {
