@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From eed0e433f046939e5f73ce9d223d570d298eb308 Mon Sep 17 00:00:00 2001
 From: CandyOS <candyos@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 15:27:20 -0400
 Subject: [PATCH] CandyOS: CyanogenMod 11's notification shade
@@ -34,6 +34,7 @@ CM11's quick settings tiles and CM11's notification list.
 Android 17's shade still serves the lock screen until CM11's lock screen
 is ported.
 ---
+ packages/SystemUI/proguard.flags              |   5 +
  .../cm11_bottom_divider_glow.png              | Bin 0 -> 1016 bytes
  .../res/drawable-hdpi/cm11_ic_menu_add.png    | Bin 0 -> 667 bytes
  .../cm11_ic_notify_clear_normal.png           | Bin 0 -> 761 bytes
@@ -820,7 +821,7 @@ is ported.
  .../dagger/SystemUICoreStartableModule.kt     |   8 +
  .../CentralSurfacesCommandQueueCallbacks.java |  26 +
  .../statusbar/phone/PhoneStatusBarView.java   |  15 +
- 786 files changed, 21484 insertions(+)
+ 787 files changed, 21489 insertions(+)
  create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_bottom_divider_glow.png
  create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_menu_add.png
  create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_notify_clear_normal.png
@@ -1605,6 +1606,21 @@ is ported.
  create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/visualizer/renderer/LineRenderer.java
  create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/visualizer/renderer/Renderer.java
 
+diff --git a/packages/SystemUI/proguard.flags b/packages/SystemUI/proguard.flags
+index 42b592346..25022fffc 100644
+--- a/packages/SystemUI/proguard.flags
++++ b/packages/SystemUI/proguard.flags
+@@ -1,5 +1,10 @@
+ -include proguard_common.flags
+ 
++# CandyOS: CyanogenMod 11's shade is 4.4-era code that animates its views by property name
++# (ObjectAnimator "expandedHeight", PropertyValuesHolder) and inflates views from layouts R8
++# can't always see into; keep it whole rather than chase each name.
++-keep class com.android.systemui.candyshade.** { *; }
++
+ -keep class com.android.systemui.SystemUIInitializerImpl {
+     *;
+ }
 diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_bottom_divider_glow.png b/packages/SystemUI/res/drawable-hdpi/cm11_bottom_divider_glow.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..d1948d605c13bc09bd119b4dc590593850f0f203
@@ -32710,7 +32726,7 @@ index 000000000..f1eae5fac
 +</RelativeLayout>
 diff --git a/packages/SystemUI/res/layout/cm11_quick_settings_tile_equalizer.xml b/packages/SystemUI/res/layout/cm11_quick_settings_tile_equalizer.xml
 new file mode 100644
-index 000000000..a6ebc9021
+index 000000000..707086605
 --- /dev/null
 +++ b/packages/SystemUI/res/layout/cm11_quick_settings_tile_equalizer.xml
 @@ -0,0 +1,36 @@
@@ -32736,7 +32752,7 @@ index 000000000..a6ebc9021
 +    android:layout_gravity="top"
 +    android:orientation="vertical">
 +
-+    <com.android.systemui.quicksettings.QuickTileVisualizer android:id="@+id/cm11_visualizer_view"
++    <com.android.systemui.candyshade.tiles.QuickTileVisualizer android:id="@+id/cm11_visualizer_view"
 +        android:layout_marginTop="@dimen/cm11_qs_tile_margin_above_icon"
 +        android:layout_marginBottom="@dimen/cm11_qs_tile_margin_below_icon"
 +        android:layout_width="@dimen/cm11_qs_tile_icon_size"
