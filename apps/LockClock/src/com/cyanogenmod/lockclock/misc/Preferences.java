@@ -20,10 +20,9 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 
-import com.cyanogenmod.lockclock.weather.OpenWeatherMapProvider;
+import com.cyanogenmod.lockclock.weather.OpenMeteoProvider;
 import com.cyanogenmod.lockclock.weather.WeatherInfo;
 import com.cyanogenmod.lockclock.weather.WeatherProvider;
-import com.cyanogenmod.lockclock.weather.YahooWeatherProvider;
 
 import java.util.Calendar;
 import java.util.Locale;
@@ -188,11 +187,9 @@ public class Preferences {
     }
 
     public static WeatherProvider weatherProvider(Context context) {
-        String name = getPrefs(context).getString(Constants.WEATHER_SOURCE, "yahoo");
-        if (name.equals("openweathermap")) {
-            return new OpenWeatherMapProvider(context);
-        }
-        return new YahooWeatherProvider(context);
+        // CandyOS: Open-Meteo is the only source left standing (Yahoo! Weather shut down in
+        // 2019; the OpenWeatherMap key CM shipped has expired), whatever an old pref says.
+        return new OpenMeteoProvider(context);
     }
 
     public static void setCachedWeatherInfo(Context context, long timestamp, WeatherInfo data) {

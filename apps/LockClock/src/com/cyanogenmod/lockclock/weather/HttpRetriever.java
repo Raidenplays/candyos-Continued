@@ -18,27 +18,41 @@ package com.cyanogenmod.lockclock.weather;
 
 import android.util.Log;
 
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.DefaultHttpClient;
-import org.apache.http.util.EntityUtils;
-
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
+/** CandyOS: HttpURLConnection; Apache HttpClient is gone from the platform. */
 public class HttpRetriever {
     private static final String TAG = "HttpRetriever";
+    private static final int TIMEOUT_MS = 15000;
 
     public static String retrieve(String url) {
-        HttpGet request = new HttpGet(url);
+        HttpURLConnection c = null;
         try {
-            HttpResponse response = new DefaultHttpClient().execute(request);
-            HttpEntity entity = response.getEntity();
-            if (entity != null) {
-                return EntityUtils.toString(entity);
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(TIMEOUT_MS);
+            c.setReadTimeout(TIMEOUT_MS);
+            c.setRequestProperty("User-Agent", "CandyOS-LockClock");
+            int code = c.getResponseCode();
+            if (code != HttpURLConnection.HTTP_OK) {
+                Log.e(TAG, "HTTP " + code + " from " + url);
+                return null;
+            }
+            try (InputStream in = c.getInputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                return new String(out.toByteArray(), StandardCharsets.UTF_8);
             }
         } catch (IOException e) {
             Log.e(TAG, "Couldn't retrieve data from url " + url, e);
+        } finally {
+            if (c != null) c.disconnect();
         }
         return null;
     }

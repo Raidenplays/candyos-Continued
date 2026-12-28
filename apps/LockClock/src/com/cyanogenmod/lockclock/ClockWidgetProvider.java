@@ -80,6 +80,8 @@ public class ClockWidgetProvider extends AppWidgetProvider {
                 || Intent.ACTION_DATE_CHANGED.equals(action)
                 || Intent.ACTION_LOCALE_CHANGED.equals(action)
                 || "android.intent.action.ALARM_CHANGED".equals(action)
+                // CandyOS: Android 5+'s alarm-changed broadcast
+                || android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED.equals(action)
                 || ClockWidgetService.ACTION_REFRESH_CALENDAR.equals(action)) {
             updateWidgets(context, true, false);
 
@@ -125,6 +127,8 @@ public class ClockWidgetProvider extends AppWidgetProvider {
     public void onEnabled(Context context) {
         if (D) Log.d(TAG, "Scheduling next weather update");
         WeatherUpdateService.scheduleNextUpdate(context, true);
+        // CandyOS: the calendar's PROVIDER_CHANGED no longer reaches us; a job does
+        com.cyanogenmod.lockclock.misc.ChangeJobs.watchCalendar(context);
 
         // Start the broadcast receiver (API 16 devices)
         // This will schedule a repeating alarm every minute to handle the clock refresh
@@ -140,6 +144,7 @@ public class ClockWidgetProvider extends AppWidgetProvider {
         if (D) Log.d(TAG, "Cleaning up: Clearing all pending alarms");
         ClockWidgetService.cancelUpdates(context);
         WeatherUpdateService.cancelUpdates(context);
+        com.cyanogenmod.lockclock.misc.ChangeJobs.cancelAll(context);
 
         // Stop the clock update event (API 16 devices)
         if (!WidgetUtils.isTextClockAvailable()) {

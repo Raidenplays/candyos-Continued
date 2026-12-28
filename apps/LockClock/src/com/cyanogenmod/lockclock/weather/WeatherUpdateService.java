@@ -40,8 +40,6 @@ import com.cyanogenmod.lockclock.ClockWidgetProvider;
 import com.cyanogenmod.lockclock.misc.Constants;
 import com.cyanogenmod.lockclock.misc.Preferences;
 import com.cyanogenmod.lockclock.misc.WidgetUtils;
-import com.google.android.gms.common.ConnectionResult;
-import com.google.android.gms.common.GooglePlayServicesUtil;
 
 import java.util.Date;
 
@@ -144,7 +142,12 @@ public class WeatherUpdateService extends Service {
             return false;
         }
 
-        return WidgetUtils.isNetworkAvailable(this);
+        if (!WidgetUtils.isNetworkAvailable(this)) {
+            // CandyOS: 4.4 waited for CONNECTIVITY_CHANGE; now JobScheduler says when
+            com.cyanogenmod.lockclock.misc.ChangeJobs.scheduleWeatherWhenOnline(this);
+            return false;
+        }
+        return true;
     }
 
     private class WeatherUpdateTask extends AsyncTask<Void, Void, WeatherInfo> {
@@ -166,6 +169,12 @@ public class WeatherUpdateService extends Service {
         }
 
         private Location getCurrentLocation() {
+            // CandyOS: location is a runtime permission now (asked for in cLock's settings)
+            if (checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                Log.w(TAG, "No location permission: set a custom location or allow location");
+                return null;
+            }
             LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
             Location location = lm.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER);
             if (D) Log.v(TAG, "Current location is " + location);
@@ -183,11 +192,6 @@ public class WeatherUpdateService extends Service {
                 String locationProvider = lm.getBestProvider(sLocationCriteria, true);
                 if (TextUtils.isEmpty(locationProvider)) {
                     Log.e(TAG, "No available location providers matching criteria.");
-                } else if (isGooglePlayServicesAvailable()
-                        && locationProvider.equals(LocationManager.GPS_PROVIDER)) {
-                    // Since Google Play services is available,
-                    // let's conserve battery power and not depend on the device's GPS.
-                    Log.i(TAG, "Google Play Services available; Ignoring GPS provider.");
                 } else {
                     WeatherLocationListener.registerIfNeeded(mContext, locationProvider);
                 }
@@ -196,11 +200,6 @@ public class WeatherUpdateService extends Service {
             return location;
         }
 
-        private boolean isGooglePlayServicesAvailable() {
-            int result = GooglePlayServicesUtil.isGooglePlayServicesAvailable(mContext);
-            return result == ConnectionResult.SUCCESS
-                    || result == ConnectionResult.SERVICE_VERSION_UPDATE_REQUIRED;
-        }
 
         @Override
         protected WeatherInfo doInBackground(Void... params) {

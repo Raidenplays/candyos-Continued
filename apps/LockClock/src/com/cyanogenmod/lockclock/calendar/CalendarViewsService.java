@@ -263,6 +263,11 @@ class CalendarRemoteViewsFactory implements RemoteViewsFactory {
         // all day events are stored in UTC, that is why we need to fetch events after 'later'
         Uri uri = Uri.withAppendedPath(CalendarContract.Instances.CONTENT_URI,
                 String.format("%d/%d", now - DAY_IN_MILLIS, later + DAY_IN_MILLIS));
+        // CandyOS: calendar access is a runtime permission now; without it, no events
+        if (context.checkSelfPermission(android.Manifest.permission.READ_CALENDAR)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
         Cursor cursor = context.getContentResolver().query(uri, projection,
                 where.toString(), null, CalendarContract.Instances.BEGIN + " ASC");
 
@@ -390,8 +395,12 @@ class CalendarRemoteViewsFactory implements RemoteViewsFactory {
             projection = new String[] {
                     CalendarContract.Instances.BEGIN
             };
-            cursor = context.getContentResolver().query(uri, projection, where.toString(), null,
-                    CalendarContract.Instances.BEGIN + " ASC limit 1");
+            try {
+                cursor = context.getContentResolver().query(uri, projection,
+                        where.toString(), null, CalendarContract.Instances.BEGIN + " ASC limit 1");
+            } catch (SecurityException e) {
+                cursor = null; // CandyOS: no calendar permission
+            }
 
             if (cursor != null) {
                 if (cursor.moveToFirst()) {

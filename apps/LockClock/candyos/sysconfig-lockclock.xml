@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: cLock (apps/LockClock). On the power-save allowlist so its IntentServices can
+     start from its own alarms and broadcasts, which Android 8+ refuses other background
+     apps. It wakes only on its weather refresh interval. -->
+<config>
+    <allow-in-power-save package="com.cyanogenmod.lockclock" />
+</config>

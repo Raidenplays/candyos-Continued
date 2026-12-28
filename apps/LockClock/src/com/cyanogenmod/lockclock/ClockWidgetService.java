@@ -374,12 +374,17 @@ public class ClockWidgetService extends IntentService {
      * @return A formatted string of the next alarm or null if there is no next alarm.
      */
     private String getNextAlarm() {
-        String nextAlarm = Settings.System.getString(
-                getContentResolver(), Settings.System.NEXT_ALARM_FORMATTED);
-        if (nextAlarm == null || TextUtils.isEmpty(nextAlarm)) {
+        // CandyOS: Settings.System.NEXT_ALARM_FORMATTED is gone; format AlarmManager's next
+        // alarm the way 4.4's clock app wrote that setting ("Tue 7:00 AM").
+        AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        AlarmManager.AlarmClockInfo next = am.getNextAlarmClock();
+        if (next == null) {
             return null;
         }
-        return nextAlarm;
+        String skeleton = android.text.format.DateFormat.is24HourFormat(this) ? "EHm" : "Ehma";
+        String pattern = android.text.format.DateFormat.getBestDateTimePattern(
+                java.util.Locale.getDefault(), skeleton);
+        return android.text.format.DateFormat.format(pattern, next.getTriggerTime()).toString();
     }
 
     //===============================================================================================

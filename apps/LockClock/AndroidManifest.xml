@@ -19,15 +19,15 @@
     android:versionCode="20"
     android:versionName="3.4.0" >
 
-    <uses-sdk
-        android:minSdkVersion="16"
-        android:targetSdkVersion="19" />
+    <!-- CandyOS: min/target SDK are set by Android.bp (29 / 29) -->
 
     <permission android:name="com.cyanogenmod.lockclock.permission.READ_WEATHER" />
 
     <!-- Weather -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- CandyOS: the weather update runs from an alarm, in the background -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -45,11 +45,9 @@
         android:theme="@style/Theme.Main"
         android:name=".WidgetApplication" >
 
-        <meta-data android:name="com.google.android.gms.version"
-                   android:value="@integer/google_play_services_version" />
-
         <activity
             android:name=".preference.Preferences"
+            android:exported="true"
             android:label="@string/app_name" >
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
@@ -72,7 +70,8 @@
             android:excludeFromRecents="true" />
 
         <!-- The Widget receiver -->
-        <receiver android:name=".ClockWidgetProvider" >
+        <receiver android:name=".ClockWidgetProvider"
+            android:exported="true" >
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/lock_clock" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -81,6 +80,7 @@
                 <action android:name="android.intent.action.TIME_SET"/>
                 <action android:name="android.intent.action.LOCALE_CHANGED"/>
                 <action android:name="android.intent.action.ALARM_CHANGED"/>
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED"/>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.net.conn.CONNECTIVITY_CHANGE"/>
                 <action android:name="com.android.deskclock.NEXT_ALARM_TIME_SET"/>
@@ -95,7 +95,12 @@
 
         <service android:name=".ClockWidgetService"></service>
         <service android:name=".weather.WeatherUpdateService"></service>
+        <!-- CandyOS: network-back and calendar-changed signals (misc/ChangeJobs) -->
+        <service android:name=".misc.ChangeJobs"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
         <service android:name=".calendar.CalendarViewsService"
+            android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS">
         </service>
 

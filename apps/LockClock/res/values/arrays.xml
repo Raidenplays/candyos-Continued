@@ -107,13 +107,12 @@
     </string-array>
 
     <string-array name="weather_source_entries" translatable="false">
-        <item>@string/weather_source_yahoo</item>
-        <item>@string/weather_source_openweathermap</item>
+        <!-- CandyOS: Yahoo! Weather shut down in 2019, CM's OpenWeatherMap key expired -->
+        <item>@string/weather_source_openmeteo</item>
     </string-array>
 
     <string-array name="weather_source_values" translatable="false">
-        <item>yahoo</item>
-        <item>openweathermap</item>
+        <item>openmeteo</item>
     </string-array>
 
 </resources>

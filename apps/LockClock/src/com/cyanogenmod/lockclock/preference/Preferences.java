@@ -19,7 +19,10 @@ package com.cyanogenmod.lockclock.preference;
 import android.annotation.SuppressLint;
 import android.app.ActionBar;
 import android.appwidget.AppWidgetManager;
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
 import android.preference.PreferenceActivity;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -32,6 +35,64 @@ public class Preferences extends PreferenceActivity {
 
     // only used when adding a new widget
     private int mNewWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+
+    private static final int REQUEST_PERMISSIONS = 1;
+    private static final int REQUEST_BACKGROUND_LOCATION = 2;
+
+    /**
+     * CandyOS: 4.4 granted cLock its calendar and location access at install. Since Android 6
+     * they are asked for: here, when the widget is added or its settings open. The weather
+     * update runs from an alarm, so the location also needs "allow all the time" (asked for
+     * separately, as Android 11+ requires). Without location the weather still works with a
+     * custom location.
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) return;
+        java.util.ArrayList<String> ask = new java.util.ArrayList<String>();
+        if (com.cyanogenmod.lockclock.misc.Preferences.showCalendar(this)
+                && !granted(Manifest.permission.READ_CALENDAR)) {
+            ask.add(Manifest.permission.READ_CALENDAR);
+        }
+        if (wantsDeviceLocation() && !granted(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+            ask.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        }
+        if (!ask.isEmpty()) {
+            requestPermissions(ask.toArray(new String[0]), REQUEST_PERMISSIONS);
+        } else {
+            askBackgroundLocation();
+        }
+    }
+
+    private boolean wantsDeviceLocation() {
+        return com.cyanogenmod.lockclock.misc.Preferences.showWeather(this)
+                && !com.cyanogenmod.lockclock.misc.Preferences.useCustomWeatherLocation(this);
+    }
+
+    private boolean granted(String permission) {
+        return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void askBackgroundLocation() {
+        if (wantsDeviceLocation() && granted(Manifest.permission.ACCESS_COARSE_LOCATION)
+                && !granted(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
+            requestPermissions(new String[] { Manifest.permission.ACCESS_BACKGROUND_LOCATION },
+                    REQUEST_BACKGROUND_LOCATION);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            int[] grantResults) {
+        if (requestCode == REQUEST_PERMISSIONS) {
+            askBackgroundLocation();
+        }
+        // redraw with what we may now read
+        sendBroadcast(new Intent(this, com.cyanogenmod.lockclock.ClockWidgetProvider.class)
+                .setAction(com.cyanogenmod.lockclock.ClockWidgetService.ACTION_REFRESH_CALENDAR));
+        com.cyanogenmod.lockclock.weather.WeatherUpdateService.scheduleNextUpdate(this, true);
+    }
 
     @Override
     public void onBuildHeaders(List<Header> target) {
