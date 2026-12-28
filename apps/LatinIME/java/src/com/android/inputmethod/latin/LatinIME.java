@@ -167,6 +167,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     private SuggestionStripView mSuggestionStripView;
     // Never null
     private SuggestedWords mSuggestedWords = SuggestedWords.EMPTY;
+    // CandyOS: one-tap paste chips for a texted code or recent copy (PasteSuggestions)
+    private PasteSuggestions mPaste;
+    private boolean mShowingPaste;
     private Suggest mSuggest;
     private CompletionInfo[] mApplicationSpecifiedCompletions;
     private AppWorkaroundsUtils mAppWorkAroundsUtils = new AppWorkaroundsUtils();
@@ -543,6 +546,17 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         mHandler.onCreate();
         DEBUG = LatinImeLogger.sDBG;
 
+        mPaste = new PasteSuggestions(this);
+        mPaste.register(new Runnable() {
+            @Override
+            public void run() {
+                // a code or a copy arrived while the keyboard is up: offer it now
+                if (isInputViewShown() && !mWordComposer.isComposingWord()) {
+                    setPunctuationSuggestions();
+                }
+            }
+        });
+
         // TODO: Resolve mutual dependencies of {@link #loadSettings()} and {@link #initSuggest()}.
         loadSettings();
         initSuggest();
@@ -710,6 +724,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onDestroy() {
+        if (mPaste != null) mPaste.unregister();
         final Suggest suggest = mSuggest;
         if (suggest != null) {
             suggest.close();
@@ -2466,6 +2481,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             return false;
         if (mSuggestionStripView.isShowingAddToDictionaryHint())
             return true;
+        // CandyOS: paste chips show in any field, numeric and password ones included
+        if (mShowingPaste)
+            return true;
         if (null == currentSettings)
             return false;
         if (!currentSettings.isSuggestionStripVisibleInOrientation(mDisplayOrientation))
@@ -2700,6 +2718,16 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     // interface
     @Override
     public void pickSuggestionManually(final int index, final SuggestedWordInfo suggestionInfo) {
+        // CandyOS: a paste chip types its text as is: no spacing rules, nothing learned
+        final String pasteText = mPaste == null ? null : mPaste.take(suggestionInfo, index);
+        if (pasteText != null) {
+            mConnection.beginBatchEdit();
+            mConnection.commitText(pasteText, 1);
+            mConnection.endBatchEdit();
+            mShowingPaste = false;
+            setPunctuationSuggestions();
+            return;
+        }
         final SuggestedWords suggestedWords = mSuggestedWords;
         final String suggestion = suggestionInfo.mWord;
         // If this is a punctuation picked from the suggestion strip, pass it to onCodeInput
@@ -2810,6 +2838,16 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     private void setPunctuationSuggestions() {
         final SettingsValues currentSettings = mSettings.getCurrent();
+        // CandyOS: with nothing typed, a texted code or a fresh copy comes first
+        final SuggestedWords pasteChips = mPaste == null || mWordComposer.isComposingWord()
+                ? null : mPaste.getSuggestions(getCurrentInputEditorInfo());
+        mShowingPaste = pasteChips != null;
+        if (mShowingPaste) {
+            setSuggestedWords(pasteChips, false);
+            setAutoCorrectionIndicator(false);
+            setSuggestionStripShown(isSuggestionsStripVisible());
+            return;
+        }
         if (currentSettings.mBigramPredictionEnabled) {
             clearSuggestionStrip();
         } else {
