@@ -1,4 +1,4 @@
-From cbc68ec2d350dd4af220a4e3143f5b2fa90c3cc4 Mon Sep 17 00:00:00 2001
+From 22ef01d48e60583307037f1d5462d2d7e54793ea Mon Sep 17 00:00:00 2001
 From: Raiden Brundin <bre866536@gmail.com>
 Date: Mon, 28 Dec 2026 03:07:16 -0400
 Subject: [PATCH] CandyOS: CyanogenMod 11's lock screen
@@ -653,7 +653,7 @@ Ports CM11's lock screen (cm-11.0 frameworks/base/policy keyguard) into SystemUI
  .../candylock/ApplicationWidgetFrame.java     |  511 +++
  .../systemui/candylock/CameraWidgetFrame.java |  524 +++
  .../android/systemui/candylock/CandyLock.java |   75 +
- .../systemui/candylock/CandyLockHost.java     |  536 ++++
+ .../systemui/candylock/CandyLockHost.java     |  613 ++++
  .../systemui/candylock/CandyLockView.java     |  272 ++
  .../systemui/candylock/CarrierText.java       |  309 ++
  .../systemui/candylock/ChallengeLayout.java   |   97 +
@@ -726,7 +726,7 @@ Ports CM11's lock screen (cm-11.0 frameworks/base/policy keyguard) into SystemUI
  .../systemui/candylock/widget/Tweener.java    |  178 +
  .../dagger/SystemUICoreStartableModule.kt     |    8 +
  .../phone/StatusBarKeyguardViewManager.java   |    5 +
- 696 files changed, 40475 insertions(+)
+ 696 files changed, 40552 insertions(+)
  create mode 100644 packages/SystemUI/res/anim/cm11kg_keyguard_action_assist_enter.xml
  create mode 100644 packages/SystemUI/res/anim/cm11kg_keyguard_action_assist_exit.xml
  create mode 100644 packages/SystemUI/res/anim/cm11kg_lock_screen_enter.xml
@@ -68433,10 +68433,10 @@ index 000000000..740a4992b
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/candylock/CandyLockHost.java b/packages/SystemUI/src/com/android/systemui/candylock/CandyLockHost.java
 new file mode 100644
-index 000000000..60f2d34a7
+index 000000000..415ca5f8c
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/candylock/CandyLockHost.java
-@@ -0,0 +1,536 @@
+@@ -0,0 +1,613 @@
 +/*
 + * Copyright (C) 2026 CandyOS
 + *
@@ -68598,6 +68598,9 @@ index 000000000..60f2d34a7
 +                }, UserHandle.USER_ALL);
 +        readEnabled();
 +
++        // built now, so the first lock is only an addView (no frame without it)
++        makeViews();
++
 +        mKeyguardStateController.addCallback(new KeyguardStateController.Callback() {
 +            @Override
 +            public void onKeyguardShowingChanged() {
@@ -68606,6 +68609,11 @@ index 000000000..60f2d34a7
 +
 +            @Override
 +            public void onKeyguardGoingAwayChanged() {
++                update();
++            }
++
++            @Override
++            public void onPrimaryBouncerShowingChanged() {
 +                update();
 +            }
 +        });
@@ -68694,72 +68702,141 @@ index 000000000..60f2d34a7
 +                LineageSettings.System.CANDYLOCK_ENABLED, 1, UserHandle.USER_CURRENT) != 0;
 +    }
 +
-+    /** Show or hide CM11's lock screen to match Android 17's keyguard. */
++    /**
++     * Show or hide CM11's lock screen to match Android 17's keyguard.
++     *
++     * <p>No frame of Android 17's lock screen may ever show (Raiden: "make sure it's the actual
++     * lock screen"), so:
++     * <ul>
++     *   <li>Android 17's own lock screen views (clock, shortcuts, bouncer, message area) stay
++     *       hidden for as long as CM11's lock screen is turned on, not just while it shows; its
++     *       notification stack is hidden whenever the keyguard is up. A pre-draw check keeps
++     *       them hidden whatever Android 17's binders do.</li>
++     *   <li>KeyguardStateController reports the keyguard showing synchronously on the main
++     *       thread, before the shade window draws, and Android 17 holds the screen off until
++     *       that window has drawn (KeyguardViewMediator's keyguard-drawn wait): the first frame
++     *       anyone sees already has CM11's lock screen in it. The views are built at start, so
++     *       showing is only an addView.</li>
++     *   <li>On unlock CM11's lock screen stays up through Android 17's going-away animation
++     *       and fades out with it, rather than vanishing and leaving anything behind.</li>
++     *   <li>When an app over the lock screen (camera, a call) asks for the unlock, Android 17
++     *       raises its bouncer: CM11's lock screen comes up and asks instead.</li>
++     * </ul>
++     */
 +    private void update() {
-+        final boolean show = mEnabled
-+                && mKeyguardStateController.isShowing()
-+                && !mKeyguardStateController.isOccluded()
-+                && !mKeyguardStateController.isKeyguardGoingAway()
-+                && !mDozing;
-+        if (show == sShowing) return;
 +        final ViewGroup root = mShadeWindowController.getWindowRootView();
-+        if (root == null) return;
++        if (root == null) {
++            // the shade window isn't made yet (early boot): try again shortly
++            mHandler.removeCallbacks(mUpdate);
++            mHandler.postDelayed(mUpdate, 16);
++            return;
++        }
++        if (mFrame == null) makeViews();
++        if (mEnabled != mHidingAndroid) {
++            mHidingAndroid = mEnabled;
++            if (mEnabled) {
++                root.getViewTreeObserver().addOnPreDrawListener(mKeepHidden);
++            } else {
++                root.getViewTreeObserver().removeOnPreDrawListener(mKeepHidden);
++            }
++        }
++        applyAndroidLockViews(root);
++
++        final boolean keyguard = mKeyguardStateController.isShowing();
++        final boolean goingAway = mKeyguardStateController.isKeyguardGoingAway();
++        final boolean show = mEnabled && keyguard && !mDozing
++                && (!mKeyguardStateController.isOccluded()
++                        || mKeyguardStateController.isPrimaryBouncerShowing());
++
++        if (show && goingAway) {
++            fadeOut();
++            return;
++        }
++        if (show == sShowing && !mFadingOut) return;
 +        if (show) {
-+            if (mFrame == null) makeViews();
++            mFrame.animate().cancel();
++            mFadingOut = false;
++            mFrame.setAlpha(1f);
 +            if (mFrame.getParent() == null) {
 +                root.addView(mFrame, new ViewGroup.LayoutParams(
 +                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 +            }
 +            sShowing = true;
-+            setAndroidLockViewsHidden(root, true);
-+            // Android 17's keyguard binders set their views' visibility as they please: keep
-+            // them hidden for as long as CM11's lock screen shows.
-+            root.getViewTreeObserver().addOnPreDrawListener(mKeepHidden);
 +            mLockView.show();
 +            if (mKeyguardStateController.isPrimaryBouncerShowing()) mLockView.verifyUnlock();
 +            mUpdateMonitor.setCandyLockFingerprintState(true, mFingerprintCallback != null);
 +        } else {
-+            sShowing = false;
-+            root.getViewTreeObserver().removeOnPreDrawListener(mKeepHidden);
-+            setAndroidLockViewsHidden(root, false);
-+            if (mFrame != null && mFrame.getParent() != null) {
-+                mLockView.cleanUp();
-+                ((ViewGroup) mFrame.getParent()).removeView(mFrame);
-+                // next time, start again from the ring
-+                mLockView.inflateKeyguardView(false);
-+            }
-+            mFingerprintCallback = null;
-+            mUpdateMonitor.setCandyLockFingerprintState(false, false);
++            removeLockView();
 +        }
++        applyAndroidLockViews(root);
 +        Log.d(TAG, show ? "showing CM11 lock screen" : "hidden");
++    }
++
++    private final Runnable mUpdate = this::update;
++    private boolean mHidingAndroid;
++    private boolean mFadingOut;
++
++    /** 4.4: the lock screen fades as the app behind it comes in. */
++    private void fadeOut() {
++        if (mFadingOut || !sShowing) return;
++        mFadingOut = true;
++        mFingerprintCallback = null;
++        mUpdateMonitor.setCandyLockFingerprintState(false, false);
++        mFrame.animate().alpha(0f).setDuration(200)
++                .setInterpolator(new android.view.animation.DecelerateInterpolator())
++                .withEndAction(() -> {
++                    if (mFadingOut) removeLockView();
++                })
++                .start();
++    }
++
++    private void removeLockView() {
++        mFrame.animate().cancel();
++        mFadingOut = false;
++        sShowing = false;
++        if (mFrame.getParent() != null) {
++            mLockView.cleanUp();
++            ((ViewGroup) mFrame.getParent()).removeView(mFrame);
++            // next time, start again from the ring
++            mLockView.inflateKeyguardView(false);
++        }
++        mFrame.setAlpha(1f);
++        mFingerprintCallback = null;
++        mUpdateMonitor.setCandyLockFingerprintState(false, false);
 +    }
 +
 +    private final android.view.ViewTreeObserver.OnPreDrawListener mKeepHidden = () -> {
 +        final ViewGroup root = mShadeWindowController.getWindowRootView();
-+        if (sShowing && root != null) setAndroidLockViewsHidden(root, true);
++        if (root != null) applyAndroidLockViews(root);
 +        return true;
 +    };
 +
++    /** Android 17's lock screen views: hidden whenever CM11's lock screen is turned on. */
 +    private static final int[] ANDROID_LOCK_VIEWS = {
 +        R.id.keyguard_root_view,
-+        R.id.shared_notification_container,
 +        R.id.keyguard_message_area_container,
 +        R.id.keyguard_bouncer_container,
 +    };
 +
-+    private void setAndroidLockViewsHidden(ViewGroup root, boolean hidden) {
++    private void applyAndroidLockViews(ViewGroup root) {
 +        for (int id : ANDROID_LOCK_VIEWS) {
-+            View v = root.findViewById(id);
-+            if (v == null) continue;
-+            if (hidden) {
-+                if (v.getVisibility() == View.INVISIBLE) continue;
-+                v.setTag(R.id.candylock_saved_visibility, v.getVisibility());
-+                v.setVisibility(View.INVISIBLE);
-+            } else {
-+                Object saved = v.getTag(R.id.candylock_saved_visibility);
-+                if (saved instanceof Integer) v.setVisibility((Integer) saved);
-+                v.setTag(R.id.candylock_saved_visibility, null);
-+            }
++            setHidden(root.findViewById(id), mEnabled);
++        }
++        // the notification stack also serves Android 17's own shade (the plus-menu tile)
++        setHidden(root.findViewById(R.id.shared_notification_container),
++                mEnabled && (sShowing || mKeyguardStateController.isShowing()));
++    }
++
++    private static void setHidden(View v, boolean hidden) {
++        if (v == null) return;
++        Object saved = v.getTag(R.id.candylock_saved_visibility);
++        if (hidden) {
++            if (v.getVisibility() == View.INVISIBLE) return;
++            v.setTag(R.id.candylock_saved_visibility, v.getVisibility());
++            v.setVisibility(View.INVISIBLE);
++        } else if (saved instanceof Integer) {
++            v.setVisibility((Integer) saved);
++            v.setTag(R.id.candylock_saved_visibility, null);
 +        }
 +    }
 +
