@@ -164,6 +164,114 @@ public class MessageListAdapter extends CursorAdapter {
         });
     }
 
+    // CandyOS: reactions sent as texts ("Loved “…”") shown as badges (Reactions)
+    private Reactions.Index mReactions = Reactions.Index.EMPTY;
+
+    @Override
+    public Cursor swapCursor(Cursor newCursor) {
+        if (newCursor == null) {
+            mReactions = Reactions.Index.EMPTY;
+        } else if (!(newCursor instanceof ReactionFilterCursor)) {
+            mReactions = buildReactions(newCursor);
+            if (mReactions.hiddenCount() > 0) {
+                newCursor = new ReactionFilterCursor(newCursor, mReactions);
+            }
+        }
+        return super.swapCursor(newCursor);
+    }
+
+    /** Reads the conversation once, oldest first, to find the reaction texts. */
+    private Reactions.Index buildReactions(Cursor c) {
+        if (mColumnsMap == null || c.isClosed() || c.getCount() == 0) {
+            return Reactions.Index.EMPTY;
+        }
+        java.util.HashMap<Long, String> mmsText = null;
+        java.util.ArrayList<Reactions.Row> rows = new java.util.ArrayList<Reactions.Row>();
+        int saved = c.getPosition();
+        try {
+            // the MMS ids first: their text lives in the part table
+            StringBuilder mmsIds = new StringBuilder();
+            c.moveToPosition(-1);
+            while (c.moveToNext()) {
+                if (!"sms".equals(c.getString(mColumnsMap.mColumnMsgType))) {
+                    if (mmsIds.length() > 0) mmsIds.append(',');
+                    mmsIds.append(c.getLong(mColumnsMap.mColumnMsgId));
+                }
+            }
+            mmsText = mmsIds.length() > 0 ? loadMmsText(mmsIds.toString())
+                    : new java.util.HashMap<Long, String>();
+            c.moveToPosition(-1);
+            while (c.moveToNext()) {
+                String type = c.getString(mColumnsMap.mColumnMsgType);
+                long id = c.getLong(mColumnsMap.mColumnMsgId);
+                if ("sms".equals(type)) {
+                    int box = c.getInt(mColumnsMap.mColumnSmsType);
+                    boolean incoming = box == TextBasedSmsColumns.MESSAGE_TYPE_INBOX
+                            || box == TextBasedSmsColumns.MESSAGE_TYPE_ALL;
+                    rows.add(new Reactions.Row(id, c.getString(mColumnsMap.mColumnSmsBody), false,
+                            incoming ? c.getString(mColumnsMap.mColumnSmsAddress) : ""));
+                } else {
+                    int box = c.getInt(mColumnsMap.mColumnMmsMessageBox);
+                    boolean incoming = box == Mms.MESSAGE_BOX_INBOX || box == Mms.MESSAGE_BOX_ALL;
+                    String body = mmsText.get(id);
+                    boolean textOnly = c.getInt(mColumnsMap.mColumnMmsTextOnly) != 0;
+                    String sender = "";
+                    if (incoming) {
+                        // only reaction texts need their sender (who reacted)
+                        sender = Reactions.parse(body) != null ? mmsSender(id) : "mms";
+                    }
+                    rows.add(new Reactions.Row(-id, body, !textOnly, sender));
+                }
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "reactions: couldn't read the conversation", e);
+            return Reactions.Index.EMPTY;
+        } finally {
+            c.moveToPosition(saved);
+        }
+        return Reactions.Index.build(rows);
+    }
+
+    /** The plain text of every MMS in the thread, by message id. */
+    private java.util.HashMap<Long, String> loadMmsText(String mmsIds) {
+        java.util.HashMap<Long, String> text = new java.util.HashMap<Long, String>();
+        Cursor parts = null;
+        try {
+            parts = mContext.getContentResolver().query(
+                    android.net.Uri.parse("content://mms/part"),
+                    new String[] { "mid", "text" },
+                    "ct='text/plain' AND mid IN (" + mmsIds + ")", null, null);
+            while (parts != null && parts.moveToNext()) {
+                long mid = parts.getLong(0);
+                String t = parts.getString(1);
+                if (t == null) continue;
+                String before = text.get(mid);
+                text.put(mid, before == null ? t : before + "\n" + t);
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "reactions: couldn't read MMS text", e);
+        } finally {
+            if (parts != null) parts.close();
+        }
+        return text;
+    }
+
+    /** The sender (From) of an incoming MMS. */
+    private String mmsSender(long id) {
+        Cursor addr = null;
+        try {
+            addr = mContext.getContentResolver().query(
+                    android.net.Uri.parse("content://mms/" + id + "/addr"),
+                    new String[] { "address" }, "type=137", null, null);
+            if (addr != null && addr.moveToFirst()) return addr.getString(0);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "reactions: couldn't read an MMS sender", e);
+        } finally {
+            if (addr != null) addr.close();
+        }
+        return "mms";
+    }
+
     @Override
     public void bindView(View view, Context context, Cursor cursor) {
         if (view instanceof MessageListItem) {
@@ -175,6 +283,8 @@ public class MessageListAdapter extends CursorAdapter {
                 MessageListItem mli = (MessageListItem) view;
                 int position = cursor.getPosition();
                 mli.bind(msgItem, mIsGroupConversation, position);
+                mli.setReactionBadge(mReactions.badgeFor(getKey(type, msgId)),
+                        mReactions.countFor(getKey(type, msgId)));
                 mli.setMsgListItemHandler(mMsgListItemHandler);
             }
         }
