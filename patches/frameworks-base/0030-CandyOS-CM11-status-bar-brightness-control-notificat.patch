@@ -1,0 +1,627 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:15:47 -0400
+Subject: [PATCH] CandyOS: CM11 status bar brightness control, notification
+ count, dBm
+
+- Brightness control (LineageSettings STATUS_BAR_BRIGHTNESS_CONTROL):
+  sliding a finger sideways along the status bar sets the brightness from
+  the finger's position (CM11's 15% dead zones at each end); a long press
+  jumps there too. Swipes down still open the shade, taps still land.
+- Notification count (STATUS_BAR_NOTIF_COUNT): 4.4's number badge
+  (ic_notification_overlay) bottom-right on notification icons with
+  Notification.number > 0, 999+ overflow.
+- Signal dBm (STATUS_BAR_SIGNAL_DBM): the strongest cell's dBm as a small
+  number before the mobile signal bars, tinted like the icons.
+---
+ .../systemui/statusbar/StatusBarIconView.java | 105 +++++++++
+ .../statusbar/phone/PhoneStatusBarView.java   |  21 ++
+ .../phone/StatusBarBrightnessControl.java     | 211 ++++++++++++++++++
+ .../mobile/ui/binder/MobileIconBinder.kt      |  11 +
+ .../pipeline/mobile/ui/binder/SignalDbm.kt    | 156 +++++++++++++
+ 5 files changed, 504 insertions(+)
+ create mode 100644 packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarBrightnessControl.java
+ create mode 100644 packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/binder/SignalDbm.kt
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java b/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java
+index cbf26cf75..f5d07817b 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java
+@@ -147,6 +147,22 @@ public class StatusBarIconView extends AnimatedImageView implements StatusIconDi
+     private int mLayoutDirectionForLoadedDrawable = LayoutDirection.UNDEFINED;
+     @ViewDebug.ExportedProperty private String mSlot;
+     @Nullable private StatusBarNotification mNotification;
++
++    // CandyOS (CM11): the stacked-notification count, drawn bottom-right on 4.4's badge
++    private Drawable mNumberBackground;
++    private Paint mNumberPaint;
++    private String mNumberText;
++    private int mNumberX;
++    private int mNumberY;
++    private boolean mShowNumber;
++    private final android.database.ContentObserver mNumberObserver =
++            new android.database.ContentObserver(new android.os.Handler(
++                    android.os.Looper.getMainLooper())) {
++                @Override
++                public void onChange(boolean selfChange) {
++                    updateShowNumber();
++                }
++            };
+     @Nullable private BundleEntry mBundleEntry;
+     private final boolean mBlocked;
+     private Configuration mConfiguration;
+@@ -427,9 +443,93 @@ public class StatusBarIconView extends AnimatedImageView implements StatusIconDi
+         if (!visibilityEquals) {
+             setVisibility(icon.visible && !mBlocked ? VISIBLE : GONE);
+         }
++        updateNumber();
+         return true;
+     }
+ 
++    @Override
++    public void onAttachedToWindow() {
++        super.onAttachedToWindow();
++        if (isNotification()) {
++            mContext.getContentResolver().registerContentObserver(
++                    lineageos.providers.LineageSettings.System.getUriFor(
++                            lineageos.providers.LineageSettings.System.STATUS_BAR_NOTIF_COUNT),
++                    false, mNumberObserver, android.os.UserHandle.USER_ALL);
++            updateShowNumber();
++        }
++    }
++
++    @Override
++    public void onDetachedFromWindow() {
++        super.onDetachedFromWindow();
++        mContext.getContentResolver().unregisterContentObserver(mNumberObserver);
++    }
++
++    private void updateShowNumber() {
++        final boolean show = lineageos.providers.LineageSettings.System.getIntForUser(
++                mContext.getContentResolver(),
++                lineageos.providers.LineageSettings.System.STATUS_BAR_NOTIF_COUNT, 0,
++                android.os.UserHandle.USER_CURRENT) == 1;
++        if (show != mShowNumber) {
++            mShowNumber = show;
++            updateNumber();
++        }
++    }
++
++    /** CandyOS: 4.4's StatusBarIconView number badge, shown when Notification.number > 0. */
++    private void updateNumber() {
++        if (mShowNumber && isNotification() && mIcon != null && mIcon.number > 0) {
++            if (mNumberBackground == null) {
++                mNumberBackground = mContext.getDrawable(R.drawable.ic_notification_overlay);
++                mNumberPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++                mNumberPaint.setColor(Color.WHITE);
++                mNumberPaint.setTextAlign(Paint.Align.CENTER);
++                mNumberPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
++                        8, getResources().getDisplayMetrics()));
++            }
++            final int tooBig = getResources().getInteger(
++                    android.R.integer.status_bar_notification_info_maxnum);
++            mNumberText = mIcon.number > tooBig
++                    ? getResources().getString(
++                            android.R.string.status_bar_notification_info_overflow)
++                    : java.text.NumberFormat.getIntegerInstance().format(mIcon.number);
++            placeNumber();
++        } else {
++            mNumberText = null;
++        }
++        invalidate();
++    }
++
++    private void placeNumber() {
++        if (mNumberText == null || mNumberBackground == null) {
++            return;
++        }
++        final int w = getWidth();
++        final int h = getHeight();
++        final Rect r = new Rect();
++        mNumberPaint.getTextBounds(mNumberText, 0, mNumberText.length(), r);
++        final int tw = r.right - r.left;
++        final int th = r.bottom - r.top;
++        mNumberBackground.getPadding(r);
++        int dw = r.left + tw + r.right;
++        if (dw < mNumberBackground.getMinimumWidth()) {
++            dw = mNumberBackground.getMinimumWidth();
++        }
++        mNumberX = w - r.right - ((dw - r.right - r.left) / 2);
++        int dh = r.top + th + r.bottom;
++        if (dh < mNumberBackground.getMinimumWidth()) {
++            dh = mNumberBackground.getMinimumWidth();
++        }
++        mNumberY = h - r.bottom - ((dh - r.top - th - r.bottom) / 2);
++        mNumberBackground.setBounds(w - dw, h - dh, w, h);
++    }
++
++    @Override
++    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
++        super.onSizeChanged(w, h, oldw, oldh);
++        placeNumber();
++    }
++
+     public void updateDrawable() {
+         updateDrawable(true /* with clear */);
+     }
+@@ -588,6 +688,11 @@ public class StatusBarIconView extends AnimatedImageView implements StatusIconDi
+             canvas.restore();
+         }
+ 
++        if (mNumberText != null && mNumberBackground != null && mIconAppearAmount > 0.0f) {
++            mNumberBackground.draw(canvas);
++            canvas.drawText(mNumberText, mNumberX, mNumberY, mNumberPaint);
++        }
++
+         if (mDotAppearAmount != 0.0f) {
+             float radius;
+             float alpha = Color.alpha(mDecorColor) / 255.f;
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+index 311d0bfe6..069b6afb3 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+@@ -75,6 +75,10 @@ public class PhoneStatusBarView extends FrameLayout {
+     private float mFontScale;
+     private StatusBarLongPressGestureDetector mStatusBarLongPressGestureDetector;
+     private final Region mTouchableRegion = Region.obtain();
++    // CandyOS: CM11's slide-along-the-bar brightness control
++    private final StatusBarBrightnessControl mBrightnessControl =
++            new StatusBarBrightnessControl(this);
++    private boolean mBrightnessCancelSent;
+ 
+     /**
+      * Draw this many pixels into the left/right side of the cutout to optimally use the space
+@@ -130,6 +134,7 @@ public class PhoneStatusBarView extends FrameLayout {
+     @Override
+     protected void onAttachedToWindow() {
+         super.onAttachedToWindow();
++        mBrightnessControl.attach();
+         if (updateDisplayParameters()) {
+             updateLayoutForCutout();
+         }
+@@ -145,6 +150,7 @@ public class PhoneStatusBarView extends FrameLayout {
+     @Override
+     protected void onDetachedFromWindow() {
+         super.onDetachedFromWindow();
++        mBrightnessControl.detach();
+         mDisplayCutout = null;
+     }
+ 
+@@ -244,6 +250,21 @@ public class PhoneStatusBarView extends FrameLayout {
+             // non-interactive.
+             return true;
+         }
++        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
++            mBrightnessCancelSent = false;
++        }
++        if (mBrightnessControl.onTouchEvent(event) || mBrightnessControl.isTracking()) {
++            // The gesture is a brightness slide now: end it for the rest of the status bar
++            // (shade, chips, clock) once, then keep the events to ourselves.
++            if (!mBrightnessCancelSent) {
++                mBrightnessCancelSent = true;
++                final MotionEvent cancel = MotionEvent.obtain(event);
++                cancel.setAction(MotionEvent.ACTION_CANCEL);
++                super.dispatchTouchEvent(cancel);
++                cancel.recycle();
++            }
++            return true;
++        }
+         return super.dispatchTouchEvent(event);
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarBrightnessControl.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarBrightnessControl.java
+new file mode 100644
+index 000000000..408e5bccf
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarBrightnessControl.java
+@@ -0,0 +1,211 @@
++/*
++ * Copyright (C) 2026 CandyOS
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.systemui.statusbar.phone;
++
++import android.content.Context;
++import android.database.ContentObserver;
++import android.hardware.display.BrightnessInfo;
++import android.hardware.display.DisplayManager;
++import android.os.Handler;
++import android.os.Looper;
++import android.os.UserHandle;
++import android.view.Display;
++import android.view.HapticFeedbackConstants;
++import android.view.MotionEvent;
++import android.view.View;
++import android.view.ViewConfiguration;
++
++import com.android.settingslib.display.BrightnessUtils;
++
++import lineageos.providers.LineageSettings;
++
++/**
++ * CandyOS: CM11's status bar brightness control. With "Brightness control" on in Status bar
++ * settings, sliding a finger sideways along the status bar sets the screen brightness from the
++ * finger's position (left edge dimmest, right edge brightest, with a 15% dead zone at each end as
++ * in CM11). Holding a finger still on the bar for a long press jumps to that position too.
++ * A downward swipe still opens the shade, and a tap still reaches the status bar.
++ */
++final class StatusBarBrightnessControl {
++    /** CM11's BRIGHTNESS_CONTROL_PADDING: the ends of the bar clamp to min / max. */
++    private static final float PADDING = 0.15f;
++
++    private final View mView;
++    private final Context mContext;
++    private final Handler mHandler = new Handler(Looper.getMainLooper());
++    private final DisplayManager mDisplayManager;
++    private final int mTouchSlop;
++
++    private boolean mEnabled;
++    private boolean mTracking;
++    private boolean mGaveUp;
++    private float mDownX;
++    private float mDownY;
++    private float mLastX;
++    private float mLastLinear = -1f;
++
++    private final Runnable mLongPress = new Runnable() {
++        @Override
++        public void run() {
++            startTracking();
++            adjust(mLastX);
++        }
++    };
++
++    private final ContentObserver mObserver = new ContentObserver(mHandler) {
++        @Override
++        public void onChange(boolean selfChange) {
++            readSetting();
++        }
++    };
++
++    StatusBarBrightnessControl(View view) {
++        mView = view;
++        mContext = view.getContext();
++        mDisplayManager = mContext.getSystemService(DisplayManager.class);
++        mTouchSlop = ViewConfiguration.get(mContext).getScaledTouchSlop();
++    }
++
++    void attach() {
++        mContext.getContentResolver().registerContentObserver(
++                LineageSettings.System.getUriFor(
++                        LineageSettings.System.STATUS_BAR_BRIGHTNESS_CONTROL),
++                false, mObserver, UserHandle.USER_ALL);
++        readSetting();
++    }
++
++    void detach() {
++        mContext.getContentResolver().unregisterContentObserver(mObserver);
++        mHandler.removeCallbacks(mLongPress);
++        mTracking = false;
++    }
++
++    private void readSetting() {
++        mEnabled = LineageSettings.System.getIntForUser(mContext.getContentResolver(),
++                LineageSettings.System.STATUS_BAR_BRIGHTNESS_CONTROL, 0,
++                UserHandle.USER_CURRENT) == 1;
++    }
++
++    /**
++     * Feeds a status bar touch through the brightness control.
++     *
++     * @return true once the gesture belongs to the brightness control: the caller then cancels
++     *         the gesture for the rest of the status bar and stops passing events on.
++     */
++    boolean onTouchEvent(MotionEvent event) {
++        if (!mEnabled) {
++            return false;
++        }
++        final float x = event.getRawX();
++        final float y = event.getRawY();
++        switch (event.getActionMasked()) {
++            case MotionEvent.ACTION_DOWN:
++                mDownX = mLastX = x;
++                mDownY = y;
++                mTracking = false;
++                mGaveUp = false;
++                mLastLinear = -1f;
++                mHandler.postDelayed(mLongPress, ViewConfiguration.getLongPressTimeout());
++                return false;
++            case MotionEvent.ACTION_MOVE:
++                mLastX = x;
++                if (mTracking) {
++                    adjust(x);
++                    return true;
++                }
++                if (mGaveUp) {
++                    return false;
++                }
++                final float dx = Math.abs(x - mDownX);
++                final float dy = Math.abs(y - mDownY);
++                if (dy > mTouchSlop) {
++                    // A swipe down for the shade
++                    giveUp();
++                } else if (dx > mTouchSlop) {
++                    startTracking();
++                    adjust(x);
++                    return true;
++                }
++                return false;
++            case MotionEvent.ACTION_POINTER_DOWN:
++                if (!mTracking) {
++                    giveUp();
++                }
++                return mTracking;
++            case MotionEvent.ACTION_UP:
++            case MotionEvent.ACTION_CANCEL:
++                mHandler.removeCallbacks(mLongPress);
++                if (mTracking) {
++                    mTracking = false;
++                    commit();
++                    return true;
++                }
++                return false;
++            default:
++                return mTracking;
++        }
++    }
++
++    boolean isTracking() {
++        return mTracking;
++    }
++
++    private void giveUp() {
++        mGaveUp = true;
++        mHandler.removeCallbacks(mLongPress);
++    }
++
++    private void startTracking() {
++        mHandler.removeCallbacks(mLongPress);
++        if (!mTracking) {
++            mTracking = true;
++            mView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
++        }
++    }
++
++    private void adjust(float rawX) {
++        final Display display = mView.getDisplay();
++        if (display == null) {
++            return;
++        }
++        final int width = mView.getRootView().getWidth();
++        if (width <= 0) {
++            return;
++        }
++        final float raw = rawX / width;
++        final float padded = Math.min(1f - PADDING, Math.max(PADDING, raw));
++        final float value = (padded - PADDING) / (1f - 2f * PADDING);
++
++        final BrightnessInfo info = display.getBrightnessInfo();
++        final float min = info != null ? info.brightnessMinimum : 0f;
++        final float max = info != null ? info.brightnessMaximum : 1f;
++        final int gamma = Math.round(value * BrightnessUtils.GAMMA_SPACE_MAX);
++        final float linear = BrightnessUtils.convertGammaToLinearFloat(gamma, min, max);
++        if (linear != mLastLinear) {
++            mLastLinear = linear;
++            mDisplayManager.setTemporaryBrightness(display.getDisplayId(), linear);
++        }
++    }
++
++    private void commit() {
++        final Display display = mView.getDisplay();
++        if (display == null || mLastLinear < 0f) {
++            return;
++        }
++        mDisplayManager.setBrightness(display.getDisplayId(), mLastLinear);
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/binder/MobileIconBinder.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/binder/MobileIconBinder.kt
+index 3904cebea..fdb5561c5 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/binder/MobileIconBinder.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/binder/MobileIconBinder.kt
+@@ -71,6 +71,7 @@ object MobileIconBinder {
+         val roamingSpace = view.requireViewById<Space>(R.id.mobile_roaming_space)
+         val endSideRoamingView = view.requireViewById<ImageView>(R.id.mobile_roaming_updated)
+         val dotView = view.requireViewById<StatusBarIconView>(R.id.status_bar_dot)
++        val dbmView = SignalDbm.attachTo(mobileGroupView, iconView)
+ 
+         view.isVisible = viewModel.isVisible.value
+         iconView.isVisible = true
+@@ -268,11 +269,21 @@ object MobileIconBinder {
+                             activityIn.imageTintList = tint
+                             activityOut.imageTintList = tint
+                             dotView.setDecorColor(colors.tint)
++                            dbmView.setTextColor(colors.tint)
+                         }
+                     }
+ 
+                     launch { decorTint.collect { tint -> dotView.setDecorColor(tint) } }
+ 
++                    // CandyOS: signal strength as a dBm number beside the bars
++                    launch {
++                        SignalDbm.flow(view.context, viewModel.subscriptionId).collect { dbm ->
++                            dbmView.text = dbm?.toString() ?: ""
++                            dbmView.isVisible = dbm != null
++                            view.requestLayout()
++                        }
++                    }
++
+                     try {
+                         awaitCancellation()
+                     } finally {
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/binder/SignalDbm.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/binder/SignalDbm.kt
+new file mode 100644
+index 000000000..aebd3108f
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/binder/SignalDbm.kt
+@@ -0,0 +1,156 @@
++/*
++ * Copyright (C) 2026 CandyOS
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.systemui.statusbar.pipeline.mobile.ui.binder
++
++import android.content.Context
++import android.database.ContentObserver
++import android.os.Handler
++import android.os.Looper
++import android.os.UserHandle
++import android.telephony.CellInfo
++import android.telephony.SignalStrength
++import android.telephony.SubscriptionManager
++import android.telephony.TelephonyCallback
++import android.telephony.TelephonyManager
++import android.util.TypedValue
++import android.view.Gravity
++import android.view.View
++import android.view.ViewGroup
++import android.widget.LinearLayout
++import android.widget.TextView
++import kotlinx.coroutines.channels.awaitClose
++import kotlinx.coroutines.flow.Flow
++import kotlinx.coroutines.flow.callbackFlow
++import kotlinx.coroutines.flow.distinctUntilChanged
++import kotlinx.coroutines.flow.flatMapLatest
++import kotlinx.coroutines.flow.flowOf
++import lineageos.providers.LineageSettings
++
++/**
++ * CandyOS: shows the mobile signal strength as a dBm number (e.g. "-97") beside the signal bars
++ * when "Signal strength in dBm" is on in Status bar settings.
++ */
++object SignalDbm {
++
++    /** Adds the (hidden) dBm label to the mobile group, just before the signal bars. */
++    fun attachTo(mobileGroup: ViewGroup, signalIcon: View): TextView {
++        val context = mobileGroup.context
++        val label =
++            TextView(context).apply {
++                isVisible = false
++                includeFontPadding = false
++                gravity = Gravity.CENTER_VERTICAL
++                setTextSize(TypedValue.COMPLEX_UNIT_DIP, 10f)
++                setPaddingRelative(0, 0, dp(context, 2f), 0)
++                setSingleLine()
++            }
++        // Insert before whichever direct child of the group holds the signal bars
++        var child: View = signalIcon
++        while (child.parent != null && child.parent !== mobileGroup) {
++            child = child.parent as? View ?: break
++        }
++        val index = mobileGroup.indexOfChild(child).let { if (it < 0) 0 else it }
++        val params =
++            if (mobileGroup is LinearLayout) {
++                LinearLayout.LayoutParams(
++                        ViewGroup.LayoutParams.WRAP_CONTENT,
++                        ViewGroup.LayoutParams.MATCH_PARENT,
++                    )
++                    .apply { gravity = Gravity.CENTER_VERTICAL }
++            } else {
++                ViewGroup.LayoutParams(
++                    ViewGroup.LayoutParams.WRAP_CONTENT,
++                    ViewGroup.LayoutParams.MATCH_PARENT,
++                )
++            }
++        mobileGroup.addView(label, index, params)
++        return label
++    }
++
++    /** The current dBm for [subId], or null while the setting is off or there's no signal. */
++    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
++    fun flow(context: Context, subId: Int): Flow<Int?> =
++        enabled(context)
++            .flatMapLatest { on ->
++                if (on && SubscriptionManager.isValidSubscriptionId(subId)) {
++                    dbm(context, subId)
++                } else {
++                    flowOf(null)
++                }
++            }
++            .distinctUntilChanged()
++
++    private fun enabled(context: Context): Flow<Boolean> = callbackFlow {
++        val resolver = context.contentResolver
++        fun read() =
++            LineageSettings.System.getIntForUser(
++                resolver,
++                LineageSettings.System.STATUS_BAR_SIGNAL_DBM,
++                0,
++                UserHandle.USER_CURRENT,
++            ) == 1
++        val observer =
++            object : ContentObserver(Handler(Looper.getMainLooper())) {
++                override fun onChange(selfChange: Boolean) {
++                    trySend(read())
++                }
++            }
++        resolver.registerContentObserver(
++            LineageSettings.System.getUriFor(LineageSettings.System.STATUS_BAR_SIGNAL_DBM),
++            false,
++            observer,
++            UserHandle.USER_ALL,
++        )
++        trySend(read())
++        awaitClose { resolver.unregisterContentObserver(observer) }
++    }
++
++    private fun dbm(context: Context, subId: Int): Flow<Int?> = callbackFlow {
++        val telephony =
++            context.getSystemService(TelephonyManager::class.java).createForSubscriptionId(subId)
++        val callback =
++            object : TelephonyCallback(), TelephonyCallback.SignalStrengthsListener {
++                override fun onSignalStrengthsChanged(signalStrength: SignalStrength) {
++                    trySend(signalStrength.toDbm())
++                }
++            }
++        telephony.registerTelephonyCallback(context.mainExecutor, callback)
++        trySend(telephony.signalStrength?.toDbm())
++        awaitClose { telephony.unregisterTelephonyCallback(callback) }
++    }
++
++    /** The strongest reported cell's dBm, skipping unknown values. */
++    private fun SignalStrength.toDbm(): Int? =
++        cellSignalStrengths
++            .map { it.dbm }
++            .filter { it != CellInfo.UNAVAILABLE && it < 0 }
++            .maxOrNull()
++
++    private fun dp(context: Context, value: Float): Int =
++        TypedValue.applyDimension(
++                TypedValue.COMPLEX_UNIT_DIP,
++                value,
++                context.resources.displayMetrics,
++            )
++            .toInt()
++
++    private var View.isVisible: Boolean
++        get() = visibility == View.VISIBLE
++        set(value) {
++            visibility = if (value) View.VISIBLE else View.GONE
++        }
++}
+-- 
+2.43.0
+

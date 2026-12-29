@@ -1,0 +1,190 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:03:44 -0400
+Subject: [PATCH] CandyOS: CM11 status bar clock and battery choices
+
+- Clock style gains CM11's "Don't show" (value 3); the clock's other
+  options grey out while it is hidden.
+- "Auto hide" is renamed "Don't show on home screen", which is what it does.
+- Battery style gains Android 4.4's "Icon portrait" (value 4, now the
+  default and first in the list) and CM11's "Hidden" (value 5).
+---
+ res/values/arrays.xml                         | 10 +++++++
+ res/values/strings.xml                        |  9 ++++--
+ res/xml/status_bar_settings.xml               |  2 +-
+ .../statusbar/StatusBarSettings.java          | 28 +++++++++++++++++--
+ 4 files changed, 44 insertions(+), 5 deletions(-)
+
+diff --git a/res/values/arrays.xml b/res/values/arrays.xml
+index e41bcd3..9e71c28 100644
+--- a/res/values/arrays.xml
++++ b/res/values/arrays.xml
+@@ -223,33 +223,39 @@
+         <item>@string/status_bar_clock_position_right</item>
+         <item>@string/status_bar_clock_position_center</item>
+         <item>@string/status_bar_clock_position_left</item>
++        <item>@string/status_bar_clock_position_hidden</item>
+     </string-array>
+ 
+     <string-array name="status_bar_clock_position_entries_rtl" translatable="false">
+         <item>@string/status_bar_clock_position_left</item>
+         <item>@string/status_bar_clock_position_center</item>
+         <item>@string/status_bar_clock_position_right</item>
++        <item>@string/status_bar_clock_position_hidden</item>
+     </string-array>
+ 
+     <string-array name="status_bar_clock_position_values" translatable="false">
+         <item>0</item>
+         <item>1</item>
+         <item>2</item>
++        <item>3</item>
+     </string-array>
+ 
+     <string-array name="status_bar_clock_position_entries_notch" translatable="false">
+         <item>@string/status_bar_clock_position_right</item>
+         <item>@string/status_bar_clock_position_left</item>
++        <item>@string/status_bar_clock_position_hidden</item>
+     </string-array>
+ 
+     <string-array name="status_bar_clock_position_entries_notch_rtl" translatable="false">
+         <item>@string/status_bar_clock_position_left</item>
+         <item>@string/status_bar_clock_position_right</item>
++        <item>@string/status_bar_clock_position_hidden</item>
+     </string-array>
+ 
+     <string-array name="status_bar_clock_position_values_notch" translatable="false">
+         <item>0</item>
+         <item>2</item>
++        <item>3</item>
+     </string-array>
+ 
+     <string-array name="status_bar_am_pm_entries" translatable="false">
+@@ -265,17 +271,21 @@
+     </string-array>
+ 
+     <string-array name="status_bar_battery_style_entries" translatable="false">
++        <item>@string/status_bar_battery_style_icon_portrait</item>
+         <item>@string/status_bar_battery_style_icon_landscape</item>
+         <item>@string/status_bar_battery_style_circle</item>
+         <item>@string/status_bar_battery_style_dotted_circle</item>
+         <item>@string/status_bar_battery_style_text</item>
++        <item>@string/status_bar_battery_style_hidden</item>
+     </string-array>
+ 
+     <string-array name="status_bar_battery_style_values" translatable="false">
++        <item>4</item>
+         <item>0</item>
+         <item>1</item>
+         <item>3</item>
+         <item>2</item>
++        <item>5</item>
+     </string-array>
+ 
+     <string-array name="status_bar_battery_percentage_entries" translatable="false">
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 955324b..c5491ef 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -507,12 +507,14 @@
+     <string name="status_bar_clock_show_seconds_title">Show seconds</string>
+     <string name="status_bar_clock_show_seconds_summary">Show hours, minutes, and seconds</string>
+ 
+-    <string name="status_bar_clock_auto_hide_title">Auto hide</string>
+-    <string name="status_bar_clock_auto_hide_summary">Hide clock if launcher is visible</string>
++    <string name="status_bar_clock_auto_hide_title">Don\'t show on home screen</string>
++    <string name="status_bar_clock_auto_hide_summary">Hide the clock while the home screen is showing</string>
+ 
+     <string name="status_bar_clock_position_title">Clock position</string>
+     <string name="status_bar_clock_position_right">Right</string>
+     <string name="status_bar_clock_position_left">Left</string>
++    <!-- CandyOS: CM11's "Don't show" clock style -->
++    <string name="status_bar_clock_position_hidden">Don\'t show</string>
+     <string name="status_bar_clock_position_center">Center</string>
+ 
+     <string name="status_bar_am_pm_title">AM/PM style</string>
+@@ -528,6 +530,9 @@
+     <string name="status_bar_battery_style_circle">Circle</string>
+     <string name="status_bar_battery_style_dotted_circle">Dotted circle</string>
+     <string name="status_bar_battery_style_text">Text</string>
++    <!-- CandyOS: Android 4.4's upright battery, and CM11's hidden battery -->
++    <string name="status_bar_battery_style_icon_portrait">Icon portrait</string>
++    <string name="status_bar_battery_style_hidden">Hidden</string>
+ 
+     <!-- Status bar - Battery percentage -->
+     <string name="status_bar_battery_percentage_title">Battery percentage</string>
+diff --git a/res/xml/status_bar_settings.xml b/res/xml/status_bar_settings.xml
+index 1bb4ee8..96378d1 100644
+--- a/res/xml/status_bar_settings.xml
++++ b/res/xml/status_bar_settings.xml
+@@ -81,7 +81,7 @@
+             android:dialogTitle="@string/status_bar_battery_style_title"
+             android:entries="@array/status_bar_battery_style_entries"
+             android:entryValues="@array/status_bar_battery_style_values"
+-            android:defaultValue="0"
++            android:defaultValue="4"
+             app:useSimpleSummaryProvider="true" />
+ 
+         <lineageos.preference.LineageSystemSettingListPreference
+diff --git a/src/org/lineageos/lineageparts/statusbar/StatusBarSettings.java b/src/org/lineageos/lineageparts/statusbar/StatusBarSettings.java
+index b408252..3bb804c 100644
+--- a/src/org/lineageos/lineageparts/statusbar/StatusBarSettings.java
++++ b/src/org/lineageos/lineageparts/statusbar/StatusBarSettings.java
+@@ -15,6 +15,7 @@ import android.provider.Settings;
+ import android.text.TextUtils;
+ import android.text.format.DateFormat;
+ 
++import androidx.preference.Preference;
+ import androidx.preference.PreferenceCategory;
+ 
+ import com.android.settingslib.fuelgauge.BatteryUtils;
+@@ -46,6 +47,9 @@ public class StatusBarSettings extends SettingsPreferenceFragment {
+     private static final String STATUS_BAR_QUICK_QS_PULLDOWN = "qs_quick_pulldown";
+ 
+     private static final int STATUS_BAR_BATTERY_STYLE_TEXT = 2;
++    private static final int STATUS_BAR_BATTERY_STYLE_HIDDEN = 5;
++    private static final int STATUS_BAR_CLOCK_HIDDEN = 3;
++    private static final String STATUS_BAR_CLOCK_AUTO_HIDE = "status_bar_clock_auto_hide";
+ 
+     private static final int QS_BRIGHTNESS_SLIDER_HIDDEN = 0;
+ 
+@@ -84,7 +88,14 @@ public class StatusBarSettings extends SettingsPreferenceFragment {
+             enableStatusBarBatteryDependents(Integer.parseInt((String) newValue));
+             return true;
+         });
+-        enableStatusBarBatteryDependents(statusBarBattery.getIntValue(2));
++        enableStatusBarBatteryDependents(statusBarBattery.getIntValue(4));
++
++        // CandyOS: the other clock options don't matter while the clock is hidden
++        mStatusBarClock.setOnPreferenceChangeListener((preference, newValue) -> {
++            enableStatusBarClockDependents(Integer.parseInt((String) newValue));
++            return true;
++        });
++        enableStatusBarClockDependents(mStatusBarClock.getIntValue(0));
+ 
+         Intent intent = BatteryUtils.getBatteryIntent(getContext());
+         if (intent != null) {
+@@ -183,7 +194,20 @@ public class StatusBarSettings extends SettingsPreferenceFragment {
+     }
+ 
+     private void enableStatusBarBatteryDependents(int batteryIconStyle) {
+-        mStatusBarBatteryShowPercent.setEnabled(batteryIconStyle != STATUS_BAR_BATTERY_STYLE_TEXT);
++        mStatusBarBatteryShowPercent.setEnabled(batteryIconStyle != STATUS_BAR_BATTERY_STYLE_TEXT
++                && batteryIconStyle != STATUS_BAR_BATTERY_STYLE_HIDDEN);
++    }
++
++    private void enableStatusBarClockDependents(int clockPosition) {
++        final boolean shown = clockPosition != STATUS_BAR_CLOCK_HIDDEN;
++        for (String key : new String[] { "clock_seconds", STATUS_BAR_CLOCK_AUTO_HIDE,
++                STATUS_BAR_AM_PM }) {
++            final Preference pref = findPreference(key);
++            if (pref != null) {
++                pref.setEnabled(shown && (pref != mStatusBarAmPm
++                        || !DateFormat.is24HourFormat(getActivity())));
++            }
++        }
+     }
+ 
+     private int getNetworkTrafficStatus() {
+-- 
+2.43.0
+

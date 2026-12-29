@@ -1,0 +1,345 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:03:45 -0400
+Subject: [PATCH] CandyOS: Android 4.4 portrait battery, CM11 hidden clock and
+ battery
+
+- New battery style 4, Android 4.4's upright battery: a straight port of
+  4.4's BatteryMeterView.draw() to Compose (PortraitBatteryBody), sized
+  10.5 x 16 like 4.4's status bar icon. Translucent white body and
+  terminal, white fill rising with the charge (red at 15% and below),
+  dark bolt while charging, red "!" when nearly empty, and the level
+  cut out of the fill when the percent-inside setting is on. It is the
+  fallback when the setting is unset.
+- Battery style 5 hides the battery and its percentage (CM11 "Hidden").
+- Clock position 3 hides the clock (CM11 "Don't show").
+---
+ .../data/repository/BatteryRepository.kt      |  14 +-
+ .../ui/composable/BatteryWithPercent.kt       |   5 +-
+ .../battery/ui/composable/UnifiedBattery.kt   | 192 ++++++++++++++++--
+ .../ui/binder/HomeStatusBarViewBinder.kt      |   3 +
+ 4 files changed, 196 insertions(+), 18 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/data/repository/BatteryRepository.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/data/repository/BatteryRepository.kt
+index 578221cc1..e0af8e1a1 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/data/repository/BatteryRepository.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/data/repository/BatteryRepository.kt
+@@ -91,6 +91,12 @@ interface BatteryRepository {
+         const val ICON_STYLE_CIRCLE = 1
+         const val ICON_STYLE_TEXT = 2
+         const val ICON_STYLE_CIRCLE_DOTTED = 3
++
++        /** CandyOS: Android 4.4's upright battery (LineageParts "Icon portrait"). */
++        const val ICON_STYLE_PORTRAIT_KITKAT = 4
++
++        /** CandyOS: CM11's hidden battery (LineageParts "Hidden"): no icon and no percent. */
++        const val ICON_STYLE_HIDDEN = 5
+         const val SHOW_PERCENT_HIDDEN = 0
+         const val SHOW_PERCENT_INSIDE = 1
+         const val SHOW_PERCENT_NEXT_TO = 2
+@@ -276,7 +282,7 @@ constructor(
+                     return LineageSettings.System.getIntForUser(
+                         resolver,
+                         LineageSettings.System.STATUS_BAR_BATTERY_STYLE,
+-                        BatteryRepository.ICON_STYLE_DEFAULT,
++                        BatteryRepository.ICON_STYLE_PORTRAIT_KITKAT,
+                         UserHandle.USER_CURRENT,
+                     )
+                 }
+@@ -326,10 +332,12 @@ constructor(
+                         LineageSettings.System.getIntForUser(
+                             resolver,
+                             LineageSettings.System.STATUS_BAR_BATTERY_STYLE,
+-                            BatteryRepository.ICON_STYLE_DEFAULT,
++                            BatteryRepository.ICON_STYLE_PORTRAIT_KITKAT,
+                             UserHandle.USER_CURRENT,
+                         )
+-                    return if (iconStyle == BatteryRepository.ICON_STYLE_TEXT) {
++                    return if (iconStyle == BatteryRepository.ICON_STYLE_HIDDEN) {
++                        BatteryRepository.SHOW_PERCENT_HIDDEN
++                    } else if (iconStyle == BatteryRepository.ICON_STYLE_TEXT) {
+                         BatteryRepository.SHOW_PERCENT_NEXT_TO
+                     } else {
+                         LineageSettings.System.getIntForUser(
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/BatteryWithPercent.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/BatteryWithPercent.kt
+index dc510ba6d..f6a1375b4 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/BatteryWithPercent.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/BatteryWithPercent.kt
+@@ -86,7 +86,10 @@ fun BatteryWithPercent(
+         horizontalArrangement = Arrangement.spacedBy(4.dp),
+         verticalAlignment = Alignment.CenterVertically,
+     ) {
+-        if (viewModel.batteryIconStyle != BatteryRepository.ICON_STYLE_TEXT) {
++        if (
++            viewModel.batteryIconStyle != BatteryRepository.ICON_STYLE_TEXT &&
++                viewModel.batteryIconStyle != BatteryRepository.ICON_STYLE_HIDDEN
++        ) {
+             UnifiedBattery(
+                 viewModel = viewModel,
+                 isDarkProvider = isDarkProvider,
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt
+index a050bca95..96878ea11 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt
+@@ -232,7 +232,18 @@ fun BatteryLayout(
+                     modifier = Modifier.layoutId(BatteryMeasurePolicy.LayoutId.FrameCircle),
+                     contentDescription = contentDescription,
+                 )
+-            } else if (iconStyle == BatteryRepository.ICON_STYLE_TEXT) {
++            } else if (iconStyle == BatteryRepository.ICON_STYLE_PORTRAIT_KITKAT) {
++                PortraitBatteryBody(
++                    attr = attribution,
++                    levelProvider = levelProvider,
++                    showLevelProvider = showLevelProvider,
++                    modifier = Modifier.layoutId(BatteryMeasurePolicy.LayoutId.FramePortrait),
++                    contentDescription = contentDescription,
++                )
++            } else if (
++                iconStyle == BatteryRepository.ICON_STYLE_TEXT ||
++                    iconStyle == BatteryRepository.ICON_STYLE_HIDDEN
++            ) {
+                 // Empty on purpose
+             } else {
+                 BatteryBody(
+@@ -275,6 +286,9 @@ class BatteryMeasurePolicy : MeasurePolicy {
+ 
+         data object FrameCircle : LayoutId()
+ 
++        /** CandyOS: the 4.4 upright battery, 10.5dp x 16dp in 4.4's status bar. */
++        data object FramePortrait : LayoutId()
++
+         data object Cap : LayoutId()
+ 
+         // We don't have to depend on the whole [BatteryGlyph] here, we just need to know the
+@@ -288,7 +302,9 @@ class BatteryMeasurePolicy : MeasurePolicy {
+     ): MeasureResult {
+         val batteryFrame =
+             measurables.fastFirstOrNull {
+-                it.layoutId == LayoutId.Frame || it.layoutId == LayoutId.FrameCircle
++                it.layoutId == LayoutId.Frame ||
++                    it.layoutId == LayoutId.FrameCircle ||
++                    it.layoutId == LayoutId.FramePortrait
+             } ?: return layout(0, 0) {}
+ 
+         // We will scale the entire battery icon based on the given height
+@@ -299,18 +315,8 @@ class BatteryMeasurePolicy : MeasurePolicy {
+             batteryFrame.measure(
+                 constraints =
+                     constraints.copy(
+-                        minWidth =
+-                            if (batteryFrame.layoutId == LayoutId.FrameCircle) {
+-                                batterySize.height.roundToInt()
+-                            } else {
+-                                batterySize.width.roundToInt()
+-                            },
+-                        maxWidth =
+-                            if (batteryFrame.layoutId == LayoutId.FrameCircle) {
+-                                batterySize.height.roundToInt()
+-                            } else {
+-                                batterySize.width.roundToInt()
+-                            },
++                        minWidth = frameWidth(batteryFrame, batterySize),
++                        maxWidth = frameWidth(batteryFrame, batterySize),
+                         minHeight = batterySize.height.roundToInt(),
+                         maxHeight = batterySize.height.roundToInt(),
+                     )
+@@ -401,6 +407,14 @@ class BatteryMeasurePolicy : MeasurePolicy {
+         }
+     }
+ 
++    private fun frameWidth(frame: Measurable, batterySize: Size): Int =
++        when (frame.layoutId) {
++            LayoutId.FrameCircle -> batterySize.height.roundToInt()
++            // 4.4's status bar battery is 10.5dp wide by 16dp tall
++            LayoutId.FramePortrait -> (batterySize.height * PORTRAIT_ASPECT).roundToInt()
++            else -> batterySize.width.roundToInt()
++        }
++
+     private fun Placeable.PlacementScope.placeCenteredVertically(
+         placeable: Placeable,
+         containerHeight: Int,
+@@ -415,6 +429,8 @@ class BatteryMeasurePolicy : MeasurePolicy {
+     companion object {
+         // Overlap the attribution by 20%
+         private const val attrOverlap = 0.2f
++
++        private const val PORTRAIT_ASPECT = 10.5f / 16f
+     }
+ }
+ 
+@@ -662,3 +678,151 @@ private fun getBatteryFrameColor(
+         else -> colors.backgroundOnly
+     }
+ }
++
++private val CondensedFamily =
++    androidx.compose.ui.text.font.FontFamily(
++        android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL)
++    )
++
++/** CandyOS: Android 4.4's battery colours (SystemUI batterymeter_*). */
++private object KitKatBattery {
++    val frame = Color(0x66FFFFFF)
++    val fill = Color.White
++    val low = Color(0xFFFF3300)
++    val bolt = Color(0xB2000000)
++
++    /** 4.4 BatteryMeterView: levels at or under this are red. */
++    const val LOW_LEVEL = 15
++    const val FULL = 96
++    const val EMPTY = 4
++
++    /** 4.4's bolt outline, in a 442 x 703 box. */
++    val boltPoints =
++        floatArrayOf(73f, 0f, 392f, 0f, 201f, 259f, 442f, 259f, 4f, 703f, 157f, 334f, 0f, 334f)
++            .let { pts ->
++                FloatArray(pts.size) { i -> pts[i] / if (i % 2 == 0) 442f else 703f }
++            }
++}
++
++/**
++ * CandyOS: the Android 4.4 portrait battery, a straight port of 4.4's BatteryMeterView.draw():
++ * a translucent white body and terminal, a solid fill rising with the charge (red at 15% and
++ * below), a dark bolt while plugged in, a red "!" when nearly empty, and the level cut out of
++ * the fill when "show percent inside the icon" is on.
++ */
++@Composable
++fun PortraitBatteryBody(
++    attr: BatteryGlyph?,
++    levelProvider: () -> Int?,
++    showLevelProvider: () -> Boolean,
++    modifier: Modifier = Modifier,
++    contentDescription: String = "",
++) {
++    val textMeasurer = rememberTextMeasurer()
++
++    Canvas(modifier = modifier, contentDescription = contentDescription) {
++        val level = levelProvider() ?: return@Canvas
++        val plugged = attr is BatteryGlyph.Bolt || attr is BatteryGlyph.Defend
++        val w = size.width
++        val h = size.height
++        val subpixel = 0.4f
++        val buttonHeight = (h * 0.12f).toInt().toFloat()
++
++        // Body below the terminal, and the terminal (middle half of the width) on top
++        val frameLeft = subpixel
++        val frameTop = buttonHeight + subpixel
++        val frameRight = w - subpixel
++        val frameBottom = h - subpixel
++        val frameHeight = frameBottom - frameTop
++        val buttonLeft = w * 0.25f + subpixel
++        val buttonRight = w * 0.75f - subpixel
++        val buttonTop = subpixel
++
++        drawRect(KitKatBattery.frame, Offset(frameLeft, frameTop),
++            Size(frameRight - frameLeft, frameHeight))
++
++        val fillColor =
++            if (!plugged && level <= KitKatBattery.LOW_LEVEL) KitKatBattery.low
++            else KitKatBattery.fill
++        val drawFrac =
++            when {
++                level >= KitKatBattery.FULL -> 1f
++                level <= KitKatBattery.EMPTY -> 0f
++                else -> level / 100f
++            }
++
++        // 4.4 ran the terminal 5px into the body to hide the seam; with a translucent
++        // terminal that overlap would show as a lighter band, so only a full one overlaps.
++        drawRect(
++            if (drawFrac == 1f) fillColor else KitKatBattery.frame,
++            Offset(buttonLeft, buttonTop),
++            Size(
++                buttonRight - buttonLeft,
++                buttonHeight + (if (drawFrac == 1f) 5f else subpixel) - buttonTop,
++            ),
++        )
++
++        val levelTop = frameTop + frameHeight * (1f - drawFrac)
++        if (drawFrac > 0f) {
++            drawRect(fillColor, Offset(frameLeft, levelTop),
++                Size(frameRight - frameLeft, frameBottom - levelTop))
++        }
++
++        val frameWidth = frameRight - frameLeft
++        if (plugged) {
++            val bl = frameLeft + frameWidth / 4.5f
++            val bt = frameTop + frameHeight / 6f
++            val br = frameRight - frameWidth / 7f
++            val bb = frameBottom - frameHeight / 10f
++            val pts = KitKatBattery.boltPoints
++            val bolt = androidx.compose.ui.graphics.Path().apply {
++                moveTo(bl + pts[0] * (br - bl), bt + pts[1] * (bb - bt))
++                var i = 2
++                while (i < pts.size) {
++                    lineTo(bl + pts[i] * (br - bl), bt + pts[i + 1] * (bb - bt))
++                    i += 2
++                }
++                close()
++            }
++            drawPath(bolt, KitKatBattery.bolt)
++        } else if (level <= KitKatBattery.EMPTY) {
++            val warning =
++                textMeasurer.measure(
++                    text = "!",
++                    style =
++                        TextStyle(
++                            color = KitKatBattery.low,
++                            fontSize = (h * 0.75f).toSp(),
++                            fontWeight = FontWeight.Bold,
++                        ),
++                )
++            drawText(
++                warning,
++                topLeft =
++                    Offset(
++                        (w - warning.size.width) / 2f,
++                        (h - warning.size.height) / 2f + h * 0.02f,
++                    ),
++            )
++        } else if (showLevelProvider() && level < 100) {
++            // 4.4 drew the number at half the battery's height, centred a little high
++            val text =
++                textMeasurer.measure(
++                    text = level.toString(),
++                    style =
++                        TextStyle(
++                            color = Color.Black,
++                            fontSize = (h * 0.5f).toSp(),
++                            // 4.4's percent font
++                            fontFamily = CondensedFamily,
++                        ),
++                )
++            drawText(
++                text,
++                topLeft =
++                    Offset((w - text.size.width) / 2f, (h - text.size.height) / 2f - h * 0.03f),
++                blendMode = BlendMode.Clear,
++            )
++        }
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt
+index dc70408bf..eaf3a8c00 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt
+@@ -336,6 +336,8 @@ class HomeStatusBarViewBinderImpl @Inject constructor() : HomeStatusBarViewBinde
+                                     CLOCK_POSITION_CENTER -> centerClock ?: leftClock
+                                     CLOCK_POSITION_RIGHT -> rightClock ?: leftClock
+                                     CLOCK_POSITION_LEFT -> leftClock
++                                    // CandyOS: CM11's "Don't show" clock style
++                                    CLOCK_POSITION_HIDDEN -> null
+                                     else -> leftClock
+                                 }
+ 
+@@ -530,6 +532,7 @@ class HomeStatusBarViewBinderImpl @Inject constructor() : HomeStatusBarViewBinde
+         private const val CLOCK_POSITION_RIGHT = 0
+         private const val CLOCK_POSITION_CENTER = 1
+         private const val CLOCK_POSITION_LEFT = 2
++        private const val CLOCK_POSITION_HIDDEN = 3
+ 
+         /** Animation durations for status bar. Used to be defined in the fragment */
+         const val FADE_IN_DURATION = 320
+-- 
+2.43.0
+

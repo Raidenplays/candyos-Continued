@@ -1,0 +1,118 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:00:32 -0400
+Subject: [PATCH] CandyOS: 4.4 status and nav bars - black over apps, white
+ icons
+
+Apps no longer tint the system bars (Material status/nav bar colours) or
+switch them to dark icons:
+- DisplayPolicy: the status bar is opaque (SystemUI's black bar
+  background) over apps, whatever colour the app draws or whether it is
+  edge-to-edge; only FLAG_TRANSLUCENT_STATUS and the home screen show
+  content under it (the nav bar already followed this rule, P37). The
+  apps' light-status-bar / light-nav-bar requests are dropped.
+- SystemUI: icons are never tinted dark (LightBarTransitionsController),
+  and the lock screen status bar is white whatever the wallpaper.
+---
+ .../phone/KeyguardStatusBarView.java          |  4 +--
+ .../phone/LightBarTransitionsController.java  |  3 +++
+ .../com/android/server/wm/DisplayPolicy.java  | 26 ++++++++++++++++---
+ 3 files changed, 28 insertions(+), 5 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java
+index 6c727b4fa..b5c4bcf01 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java
+@@ -446,8 +446,8 @@ public class KeyguardStatusBarView extends RelativeLayout {
+     }
+ 
+     private void updateIconsAndTextColors(TintedIconManager iconManager) {
+-        @ColorInt int textColor = Utils.getColorAttrDefaultColor(mContext,
+-                R.attr.wallpaperTextColor);
++        // CandyOS: 4.4's lock screen status bar is white whatever the wallpaper.
++        @ColorInt int textColor = Color.WHITE;
+         float luminance = Color.luminance(textColor);
+         @ColorInt int iconColor = Utils.getColorStateListDefaultColor(mContext,
+                     luminance < 0.5
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/LightBarTransitionsController.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/LightBarTransitionsController.java
+index fab9970ef..207e89344 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/LightBarTransitionsController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/LightBarTransitionsController.java
+@@ -255,6 +255,9 @@ public class LightBarTransitionsController implements Dumpable {
+     }
+ 
+     public void setIconsDark(boolean dark, boolean animate) {
++        // CandyOS: 4.4's status and nav bar icons are always white, over apps, light
++        // wallpapers and the shade alike.
++        dark = false;
+         float tint = dark ? 1.0f : 0.0f;
+         if (!animate) {
+             setIconTintInternal(tint);
+diff --git a/services/core/java/com/android/server/wm/DisplayPolicy.java b/services/core/java/com/android/server/wm/DisplayPolicy.java
+index 4d11dc9dd..32404bb20 100644
+--- a/services/core/java/com/android/server/wm/DisplayPolicy.java
++++ b/services/core/java/com/android/server/wm/DisplayPolicy.java
+@@ -1675,7 +1675,7 @@ public class DisplayPolicy {
+                 mStatusBarBackgroundCheckedBounds.union(sTmpRect);
+                 if (!mStatusBarColorCheckedBounds.contains(sTmpRect)) {
+                     mStatusBarAppearanceRegionList.add(new AppearanceRegion(
+-                            win.mAttrs.insetsFlags.appearance & APPEARANCE_LIGHT_STATUS_BARS,
++                            statusBarLightAppearance(win),
+                             new Rect(win.getFrame())));
+                     mStatusBarColorCheckedBounds.union(sTmpRect);
+                     addSystemBarColorApp(win);
+@@ -1716,7 +1716,7 @@ public class DisplayPolicy {
+                 final int targetWindowLayer = win.mToken.getWindowLayerFromType();
+                 if (targetWindowLayer < statusBarLayer
+                         && addStatusBarAppearanceRegionsForDimmingWindow(
+-                                win.mAttrs.insetsFlags.appearance & APPEARANCE_LIGHT_STATUS_BARS,
++                                statusBarLightAppearance(win),
+                                 mStatusBar.getFrame(), win.getBounds(), win.getFrame())) {
+                     addSystemBarColorApp(win);
+                 }
+@@ -2834,7 +2834,8 @@ public class DisplayPolicy {
+ 
+     @VisibleForTesting
+     int updateLightNavigationBarLw(int appearance, WindowState navColorWin) {
+-        if (!isLightBarAllowed(navColorWin, Type.navigationBars())) {
++        // CandyOS: 4.4's nav bar icons are always white; apps can't ask for dark ones.
++        if (CANDYOS_KITKAT_BARS || !isLightBarAllowed(navColorWin, Type.navigationBars())) {
+             // Clear the light flag while not allowed.
+             appearance &= ~APPEARANCE_LIGHT_NAVIGATION_BARS;
+             return appearance;
+@@ -2925,6 +2926,19 @@ public class DisplayPolicy {
+         return appearance;
+     }
+ 
++    /**
++     * CandyOS: 4.4's status and nav bars are black with white icons in every app; apps don't
++     * get dark ("light bar") icons, and the bars stay opaque unless the window asks for
++     * translucent bars (FLAG_TRANSLUCENT_STATUS / _NAVIGATION) or it is the home screen.
++     */
++    static final boolean CANDYOS_KITKAT_BARS = true;
++
++    /** The window's light-status-bar request, which CandyOS always drops (white icons). */
++    private static int statusBarLightAppearance(WindowState win) {
++        return CANDYOS_KITKAT_BARS ? 0
++                : win.mAttrs.insetsFlags.appearance & APPEARANCE_LIGHT_STATUS_BARS;
++    }
++
+     private static boolean isLightBarAllowed(WindowState win, @InsetsType int type) {
+         if (win == null) {
+             return false;
+@@ -3024,6 +3038,12 @@ public class DisplayPolicy {
+         if (translucentBar) {
+             appearance &= ~APPEARANCE_OPAQUE_STATUS_BARS;
+             appearance |= APPEARANCE_SEMI_TRANSPARENT_STATUS_BARS;
++        } else if (!mStatusBarBackgroundWindows.isEmpty()) {
++            // CandyOS: 4.4's status bar is solid black over apps. An app that colours the
++            // bar or draws edge-to-edge doesn't change that; only FLAG_TRANSLUCENT_STATUS
++            // (and the home screen) shows content under it, as in 4.4.
++            appearance |= APPEARANCE_OPAQUE_STATUS_BARS;
++            appearance &= ~APPEARANCE_SEMI_TRANSPARENT_STATUS_BARS;
+         }
+ 
+         return appearance;
+-- 
+2.43.0
+
