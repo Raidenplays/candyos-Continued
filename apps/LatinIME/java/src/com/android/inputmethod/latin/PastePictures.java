@@ -43,7 +43,13 @@ final class PastePictures {
 
     private PastePictures() {}
 
-    static void send(final InputMethodService ims, final Uri source, final String mime) {
+    /**
+     * Sends the picture straight to the app if it takes pictures; otherwise puts it on the
+     * clipboard and presses Paste, which apps that can paste images accept.
+     * {@code onClipboard} runs after the picture was put on the clipboard.
+     */
+    static void send(final InputMethodService ims, final Uri source, final String mime,
+            final boolean direct, final Runnable onClipboard) {
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(new Runnable() {
             @Override
@@ -52,10 +58,14 @@ final class PastePictures {
                 main.post(new Runnable() {
                     @Override
                     public void run() {
-                        if (shared == null || !commit(ims, shared, mime)) {
-                            Toast.makeText(ims, "Couldn't paste the picture here",
+                        if (shared == null) {
+                            Toast.makeText(ims, "Couldn't open the picture",
                                     Toast.LENGTH_SHORT).show();
+                            return;
                         }
+                        if (direct && commit(ims, shared, mime)) return;
+                        pasteViaClipboard(ims, shared);
+                        if (onClipboard != null) onClipboard.run();
                     }
                 });
             }
@@ -93,6 +103,19 @@ final class PastePictures {
             }
         });
         for (int i = 0; i <= files.length - KEEP; i++) files[i].delete();
+    }
+
+    private static void pasteViaClipboard(final InputMethodService ims, final Uri uri) {
+        final android.content.ClipboardManager cm =
+                ims.getSystemService(android.content.ClipboardManager.class);
+        final InputConnection ic = ims.getCurrentInputConnection();
+        if (cm == null || ic == null) return;
+        cm.setPrimaryClip(android.content.ClipData.newUri(ims.getContentResolver(), "Picture",
+                uri));
+        if (!ic.performContextMenuAction(android.R.id.paste)) {
+            Toast.makeText(ims, "Picture copied: long-press and Paste", Toast.LENGTH_SHORT)
+                    .show();
+        }
     }
 
     private static boolean commit(final InputMethodService ims, final Uri uri, final String mime) {

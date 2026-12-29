@@ -189,8 +189,10 @@ public final class PasteSuggestions {
                     password || mClipSensitive ? dots(clip) : label(clip)));
         }
 
-        // pictures, only where the app takes them
-        if (acceptsImages(editorInfo) && !password) {
+        // pictures: in any text box (apps that don't take them directly get them by paste)
+        if (!password && !isNumericField(editorInfo) && editorInfo != null
+                && (editorInfo.inputType & InputType.TYPE_MASK_CLASS)
+                        == InputType.TYPE_CLASS_TEXT) {
             Chip picture = recentImageClip();
             if (picture != null) chips.add(chip(picture, "\uD83D\uDDBC\uFE0F Copied picture"));
             if (hasPhotoAccess()) {
@@ -222,7 +224,7 @@ public final class PasteSuggestions {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    private static boolean acceptsImages(EditorInfo editorInfo) {
+    public static boolean acceptsImages(EditorInfo editorInfo) {
         if (editorInfo == null || editorInfo.contentMimeTypes == null) return false;
         for (String type : editorInfo.contentMimeTypes) {
             if (ClipDescription.compareMimeTypes("image/png", type)
@@ -283,6 +285,18 @@ public final class PasteSuggestions {
             return new Chip(null, uri, mime != null ? mime : "image/png", false, id, -1);
         } catch (RuntimeException e) {
             return null;
+        }
+    }
+
+    /** The picture the keyboard just put on the clipboard isn't offered back as a chip. */
+    public void ignoreCurrentClip() {
+        ClipboardManager cm = mContext.getSystemService(ClipboardManager.class);
+        if (cm == null) return;
+        try {
+            ClipDescription desc = cm.getPrimaryClipDescription();
+            if (desc != null) mUsedImageClipTimestamp = desc.getTimestamp();
+        } catch (SecurityException e) {
+            // not the default keyboard
         }
     }
 

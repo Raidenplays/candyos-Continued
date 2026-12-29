@@ -408,12 +408,33 @@ public final class RichInputConnection {
         }
     }
 
+    /**
+     * CandyOS: marks the {@code length} characters just before the cursor as the composing word
+     * without deleting and retyping them. Uses the editor's own, current cursor position, so an
+     * editor that applies edits late (most modern apps) can't make it take the wrong characters.
+     * Returns false if the editor couldn't say where the cursor is.
+     */
+    public boolean markTextBeforeCursorAsComposing(final int length) {
+        if (null == mIC) return false;
+        final android.view.inputmethod.ExtractedText et = mIC.getExtractedText(
+                new android.view.inputmethod.ExtractedTextRequest(), 0);
+        if (et == null || et.selectionStart < 0 || et.selectionStart != et.selectionEnd) {
+            return false;
+        }
+        final int cursor = et.startOffset + et.selectionStart;
+        if (cursor < length) return false;
+        mExpectedCursorPosition = cursor;
+        setComposingRegion(cursor - length, cursor);
+        return true;
+    }
+
     public void setComposingRegion(final int start, final int end) {
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DEBUG_PREVIOUS_TEXT) checkConsistencyForDebug();
         final CharSequence textBeforeCursor =
                 getTextBeforeCursor(Constants.EDITOR_CONTENTS_CACHE_SIZE + (end - start), 0);
         mCommittedTextBeforeComposingText.setLength(0);
+        mComposingText.setLength(0);
         if (!TextUtils.isEmpty(textBeforeCursor)) {
             final int indexOfStartOfComposingText =
                     Math.max(textBeforeCursor.length() - (end - start), 0);

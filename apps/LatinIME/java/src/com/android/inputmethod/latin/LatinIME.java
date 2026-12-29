@@ -2780,7 +2780,14 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
                                 PasteSuggestions.photoPermission())
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } else {
-                PastePictures.send(this, pasteChip.uri, pasteChip.mime);
+                PastePictures.send(this, pasteChip.uri, pasteChip.mime,
+                        PasteSuggestions.acceptsImages(getCurrentInputEditorInfo()),
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                if (mPaste != null) mPaste.ignoreCurrentClip();
+                            }
+                        });
             }
             mShowingPaste = false;
             setPunctuationSuggestions();
@@ -3225,10 +3232,11 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     }
 
     private void restartSuggestionsOnWordBeforeCursor(final String word) {
+        // CandyOS: mark the word in place instead of deleting and retyping it. The 4.4 way
+        // deleted by count, and in apps that apply edits late it took the space before the
+        // word too, joining it onto the previous word.
+        if (!mConnection.markTextBeforeCursorAsComposing(word.length())) return;
         mWordComposer.setComposingWord(word, mKeyboardSwitcher.getKeyboard());
-        final int length = word.length();
-        mConnection.deleteSurroundingText(length, 0);
-        mConnection.setComposingText(word, 1);
         mHandler.postUpdateSuggestionStrip();
     }
 
