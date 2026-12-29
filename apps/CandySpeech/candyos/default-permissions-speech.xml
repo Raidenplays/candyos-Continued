@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS Speech listens for the keyboard's voice typing: grant it the microphone up front,
+     as the OS's built-in speech service. The keyboard still asks for its own microphone access. -->
+<exceptions>
+    <exception package="org.candyos.speech">
+        <permission name="android.permission.RECORD_AUDIO" fixed="false" />
+    </exception>
+</exceptions>

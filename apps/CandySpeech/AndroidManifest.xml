@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CandyOS Speech: offline speech recognition for the keyboard's voice typing
+  (and any app that uses Android's SpeechRecognizer), on the Vosk engine with
+  a bundled English model. Nothing leaves the phone.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+        package="org.candyos.speech"
+        android:versionCode="1"
+        android:versionName="1.0">
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Android checks a caller's microphone permission through the recognizer, which must
+         be able to see that caller: any app may ask a speech service to listen. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- Android only lets an app use the microphone while it's in the foreground, so the
+         service runs as a microphone foreground service while it listens. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+            android:label="@string/app_name"
+            android:icon="@android:drawable/ic_btn_speak_now"
+            android:allowBackup="false"
+            android:extractNativeLibs="true">
+
+        <service
+                android:name=".VoskRecognitionService"
+                android:exported="true"
+                android:foregroundServiceType="microphone"
+                android:label="@string/service_name">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.speech"
+                    android:resource="@xml/recognition_service" />
+        </service>
+
+        <!-- Asks for the microphone (the keyboard opens this when needed) and
+             shows what CandyOS Speech is; also its recognizer settings screen. -->
+        <activity
+                android:name=".SpeechSettingsActivity"
+                android:exported="true"
+                android:label="@string/app_name"
+                android:theme="@android:style/Theme.Holo.Dialog">
+            <intent-filter>
+                <action android:name="org.candyos.speech.SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

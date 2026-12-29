@@ -3,6 +3,10 @@
 *~
 .DS_Store
 vendor/partner_gms/**/*.apk
+# CandyOS Speech blobs fetched by candyos-fetch-apps.sh
+vendor/partner_gms/CandySpeech/libs/
+vendor/partner_gms/CandySpeech/model-en-us/
+vendor/partner_gms/CandySpeech/*.zip
 migrate.sh
 webview.apk/results/
 

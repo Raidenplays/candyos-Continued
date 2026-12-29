@@ -27,3 +27,13 @@ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
     product/etc/sysconfig/sysconfig-com.google.android.gms.xml \
     product/priv-app/Companion/Companion.apk \
     product/priv-app/GmsCore/GmsCore.apk
+
+# CandyOS Speech (apps/CandySpeech): offline voice typing. Its English model is
+# fetched and unpacked by scripts/candyos-fetch-apps.sh into
+# vendor/partner_gms/CandySpeech/model-en-us and installed read-only to
+# /product/etc/candyos-speech/en-us, where the app uses it in place.
+CANDYOS_SPEECH_MODEL := vendor/partner_gms/CandySpeech/model-en-us
+PRODUCT_COPY_FILES += $(foreach f,$(sort $(shell cd $(CANDYOS_SPEECH_MODEL) 2>/dev/null && find . -type f ! -name '.unpacked-*')),\
+    $(CANDYOS_SPEECH_MODEL)/$(patsubst ./%,%,$(f)):$(TARGET_COPY_OUT_PRODUCT)/etc/candyos-speech/en-us/$(patsubst ./%,%,$(f)))
+PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+    product/etc/candyos-speech/%

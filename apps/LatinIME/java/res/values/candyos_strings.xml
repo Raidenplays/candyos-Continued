@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS additions to CM11's keyboard -->
+<resources>
+    <string name="candyos_voice_offline">Offline voice typing</string>
+    <string name="candyos_voice_offline_summary">Use CandyOS Speech: recognized on this phone, never sent anywhere (English)</string>
+</resources>

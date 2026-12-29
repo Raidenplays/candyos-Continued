@@ -273,6 +273,16 @@ public final class SettingsFragment extends InputMethodSettingsFragment
         if (!isShortcutImeEnabled) {
             getPreferenceScreen().removePreference(mVoiceInputKeyPreference);
         }
+        // CandyOS: the offline choice only means something when CandyOS Speech is installed
+        final Preference offlineVoice = findPreference(
+                com.android.inputmethod.latin.VoiceInputPanel.PREF_OFFLINE);
+        if (offlineVoice != null && (!isShortcutImeEnabled
+                || !com.android.inputmethod.latin.VoiceInputPanel.isCandySpeechInstalled(
+                        getActivity()))) {
+            final PreferenceGroup parent = (PreferenceGroup) findPreference("general_settings");
+            if (parent != null) parent.removePreference(offlineVoice);
+            else getPreferenceScreen().removePreference(offlineVoice);
+        }
         final SharedPreferences prefs = getPreferenceManager().getSharedPreferences();
         final CheckBoxPreference showSetupWizardIcon =
                 (CheckBoxPreference)findPreference(Settings.PREF_SHOW_SETUP_WIZARD_ICON);

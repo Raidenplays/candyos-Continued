@@ -5,6 +5,8 @@
 - Camera
 - Settings
 - CandyOS Experience
+- CandyOS Speech (no launcher icon: the offline speech service behind the
+  keyboard's voice typing; Vosk engine, English model, nothing leaves the phone)
 
 ## Optional (in its own menu)
 
