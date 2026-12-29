@@ -2777,7 +2777,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             } else if (pasteChip.askScreenshots) {
                 startActivity(new Intent(this, VoicePermissionActivity.class)
                         .putExtra(VoicePermissionActivity.EXTRA_PERMISSION,
-                                PasteSuggestions.photoPermission())
+                                PasteSuggestions.photoPermission(LatinIME.this))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } else {
                 PastePictures.send(this, pasteChip.uri, pasteChip.mime,

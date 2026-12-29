@@ -33,7 +33,7 @@ public final class VoicePermissionActivity extends Activity {
         super.onCreate(savedInstanceState);
         String permission = getIntent().getStringExtra(EXTRA_PERMISSION);
         if (!Manifest.permission.RECORD_AUDIO.equals(permission)
-                && !PasteSuggestions.photoPermission().equals(permission)) {
+                && !PasteSuggestions.photoPermission(this).equals(permission)) {
             permission = Manifest.permission.RECORD_AUDIO;
         }
         if (checkSelfPermission(permission)

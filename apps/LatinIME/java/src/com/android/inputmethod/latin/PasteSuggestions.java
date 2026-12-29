@@ -71,7 +71,7 @@ public final class PasteSuggestions {
     private final ArrayList<Chip> mChips = new ArrayList<Chip>(); // chip index -> what it pastes
 
     private static final long SHOT_RECENT_MS = 2 * 60 * 1000;
-    private static final String PREF_SHOTS_ASKED = "candyos_paste_screenshots_asked";
+    private static final String PREF_SHOTS_ASKED = "candyos_paste_screenshots_asked_v2";
     private long mUsedShotId = -1;
     private long mUsedImageClipTimestamp = -1;
 
@@ -213,14 +213,20 @@ public final class PasteSuggestions {
         return mContext.getSharedPreferences("candyos_paste", Context.MODE_PRIVATE);
     }
 
-    /** The permission that lets the keyboard see new screenshots. */
-    public static String photoPermission() {
-        return Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_IMAGES
+    /**
+     * The permission that lets the keyboard see new screenshots. Apps built for Android 12 or
+     * older (this keyboard targets 29) still ask for storage; Android 13+ shows that as the
+     * photos and videos permission. The newer READ_MEDIA_IMAGES only works for apps built for 13+.
+     */
+    public static String photoPermission(Context context) {
+        return Build.VERSION.SDK_INT >= 33
+                && context.getApplicationInfo().targetSdkVersion >= 33
+                ? Manifest.permission.READ_MEDIA_IMAGES
                 : Manifest.permission.READ_EXTERNAL_STORAGE;
     }
 
     private boolean hasPhotoAccess() {
-        return mContext.checkSelfPermission(photoPermission())
+        return mContext.checkSelfPermission(photoPermission(mContext))
                 == PackageManager.PERMISSION_GRANTED;
     }
 
