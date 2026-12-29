@@ -29,6 +29,19 @@ for pair in "${CANDYOS_PATCHED[@]}"; do
     fi
 done
 
+# 1b. A slot that just switched from a stock (or patched) checkout to a
+#     vendored app still holds that git checkout. Remove it before syncing:
+#     repo would otherwise try to delete it itself and can refuse over local
+#     commits (e.g. packages/inputmethods/LatinIME's old KitKat patches).
+#     vendor_apps refills the slot from apps/ after the sync.
+for pair in "${CANDYOS_VENDORED[@]}"; do
+    slot="${pair##*[[:space:]]}"
+    if [ -e "$TREE/$slot/.git" ]; then
+        echo "candyos: removing the old checkout in $slot (now vendored)"
+        rm -rf "${TREE:?}/$slot"
+    fi
+done
+
 # 2. Sync the tree.
 (cd "$TREE" && repo sync -c "$@")
 

@@ -2,7 +2,7 @@
 # CandyOS save: regenerate the patch series in this repo from the commits
 # currently sitting in the patched projects of your LineageOS tree.
 # Run this AFTER committing new work in frameworks/base, Settings, or
-# LatinIME (see docs/contributing.md), then commit the refreshed patches
+# another patched project (see docs/contributing.md), then commit the refreshed patches
 # to the CandyOS repo like any other file.
 #
 # Usage: candyos-save.sh <lineage-tree>

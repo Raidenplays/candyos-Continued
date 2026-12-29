@@ -6,8 +6,8 @@
   LineageOS 24 tree, KitKat look-and-feel. The LineageOS source stays stock;
   CandyOS layers its changes on top after every sync:
 
-    * frameworks/base, packages/apps/Settings and
-      packages/inputmethods/LatinIME stay as STOCK LineageOS checkouts.
+    * frameworks/base, packages/apps/Settings and the other projects listed in
+      scripts/common.sh CANDYOS_PATCHED stay as STOCK LineageOS checkouts.
       scripts/candyos-sync.sh replays the ordered git-am series from
       patches/ on top of them.
 
@@ -81,4 +81,6 @@
   <remove-project name="LineageOS/android_packages_apps_Jelly" />
   <!-- P16 Tier 3: stock Aperture replaced by CyanogenMod 11's Camera2 port (module Aperture). -->
   <remove-project name="LineageOS/android_packages_apps_Aperture" />
+  <!-- Stock LatinIME replaced by CyanogenMod 11's keyboard port (module LatinIME). -->
+  <remove-project name="LineageOS/android_packages_inputmethods_LatinIME" />
 </manifest>

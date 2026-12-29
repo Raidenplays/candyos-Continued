@@ -8,9 +8,10 @@ permissions or special branches to worry about.
 ## Which flow?
 
 * App under `apps/` (Launcher, Calculator, SoundRecorder, Music, DeskClock,
-  Calendar, Gallery, Dialer, Contacts, Messaging, Browser, Camera) → **Flow A**
-* `frameworks/base`, `packages/apps/Settings`, `packages/inputmethods/LatinIME`
-  → **Flow B** (patch series)
+  Calendar, Gallery, Dialer, Contacts, Messaging, Browser, Camera, LockClock,
+  LatinIME keyboard) → **Flow A**
+* `frameworks/base`, `packages/apps/Settings` and the other projects in
+  `scripts/common.sh` `CANDYOS_PATCHED` → **Flow B** (patch series)
 
 ## Flow A — vendored apps
 
@@ -37,7 +38,7 @@ lunch lineage_sdk_phone_x86_64-aosp_current-userdebug && m -j$(nproc)  # build +
 # then: git commit + push + PR, as with any repo
 ```
 
-## Flow B — patched projects (frameworks/base, Settings, LatinIME, and the rest listed in `scripts/common.sh` `CANDYOS_PATCHED`)
+## Flow B — patched projects (frameworks/base, Settings, and the rest listed in `scripts/common.sh` `CANDYOS_PATCHED`)
 
 You develop in the LineageOS tree, on top of the already-applied patch
 series. CandyOS then re-serializes your commits into `patches/`.

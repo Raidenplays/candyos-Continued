@@ -44,8 +44,8 @@ git clone https://github.com/Raidenplays/candyos-Continued ~/android/candyos
   `lineage-24.0`) and installs `manifest/candyos.xml` as a local manifest.
   If the tree was already initialized, it only refreshes the manifest.
 * `candyos-sync.sh` runs `repo sync`, then replays the CandyOS patch series
-  onto frameworks/base, Settings, LatinIME, and vendor/lineage, then fills
-  the six vendored app slots from `apps/` and copies the `vendor/`
+  onto frameworks/base, Settings, vendor/lineage and the other patched
+  projects, then fills the vendored app slots from `apps/` and copies the `vendor/`
   overlays (the bundled microG + Aurora Store + Organic Maps packages)
   into the tree. **Always sync
   with this script** — a bare `repo sync` would rebase away the patches

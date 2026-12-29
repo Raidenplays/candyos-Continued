@@ -22,3 +22,28 @@ Only what Android 10-17 requires:
   component with an intent filter.
 - tests/ and tools/ (dicttool, make-keyboard-text) aren't built, and the source
   word lists behind the dictionaries were left out.
+- Runtime fixes: preferences and dictionaries use private files
+  (`MODE_WORLD_READABLE` is refused since API 24), the emoji pager is the
+  AndroidX ViewPager, and the contacts dictionary checks its permission.
+- Backing up to the end of a word marks that word for suggestions in place
+  (`setComposingRegion` at the editor's real cursor) instead of deleting and
+  retyping it by count, which joined words in apps that apply edits late.
+
+## CandyOS additions
+
+- **Paste chips** (`PasteSuggestions`, `PastePictures`): with nothing typed,
+  the suggestion strip offers a one-time code that CandyOS Messaging found in
+  a text (10 minutes; digits only in number fields), text copied in the last
+  3 minutes, a copied picture, and a screenshot from the last 2 minutes
+  (after a one-time "Show screenshots here" chip asks for photo access).
+  Password fields and sensitive clips show dots. Pictures are copied into the
+  keyboard's cache and shared through its own FileProvider: apps that take
+  pictures get them via `commitContent`, others through the clipboard and
+  Paste. A used chip isn't offered again; nothing is stored or sent.
+- **Voice typing** (`VoiceInputPanel`): the mic key opens a KitKat-style panel
+  in place of the keys instead of handing off to another app's voice
+  keyboard. The platform's speech recognition service listens; the mic key
+  only shows when one is installed.
+- **Emoji 17.0**: `res/values-v19/emoji-categories.xml` lists all
+  fully-qualified Emoji 17.0 emoji (from unicode-emoji-json 0.9.0, MIT) in
+  KitKat's tabs; emoji the fonts can't draw are left out at load.

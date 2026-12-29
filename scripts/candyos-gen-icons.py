@@ -23,7 +23,7 @@ With a LineageOS tree argument the in-tree copies are ALSO refreshed:
   packages/apps/AudioFX         synthesized EQ tile
   packages/apps/Stk             synthesized SIM tile
   packages/apps/Settings        donor settings-4.4 ic_launcher_settings
-  packages/inputmethods/LatinIME donor latinime-4.4 ic_launcher_keyboard
+  (the keyboard is CM11's own LatinIME port now and carries its donor icon)
 
   plus the adaptive-icon XML + background/foreground/monochrome drawables
   are removed (legacy full-bleed PNGs are the 4.4 behavior) and the two
@@ -59,14 +59,13 @@ DENSITY = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 
 # series -> (<project path in the tree>, <res root under the project>,
 #            <resource dir>, <file name>, <master source>)
-#   master source: ref:<Reference.png> | donor:<settings|latinime> |
+#   master source: ref:<Reference.png> | donor:settings |
 #                  synth:<audiofx|stk>
 TREE_APPS = [
     ("documentsui", "packages/apps/DocumentsUI",      "res",                  "mipmap",   "ic_launcher.png",        "ref:Downloads.png"),
     ("audiofx",     "packages/apps/AudioFX",           "res",                  "mipmap",   "ic_launcher.png",        "synth:audiofx"),
     ("stk",         "packages/apps/Stk",               "res",                  "mipmap",   "ic_launcher.png",        "synth:stk"),
     ("settings",    "packages/apps/Settings",          "res",                  "drawable", "ic_launcher_settings.png", "donor:settings"),
-    ("latinime",    "packages/inputmethods/LatinIME",  "java/res",            "mipmap",   "ic_launcher.png",        "donor:latinime"),
 ]
 
 # adaptive-icon machinery each swap removes (relative to the res root).
@@ -79,8 +78,6 @@ TREE_REMOVE = {
                     "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
     "settings":    ["drawable/ic_launcher_settings.xml", "drawable/ic_launcher_background.xml",
                     "drawable/ic_launcher_foreground.xml", "drawable/ic_launcher_monochrome.xml"],
-    "latinime":    ["mipmap-anydpi-v26/ic_launcher.xml", "drawable/ic_launcher_background.xml",
-                    "drawable/ic_launcher_foreground.xml"],
 }
 
 # Vendored CandyOS-original app icons: <app> <res dir> <master source>.
