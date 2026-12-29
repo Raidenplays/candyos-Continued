@@ -1,0 +1,36 @@
+From 14307956149a4a4e1703ddd449f03cdd2e2d2c85 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 06:30:00 -0400
+Subject: [PATCH] CandyOS: CM11 shade window is a trusted overlay (fixes taps
+ in apps)
+
+The CandyShade window covers the screen (untouchable) while the shade is
+closed. TYPE_STATUS_BAR_SUB_PANEL isn't a trusted overlay type, and since
+Android 12 a touch passing through an untrusted window from another uid is
+blocked, so taps never reached any app (only SystemUI's own windows and key
+input worked). Found on candyos-build's emulator: no window touched during
+a held touch in Settings. Marked a trusted overlay; SystemUI holds
+INTERNAL_SYSTEM_WINDOW.
+---
+ .../src/com/android/systemui/candyshade/CandyShadeHost.java  | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+index 39a155b0b..0c5d68f25 100644
+--- a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+@@ -180,6 +180,11 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+         mLp.setFitInsetsTypes(0);
+         mLp.privateFlags |= WindowManager.LayoutParams.PRIVATE_FLAG_IS_ROUNDED_CORNERS_OVERLAY;
++        // The shade covers the whole screen, untouchable, while closed. Its window type isn't
++        // one Android trusts by default, and since Android 12 a touch that would pass through an
++        // untrusted window from another app is blocked outright: no app could be tapped. As a
++        // system overlay (SystemUI holds INTERNAL_SYSTEM_WINDOW) it lets touches through.
++        mLp.setTrustedOverlay();
+         mWindowManager.addView(mWindowView, mLp);
+     }
+ 
+-- 
+2.43.0
+

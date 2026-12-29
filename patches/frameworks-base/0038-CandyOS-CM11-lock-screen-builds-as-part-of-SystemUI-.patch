@@ -1,0 +1,68 @@
+From 738a28f3a78e4aaf246ebe77f747518e7684e83e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 08:13:20 -0400
+Subject: [PATCH] CandyOS: CM11 lock screen builds as part of SystemUI-core
+
+SystemUI-core is an android_library, whose R ids aren't constant, so
+KeyguardSelectorView's 4.4 switch on drawable ids didn't compile
+('constant expression required', build #11). Same logic as an if/else chain.
+---
+ .../candylock/KeyguardSelectorView.java       | 42 +++++++++----------
+ 1 file changed, 19 insertions(+), 23 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candylock/KeyguardSelectorView.java b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardSelectorView.java
+index 81138cc56..c982df8fa 100644
+--- a/packages/SystemUI/src/com/android/systemui/candylock/KeyguardSelectorView.java
++++ b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardSelectorView.java
+@@ -88,29 +88,25 @@ public class KeyguardSelectorView extends LinearLayout implements KeyguardSecuri
+             if (mStoredTargets == null) {
+                 final int resId = mGlowPadView.getResourceIdForTarget(target);
+ 
+-                switch (resId) {
+-                    case R.drawable.cm11kg_ic_action_assist_generic:
+-                        Intent assistIntent =
+-                                Compat.getAssistIntent(getContext());
+-                        if (assistIntent != null) {
+-                            mActivityLauncher.launchActivity(assistIntent,
+-                                    false, true, null, null);
+-                        } else {
+-                            Log.w(TAG, "Failed to get intent for assist activity");
+-                        }
+-                        mCallback.userActivity(0);
+-                        break;
+-
+-                    case R.drawable.cm11kg_ic_lockscreen_camera:
+-                        mActivityLauncher.launchCamera(null, null);
+-                        mCallback.userActivity(0);
+-                        break;
+-
+-                    case R.drawable.cm11kg_ic_lockscreen_unlock_phantom:
+-                    case R.drawable.cm11kg_ic_lockscreen_unlock:
+-                        mCallback.userActivity(0);
+-                        mCallback.dismiss(false);
+-                    break;
++                // SystemUI's resource ids aren't constants (it builds as a library), so the
++                // 4.4 switch on them is an if/else chain here.
++                if (resId == R.drawable.cm11kg_ic_action_assist_generic) {
++                    Intent assistIntent =
++                            Compat.getAssistIntent(getContext());
++                    if (assistIntent != null) {
++                        mActivityLauncher.launchActivity(assistIntent,
++                                false, true, null, null);
++                    } else {
++                        Log.w(TAG, "Failed to get intent for assist activity");
++                    }
++                    mCallback.userActivity(0);
++                } else if (resId == R.drawable.cm11kg_ic_lockscreen_camera) {
++                    mActivityLauncher.launchCamera(null, null);
++                    mCallback.userActivity(0);
++                } else if (resId == R.drawable.cm11kg_ic_lockscreen_unlock_phantom
++                        || resId == R.drawable.cm11kg_ic_lockscreen_unlock) {
++                    mCallback.userActivity(0);
++                    mCallback.dismiss(false);
+                 }
+             } else if (target == mTargetOffset) {
+                 mCallback.dismiss(false);
+-- 
+2.43.0
+

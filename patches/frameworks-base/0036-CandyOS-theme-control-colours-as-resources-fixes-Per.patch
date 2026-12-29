@@ -1,0 +1,64 @@
+From 0b57efdf149124391a3420ad070951ffdb876549 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 04:46:23 -0400
+Subject: [PATCH] CandyOS: theme control colours as resources (fixes
+ PermissionController)
+
+KITKAT-P1 set colorControlNormal and colorControlHighlight in
+Theme.DeviceDefault(.Light) to raw colour values. Apps read these attrs back
+as colour resources (PermissionController's Utils.applyTint calls
+getColorStateList on the attr's resource id), and a raw value has none, so
+the permission screens crashed with Resources$NotFoundException. They now
+point at the same colours as resources (candyos_colors.xml).
+---
+ core/res/res/values/candyos_colors.xml         | 11 +++++++++++
+ core/res/res/values/themes_device_defaults.xml |  8 ++++----
+ 2 files changed, 15 insertions(+), 4 deletions(-)
+ create mode 100644 core/res/res/values/candyos_colors.xml
+
+diff --git a/core/res/res/values/candyos_colors.xml b/core/res/res/values/candyos_colors.xml
+new file mode 100644
+index 000000000..792d8510b
+--- /dev/null
++++ b/core/res/res/values/candyos_colors.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: Holo control colours as resources. Theme attributes such as
++     colorControlNormal must point at a colour resource, never a raw value:
++     apps read them back as resources (e.g. PermissionController's
++     Utils.applyTint via getColorStateList), and a raw value has no resource
++     id, which crashes them with Resources$NotFoundException. -->
++<resources>
++    <color name="candyos_holo_control_normal_dark">#ffb3b3b3</color>
++    <color name="candyos_holo_control_normal_light">#ff666666</color>
++    <color name="candyos_holo_control_highlight">#33999999</color>
++</resources>
+diff --git a/core/res/res/values/themes_device_defaults.xml b/core/res/res/values/themes_device_defaults.xml
+index 1792b78f7..10d094d62 100644
+--- a/core/res/res/values/themes_device_defaults.xml
++++ b/core/res/res/values/themes_device_defaults.xml
+@@ -231,8 +231,8 @@ easier.
+         <item name="colorPopupBackground">?attr/colorBackgroundFloating</item>
+         <item name="panelColorBackground">?attr/colorBackgroundFloating</item>
+         <item name="colorControlActivated">@color/holo_blue_light</item>
+-        <item name="colorControlNormal">#ffb3b3b3</item>
+-        <item name="colorControlHighlight">#33999999</item>
++        <item name="colorControlNormal">@color/candyos_holo_control_normal_dark</item>
++        <item name="colorControlHighlight">@color/candyos_holo_control_highlight</item>
+         <item name="colorEdgeEffect">@color/holo_blue_light</item>
+         <item name="statusBarColor">#ff000000</item>
+         <item name="navigationBarColor">#ff000000</item>
+@@ -992,8 +992,8 @@ easier.
+         <item name="colorBackground">@color/background_holo_light</item>
+         <item name="colorBackgroundFloating">@color/background_holo_light</item>
+         <item name="colorControlActivated">@color/holo_blue_dark</item>
+-        <item name="colorControlNormal">#ff666666</item>
+-        <item name="colorControlHighlight">#33999999</item>
++        <item name="colorControlNormal">@color/candyos_holo_control_normal_light</item>
++        <item name="colorControlHighlight">@color/candyos_holo_control_highlight</item>
+         <item name="colorEdgeEffect">@color/holo_blue_dark</item>
+         <item name="statusBarColor">#ff000000</item>
+         <item name="navigationBarColor">#ff000000</item>
+-- 
+2.43.0
+

@@ -28,6 +28,9 @@ cc_library_shared {
         "-Wno-unused-private-field",
         "-Wno-deprecated-declarations",
         "-Wno-implicit-fallthrough",
+        "-Wno-unused-but-set-variable",
+        "-Wno-vla-cxx-extension",
+        "-Wno-extra-semi",
         "-DNDEBUG",
     ],
 }
