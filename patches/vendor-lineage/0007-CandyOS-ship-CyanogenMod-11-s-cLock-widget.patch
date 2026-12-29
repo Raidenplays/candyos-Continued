@@ -1,0 +1,28 @@
+From 2d57969caa7db686619d9bb9816d568670e2c8ea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 13:50:17 -0400
+Subject: [PATCH] CandyOS: ship CyanogenMod 11's cLock widget
+
+---
+ config/common.mk | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index 0b5b712..aaa430c 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -327,6 +327,11 @@ PRODUCT_PACKAGES += \
+     CandyNotes \
+     CandyReminders
+ 
++# CandyOS: CyanogenMod 11's cLock clock/weather/calendar widget, for the home
++# and lock screens (apps/LockClock, vendored into packages/apps/LockClock).
++PRODUCT_PACKAGES += \
++    LockClock
++
+ # CandyOS: bundle MindTheGapps GApps and Organic Maps from vendor/partner_gms
+ WITH_GMS := true
+ 
+-- 
+2.43.0
+

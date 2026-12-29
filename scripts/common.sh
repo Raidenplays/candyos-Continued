@@ -55,6 +55,9 @@ CANDYOS_VENDORED=(
     # LineageOS has no project at this path, so it is a fresh slot.
     "ContactsCommon    packages/apps/ContactsCommon"
     "CandyExperience   packages/apps/SetupWizard"
+    # CM11's cLock widget (com.cyanogenmod.lockclock): LineageOS has no cLock,
+    # so this is a fresh slot too.
+    "LockClock         packages/apps/LockClock"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.

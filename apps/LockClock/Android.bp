@@ -1,0 +1,40 @@
+// CandyOS: CyanogenMod 11's cLock (com.cyanogenmod.lockclock), the clock, weather and
+// calendar widget for the home and lock screens, from the cm-11.0 branch of
+// CyanogenMod/android_packages_apps_LockClock. Donor UI and code, modernized only where the
+// platform requires. See README.md.
+//
+// A fresh slot (packages/apps/LockClock): LineageOS ships no cLock.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "LockClock",
+    product_specific: true,
+
+    // Target 29: Android 10's rules for background work and permissions, as the rest of the
+    // CM11 ports. Android 14+ won't install apps that target below 23.
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "29",
+
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+
+    // Weather condition strings and icons are looked up by name (weather_<code>).
+    optimize: {
+        enabled: false,
+    },
+
+    required: ["candyos-sysconfig-lockclock.xml"],
+}
+
+// Lets cLock's widget and weather services start from its alarms and broadcasts as they did
+// on 4.4 (Android 8+ otherwise refuses background service starts). cLock only wakes for the
+// weather refresh interval the user picks (default every hour; "manual" turns it off).
+prebuilt_etc {
+    name: "candyos-sysconfig-lockclock.xml",
+    product_specific: true,
+    sub_dir: "sysconfig",
+    src: "candyos/sysconfig-lockclock.xml",
+}
