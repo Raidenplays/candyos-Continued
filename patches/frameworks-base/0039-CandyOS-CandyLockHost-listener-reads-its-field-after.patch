@@ -1,0 +1,40 @@
+From 1ef68119b5da30165b6afeeba7545d99d9d6013a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 11:04:21 -0400
+Subject: [PATCH] CandyOS: CandyLockHost listener reads its field after
+ construction
+
+The OnPreDrawListener that keeps Android 17's lock screen views hidden was
+a field-initializer lambda reading the final mShadeWindowController, which
+the constructor assigns later: 'might not have been initialized' (build
+#12). Now a method reference.
+---
+ .../com/android/systemui/candylock/CandyLockHost.java    | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candylock/CandyLockHost.java b/packages/SystemUI/src/com/android/systemui/candylock/CandyLockHost.java
+index 415ca5f8c..7be82878f 100644
+--- a/packages/SystemUI/src/com/android/systemui/candylock/CandyLockHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candylock/CandyLockHost.java
+@@ -366,11 +366,16 @@ public class CandyLockHost implements CoreStartable {
+         mUpdateMonitor.setCandyLockFingerprintState(false, false);
+     }
+ 
+-    private final android.view.ViewTreeObserver.OnPreDrawListener mKeepHidden = () -> {
++    // A method reference, not a lambda over the field: a field initializer can't read
++    // mShadeWindowController, which the constructor assigns after it runs.
++    private final android.view.ViewTreeObserver.OnPreDrawListener mKeepHidden =
++            this::keepAndroidLockViewsHidden;
++
++    private boolean keepAndroidLockViewsHidden() {
+         final ViewGroup root = mShadeWindowController.getWindowRootView();
+         if (root != null) applyAndroidLockViews(root);
+         return true;
+-    };
++    }
+ 
+     /** Android 17's lock screen views: hidden whenever CM11's lock screen is turned on. */
+     private static final int[] ANDROID_LOCK_VIEWS = {
+-- 
+2.43.0
+
