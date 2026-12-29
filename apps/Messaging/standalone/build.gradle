@@ -10,7 +10,7 @@ def app = file('..')
 
 android {
     namespace 'com.android.mms'
-    compileSdk 29
+    compileSdk 37
 
     defaultConfig {
         applicationId 'com.android.mms'

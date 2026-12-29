@@ -3696,6 +3696,29 @@ public class ComposeMessageActivity extends Activity
         }
     }
 
+    /** CandyOS: attaches the pictures/videos in pasted content; hands back the rest (text). */
+    private android.view.ContentInfo receivePastedMedia(android.view.ContentInfo payload) {
+        final ClipData clip = payload.getClip();
+        final android.content.ClipDescription desc = clip.getDescription();
+        boolean handledAll = true;
+        boolean first = true;
+        for (int i = 0; i < clip.getItemCount(); i++) {
+            final Uri uri = clip.getItemAt(i).getUri();
+            String type = uri == null ? null : getContentResolver().getType(uri);
+            if (type == null && desc.getMimeTypeCount() > 0) type = desc.getMimeType(0);
+            if (uri != null && type != null
+                    && (type.startsWith("image/") || type.startsWith("video/"))) {
+                if (type.startsWith("image/")) addImageAsync(uri, !first);
+                else addAttachment(type, uri, !first);
+                first = false;
+            } else {
+                handledAll = false;
+            }
+        }
+        // the text in it (if any) is typed as usual by the editor
+        return handledAll ? null : payload;
+    }
+
     private String getResourcesString(int id, String mediaName) {
         Resources r = getResources();
         return r.getString(id, mediaName);
@@ -3909,6 +3932,18 @@ public class ComposeMessageActivity extends Activity
         mTextEditor = (EditText) findViewById(R.id.embedded_text_editor);
         mTextEditor.setOnEditorActionListener(this);
         mTextEditor.addTextChangedListener(mTextEditorWatcher);
+        // CandyOS: pictures pasted from the keyboard (its screenshot/copied-image chips, or any
+        // keyboard's GIFs and stickers) and from the clipboard come in as attachments
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            mTextEditor.setOnReceiveContentListener(new String[] { "image/*", "video/*" },
+                    new android.view.OnReceiveContentListener() {
+                        @Override
+                        public android.view.ContentInfo onReceiveContent(View view,
+                                android.view.ContentInfo payload) {
+                            return receivePastedMedia(payload);
+                        }
+                    });
+        }
         mTextEditor.setFilters(new InputFilter[] {
                 new LengthFilter(MmsConfig.getMaxTextLimit())});
         mTextCounter = (TextView) findViewById(R.id.text_counter);
