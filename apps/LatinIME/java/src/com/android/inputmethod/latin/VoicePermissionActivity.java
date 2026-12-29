@@ -22,18 +22,26 @@ import android.os.Bundle;
 
 /**
  * CandyOS: a keyboard can't show the permission dialog itself, so this see-through screen asks
- * for the microphone once for voice typing, then closes. Tap the mic again afterwards.
+ * for one permission (the microphone for voice typing by default, or photos so screenshots can
+ * be pasted from the suggestion bar), then closes.
  */
 public final class VoicePermissionActivity extends Activity {
+    public static final String EXTRA_PERMISSION = "permission";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+        String permission = getIntent().getStringExtra(EXTRA_PERMISSION);
+        if (!Manifest.permission.RECORD_AUDIO.equals(permission)
+                && !PasteSuggestions.photoPermission().equals(permission)) {
+            permission = Manifest.permission.RECORD_AUDIO;
+        }
+        if (checkSelfPermission(permission)
                 == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             finish();
             return;
         }
-        requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, 1);
+        requestPermissions(new String[] { permission }, 1);
     }
 
     @Override

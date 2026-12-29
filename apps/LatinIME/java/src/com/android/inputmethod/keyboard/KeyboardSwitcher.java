@@ -270,8 +270,18 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
         setKeyboard(mKeyboardLayoutSet.getKeyboard(KeyboardId.ELEMENT_SYMBOLS));
     }
 
+    // CandyOS: while the voice panel is up the keys stay hidden, even across layout changes
+    private boolean mKeysHiddenForVoice;
+
+    public void setKeysHiddenForVoice(final boolean hidden) {
+        mKeysHiddenForVoice = hidden;
+        if (mMainKeyboardFrame != null && !isShowingEmojiPalettes()) {
+            mMainKeyboardFrame.setVisibility(hidden ? View.GONE : View.VISIBLE);
+        }
+    }
+
     private void setMainKeyboardFrame() {
-        mMainKeyboardFrame.setVisibility(View.VISIBLE);
+        mMainKeyboardFrame.setVisibility(mKeysHiddenForVoice ? View.GONE : View.VISIBLE);
         mEmojiPalettesView.setVisibility(View.GONE);
         mEmojiPalettesView.stopEmojiPalettes();
     }

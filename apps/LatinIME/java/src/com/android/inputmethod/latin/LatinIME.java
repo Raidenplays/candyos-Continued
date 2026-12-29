@@ -178,6 +178,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     private boolean mVoiceShowing;
     private boolean mVoiceComposing;
     private String mVoicePrefix = "";
+    private String mVoiceLast = "";
     private Suggest mSuggest;
     private CompletionInfo[] mApplicationSpecifiedCompletions;
     private AppWorkaroundsUtils mAppWorkAroundsUtils = new AppWorkaroundsUtils();
@@ -789,6 +790,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         // CandyOS: the voice panel sits where the keys are and takes their place when shown
         mVoiceShowing = false;
         if (mVoicePanel != null) mVoicePanel.stop();
+        mKeyboardSwitcher.setKeysHiddenForVoice(false);
         mMainKeyboardFrame = view.findViewById(R.id.main_keyboard_frame);
         if (mMainKeyboardFrame != null && view instanceof ViewGroup) {
             final ViewGroup parent = (ViewGroup) view;
@@ -2763,12 +2765,23 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     // interface
     @Override
     public void pickSuggestionManually(final int index, final SuggestedWordInfo suggestionInfo) {
-        // CandyOS: a paste chip types its text as is: no spacing rules, nothing learned
-        final String pasteText = mPaste == null ? null : mPaste.take(suggestionInfo, index);
-        if (pasteText != null) {
-            mConnection.beginBatchEdit();
-            mConnection.commitText(pasteText, 1);
-            mConnection.endBatchEdit();
+        // CandyOS: a paste chip types its text as is (no spacing rules, nothing learned),
+        // sends its picture to the app, or asks once to show screenshots
+        final PasteSuggestions.Chip pasteChip = mPaste == null ? null
+                : mPaste.take(suggestionInfo, index);
+        if (pasteChip != null) {
+            if (pasteChip.text != null) {
+                mConnection.beginBatchEdit();
+                mConnection.commitText(pasteChip.text, 1);
+                mConnection.endBatchEdit();
+            } else if (pasteChip.askScreenshots) {
+                startActivity(new Intent(this, VoicePermissionActivity.class)
+                        .putExtra(VoicePermissionActivity.EXTRA_PERMISSION,
+                                PasteSuggestions.photoPermission())
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } else {
+                PastePictures.send(this, pasteChip.uri, pasteChip.mime);
+            }
             mShowingPaste = false;
             setPunctuationSuggestions();
             return;
@@ -2893,7 +2906,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         lp.height = Math.max(mMainKeyboardFrame.getHeight(),
                 Math.round(220 * getResources().getDisplayMetrics().density));
         mVoicePanel.setLayoutParams(lp);
-        mMainKeyboardFrame.setVisibility(View.GONE);
+        mKeyboardSwitcher.setKeysHiddenForVoice(true);
         mVoicePanel.setVisibility(View.VISIBLE);
         mVoiceShowing = true;
         mVoicePanel.start();
@@ -2908,7 +2921,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             mVoiceComposing = false;
         }
         mVoicePanel.setVisibility(View.GONE);
-        mMainKeyboardFrame.setVisibility(View.VISIBLE);
+        mKeyboardSwitcher.setKeysHiddenForVoice(false);
     }
 
     /** A space before the phrase unless at the start or after one; a capital to start a sentence. */
@@ -2919,39 +2932,86 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         return Character.isWhitespace(last) ? "" : " ";
     }
 
-    private String voiceShape(final String text) {
-        final CharSequence before = mConnection.getTextBeforeCursor(3, 0);
-        final String b = before == null ? "" : before.toString().trim();
+    /** Capitalizes a phrase that starts a sentence (judged by the text before the phrase). */
+    private String voiceShapeAt(final String text, final String prefix) {
+        if (text.isEmpty()) return text;
+        final CharSequence before = mVoiceComposing
+                ? mConnection.getTextBeforeCursor(64, 0) : mConnection.getTextBeforeCursor(3, 0);
+        String b = before == null ? "" : before.toString();
+        if (mVoiceComposing) {
+            // drop the phrase being spoken from what's "before"
+            final int cut = b.length() - (mVoicePrefix.length() + mVoiceLastShownLength());
+            b = cut > 0 ? b.substring(0, cut) : "";
+        }
+        b = b.trim();
         final boolean sentenceStart = b.isEmpty() || b.endsWith(".") || b.endsWith("!")
                 || b.endsWith("?");
-        if (sentenceStart && !text.isEmpty()) {
+        if (sentenceStart) {
             return text.substring(0, 1).toUpperCase(mSubtypeSwitcher.getCurrentSubtypeLocale())
                     + text.substring(1);
         }
         return text;
     }
 
+    private int mVoiceShownLength;
+
+    private int mVoiceLastShownLength() {
+        return mVoiceShownLength;
+    }
+
+    /** True when {@code next} isn't a revision of {@code prev} but the start of a new phrase. */
+    private static boolean startsNewSegment(final String prev, final String next) {
+        if (prev == null || prev.isEmpty()) return false;
+        final String p = prev.trim().toLowerCase(Locale.ROOT);
+        final String n = next.trim().toLowerCase(Locale.ROOT);
+        if (n.isEmpty()) return false;
+        final int sp = p.indexOf(' ');
+        final String firstWord = sp < 0 ? p : p.substring(0, sp);
+        // a revision keeps the opening word (or is still typing it); a new phrase doesn't
+        return !n.startsWith(firstWord) && !firstWord.startsWith(n);
+    }
+
+    /** Types the phrase currently shown underlined, as it is. */
+    private void keepVoicePhrase() {
+        if (mVoiceComposing) mConnection.finishComposingText();
+        mVoiceComposing = false;
+        mVoiceLast = "";
+        mVoiceShownLength = 0;
+    }
+
     private final VoiceInputPanel.Host mVoiceHost = new VoiceInputPanel.Host() {
         @Override
         public void onVoicePartial(final String text) {
             if (text.isEmpty()) {
-                if (mVoiceComposing) mConnection.setComposingText("", 1);
-                mVoiceComposing = false;
+                // phrase ended with nothing final: keep what was heard rather than wiping it
+                keepVoicePhrase();
                 return;
+            }
+            if (mVoiceComposing && startsNewSegment(mVoiceLast, text)) {
+                // after a pause some recognizers restart their live text with just the new
+                // words; the earlier phrase is done, so type it before showing the new one
+                keepVoicePhrase();
             }
             if (!mVoiceComposing) {
                 mVoicePrefix = voicePrefixFor();
                 mVoiceComposing = true;
             }
-            mConnection.setComposingText(mVoicePrefix + text, 1);
+            final String shown = voiceShapeAt(text, mVoicePrefix);
+            mVoiceLast = text;
+            mVoiceShownLength = shown.length();
+            mConnection.setComposingText(mVoicePrefix + shown, 1);
         }
 
         @Override
         public void onVoiceFinal(final String text) {
+            if (mVoiceComposing && startsNewSegment(mVoiceLast, text)) keepVoicePhrase();
             final String prefix = mVoiceComposing ? mVoicePrefix : voicePrefixFor();
+            final String shaped = voiceShapeAt(text, prefix);
             if (mVoiceComposing) mConnection.setComposingText("", 1);
             mVoiceComposing = false;
-            mConnection.commitText(prefix + voiceShape(text), 1);
+            mVoiceLast = "";
+            mVoiceShownLength = 0;
+            mConnection.commitText(prefix + shaped, 1);
         }
 
         @Override
@@ -2959,6 +3019,8 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             if (mVoiceComposing) {
                 mConnection.setComposingText("", 1);
                 mVoiceComposing = false;
+                mVoiceLast = "";
+                mVoiceShownLength = 0;
                 return;
             }
             onCodeInput(Constants.CODE_DELETE, Constants.NOT_A_COORDINATE,
