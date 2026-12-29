@@ -45,12 +45,14 @@ public final class OneTimeCodes {
     static final long VALID_MS = 10 * 60 * 1000;
 
     // Words that say a text carries a code, in the languages CM11's keyboard has dictionaries for.
+    // Word edges are spelled out with \p{L}/\p{N} instead of \b so the pattern means the same on
+    // Android's regex engine and desktop Java (Android doesn't take UNICODE_CHARACTER_CLASS).
     private static final Pattern KEYWORDS = Pattern.compile(
-            "\\b(code|codes|otp|passcode|pass code|pin|password|one[- ]time|2fa|verify|"
-            + "verification|security|login|log in|sign[- ]in|confirm|confirmation|authenticat\\w*|"
-            + "token|c[oó]digo|code de|codice|kod|код|пароль|bestätigung\\w*|best[aä]tigungscode|"
-            + "verifizierung\\w*)\\b",
-            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
+            "(?<![\\p{L}\\p{N}_])(code|codes|otp|passcode|pass code|pin|password|one[- ]time|2fa|"
+            + "verify|verification|security|login|log in|sign[- ]in|confirm|confirmation|"
+            + "authenticat\\p{L}*|token|c[oó]digo|code de|codice|kod|код|пароль|"
+            + "bestätigung\\p{L}*|best[aä]tigungscode|verifizierung\\p{L}*)(?![\\p{L}\\p{N}_])",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     // 4-8 digits, maybe split in two by a space or dash (123 456, 123-456), or a letter prefix
     // like Google's G-123456. Not part of a longer number, amount, time or link.

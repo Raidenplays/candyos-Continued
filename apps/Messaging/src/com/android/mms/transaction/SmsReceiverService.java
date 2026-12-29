@@ -491,7 +491,12 @@ public class SmsReceiverService extends Service {
                     body.append(m.getDisplayMessageBody());
                 }
             }
-            OneTimeCodes.handleIncoming(this, body.toString());
+            try {
+                OneTimeCodes.handleIncoming(this, body.toString());
+            } catch (Throwable t) {
+                // never let the code shortcut get in the way of receiving a text
+                Log.w(TAG, "One-time code check failed", t);
+            }
         }
 
         if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE) || LogTag.DEBUG_SEND) {
