@@ -117,6 +117,26 @@ import java.util.Locale;
 
 // TODO: Write unit tests for this class.
 public class KeyboardBuilder<KP extends KeyboardParams> {
+    private static final android.graphics.Paint EMOJI_PAINT = new android.graphics.Paint();
+
+    /**
+     * CandyOS: the emoji lists are current (Emoji 17); keep only those the phone's fonts can draw,
+     * so an emoji newer than the system font never shows as an empty box.
+     */
+    private static String[] drawableEmoji(final String[] specs) {
+        final java.util.ArrayList<String> kept = new java.util.ArrayList<String>(specs.length);
+        for (final String spec : specs) {
+            try {
+                final String label = CodesArrayParser.parseLabel(spec);
+                // the recents tab's template keys are control codes, not emoji: always kept
+                if (label.codePointAt(0) < 0x80 || EMOJI_PAINT.hasGlyph(label)) kept.add(spec);
+            } catch (RuntimeException e) {
+                kept.add(spec);
+            }
+        }
+        return kept.toArray(new String[kept.size()]);
+    }
+
     private static final String BUILDER_TAG = "Keyboard.Builder";
     private static final boolean DEBUG = false;
 
@@ -421,8 +441,9 @@ public class KeyboardBuilder<KP extends KeyboardParams> {
             throw new XmlParseUtils.ParseException(
                     "Both codesArray and textsArray attributes specifed", parser);
         }
-        final String[] array = mResources.getStringArray(
-                codesArrayId != 0 ? codesArrayId : textsArrayId);
+        final String[] array = codesArrayId != 0
+                ? drawableEmoji(mResources.getStringArray(codesArrayId))
+                : mResources.getStringArray(textsArrayId);
         final int counts = array.length;
         final float keyWidth = gridRows.getKeyWidth(null, 0.0f);
         final int numColumns = (int)(mParams.mOccupiedWidth / keyWidth);
