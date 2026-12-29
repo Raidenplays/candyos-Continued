@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: the reaction badge on a message (Reactions): a small flat Holo pill. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#fffafafa" />
+    <stroke android:width="1dip" android:color="#ffd4d4d4" />
+    <corners android:radius="10dip" />
+</shape>

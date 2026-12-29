@@ -103,6 +103,23 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="?android:attr/textAppearanceSmall"
                         android:textColor="@color/text_hairline" />
+                    <!-- CandyOS: reactions other phones sent as texts (Reactions) -->
+                    <TextView android:id="@+id/reaction_view"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginLeft="4dip"
+                        android:layout_marginRight="4dip"
+                        android:paddingLeft="6dip"
+                        android:paddingRight="6dip"
+                        android:paddingTop="1dip"
+                        android:paddingBottom="1dip"
+                        android:background="@drawable/candyos_reaction_badge"
+                        android:textSize="13sp"
+                        android:textColor="@color/text_hairline"
+                        android:importantForAccessibility="yes"
+                        android:visibility="gone" />
+
                 </LinearLayout>
 
                 <ViewStub android:id="@+id/mms_layout_view_stub"

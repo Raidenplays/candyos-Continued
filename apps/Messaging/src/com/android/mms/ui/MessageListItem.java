@@ -146,11 +146,28 @@ public class MessageListItem extends LinearLayout implements
 
         mBodyTextView = (TextView) findViewById(R.id.text_view);
         mDateView = (TextView) findViewById(R.id.date_view);
+        mReactionView = (TextView) findViewById(R.id.reaction_view);
         mLockedIndicator = (ImageView) findViewById(R.id.locked_indicator);
         mDeliveredIndicator = (ImageView) findViewById(R.id.delivered_indicator);
         mDetailsIndicator = (ImageView) findViewById(R.id.details_indicator);
         mAvatar = (QuickContactDivot) findViewById(R.id.avatar);
         mMessageBlock = findViewById(R.id.message_block);
+    }
+
+    // CandyOS: the reaction badge (Reactions)
+    private TextView mReactionView;
+
+    /** Shows the reactions on this message ("❤️", "❤️ 👍"), or none for null. */
+    public void setReactionBadge(String badge, int people) {
+        if (mReactionView == null) return;
+        if (badge == null) {
+            mReactionView.setVisibility(View.GONE);
+            return;
+        }
+        mReactionView.setText(badge);
+        mReactionView.setContentDescription(getResources().getQuantityString(
+                R.plurals.candyos_reactions_description, people, people, badge));
+        mReactionView.setVisibility(View.VISIBLE);
     }
 
     public void bind(MessageItem msgItem, boolean convHasMultiRecipients, int position) {

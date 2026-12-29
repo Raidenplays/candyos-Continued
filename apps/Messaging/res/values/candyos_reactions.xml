@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: reactions other phones send as texts, shown on the message (Reactions). -->
+<resources>
+    <!-- Spoken for a message's reaction badge. %1$d: how many people, %2$s: the emoji. -->
+    <plurals name="candyos_reactions_description">
+        <item quantity="one">%1$d reaction: %2$s</item>
+        <item quantity="other">%1$d reactions: %2$s</item>
+    </plurals>
+</resources>
