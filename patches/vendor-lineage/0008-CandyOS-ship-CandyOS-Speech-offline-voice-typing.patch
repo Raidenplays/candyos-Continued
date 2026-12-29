@@ -1,0 +1,29 @@
+From c99379f06d4c2156db575e7ee11fe2ef64e37757 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 01:16:32 -0400
+Subject: [PATCH] CandyOS: ship CandyOS Speech (offline voice typing)
+
+---
+ config/common.mk | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index aaa430c..07c06f2 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -332,6 +332,12 @@ PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+     LockClock
+ 
++# CandyOS: offline speech recognition for the keyboard's voice typing
++# (apps/CandySpeech, vendored into packages/apps/CandySpeech; its Vosk engine
++# and English model come from vendor/partner_gms/CandySpeech).
++PRODUCT_PACKAGES += \
++    CandySpeech
++
+ # CandyOS: bundle MindTheGapps GApps and Organic Maps from vendor/partner_gms
+ WITH_GMS := true
+ 
+-- 
+2.43.0
+

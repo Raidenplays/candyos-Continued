@@ -29,6 +29,16 @@ public final class SetupActivity extends Activity {
     protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         final Intent intent = new Intent();
+        // CandyOS: once the keyboard is enabled and chosen, the icon opens its settings
+        final InputMethodManager imm =
+                (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (isThisImeEnabled(this, imm) && isThisImeCurrent(this, imm)) {
+            intent.setClass(this, com.android.inputmethod.latin.settings.SettingsActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            finish();
+            return;
+        }
         intent.setClass(this, SetupWizardActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
                 | Intent.FLAG_ACTIVITY_NEW_TASK);

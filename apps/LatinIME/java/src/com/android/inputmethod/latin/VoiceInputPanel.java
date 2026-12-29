@@ -71,6 +71,7 @@ public final class VoiceInputPanel extends FrameLayout {
     private SpeechRecognizer mRecognizer;
     private boolean mListening;
     private boolean mWantListening;
+    private boolean mUsingOffline;
 
     public VoiceInputPanel(Context context, Host host) {
         super(context);
@@ -158,8 +159,42 @@ public final class VoiceInputPanel extends FrameLayout {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
+    /** Keyboard setting: use CandyOS Speech even when another recognizer is installed. */
+    public static final String PREF_OFFLINE = "candyos_voice_offline";
+    private static final android.content.ComponentName CANDY_SPEECH =
+            new android.content.ComponentName("org.candyos.speech",
+                    "org.candyos.speech.VoskRecognitionService");
+
     public static boolean isAvailable(Context context) {
-        return SpeechRecognizer.isRecognitionAvailable(context);
+        return SpeechRecognizer.isRecognitionAvailable(context) || isCandySpeechInstalled(context);
+    }
+
+    public static boolean isCandySpeechInstalled(Context context) {
+        try {
+            context.getPackageManager().getServiceInfo(CANDY_SPEECH, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    /** CandyOS Speech when chosen in settings, or when it's the only recognizer there is. */
+    private boolean useOffline() {
+        Context c = getContext();
+        if (!isCandySpeechInstalled(c)) return false;
+        if (android.preference.PreferenceManager.getDefaultSharedPreferences(c)
+                .getBoolean(PREF_OFFLINE, false)) {
+            return true;
+        }
+        java.util.List<android.content.pm.ResolveInfo> services = c.getPackageManager()
+                .queryIntentServices(new Intent(android.speech.RecognitionService.SERVICE_INTERFACE), 0);
+        for (android.content.pm.ResolveInfo ri : services) {
+            if (ri.serviceInfo != null && !CANDY_SPEECH.getPackageName().equals(
+                    ri.serviceInfo.packageName)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean hasMicPermission() {
@@ -212,10 +247,19 @@ public final class VoiceInputPanel extends FrameLayout {
     }
 
     private void listen() {
+        final boolean offline = useOffline();
+        if (mRecognizer != null && offline != mUsingOffline) {
+            mRecognizer.destroy();
+            mRecognizer = null;
+        }
         if (mRecognizer == null) {
-            mRecognizer = SpeechRecognizer.createSpeechRecognizer(getContext());
+            mUsingOffline = offline;
+            mRecognizer = offline
+                    ? SpeechRecognizer.createSpeechRecognizer(getContext(), CANDY_SPEECH)
+                    : SpeechRecognizer.createSpeechRecognizer(getContext());
             mRecognizer.setRecognitionListener(mListener);
         }
+        mLanguage.setText(mHost.getVoiceLanguageLabel() + (offline ? " \u00b7 offline" : ""));
         Locale locale = mHost.getVoiceLocale();
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
@@ -278,6 +322,20 @@ public final class VoiceInputPanel extends FrameLayout {
                 case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
                     mWantListening = false;
                     setState("Allow the microphone to speak", false);
+                    if (mUsingOffline) {
+                        // CandyOS Speech listens itself, so it needs the microphone too
+                        try {
+                            getContext().startActivity(new Intent("org.candyos.speech.SETTINGS")
+                                    .setPackage("org.candyos.speech")
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        } catch (RuntimeException ignored) {
+                            // not there
+                        }
+                    }
+                    return;
+                case SpeechRecognizer.ERROR_SERVER:
+                    mWantListening = false;
+                    setState(mUsingOffline ? "Speech model couldn't load" : "Tap to speak", false);
                     return;
                 case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED:
                 case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE:

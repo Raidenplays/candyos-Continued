@@ -18,5 +18,7 @@
 */
 -->
 <resources>
-    <bool name="config_setup_wizard_available">false</bool>
+    <!-- CandyOS: on so a normal install (not the ROM) gets a drawer icon that opens the
+         keyboard settings; a system install still has none, as on 4.4 -->
+    <bool name="config_setup_wizard_available">true</bool>
 </resources>

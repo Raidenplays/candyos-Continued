@@ -47,6 +47,14 @@
             android:title="@string/voice_input"
             android:persistent="true"
             android:defaultValue="true" />
+        <!-- CandyOS: pick the offline recognizer even when another is installed -->
+        <CheckBoxPreference
+            android:key="candyos_voice_offline"
+            android:title="@string/candyos_voice_offline"
+            android:summary="@string/candyos_voice_offline_summary"
+            android:dependency="pref_voice_input_key"
+            android:persistent="true"
+            android:defaultValue="false" />
     </PreferenceCategory>
     <PreferenceCategory
         android:title="@string/correction_category"

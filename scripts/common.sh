@@ -60,6 +60,8 @@ CANDYOS_VENDORED=(
     # CM11's keyboard (module LatinIME, as the stock one): replaces LineageOS's
     # keyboard and the old patches/latinime/ KitKat-look series.
     "LatinIME          packages/inputmethods/LatinIME"
+    # CandyOS Speech: offline voice typing (Vosk) - a fresh slot.
+    "CandySpeech       packages/apps/CandySpeech"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.

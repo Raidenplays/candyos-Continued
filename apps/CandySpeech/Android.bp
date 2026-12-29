@@ -1,0 +1,29 @@
+// CandyOS Speech: offline speech recognition (android.speech.RecognitionService) on the Vosk
+// engine, for the CM11 keyboard's voice typing and any app that asks Android to recognize
+// speech. The engine comes from vendor/partner_gms/CandySpeech (fetched AARs); the English
+// model is installed to /product/etc/candyos-speech/en-us by vendor/partner_gms/products/gms.mk.
+// See README.md.
+android_app {
+    name: "CandySpeech",
+    product_specific: true,
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "33",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    static_libs: ["candyos-vosk-android"],
+    // Vosk's classes are reached through JNA by name.
+    optimize: {
+        enabled: false,
+    },
+    required: ["candyos-default-permissions-speech.xml"],
+}
+
+// It is the phone's own speech service: it may use the microphone from the first boot.
+prebuilt_etc {
+    name: "candyos-default-permissions-speech.xml",
+    product_specific: true,
+    sub_dir: "default-permissions",
+    src: "candyos/default-permissions-speech.xml",
+}

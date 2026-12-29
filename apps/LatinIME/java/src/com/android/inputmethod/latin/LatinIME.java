@@ -555,6 +555,10 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         mHandler.onCreate();
         DEBUG = LatinImeLogger.sDBG;
 
+        // CandyOS: re-apply the drawer icon's state (install broadcasts don't always arrive)
+        com.android.inputmethod.latin.setup.LauncherIconVisibilityManager
+                .updateSetupWizardIconVisibility(this);
+
         mPaste = new PasteSuggestions(this);
         mPaste.register(new Runnable() {
             @Override

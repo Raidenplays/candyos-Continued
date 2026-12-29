@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CandyOS Speech</string>
+    <string name="service_name">CandyOS offline speech</string>
+    <string name="about">Voice typing that works offline. Speech is recognized on this phone by the open-source Vosk engine and is never sent anywhere.\n\nLanguage: English (US)</string>
+    <string name="mic_allowed">Microphone: allowed</string>
+    <string name="mic_needed">Microphone: not allowed yet</string>
+    <string name="allow_mic">Allow microphone</string>
+    <string name="done">Done</string>
+    <string name="listening">Listening for voice typing</string>
+    <string name="channel">Voice typing</string>
+</resources>
