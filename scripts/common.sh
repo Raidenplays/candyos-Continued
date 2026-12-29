@@ -62,6 +62,8 @@ CANDYOS_VENDORED=(
     "LatinIME          packages/inputmethods/LatinIME"
     # CandyOS Speech: offline voice typing (Vosk) - a fresh slot.
     "CandySpeech       packages/apps/CandySpeech"
+    # open-rcs client: privileged RCS provisioning test (github.com/Raidenplays/open-rcs).
+    "OpenRcs           packages/apps/OpenRcs"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.

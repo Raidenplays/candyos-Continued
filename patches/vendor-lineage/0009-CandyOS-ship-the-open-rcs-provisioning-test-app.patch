@@ -1,0 +1,28 @@
+From 718479c40a9e85537b769c4d28704c9f14c430c7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 11:11:24 -0400
+Subject: [PATCH] CandyOS: ship the open-rcs provisioning test app
+
+---
+ config/common.mk | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index 07c06f2..ea042da 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -338,6 +338,11 @@ PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+     CandySpeech
+ 
++# CandyOS: open-rcs, a privileged test app that checks whether the SIM's
++# carrier will provision an independent RCS client (apps/OpenRcs).
++PRODUCT_PACKAGES += \
++    OpenRcs
++
+ # CandyOS: bundle MindTheGapps GApps and Organic Maps from vendor/partner_gms
+ WITH_GMS := true
+ 
+-- 
+2.43.0
+

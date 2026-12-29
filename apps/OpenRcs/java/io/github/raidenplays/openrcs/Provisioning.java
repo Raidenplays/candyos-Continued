@@ -21,10 +21,27 @@ public final class Provisioning {
         public final Integer configVersion;
         public final boolean provisioned;
         public final String note;
+        public String stage = "";
         Result(int c, Integer v, boolean p, String n) {
             httpCode = c; configVersion = v; provisioned = p; note = n;
         }
     }
+
+    /** Which step failed, with a plain explanation (no identifiers). */
+    public static final class StageException extends IOException {
+        public final String stage;
+        public final String explanation;
+        StageException(String stage, String explanation, Throwable cause) {
+            super(stage, cause);
+            this.stage = stage;
+            this.explanation = explanation;
+        }
+    }
+
+    // Signs that the server wants app/device attestation rather than (or after) SIM sign-in.
+    private static final Pattern ATTESTATION = Pattern.compile(
+            "attest|integrity|safetynet|client[_ -]?auth|app[_ -]?verif",
+            Pattern.CASE_INSENSITIVE);
 
     public static String query(String imsi, String imei, String msisdn, int versStored) {
         return "?vers=" + versStored + "&IMSI=" + imsi + "&IMEI=" + imei
@@ -41,14 +58,31 @@ public final class Provisioning {
     public static Result provision(String nafHost, String bsfHost, String query, String impi,
             SimAuthenticator sim, GbaClient.Opener opener) throws IOException {
         String base = "https://" + nafHost;
-        HttpURLConnection c = open(base + "/" + query, null, opener);
-        int code = c.getResponseCode();
+        HttpURLConnection c;
+        int code;
+        try {
+            c = open(base + "/" + query, null, opener);
+            code = c.getResponseCode();
+        } catch (IOException e) {
+            throw new StageException("1. Google's RCS config server",
+                    "Couldn't reach the config server at all (network or TLS problem).", e);
+        }
+        boolean authenticated = false;
 
         if (code == 401) {
             String realm = HttpDigest.parseChallenge(c.getHeaderField("WWW-Authenticate")).get("realm");
             c.disconnect();
-            GbaClient.Bootstrap b = new GbaClient(sim)
-                    .bootstrap("https://" + bsfHost, impi, nafHost, opener);
+            GbaClient.Bootstrap b;
+            try {
+                b = new GbaClient(sim).bootstrap("https://" + bsfHost, impi, nafHost, opener);
+            } catch (SecurityException e) {
+                throw e;
+            } catch (IOException e) {
+                throw new StageException("2. the carrier's SIM sign-in server (BSF)",
+                        "The config server asked for SIM sign-in, but the carrier's sign-in "
+                        + "server didn't complete it. Over Wi-Fi this usually means it only "
+                        + "answers inside the carrier's own network.", e);
+            }
             Map<String, String> ch = HttpDigest.parseChallenge(
                     open(base + "/" + query, null, opener).getHeaderField("WWW-Authenticate"));
             String uri = "/" + query;
@@ -59,25 +93,43 @@ public final class Provisioning {
                     ch.get("qop"), ch.get("opaque"), ch.get("algorithm"));
             c = open(base + "/" + query, auth, opener);
             code = c.getResponseCode();
+            authenticated = true;
         }
 
+        final String challenge = String.valueOf(c.getHeaderField("WWW-Authenticate"));
         String body = Util.read(code >= 400 ? c.getErrorStream() : c.getInputStream());
         c.disconnect();
         Integer version = null;
         Matcher m = VERSION.matcher(body);
         if (m.find()) { try { version = Integer.valueOf(m.group(1)); } catch (NumberFormatException ignored) {} }
 
+        String stage = authenticated ? "3. config after SIM sign-in" : "1. config without sign-in";
+        boolean wantsAttestation = ATTESTATION.matcher(body).find()
+                || ATTESTATION.matcher(challenge).find();
+        Result r;
         if (code == 200 && version != null && version > 0) {
-            return new Result(code, version, true, "Provisioned. Config version " + version + ".");
+            r = new Result(code, version, true, "PROVISIONED: the server gave a real RCS config "
+                    + "(version " + version + "). Independent RCS is possible on this carrier.");
+        } else if (wantsAttestation) {
+            r = new Result(code, version, false, "The server wants app/device attestation. "
+                    + "That's Google's approved-app gate, which this project won't fake: "
+                    + "independent RCS isn't possible on this carrier right now.");
+        } else if (code == 200 && version != null) {
+            r = new Result(code, version, false, authenticated
+                    ? "SIM sign-in worked, but the server still gave no config (version "
+                            + version + "). Likely an approved-app or account check."
+                    : "Server answered without asking for SIM sign-in, and gave no config "
+                            + "(version " + version + ").");
+        } else if (code == 401 && authenticated) {
+            r = new Result(code, version, false,
+                    "The server rejected the SIM sign-in (wrong IMPI form or NAF id?).");
+        } else if (code == 403 || code == 511) {
+            r = new Result(code, version, false, "Server refused the request (HTTP " + code + ").");
+        } else {
+            r = new Result(code, version, false, "Unexpected response (HTTP " + code + ").");
         }
-        if (code == 200 && version != null) {
-            return new Result(code, version, false,
-                    "Server answered but gave no config (version " + version + ").");
-        }
-        if (code == 403 || code == 511) {
-            return new Result(code, version, false, "Server refused the authenticated request.");
-        }
-        return new Result(code, version, false, "Unexpected response (HTTP " + code + ").");
+        r.stage = stage;
+        return r;
     }
 
     private static HttpURLConnection open(String url, String auth, GbaClient.Opener opener)

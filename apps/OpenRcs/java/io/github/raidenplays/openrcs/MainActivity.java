@@ -31,9 +31,11 @@ public class MainActivity extends Activity {
         root.setPadding(pad, pad, pad, pad);
 
         TextView intro = new TextView(this);
-        intro.setText("Registers for RCS against the carrier/Google server, authenticating with "
-                + "the SIM (GBA). Needs carrier privileges — it only works as a privileged app "
-                + "on Bramble, not on a normal install.");
+        intro.setText("Asks the carrier/Google RCS server for a configuration, signing in with "
+                + "the SIM (GBA). Runs as a privileged system app on CandyOS. Uses mobile data, "
+                + "or Wi-Fi when there's none (e.g. a phone the carrier won't let on its "
+                + "network). Nothing is sent anywhere but those two servers, and the result "
+                + "shows no identifiers.");
         run = new Button(this);
         run.setText("Run provisioning");
         run.setOnClickListener(v -> start());
@@ -72,15 +74,17 @@ public class MainActivity extends Activity {
             bsf = GbaClient.bsfHost(mcc, mnc);
         } catch (SecurityException e) {
             output.setText("Android wouldn't share SIM identity: " + e.getMessage()
-                    + "\nThis app needs carrier privileges, so run it as a privileged app on Bramble.");
+                    + "\nThis app needs to be a privileged system app (it is on CandyOS).");
             return;
         } catch (RuntimeException e) {
             output.setText(e.getMessage());
             return;
         }
         run.setEnabled(false);
-        output.setText("Authenticating over mobile data...");
+        output.setText("Looking for mobile data...");
 
+        // Mobile data first (the carrier's own path); if there's none within a few seconds,
+        // the phone's current network (Wi-Fi). The SIM itself works without the network.
         ConnectivityManager cm = getSystemService(ConnectivityManager.class);
         NetworkRequest req = new NetworkRequest.Builder()
                 .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
@@ -90,14 +94,30 @@ public class MainActivity extends Activity {
             @Override public void onAvailable(Network network) {
                 if (!used.compareAndSet(false, true)) return;
                 ConnectivityManager.NetworkCallback self = this;
-                new Thread(() -> {
-                    String text = go(new TelephonyAuthenticator(tm), network, naf, bsf, impi, imsi, imei);
-                    cm.unregisterNetworkCallback(self);
-                    finish(text);
-                }).start();
+                runAttempt(network, "mobile data", tm, naf, bsf, impi, imsi, imei,
+                        () -> cm.unregisterNetworkCallback(self));
             }
-            @Override public void onUnavailable() { finish("No mobile data available."); }
-        }, 25000);
+            @Override public void onUnavailable() {
+                if (!used.compareAndSet(false, true)) return;
+                Network fallback = cm.getActiveNetwork();
+                if (fallback == null) {
+                    finish("No network: neither mobile data nor Wi-Fi is connected.");
+                    return;
+                }
+                runAttempt(fallback, "Wi-Fi / current network", tm, naf, bsf, impi, imsi, imei,
+                        null);
+            }
+        }, 6000);
+    }
+
+    private void runAttempt(Network network, String via, TelephonyManager tm, String naf,
+            String bsf, String impi, String imsi, String imei, Runnable done) {
+        runOnUiThread(() -> output.setText("Signing in with the SIM over " + via + "..."));
+        new Thread(() -> {
+            String text = go(new TelephonyAuthenticator(tm), network, naf, bsf, impi, imsi, imei);
+            if (done != null) done.run();
+            finish("Network: " + via + "\n" + text);
+        }).start();
     }
 
     private String go(SimAuthenticator sim, Network network, String naf, String bsf,
@@ -106,13 +126,19 @@ public class MainActivity extends Activity {
             String q = Provisioning.query(imsi, imei, "", 0);
             Provisioning.Result r = Provisioning.provision(naf, bsf, q, impi, sim,
                     network::openConnection);
-            return r.note + "\n\nNAF: " + naf + "\nBSF: " + bsf
+            return r.note + "\nReached step: " + r.stage + "\n\nNAF: " + naf + "\nBSF: " + bsf
                     + "\nHTTP " + r.httpCode
                     + (r.configVersion != null ? "\nConfig version: " + r.configVersion : "")
                     + "\nProvisioned: " + r.provisioned;
         } catch (SecurityException e) {
             return "SIM authentication blocked: " + e.getMessage()
-                    + "\nGrant this app carrier privileges on Bramble and retry.";
+                    + "\nOn CandyOS this app is privileged; if this shows, the SIM may have no "
+                    + "AKA applet for this, or the platform still refused.";
+        } catch (Provisioning.StageException e) {
+            return "Stopped at: " + e.stage + "\n" + e.explanation
+                    + "\n(" + e.getCause().getClass().getSimpleName()
+                    + (e.getCause().getMessage() != null ? ": " + e.getCause().getMessage() : "")
+                    + ")";
         } catch (Exception e) {
             // Class + short message only; no URLs or identifiers.
             return "Stopped: " + e.getClass().getSimpleName()

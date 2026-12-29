@@ -1,0 +1,26 @@
+// open-rcs client (github.com/Raidenplays/open-rcs, Apache-2.0): RCS auto-configuration with
+// GBA SIM authentication. Privileged so it may run the SIM sign-in (getIccAuthentication),
+// which Android only allows system apps or apps with carrier privileges. A test tool for now:
+// one button that reports how far an independent RCS client gets on the SIM's carrier.
+android_app {
+    name: "OpenRcs",
+    product_specific: true,
+    privileged: true,
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "34",
+    srcs: ["java/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    optimize: {
+        enabled: false,
+    },
+    required: ["privapp-permissions-openrcs.xml"],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-openrcs.xml",
+    product_specific: true,
+    sub_dir: "permissions",
+    src: "candyos/privapp-permissions-openrcs.xml",
+}

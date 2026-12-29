@@ -5,6 +5,8 @@
 - Camera
 - Settings
 - CandyOS Experience
+- open-rcs (RCS provisioning test: does the carrier give an independent RCS
+  client a config?)
 - CandyOS Speech (no launcher icon: the offline speech service behind the
   keyboard's voice typing; Vosk engine, English model, nothing leaves the phone)
 
