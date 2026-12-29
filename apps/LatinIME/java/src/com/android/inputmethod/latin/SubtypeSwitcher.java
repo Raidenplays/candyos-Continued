@@ -101,6 +101,8 @@ public final class SubtypeSwitcher {
         sInstance.initialize(context);
     }
 
+    private boolean mHasVoicePanel;
+
     private SubtypeSwitcher() {
         // Intentional empty constructor for singleton.
     }
@@ -110,6 +112,7 @@ public final class SubtypeSwitcher {
             return;
         }
         mResources = context.getResources();
+        mHasVoicePanel = VoiceInputPanel.isAvailable(context);
         mRichImm = RichInputMethodManager.getInstance();
         mConnectivityManager = (ConnectivityManager) context.getSystemService(
                 Context.CONNECTIVITY_SERVICE);
@@ -213,6 +216,8 @@ public final class SubtypeSwitcher {
     }
 
     public boolean isShortcutImeEnabled() {
+        // CandyOS: the mic opens the keyboard's own voice panel when speech recognition exists
+        if (mHasVoicePanel) return true;
         if (mShortcutInputMethodInfo == null) {
             return false;
         }
@@ -224,6 +229,7 @@ public final class SubtypeSwitcher {
     }
 
     public boolean isShortcutImeReady() {
+        if (mHasVoicePanel) return true;
         if (mShortcutInputMethodInfo == null)
             return false;
         if (mShortcutSubtype == null)

@@ -52,6 +52,7 @@ import android.util.Printer;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
 import android.view.WindowManager;
@@ -87,6 +88,7 @@ import com.android.inputmethod.latin.settings.Settings;
 import com.android.inputmethod.latin.settings.SettingsActivity;
 import com.android.inputmethod.latin.settings.SettingsValues;
 import com.android.inputmethod.latin.suggestions.SuggestionStripView;
+import com.android.inputmethod.latin.utils.SubtypeLocaleUtils;
 import com.android.inputmethod.latin.utils.ApplicationUtils;
 import com.android.inputmethod.latin.utils.AsyncResultHolder;
 import com.android.inputmethod.latin.utils.AutoCorrectionUtils;
@@ -170,6 +172,12 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     // CandyOS: one-tap paste chips for a texted code or recent copy (PasteSuggestions)
     private PasteSuggestions mPaste;
     private boolean mShowingPaste;
+    // CandyOS: KitKat-style voice typing inside the keyboard (VoiceInputPanel)
+    private VoiceInputPanel mVoicePanel;
+    private View mMainKeyboardFrame;
+    private boolean mVoiceShowing;
+    private boolean mVoiceComposing;
+    private String mVoicePrefix = "";
     private Suggest mSuggest;
     private CompletionInfo[] mApplicationSpecifiedCompletions;
     private AppWorkaroundsUtils mAppWorkAroundsUtils = new AppWorkaroundsUtils();
@@ -725,6 +733,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     @Override
     public void onDestroy() {
         if (mPaste != null) mPaste.unregister();
+        if (mVoicePanel != null) mVoicePanel.stop();
         final Suggest suggest = mSuggest;
         if (suggest != null) {
             suggest.close();
@@ -777,6 +786,17 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         mSuggestionStripView = (SuggestionStripView)view.findViewById(R.id.suggestion_strip_view);
         if (mSuggestionStripView != null)
             mSuggestionStripView.setListener(this, view);
+        // CandyOS: the voice panel sits where the keys are and takes their place when shown
+        mVoiceShowing = false;
+        if (mVoicePanel != null) mVoicePanel.stop();
+        mMainKeyboardFrame = view.findViewById(R.id.main_keyboard_frame);
+        if (mMainKeyboardFrame != null && view instanceof ViewGroup) {
+            final ViewGroup parent = (ViewGroup) view;
+            mVoicePanel = new VoiceInputPanel(this, mVoiceHost);
+            mVoicePanel.setVisibility(View.GONE);
+            parent.addView(mVoicePanel, parent.indexOfChild(mMainKeyboardFrame) + 1,
+                    new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
+        }
         if (LatinImeLogger.sVISUALDEBUG) {
             mKeyPreviewBackingView.setBackgroundColor(0x10FF0000);
         }
@@ -1072,6 +1092,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     private void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        hideVoicePanel();
         mKeyboardSwitcher.onFinishInputView();
         mKeyboardSwitcher.deallocateMemory();
         // Remove pending messages related to update suggestions
@@ -1224,6 +1245,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void hideWindow() {
+        hideVoicePanel();
         LatinImeLogger.commit();
         mKeyboardSwitcher.onHideWindow();
 
@@ -1331,6 +1353,18 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     @Override
     public void onComputeInsets(final InputMethodService.Insets outInsets) {
         super.onComputeInsets(outInsets);
+        if (mVoiceShowing && mVoicePanel != null && mVoicePanel.isShown()) {
+            final int extractHeight = isFullscreenMode() ? mExtractArea.getHeight() : 0;
+            final int backing = mKeyPreviewBackingView.getVisibility() == View.GONE ? 0
+                    : getAdjustedBackingViewHeight();
+            final int top = extractHeight + backing;
+            outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION;
+            outInsets.touchableRegion.set(0, top, mVoicePanel.getWidth(),
+                    top + mVoicePanel.getHeight() + EXTENDED_TOUCHABLE_REGION_HEIGHT);
+            outInsets.contentTopInsets = top;
+            outInsets.visibleTopInsets = top;
+            return;
+        }
         final View visibleKeyboardView = mKeyboardSwitcher.getVisibleKeyboardView();
         if (visibleKeyboardView == null || mSuggestionStripView == null) {
             return;
@@ -1668,6 +1702,10 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             onSettingsKeyPressed();
             break;
         case Constants.CODE_SHORTCUT:
+            if (mVoicePanel != null && VoiceInputPanel.isAvailable(this)) {
+                showVoicePanel();
+                break;
+            }
             mSubtypeSwitcher.switchToShortcutIME(this);
             break;
         case Constants.CODE_ACTION_NEXT:
@@ -2525,6 +2563,13 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         mHandler.cancelUpdateSuggestionStrip();
         final SettingsValues currentSettings = mSettings.getCurrent();
 
+        // CandyOS: a paste chip outranks next-word predictions until something is typed
+        if (!mWordComposer.isComposingWord() && mPaste != null
+                && mPaste.getSuggestions(getCurrentInputEditorInfo()) != null) {
+            setPunctuationSuggestions();
+            return;
+        }
+
         // Check if we have a suggestion engine attached.
         if (mSuggest == null
                 || !currentSettings.isSuggestionsRequested(mDisplayOrientation)) {
@@ -2835,6 +2880,107 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         mLastComposedWord = mWordComposer.commitWord(commitType, chosenWord, separatorString,
                 prevWord);
     }
+
+    // CandyOS voice typing -------------------------------------------------------------------
+
+    private void showVoicePanel() {
+        if (mVoiceShowing || mMainKeyboardFrame == null) return;
+        commitTyped(LastComposedWord.NOT_A_SEPARATOR);
+        mConnection.finishComposingText();
+        resetComposingState(true);
+        mVoiceComposing = false;
+        final ViewGroup.LayoutParams lp = mVoicePanel.getLayoutParams();
+        lp.height = Math.max(mMainKeyboardFrame.getHeight(),
+                Math.round(220 * getResources().getDisplayMetrics().density));
+        mVoicePanel.setLayoutParams(lp);
+        mMainKeyboardFrame.setVisibility(View.GONE);
+        mVoicePanel.setVisibility(View.VISIBLE);
+        mVoiceShowing = true;
+        mVoicePanel.start();
+    }
+
+    private void hideVoicePanel() {
+        if (!mVoiceShowing) return;
+        mVoiceShowing = false;
+        mVoicePanel.stop();
+        if (mVoiceComposing) {
+            mConnection.finishComposingText(); // keep what was heard so far
+            mVoiceComposing = false;
+        }
+        mVoicePanel.setVisibility(View.GONE);
+        mMainKeyboardFrame.setVisibility(View.VISIBLE);
+    }
+
+    /** A space before the phrase unless at the start or after one; a capital to start a sentence. */
+    private String voicePrefixFor() {
+        final CharSequence before = mConnection.getTextBeforeCursor(3, 0);
+        if (before == null || before.length() == 0) return "";
+        final char last = before.charAt(before.length() - 1);
+        return Character.isWhitespace(last) ? "" : " ";
+    }
+
+    private String voiceShape(final String text) {
+        final CharSequence before = mConnection.getTextBeforeCursor(3, 0);
+        final String b = before == null ? "" : before.toString().trim();
+        final boolean sentenceStart = b.isEmpty() || b.endsWith(".") || b.endsWith("!")
+                || b.endsWith("?");
+        if (sentenceStart && !text.isEmpty()) {
+            return text.substring(0, 1).toUpperCase(mSubtypeSwitcher.getCurrentSubtypeLocale())
+                    + text.substring(1);
+        }
+        return text;
+    }
+
+    private final VoiceInputPanel.Host mVoiceHost = new VoiceInputPanel.Host() {
+        @Override
+        public void onVoicePartial(final String text) {
+            if (text.isEmpty()) {
+                if (mVoiceComposing) mConnection.setComposingText("", 1);
+                mVoiceComposing = false;
+                return;
+            }
+            if (!mVoiceComposing) {
+                mVoicePrefix = voicePrefixFor();
+                mVoiceComposing = true;
+            }
+            mConnection.setComposingText(mVoicePrefix + text, 1);
+        }
+
+        @Override
+        public void onVoiceFinal(final String text) {
+            final String prefix = mVoiceComposing ? mVoicePrefix : voicePrefixFor();
+            if (mVoiceComposing) mConnection.setComposingText("", 1);
+            mVoiceComposing = false;
+            mConnection.commitText(prefix + voiceShape(text), 1);
+        }
+
+        @Override
+        public void onVoiceDelete() {
+            if (mVoiceComposing) {
+                mConnection.setComposingText("", 1);
+                mVoiceComposing = false;
+                return;
+            }
+            onCodeInput(Constants.CODE_DELETE, Constants.NOT_A_COORDINATE,
+                    Constants.NOT_A_COORDINATE);
+        }
+
+        @Override
+        public void onVoiceClose() {
+            hideVoicePanel();
+        }
+
+        @Override
+        public Locale getVoiceLocale() {
+            return mSubtypeSwitcher.getCurrentSubtypeLocale();
+        }
+
+        @Override
+        public String getVoiceLanguageLabel() {
+            return SubtypeLocaleUtils.getSubtypeDisplayNameInSystemLocale(
+                    mSubtypeSwitcher.getCurrentSubtype());
+        }
+    };
 
     private void setPunctuationSuggestions() {
         final SettingsValues currentSettings = mSettings.getCurrent();
