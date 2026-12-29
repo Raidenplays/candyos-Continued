@@ -59,6 +59,33 @@ else
     rm -f "$tree/.repo/local_manifests/fp4.xml"
 fi
 
+# A cancelled run can die in the middle of "repo sync" or a patch replay and
+# leave git's lock files behind (run #9: libdmabufheap.git/shallow.lock), and
+# every later sync then refuses to touch that project. Only one build runs at
+# a time (concurrency: candyos-build), so once no repo/git process is working
+# in this tree, any lock file left is stale: clear them, and abandon any
+# half-finished "git am" in the patched projects (the sync replays them anyway).
+if ! pgrep -f "($tree/\.repo/repo/main\.py|git .*$tree)" >/dev/null 2>&1; then
+    stale="$(find "$tree/.repo/projects" "$tree/.repo/project-objects" \
+        -name '*.lock' -type f 2>/dev/null || true)"
+    if [ -n "$stale" ]; then
+        echo "candyos: clearing $(printf '%s\n' "$stale" | wc -l) stale git lock file(s) from a cancelled run"
+        printf '%s\n' "$stale" | sed 's/^/candyos:   /'
+        printf '%s\n' "$stale" | xargs -r -d '\n' rm -f
+    fi
+    for pair in "${CANDYOS_PATCHED[@]}"; do
+        path="${pair##*[[:space:]]}"
+        [ -d "$tree/$path/.git" ] || [ -f "$tree/$path/.git" ] || continue
+        gitdir="$(git -C "$tree/$path" rev-parse --absolute-git-dir 2>/dev/null)" || continue
+        rm -f "$gitdir/index.lock"
+        if [ -d "$gitdir/rebase-apply" ] || [ -d "$gitdir/rebase-merge" ]; then
+            echo "candyos: abandoning a half-applied patch series in $path"
+            git -C "$tree/$path" am --abort >/dev/null 2>&1 \
+                || git -C "$tree/$path" rebase --abort >/dev/null 2>&1 || true
+        fi
+    done
+fi
+
 "$CANDYOS_ROOT/scripts/candyos-sync.sh" "$tree" -j8 --no-tags --force-sync
 
 echo "candyos: building $target with -j$jobs"

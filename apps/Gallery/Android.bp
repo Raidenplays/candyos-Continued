@@ -62,6 +62,8 @@ cc_library_shared {
         "jni/filters/*.c",
         "jni/filters/*.cc",
     ],
+    // jni.h: the SDK sysroot here doesn't carry it.
+    header_libs: ["jni_headers"],
     cflags: [
         "-O3",
         "-ffast-math",
@@ -74,13 +76,10 @@ cc_library_shared {
         "-Wno-unused-variable",
     ],
     conlyflags: ["-fgnu89-inline"],
-    stl: "none",
+    // kmeans.cc includes <cstdlib>: C++ headers need an STL.
+    stl: "c++_static",
     shared_libs: [
         "libjnigraphics",
         "liblog",
-    ],
-    system_shared_libs: [
-        "libc",
-        "libm",
     ],
 }

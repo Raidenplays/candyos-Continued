@@ -136,7 +136,7 @@
   <string name="payphone">Telefonskabinn</string>
   <string name="dialerKeyboardHintText">D\'Tastatur benotze fir ze wielen</string>
   <string name="dialerDialpadHintText">Nummer auswielen</string>
-  <string name="callDetailsDurationFormat"><xliff:g id="minutes" example="42">%s</xliff:g> Min. <xliff:g id="seconds" example="28">%s</xliff:g> Sek.</string>
+  <string name="callDetailsDurationFormat"><xliff:g id="minutes" example="42">%1$s</xliff:g> Min. <xliff:g id="seconds" example="28">%2$s</xliff:g> Sek.</string>
   <string name="dialog_phone_call_prohibited_message" msgid="4313552620858880999">Uruff net ofgesat</string>
   <string name="dialog_voicemail_not_ready_message">Konfiguréier deng Mailbox ënner Menü &gt; Astellungen.</string>
   <string name="dialog_voicemail_airplane_mode_message">Schalt de Fligermodus aus fir d\'Mailbox unzeruffen.</string>

@@ -27,7 +27,7 @@
     <string name="tab_snapshots" msgid="1449241204980265186">"Gespeicherte Seiten"</string>
     <string name="added_to_bookmarks" msgid="4028710765672851635">"Zu Lesezeichen hinzugefügt"</string>
     <string name="removed_from_bookmarks" msgid="546648923924996722">"Aus Lesezeichen entfernt"</string>
-    <string name="sign_in_to" msgid="5939425800148759165">"Bei <xliff:g id="HOSTNAME">%s1</xliff:g> \"<xliff:g id="REALM">%s2</xliff:g>\" anmelden"</string>
+    <string name="sign_in_to" msgid="5939425800148759165">"Bei <xliff:g id="HOSTNAME">%1$s1</xliff:g> \"<xliff:g id="REALM">%2$s2</xliff:g>\" anmelden"</string>
     <string name="username" msgid="5057566336518215922">"Name"</string>
     <string name="password" msgid="1177138552305184404">"Passwort"</string>
     <string name="action" msgid="183105774472071343">"Anmelden"</string>

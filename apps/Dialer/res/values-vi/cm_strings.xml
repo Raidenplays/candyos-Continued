@@ -26,7 +26,7 @@
   <string name="call_stats_outgoing">Gọi đi: <xliff:g id="percent">%d</xliff:g>%%</string>
   <string name="call_stats_missed">Gọi nhỡ</string>
   <string name="call_stats_missed_percent">Gọi nhỡ: <xliff:g id="percent">%d</xliff:g>%%</string>
-  <string name="call_stats_header_total">Tổng: <xliff:g id="call_count">%s</xliff:g>, <xliff:g id="duration">%s</xliff:g></string>
+  <string name="call_stats_header_total">Tổng: <xliff:g id="call_count">%1$s</xliff:g>, <xliff:g id="duration">%2$s</xliff:g></string>
   <string name="call_stats_header_total_callsonly">Tổng: <xliff:g id="call_count">%s</xliff:g></string>
   <string name="call_stats_filter_from">Ngày bắt đầu</string>
   <string name="call_stats_filter_to">Ngày kết thúc</string>

@@ -26,7 +26,7 @@
   <string name="call_stats_outgoing">Одлазни: <xliff:g id="percent">%d</xliff:g>%%</string>
   <string name="call_stats_missed">Пропуштени</string>
   <string name="call_stats_missed_percent">Пропуштени: <xliff:g id="percent">%d</xliff:g>%%</string>
-  <string name="call_stats_header_total">Укупно: <xliff:g id="call_count">%s</xliff:g>, <xliff:g id="duration">%s</xliff:g></string>
+  <string name="call_stats_header_total">Укупно: <xliff:g id="call_count">%1$s</xliff:g>, <xliff:g id="duration">%2$s</xliff:g></string>
   <string name="call_stats_header_total_callsonly">Укупно: <xliff:g id="call_count">%s</xliff:g></string>
   <string name="call_stats_filter_from">Датум почетка</string>
   <string name="call_stats_filter_to">Датум завршетка</string>

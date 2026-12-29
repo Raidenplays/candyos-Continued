@@ -27,7 +27,7 @@
     <string name="tab_snapshots" msgid="1449241204980265186">"저장된 페이지"</string>
     <string name="added_to_bookmarks" msgid="4028710765672851635">"북마크에 추가되었습니다."</string>
     <string name="removed_from_bookmarks" msgid="546648923924996722">"북마크에서 삭제했습니다."</string>
-    <string name="sign_in_to" msgid="5939425800148759165">"<xliff:g id="HOSTNAME">%s1</xliff:g> \'<xliff:g id="REALM">%s2</xliff:g>\'에 로그인"</string>
+    <string name="sign_in_to" msgid="5939425800148759165">"<xliff:g id="HOSTNAME">%1$s1</xliff:g> \'<xliff:g id="REALM">%2$s2</xliff:g>\'에 로그인"</string>
     <string name="username" msgid="5057566336518215922">"이름"</string>
     <string name="password" msgid="1177138552305184404">"비밀번호"</string>
     <string name="action" msgid="183105774472071343">"로그인"</string>

@@ -174,7 +174,7 @@
   <string name="cancel_export_confirmation_message">لابردنی  ناردن له‌ <xliff:g id="filename" example="export.vcf">%s</xliff:g>؟</string>
   <string name="cancel_vcard_import_or_export_failed">نه‌توانرا هاورده‌ کردن و ناردنی vCard هه‌ڵبوه‌شێنرێت</string>
   <string name="fail_reason_unknown">هه‌ڵه‌ی نه‌زانراو.</string>
-  <string name="fail_reason_could_not_open_file">نه‌توانرا \"<xliff:g id="file_name">%s</xliff:g>" بکرێته‌وه‌: <xliff:g id="exact_reason">%s</xliff:g>.</string>
+  <string name="fail_reason_could_not_open_file">نه‌توانرا \"<xliff:g id="file_name">%1$s</xliff:g>" بکرێته‌وه‌: <xliff:g id="exact_reason">%2$s</xliff:g>.</string>
   <string name="fail_reason_could_not_initialize_exporter">نه‌توانرا ده‌ستبکرێت به‌ ناردن: \"<xliff:g id="exact_reason">%s</xliff:g>\".</string>
   <string name="fail_reason_no_exportable_contact">هیچ په‌یوه‌ندییه‌کانی شایه‌ن ناردن نییه‌.</string>
   <string name="fail_reason_error_occurred_during_export">هه‌ڵه‌یه‌ک ڕوویدا له‌کاتی ناردن:  \"<xliff:g id="exact_reason">%s</xliff:g>\".</string>
@@ -221,7 +221,7 @@
   <string name="searching_vcard_message">گه‌ڕان به‌ دوای داتای vCard  له‌ بیرگه‌ی ده‌ره‌کی\u2026</string>
   <string name="caching_vcard_title">حه‌شارگه‌کردن</string>
   <string name="scanning_sdcard_failed_message">بیرگه‌که‌ نه‌توانرا بپشکنرێ. (هۆکار: \"\"<xliff:g id="fail_reason">%s</xliff:g>\")</string>
-  <string name="progress_notifier_message">هاورده‌کردنی  <xliff:g id="current_number">%s</xliff:g>/<xliff:g id="total_number">%s</xliff:g>: <xliff:g id="name" example="Joe Due">%s</xliff:g></string>
+  <string name="progress_notifier_message">هاورده‌کردنی  <xliff:g id="current_number">%1$s</xliff:g>/<xliff:g id="total_number">%2$s</xliff:g>: <xliff:g id="name" example="Joe Due">%3$s</xliff:g></string>
   <string name="export_to_sdcard">ناردن بۆ بیرگه‌</string>
   <string name="share_visible_contacts">به‌شداریپێکردنی په‌یوه‌ندییه‌ دیاره‌کان</string>
   <string name="dialog_import_export">هاورده‌کردن/ناردنی په‌یوه‌ندی</string>

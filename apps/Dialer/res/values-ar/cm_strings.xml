@@ -26,7 +26,7 @@
   <string name="call_stats_outgoing">خارج التغطية <xliff:g id="percent">%d</xliff:g>%%</string>
   <string name="call_stats_missed">لم يتم الرد عليه</string>
   <string name="call_stats_missed_percent">لم يتم الرد عليها: <xliff:g id="percent">%d</xliff:g>%%</string>
-  <string name="call_stats_header_total">المجموع: <xliff:g id="call_count">%s</xliff:g><xliff:g id="duration">%s</xliff:g></string>
+  <string name="call_stats_header_total">المجموع: <xliff:g id="call_count">%1$s</xliff:g><xliff:g id="duration">%2$s</xliff:g></string>
   <string name="call_stats_header_total_callsonly">المجموع: <xliff:g id="call_count"> %s </xliff:g></string>
   <string name="call_stats_filter_from">تاريخ البداية</string>
   <string name="call_stats_filter_to">تاريخ الانتهاء</string>

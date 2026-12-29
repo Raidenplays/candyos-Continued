@@ -26,7 +26,7 @@
   <string name="call_stats_outgoing">বহির্গামীঃ <xliff:g id="percent">%d</xliff:g>%%</string>
   <string name="call_stats_missed">মিসড</string>
   <string name="call_stats_missed_percent">মিসডঃ <xliff:g id="percent">%d</xliff:g>%%</string>
-  <string name="call_stats_header_total">মোটঃ <xliff:g id="call_count">%s</xliff:g>, <xliff:g id="duration">%s</xliff:g></string>
+  <string name="call_stats_header_total">মোটঃ <xliff:g id="call_count">%1$s</xliff:g>, <xliff:g id="duration">%2$s</xliff:g></string>
   <string name="call_stats_header_total_callsonly">মোটঃ <xliff:g id="call_count">%s</xliff:g></string>
   <string name="call_stats_filter_from">শুরুর তারিখ</string>
   <string name="call_stats_filter_to">শেষের তারিখ</string>

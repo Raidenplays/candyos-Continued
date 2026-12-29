@@ -30,7 +30,7 @@ jobs:
         with:
           clean: false
       - name: Build
-        run: scripts/candyos-server-build.sh /srv/candyos/lineage results "${{ inputs.target }}"
+        run: bash scripts/candyos-server-build.sh /srv/candyos/lineage results "${{ inputs.target }}"
       - name: Show errors
         if: failure()
         run: |

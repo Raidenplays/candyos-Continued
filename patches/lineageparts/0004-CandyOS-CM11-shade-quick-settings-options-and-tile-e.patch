@@ -1,0 +1,337 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CandyOS <candyos@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 15:28:55 -0400
+Subject: [PATCH] CandyOS: CM11 shade quick settings options and tile editor
+
+Status bar settings gain a Quick settings section for the CM11 shade:
+Tiles (pick and order CM11's tiles; also opened by the shade's + button
+via org.lineageos.lineageparts.QUICK_SETTINGS_TILES), Small tiles and
+Collapse after tapping a tile.
+---
+ AndroidManifest.xml                           |  11 ++
+ res/layout/qs_tile_item.xml                   |  32 ++++
+ res/values/strings.xml                        |  40 +++++
+ res/xml/status_bar_settings.xml               |  25 +++
+ .../statusbar/QuickSettingsTilesActivity.java | 163 ++++++++++++++++++
+ 5 files changed, 271 insertions(+)
+ create mode 100644 res/layout/qs_tile_item.xml
+ create mode 100644 src/org/lineageos/lineageparts/statusbar/QuickSettingsTilesActivity.java
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 410dfee..7d3c71e 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -418,5 +418,16 @@
+             </intent-filter>
+         </activity>
+ 
++        <!-- CandyOS: the CM11 shade's tile editor (its "+" button) -->
++        <activity
++            android:name=".statusbar.QuickSettingsTilesActivity"
++            android:exported="true"
++            android:label="@string/qs_tiles_title"
++            android:theme="@android:style/Theme.Holo">
++            <intent-filter>
++                <action android:name="org.lineageos.lineageparts.QUICK_SETTINGS_TILES" />
++                <category android:name="android.intent.category.DEFAULT" />
++            </intent-filter>
++        </activity>
+     </application>
+ </manifest>
+diff --git a/res/layout/qs_tile_item.xml b/res/layout/qs_tile_item.xml
+new file mode 100644
+index 0000000..9bf89bf
+--- /dev/null
++++ b/res/layout/qs_tile_item.xml
+@@ -0,0 +1,32 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-FileCopyrightText: 2026 CandyOS
++     SPDX-License-Identifier: Apache-2.0 -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="?android:attr/listPreferredItemHeight"
++    android:gravity="center_vertical"
++    android:orientation="horizontal"
++    android:paddingStart="16dp"
++    android:paddingEnd="8dp">
++    <CheckBox android:id="@+id/qs_tile_enabled"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content" />
++    <TextView android:id="@+id/qs_tile_label"
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:paddingStart="12dp"
++        android:textAppearance="?android:attr/textAppearanceMedium" />
++    <ImageButton android:id="@+id/qs_tile_up"
++        android:layout_width="48dp"
++        android:layout_height="48dp"
++        android:background="?android:attr/selectableItemBackground"
++        android:contentDescription="@string/qs_tile_move_up"
++        android:src="@android:drawable/arrow_up_float" />
++    <ImageButton android:id="@+id/qs_tile_down"
++        android:layout_width="48dp"
++        android:layout_height="48dp"
++        android:background="?android:attr/selectableItemBackground"
++        android:contentDescription="@string/qs_tile_move_down"
++        android:src="@android:drawable/arrow_down_float" />
++</LinearLayout>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index f920a66..7ca758d 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -530,6 +530,46 @@
+     <string name="status_bar_battery_style_circle">Circle</string>
+     <string name="status_bar_battery_style_dotted_circle">Dotted circle</string>
+     <string name="status_bar_battery_style_text">Text</string>
++    <!-- CandyOS: CM11 shade quick settings -->
++    <string name="qs_category_title">Quick settings</string>
++    <string name="qs_tiles_title">Tiles</string>
++    <string name="qs_tiles_summary">Choose and order the quick settings tiles</string>
++    <string name="qs_small_icons_title">Small tiles</string>
++    <string name="qs_small_icons_summary">Show more tiles per row, without labels underneath</string>
++    <string name="qs_collapse_panel_title">Collapse after tapping a tile</string>
++    <string name="qs_collapse_panel_summary">Close the panel when a quick settings tile is tapped</string>
++    <string name="qs_tile_move_up">Move up</string>
++    <string name="qs_tile_move_down">Move down</string>
++    <string name="qs_tile_toggleUser">User</string>
++    <string name="qs_tile_toggleBrightness">Brightness</string>
++    <string name="qs_tile_toggleSettings">Settings</string>
++    <string name="qs_tile_toggleWifi">Wi\u2011Fi</string>
++    <string name="qs_tile_toggleMobileData">Mobile data</string>
++    <string name="qs_tile_toggleGPS">Location</string>
++    <string name="qs_tile_toggleFlashlight">Torch</string>
++    <string name="qs_tile_toggleBattery">Battery</string>
++    <string name="qs_tile_toggleAirplane">Airplane mode</string>
++    <string name="qs_tile_toggleBluetooth">Bluetooth</string>
++    <string name="qs_tile_toggleAutoRotate">Auto rotate</string>
++    <string name="qs_tile_toggleSound">Sound</string>
++    <string name="qs_tile_toggleSync">Sync</string>
++    <string name="qs_tile_toggleWifiAp">Wi\u2011Fi hotspot</string>
++    <string name="qs_tile_toggleScreenTimeout">Screen timeout</string>
++    <string name="qs_tile_toggleNfc">NFC</string>
++    <string name="qs_tile_toggleVolume">Volume</string>
++    <string name="qs_tile_toggleSleepMode">Sleep</string>
++    <string name="qs_tile_toggleHeadsUp">Heads up</string>
++    <string name="qs_tile_toggleSystemPanel">Android panel</string>
++    <string name="qs_tile_toggleCamera">Camera</string>
++    <string name="qs_tile_toggleCompass">Compass</string>
++    <string name="qs_tile_toggleLockScreen">Lock screen</string>
++    <string name="qs_tile_toggleLte">LTE</string>
++    <string name="qs_tile_toggleNetworkMode">Network mode</string>
++    <string name="qs_tile_toggleNetworkAdb">ADB over network</string>
++    <string name="qs_tile_toggleProfile">Profile</string>
++    <string name="qs_tile_togglePerformanceProfile">Performance profile</string>
++    <string name="qs_tile_toggleQuietHours">Quiet hours</string>
++
+     <!-- CandyOS: CM11 status bar extras -->
+     <string name="status_bar_notif_count_title">Show notification count</string>
+     <string name="status_bar_notif_count_summary">Display the number of pending notifications</string>
+diff --git a/res/xml/status_bar_settings.xml b/res/xml/status_bar_settings.xml
+index 1cb9ad2..838b686 100644
+--- a/res/xml/status_bar_settings.xml
++++ b/res/xml/status_bar_settings.xml
+@@ -109,6 +109,31 @@
+ 
+     </PreferenceCategory>
+ 
++    <!-- CandyOS: the CM11 shade's quick settings -->
++    <PreferenceCategory
++        android:title="@string/qs_category_title">
++
++        <Preference
++            android:key="candyshade_qs_tiles"
++            android:title="@string/qs_tiles_title"
++            android:summary="@string/qs_tiles_summary">
++            <intent android:action="org.lineageos.lineageparts.QUICK_SETTINGS_TILES" />
++        </Preference>
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="candyshade_qs_small_icons"
++            android:title="@string/qs_small_icons_title"
++            android:summary="@string/qs_small_icons_summary"
++            android:defaultValue="false" />
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="candyshade_qs_collapse_panel"
++            android:title="@string/qs_collapse_panel_title"
++            android:summary="@string/qs_collapse_panel_summary"
++            android:defaultValue="false" />
++
++    </PreferenceCategory>
++
+     <PreferenceCategory
+         android:title="@string/status_bar_brightness_category">
+ 
+diff --git a/src/org/lineageos/lineageparts/statusbar/QuickSettingsTilesActivity.java b/src/org/lineageos/lineageparts/statusbar/QuickSettingsTilesActivity.java
+new file mode 100644
+index 0000000..50c5f7f
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/statusbar/QuickSettingsTilesActivity.java
+@@ -0,0 +1,163 @@
++/*
++ * SPDX-FileCopyrightText: 2026 CandyOS
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.lineageparts.statusbar;
++
++import android.app.Activity;
++import android.os.Bundle;
++import android.text.TextUtils;
++import android.view.LayoutInflater;
++import android.view.MenuItem;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.BaseAdapter;
++import android.widget.CheckBox;
++import android.widget.ImageButton;
++import android.widget.ListView;
++import android.widget.TextView;
++
++import org.lineageos.lineageparts.R;
++
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.List;
++
++import lineageos.providers.LineageSettings;
++
++/**
++ * CandyOS: picks and orders the CM11 shade's quick settings tiles (CM11 Settings' "Tiles"
++ * screen, opened by the shade's "+" button). Saved as LineageSettings candyshade_qs_tiles.
++ */
++public class QuickSettingsTilesActivity extends Activity {
++    /** CM11's tiles the CandyOS shade has, with CM11's default selection and order first. */
++    private static final String[] DEFAULT_TILES = {
++        "toggleUser", "toggleBrightness", "toggleSettings", "toggleWifi", "toggleMobileData",
++        "toggleGPS", "toggleFlashlight", "toggleBattery", "toggleAirplane", "toggleBluetooth",
++        "toggleAutoRotate",
++    };
++    private static final String[] MORE_TILES = {
++        "toggleSound", "toggleSync", "toggleWifiAp", "toggleScreenTimeout", "toggleNfc",
++        "toggleVolume", "toggleSleepMode", "toggleHeadsUp",
++        "toggleCamera", "toggleCompass", "toggleLockScreen", "toggleLte", "toggleNetworkMode",
++        "toggleNetworkAdb", "toggleProfile", "togglePerformanceProfile", "toggleQuietHours",
++        // CandyOS: opens Android 17's own quick settings panel
++        "toggleSystemPanel",
++    };
++
++    private static final class Tile {
++        final String id;
++        boolean enabled;
++        Tile(String id, boolean enabled) {
++            this.id = id;
++            this.enabled = enabled;
++        }
++    }
++
++    private final List<Tile> mTiles = new ArrayList<>();
++    private TileAdapter mAdapter;
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
++        setTitle(R.string.qs_tiles_title);
++
++        final String saved = LineageSettings.System.getString(getContentResolver(),
++                LineageSettings.System.QS_TILES);
++        final List<String> chosen = saved != null
++                ? Arrays.asList(saved.split("\\|")) : Arrays.asList(DEFAULT_TILES);
++        for (String id : chosen) {
++            if (isKnown(id)) mTiles.add(new Tile(id, true));
++        }
++        for (String id : concat(DEFAULT_TILES, MORE_TILES)) {
++            if (!chosen.contains(id)) mTiles.add(new Tile(id, false));
++        }
++
++        ListView list = new ListView(this);
++        mAdapter = new TileAdapter();
++        list.setAdapter(mAdapter);
++        setContentView(list);
++    }
++
++    @Override
++    public boolean onOptionsItemSelected(MenuItem item) {
++        if (item.getItemId() == android.R.id.home) {
++            finish();
++            return true;
++        }
++        return super.onOptionsItemSelected(item);
++    }
++
++    private static String[] concat(String[] a, String[] b) {
++        String[] out = Arrays.copyOf(a, a.length + b.length);
++        System.arraycopy(b, 0, out, a.length, b.length);
++        return out;
++    }
++
++    private static boolean isKnown(String id) {
++        return Arrays.asList(concat(DEFAULT_TILES, MORE_TILES)).contains(id);
++    }
++
++    private void save() {
++        final ArrayList<String> ids = new ArrayList<>();
++        for (Tile t : mTiles) {
++            if (t.enabled) ids.add(t.id);
++        }
++        LineageSettings.System.putString(getContentResolver(),
++                LineageSettings.System.QS_TILES, TextUtils.join("|", ids));
++    }
++
++    private CharSequence label(String id) {
++        final int res = getResources().getIdentifier("qs_tile_" + id, "string", getPackageName());
++        return res != 0 ? getText(res) : id;
++    }
++
++    private final class TileAdapter extends BaseAdapter {
++        @Override
++        public int getCount() {
++            return mTiles.size();
++        }
++
++        @Override
++        public Object getItem(int position) {
++            return mTiles.get(position);
++        }
++
++        @Override
++        public long getItemId(int position) {
++            return position;
++        }
++
++        @Override
++        public View getView(final int position, View convertView, ViewGroup parent) {
++            View v = convertView != null ? convertView : LayoutInflater.from(
++                    QuickSettingsTilesActivity.this).inflate(R.layout.qs_tile_item, parent, false);
++            final Tile tile = mTiles.get(position);
++            ((TextView) v.findViewById(R.id.qs_tile_label)).setText(label(tile.id));
++            final CheckBox box = v.findViewById(R.id.qs_tile_enabled);
++            box.setOnCheckedChangeListener(null);
++            box.setChecked(tile.enabled);
++            box.setOnCheckedChangeListener((b, checked) -> {
++                tile.enabled = checked;
++                save();
++            });
++            final ImageButton up = v.findViewById(R.id.qs_tile_up);
++            final ImageButton down = v.findViewById(R.id.qs_tile_down);
++            up.setEnabled(position > 0);
++            down.setEnabled(position < mTiles.size() - 1);
++            up.setOnClickListener(x -> move(position, -1));
++            down.setOnClickListener(x -> move(position, 1));
++            return v;
++        }
++
++        private void move(int position, int by) {
++            final int to = position + by;
++            if (to < 0 || to >= mTiles.size()) return;
++            mTiles.add(to, mTiles.remove(position));
++            notifyDataSetChanged();
++            save();
++        }
++    }
++}
+-- 
+2.43.0
+

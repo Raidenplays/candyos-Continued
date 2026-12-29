@@ -26,7 +26,7 @@
   <string name="call_stats_outgoing">Izejošie: <xliff:g id="percent">%d</xliff:g>%%</string>
   <string name="call_stats_missed">Neatbildēti</string>
   <string name="call_stats_missed_percent">Neatbildēti: <xliff:g id="percent">%d</xliff:g>%%</string>
-  <string name="call_stats_header_total">Kopā: <xliff:g id="call_count">%s</xliff:g>, <xliff:g id="duration">%s</xliff:g></string>
+  <string name="call_stats_header_total">Kopā: <xliff:g id="call_count">%1$s</xliff:g>, <xliff:g id="duration">%2$s</xliff:g></string>
   <string name="call_stats_header_total_callsonly">Kopā: <xliff:g id="call_count">%s</xliff:g></string>
   <string name="call_stats_filter_from">Sākuma datums</string>
   <string name="call_stats_filter_to">Beigu datums</string>
