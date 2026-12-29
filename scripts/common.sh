@@ -11,7 +11,6 @@ LINEAGE_BRANCH="lineage-24.0"
 CANDYOS_PATCHED=(
     "frameworks-base    frameworks/base"
     "settings           packages/apps/Settings"
-    "latinime           packages/inputmethods/LatinIME"
     "vendor-lineage     vendor/lineage"
     "lineage-sdk        lineage-sdk"
     "permission         packages/modules/Permission"
@@ -58,6 +57,9 @@ CANDYOS_VENDORED=(
     # CM11's cLock widget (com.cyanogenmod.lockclock): LineageOS has no cLock,
     # so this is a fresh slot too.
     "LockClock         packages/apps/LockClock"
+    # CM11's keyboard (module LatinIME, as the stock one): replaces LineageOS's
+    # keyboard and the old patches/latinime/ KitKat-look series.
+    "LatinIME          packages/inputmethods/LatinIME"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.

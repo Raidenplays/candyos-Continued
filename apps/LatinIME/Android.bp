@@ -1,0 +1,70 @@
+// CandyOS: CyanogenMod 11's keyboard (com.android.inputmethod.latin), from the cm-11.0
+// branch of CyanogenMod/android_packages_inputmethods_LatinIME. Donor UI and code,
+// modernized only where the platform requires. Vendored into packages/inputmethods/LatinIME
+// in place of LineageOS's keyboard. See README.md.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// The suggestion and dictionary engine (4.4's C++). std::unordered_map stands in for the
+// pre-C++11 hash_map; the rest builds unchanged.
+cc_library_shared {
+    name: "libjni_latinime",
+    product_specific: true,
+    sdk_version: "29",
+    stl: "c++_static",
+    srcs: [
+        "native/jni/*.cpp",
+        "native/jni/src/**/*.cpp",
+    ],
+    local_include_dirs: ["native/jni/src"],
+    header_libs: ["jni_headers"],
+    shared_libs: ["liblog"],
+    cflags: [
+        "-Wall",
+        "-Wno-unused-parameter",
+        "-Wno-unused-function",
+        "-Wno-unused-variable",
+        "-Wno-unused-private-field",
+        "-Wno-deprecated-declarations",
+        "-Wno-implicit-fallthrough",
+        "-DNDEBUG",
+    ],
+}
+
+// The "Input languages" settings entry 4.4's keyboards shared (frameworks/opt/inputmethodcommon,
+// cm-11.0).
+java_library {
+    name: "CandyInputMethodCommon",
+    sdk_version: "current",
+    srcs: ["third_party/inputmethodcommon/java/**/*.java"],
+}
+
+android_app {
+    name: "LatinIME",
+    product_specific: true,
+    // As LineageOS's keyboard in this slot: the shared certificate.
+    certificate: "shared",
+
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "29",
+
+    srcs: ["java/src/**/*.java"],
+    resource_dirs: ["java/res"],
+    manifest: "java/AndroidManifest.xml",
+    // Dictionaries are memory-mapped straight out of the APK: keep them uncompressed.
+    aaptflags: ["-0 .dict"],
+
+    static_libs: [
+        "CandyInputMethodCommon",
+        "androidx.core_core",
+        "androidx.viewpager_viewpager",
+    ],
+    jni_libs: ["libjni_latinime"],
+
+    // Keyboard layouts, subtypes and settings classes are found by name and reflection.
+    optimize: {
+        enabled: false,
+    },
+}

@@ -483,6 +483,22 @@ public class SmsReceiverService extends Service {
         String format = intent.getStringExtra("format");
         Uri messageUri = insertMessage(this, msgs, error, format);
 
+        // CandyOS: a one-time code goes to the keyboard's suggestion bar (OneTimeCodes)
+        if (messageUri != null && msgs != null && msgs.length > 0) {
+            StringBuilder body = new StringBuilder();
+            for (SmsMessage m : msgs) {
+                if (m != null && m.getDisplayMessageBody() != null) {
+                    body.append(m.getDisplayMessageBody());
+                }
+            }
+            try {
+                OneTimeCodes.handleIncoming(this, body.toString());
+            } catch (Throwable t) {
+                // never let the code shortcut get in the way of receiving a text
+                Log.w(TAG, "One-time code check failed", t);
+            }
+        }
+
         if (Log.isLoggable(LogTag.TRANSACTION, Log.VERBOSE) || LogTag.DEBUG_SEND) {
             SmsMessage sms = msgs[0];
             Log.v(TAG, "handleSmsReceived" + (sms.isReplace() ? "(replace)" : "") +

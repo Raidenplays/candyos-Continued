@@ -3696,6 +3696,66 @@ public class ComposeMessageActivity extends Activity
         }
     }
 
+    /** CandyOS: a private copy of pasted media, so the attachment never depends on a grant. */
+    private Uri copyPastedMedia(Uri source, String type) {
+        final java.io.File dir = new java.io.File(getFilesDir(), "pasted");
+        if (!dir.isDirectory() && !dir.mkdirs()) return null;
+        final java.io.File[] old = dir.listFiles();
+        if (old != null && old.length > 20) {
+            java.util.Arrays.sort(old, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+            for (int i = 0; i < old.length - 20; i++) old[i].delete();
+        }
+        String ext = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(type);
+        if (ext == null) ext = type.startsWith("video/") ? "mp4" : "png";
+        final java.io.File out = new java.io.File(dir,
+                "pasted_" + System.currentTimeMillis() + "." + ext);
+        try (java.io.InputStream in = getContentResolver().openInputStream(source);
+             java.io.OutputStream os = new java.io.FileOutputStream(out)) {
+            if (in == null) return null;
+            final byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+        } catch (Exception e) {
+            Log.w(TAG, "Couldn't copy pasted media " + source, e);
+            out.delete();
+            return null;
+        }
+        return Uri.fromFile(out);
+    }
+
+    /** CandyOS: attaches the pictures/videos in pasted content; hands back the rest (text). */
+    private android.view.ContentInfo receivePastedMedia(android.view.ContentInfo payload) {
+        final ClipData clip = payload.getClip();
+        final android.content.ClipDescription desc = clip.getDescription();
+        boolean handledAll = true;
+        boolean first = true;
+        for (int i = 0; i < clip.getItemCount(); i++) {
+            final Uri uri = clip.getItemAt(i).getUri();
+            String type = uri == null ? null : getContentResolver().getType(uri);
+            if (type == null && desc.getMimeTypeCount() > 0) type = desc.getMimeType(0);
+            if (uri != null && type != null
+                    && (type.startsWith("image/") || type.startsWith("video/"))) {
+                // copy it now, while the pasting app's permission still holds; the link it
+                // gave can be withdrawn before the picture is saved or sent
+                final Uri own = copyPastedMedia(uri, type);
+                if (own == null) {
+                    Toast.makeText(this, getString(R.string.failed_to_add_media,
+                            type.startsWith("video/") ? "video" : "picture"),
+                            Toast.LENGTH_SHORT).show();
+                } else if (type.startsWith("image/")) {
+                    addImageAsync(own, !first);
+                } else {
+                    addAttachment(type, own, !first);
+                }
+                first = false;
+            } else {
+                handledAll = false;
+            }
+        }
+        // the text in it (if any) is typed as usual by the editor
+        return handledAll ? null : payload;
+    }
+
     private String getResourcesString(int id, String mediaName) {
         Resources r = getResources();
         return r.getString(id, mediaName);
@@ -3909,6 +3969,18 @@ public class ComposeMessageActivity extends Activity
         mTextEditor = (EditText) findViewById(R.id.embedded_text_editor);
         mTextEditor.setOnEditorActionListener(this);
         mTextEditor.addTextChangedListener(mTextEditorWatcher);
+        // CandyOS: pictures pasted from the keyboard (its screenshot/copied-image chips, or any
+        // keyboard's GIFs and stickers) and from the clipboard come in as attachments
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            mTextEditor.setOnReceiveContentListener(new String[] { "image/*", "video/*" },
+                    new android.view.OnReceiveContentListener() {
+                        @Override
+                        public android.view.ContentInfo onReceiveContent(View view,
+                                android.view.ContentInfo payload) {
+                            return receivePastedMedia(payload);
+                        }
+                    });
+        }
         mTextEditor.setFilters(new InputFilter[] {
                 new LengthFilter(MmsConfig.getMaxTextLimit())});
         mTextCounter = (TextView) findViewById(R.id.text_counter);

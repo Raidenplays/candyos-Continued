@@ -59,6 +59,7 @@ public class MmsApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        com.android.mms.ui.CrashReport.install(this); // CandyOS
 
         if (Log.isLoggable(LogTag.STRICT_MODE_TAG, Log.DEBUG)) {
             // Log tag for enabling/disabling StrictMode violation log. This will dump a stack

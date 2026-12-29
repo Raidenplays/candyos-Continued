@@ -1,0 +1,1989 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2013 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+
+<!-- Note: This emoji code point list is valid on KLP and later (API >= 19).
+     There is another emoji code point list for JB-MR2 under res/xml/values and values-v18.-->
+<!-- CandyOS: the emoji lists are Unicode Emoji 17.0 (all fully-qualified emoji, in Unicode's
+     order), sorted into KitKat's tabs; emoji the phone's font can't draw are hidden at runtime.
+     Generated from unicode-emoji-json 0.9.0 (MIT). -->
+<resources>
+    <array
+        name="emoji_nature"
+        format="string"
+    >
+        <item>1f435</item> <!-- monkey face (Emoji 0.6) -->
+        <item>1f412</item> <!-- monkey (Emoji 0.6) -->
+        <item>1f98d</item> <!-- gorilla (Emoji 3.0) -->
+        <item>1f9a7</item> <!-- orangutan (Emoji 12.0) -->
+        <item>1f436</item> <!-- dog face (Emoji 0.6) -->
+        <item>1f415</item> <!-- dog (Emoji 0.7) -->
+        <item>1f9ae</item> <!-- guide dog (Emoji 12.0) -->
+        <item>1f415,200d,1f9ba</item> <!-- service dog (Emoji 12.0) -->
+        <item>1f429</item> <!-- poodle (Emoji 0.6) -->
+        <item>1f43a</item> <!-- wolf (Emoji 0.6) -->
+        <item>1f98a</item> <!-- fox (Emoji 3.0) -->
+        <item>1f99d</item> <!-- raccoon (Emoji 11.0) -->
+        <item>1f431</item> <!-- cat face (Emoji 0.6) -->
+        <item>1f408</item> <!-- cat (Emoji 0.7) -->
+        <item>1f408,200d,2b1b</item> <!-- black cat (Emoji 13.0) -->
+        <item>1f981</item> <!-- lion (Emoji 1.0) -->
+        <item>1f42f</item> <!-- tiger face (Emoji 0.6) -->
+        <item>1f405</item> <!-- tiger (Emoji 1.0) -->
+        <item>1f406</item> <!-- leopard (Emoji 1.0) -->
+        <item>1f434</item> <!-- horse face (Emoji 0.6) -->
+        <item>1face</item> <!-- moose (Emoji 15.0) -->
+        <item>1facf</item> <!-- donkey (Emoji 15.0) -->
+        <item>1f40e</item> <!-- horse (Emoji 0.6) -->
+        <item>1f984</item> <!-- unicorn (Emoji 1.0) -->
+        <item>1f993</item> <!-- zebra (Emoji 5.0) -->
+        <item>1f98c</item> <!-- deer (Emoji 3.0) -->
+        <item>1f9ac</item> <!-- bison (Emoji 13.0) -->
+        <item>1f42e</item> <!-- cow face (Emoji 0.6) -->
+        <item>1f402</item> <!-- ox (Emoji 1.0) -->
+        <item>1f403</item> <!-- water buffalo (Emoji 1.0) -->
+        <item>1f404</item> <!-- cow (Emoji 1.0) -->
+        <item>1f437</item> <!-- pig face (Emoji 0.6) -->
+        <item>1f416</item> <!-- pig (Emoji 1.0) -->
+        <item>1f417</item> <!-- boar (Emoji 0.6) -->
+        <item>1f43d</item> <!-- pig nose (Emoji 0.6) -->
+        <item>1f40f</item> <!-- ram (Emoji 1.0) -->
+        <item>1f411</item> <!-- ewe (Emoji 0.6) -->
+        <item>1f410</item> <!-- goat (Emoji 1.0) -->
+        <item>1f42a</item> <!-- camel (Emoji 1.0) -->
+        <item>1f42b</item> <!-- two-hump camel (Emoji 0.6) -->
+        <item>1f999</item> <!-- llama (Emoji 11.0) -->
+        <item>1f992</item> <!-- giraffe (Emoji 5.0) -->
+        <item>1f418</item> <!-- elephant (Emoji 0.6) -->
+        <item>1f9a3</item> <!-- mammoth (Emoji 13.0) -->
+        <item>1f98f</item> <!-- rhinoceros (Emoji 3.0) -->
+        <item>1f99b</item> <!-- hippopotamus (Emoji 11.0) -->
+        <item>1f42d</item> <!-- mouse face (Emoji 0.6) -->
+        <item>1f401</item> <!-- mouse (Emoji 1.0) -->
+        <item>1f400</item> <!-- rat (Emoji 1.0) -->
+        <item>1f439</item> <!-- hamster (Emoji 0.6) -->
+        <item>1f430</item> <!-- rabbit face (Emoji 0.6) -->
+        <item>1f407</item> <!-- rabbit (Emoji 1.0) -->
+        <item>1f43f,fe0f</item> <!-- chipmunk (Emoji 0.7) -->
+        <item>1f9ab</item> <!-- beaver (Emoji 13.0) -->
+        <item>1f994</item> <!-- hedgehog (Emoji 5.0) -->
+        <item>1f987</item> <!-- bat (Emoji 3.0) -->
+        <item>1f43b</item> <!-- bear (Emoji 0.6) -->
+        <item>1f43b,200d,2744,fe0f</item> <!-- polar bear (Emoji 13.0) -->
+        <item>1f428</item> <!-- koala (Emoji 0.6) -->
+        <item>1f43c</item> <!-- panda (Emoji 0.6) -->
+        <item>1f9a5</item> <!-- sloth (Emoji 12.0) -->
+        <item>1f9a6</item> <!-- otter (Emoji 12.0) -->
+        <item>1f9a8</item> <!-- skunk (Emoji 12.0) -->
+        <item>1f998</item> <!-- kangaroo (Emoji 11.0) -->
+        <item>1f9a1</item> <!-- badger (Emoji 11.0) -->
+        <item>1f43e</item> <!-- paw prints (Emoji 0.6) -->
+        <item>1f983</item> <!-- turkey (Emoji 1.0) -->
+        <item>1f414</item> <!-- chicken (Emoji 0.6) -->
+        <item>1f413</item> <!-- rooster (Emoji 1.0) -->
+        <item>1f423</item> <!-- hatching chick (Emoji 0.6) -->
+        <item>1f424</item> <!-- baby chick (Emoji 0.6) -->
+        <item>1f425</item> <!-- front-facing baby chick (Emoji 0.6) -->
+        <item>1f426</item> <!-- bird (Emoji 0.6) -->
+        <item>1f427</item> <!-- penguin (Emoji 0.6) -->
+        <item>1f54a,fe0f</item> <!-- dove (Emoji 0.7) -->
+        <item>1f985</item> <!-- eagle (Emoji 3.0) -->
+        <item>1f986</item> <!-- duck (Emoji 3.0) -->
+        <item>1f9a2</item> <!-- swan (Emoji 11.0) -->
+        <item>1f989</item> <!-- owl (Emoji 3.0) -->
+        <item>1f9a4</item> <!-- dodo (Emoji 13.0) -->
+        <item>1fab6</item> <!-- feather (Emoji 13.0) -->
+        <item>1f9a9</item> <!-- flamingo (Emoji 12.0) -->
+        <item>1f99a</item> <!-- peacock (Emoji 11.0) -->
+        <item>1f99c</item> <!-- parrot (Emoji 11.0) -->
+        <item>1fabd</item> <!-- wing (Emoji 15.0) -->
+        <item>1f426,200d,2b1b</item> <!-- black bird (Emoji 15.0) -->
+        <item>1fabf</item> <!-- goose (Emoji 15.0) -->
+        <item>1f426,200d,1f525</item> <!-- phoenix (Emoji 15.1) -->
+        <item>1f438</item> <!-- frog (Emoji 0.6) -->
+        <item>1f40a</item> <!-- crocodile (Emoji 1.0) -->
+        <item>1f422</item> <!-- turtle (Emoji 0.6) -->
+        <item>1f98e</item> <!-- lizard (Emoji 3.0) -->
+        <item>1f40d</item> <!-- snake (Emoji 0.6) -->
+        <item>1f432</item> <!-- dragon face (Emoji 0.6) -->
+        <item>1f409</item> <!-- dragon (Emoji 1.0) -->
+        <item>1f995</item> <!-- sauropod (Emoji 5.0) -->
+        <item>1f996</item> <!-- T-Rex (Emoji 5.0) -->
+        <item>1f433</item> <!-- spouting whale (Emoji 0.6) -->
+        <item>1f40b</item> <!-- whale (Emoji 1.0) -->
+        <item>1f42c</item> <!-- dolphin (Emoji 0.6) -->
+        <item>1facd</item> <!-- orca (Emoji 17.0) -->
+        <item>1f9ad</item> <!-- seal (Emoji 13.0) -->
+        <item>1f41f</item> <!-- fish (Emoji 0.6) -->
+        <item>1f420</item> <!-- tropical fish (Emoji 0.6) -->
+        <item>1f421</item> <!-- blowfish (Emoji 0.6) -->
+        <item>1f988</item> <!-- shark (Emoji 3.0) -->
+        <item>1f419</item> <!-- octopus (Emoji 0.6) -->
+        <item>1f41a</item> <!-- spiral shell (Emoji 0.6) -->
+        <item>1fab8</item> <!-- coral (Emoji 14.0) -->
+        <item>1fabc</item> <!-- jellyfish (Emoji 15.0) -->
+        <item>1f980</item> <!-- crab (Emoji 1.0) -->
+        <item>1f99e</item> <!-- lobster (Emoji 11.0) -->
+        <item>1f990</item> <!-- shrimp (Emoji 3.0) -->
+        <item>1f991</item> <!-- squid (Emoji 3.0) -->
+        <item>1f9aa</item> <!-- oyster (Emoji 12.0) -->
+        <item>1f40c</item> <!-- snail (Emoji 0.6) -->
+        <item>1f98b</item> <!-- butterfly (Emoji 3.0) -->
+        <item>1f41b</item> <!-- bug (Emoji 0.6) -->
+        <item>1f41c</item> <!-- ant (Emoji 0.6) -->
+        <item>1f41d</item> <!-- honeybee (Emoji 0.6) -->
+        <item>1fab2</item> <!-- beetle (Emoji 13.0) -->
+        <item>1f41e</item> <!-- lady beetle (Emoji 0.6) -->
+        <item>1f997</item> <!-- cricket (Emoji 5.0) -->
+        <item>1fab3</item> <!-- cockroach (Emoji 13.0) -->
+        <item>1f577,fe0f</item> <!-- spider (Emoji 0.7) -->
+        <item>1f578,fe0f</item> <!-- spider web (Emoji 0.7) -->
+        <item>1f982</item> <!-- scorpion (Emoji 1.0) -->
+        <item>1f99f</item> <!-- mosquito (Emoji 11.0) -->
+        <item>1fab0</item> <!-- fly (Emoji 13.0) -->
+        <item>1fab1</item> <!-- worm (Emoji 13.0) -->
+        <item>1f9a0</item> <!-- microbe (Emoji 11.0) -->
+        <item>1f490</item> <!-- bouquet (Emoji 0.6) -->
+        <item>1f338</item> <!-- cherry blossom (Emoji 0.6) -->
+        <item>1f4ae</item> <!-- white flower (Emoji 0.6) -->
+        <item>1fab7</item> <!-- lotus (Emoji 14.0) -->
+        <item>1f3f5,fe0f</item> <!-- rosette (Emoji 0.7) -->
+        <item>1f339</item> <!-- rose (Emoji 0.6) -->
+        <item>1f940</item> <!-- wilted flower (Emoji 3.0) -->
+        <item>1f33a</item> <!-- hibiscus (Emoji 0.6) -->
+        <item>1f33b</item> <!-- sunflower (Emoji 0.6) -->
+        <item>1f33c</item> <!-- blossom (Emoji 0.6) -->
+        <item>1f337</item> <!-- tulip (Emoji 0.6) -->
+        <item>1fabb</item> <!-- hyacinth (Emoji 15.0) -->
+        <item>1f331</item> <!-- seedling (Emoji 0.6) -->
+        <item>1fab4</item> <!-- potted plant (Emoji 13.0) -->
+        <item>1f332</item> <!-- evergreen tree (Emoji 1.0) -->
+        <item>1f333</item> <!-- deciduous tree (Emoji 1.0) -->
+        <item>1f334</item> <!-- palm tree (Emoji 0.6) -->
+        <item>1f335</item> <!-- cactus (Emoji 0.6) -->
+        <item>1f33e</item> <!-- sheaf of rice (Emoji 0.6) -->
+        <item>1f33f</item> <!-- herb (Emoji 0.6) -->
+        <item>2618,fe0f</item> <!-- shamrock (Emoji 1.0) -->
+        <item>1f340</item> <!-- four leaf clover (Emoji 0.6) -->
+        <item>1f341</item> <!-- maple leaf (Emoji 0.6) -->
+        <item>1f342</item> <!-- fallen leaf (Emoji 0.6) -->
+        <item>1f343</item> <!-- leaf fluttering in wind (Emoji 0.6) -->
+        <item>1fab9</item> <!-- empty nest (Emoji 14.0) -->
+        <item>1faba</item> <!-- nest with eggs (Emoji 14.0) -->
+        <item>1f344</item> <!-- mushroom (Emoji 0.6) -->
+        <item>1fabe</item> <!-- leafless tree (Emoji 16.0) -->
+    </array>
+    <array
+        name="emoji_symbols"
+        format="string"
+    >
+        <item>1f3e7</item> <!-- ATM sign (Emoji 0.6) -->
+        <item>1f6ae</item> <!-- litter in bin sign (Emoji 1.0) -->
+        <item>1f6b0</item> <!-- potable water (Emoji 1.0) -->
+        <item>267f</item> <!-- wheelchair symbol (Emoji 0.6) -->
+        <item>1f6b9</item> <!-- men’s room (Emoji 0.6) -->
+        <item>1f6ba</item> <!-- women’s room (Emoji 0.6) -->
+        <item>1f6bb</item> <!-- restroom (Emoji 0.6) -->
+        <item>1f6bc</item> <!-- baby symbol (Emoji 0.6) -->
+        <item>1f6be</item> <!-- water closet (Emoji 0.6) -->
+        <item>1f6c2</item> <!-- passport control (Emoji 1.0) -->
+        <item>1f6c3</item> <!-- customs (Emoji 1.0) -->
+        <item>1f6c4</item> <!-- baggage claim (Emoji 1.0) -->
+        <item>1f6c5</item> <!-- left luggage (Emoji 1.0) -->
+        <item>26a0,fe0f</item> <!-- warning (Emoji 0.6) -->
+        <item>1f6b8</item> <!-- children crossing (Emoji 1.0) -->
+        <item>26d4</item> <!-- no entry (Emoji 0.6) -->
+        <item>1f6ab</item> <!-- prohibited (Emoji 0.6) -->
+        <item>1f6b3</item> <!-- no bicycles (Emoji 1.0) -->
+        <item>1f6ad</item> <!-- no smoking (Emoji 0.6) -->
+        <item>1f6af</item> <!-- no littering (Emoji 1.0) -->
+        <item>1f6b1</item> <!-- non-potable water (Emoji 1.0) -->
+        <item>1f6b7</item> <!-- no pedestrians (Emoji 1.0) -->
+        <item>1f4f5</item> <!-- no mobile phones (Emoji 1.0) -->
+        <item>1f51e</item> <!-- no one under eighteen (Emoji 0.6) -->
+        <item>2622,fe0f</item> <!-- radioactive (Emoji 1.0) -->
+        <item>2623,fe0f</item> <!-- biohazard (Emoji 1.0) -->
+        <item>2b06,fe0f</item> <!-- up arrow (Emoji 0.6) -->
+        <item>2197,fe0f</item> <!-- up-right arrow (Emoji 0.6) -->
+        <item>27a1,fe0f</item> <!-- right arrow (Emoji 0.6) -->
+        <item>2198,fe0f</item> <!-- down-right arrow (Emoji 0.6) -->
+        <item>2b07,fe0f</item> <!-- down arrow (Emoji 0.6) -->
+        <item>2199,fe0f</item> <!-- down-left arrow (Emoji 0.6) -->
+        <item>2b05,fe0f</item> <!-- left arrow (Emoji 0.6) -->
+        <item>2196,fe0f</item> <!-- up-left arrow (Emoji 0.6) -->
+        <item>2195,fe0f</item> <!-- up-down arrow (Emoji 0.6) -->
+        <item>2194,fe0f</item> <!-- left-right arrow (Emoji 0.6) -->
+        <item>21a9,fe0f</item> <!-- right arrow curving left (Emoji 0.6) -->
+        <item>21aa,fe0f</item> <!-- left arrow curving right (Emoji 0.6) -->
+        <item>2934,fe0f</item> <!-- right arrow curving up (Emoji 0.6) -->
+        <item>2935,fe0f</item> <!-- right arrow curving down (Emoji 0.6) -->
+        <item>1f503</item> <!-- clockwise vertical arrows (Emoji 0.6) -->
+        <item>1f504</item> <!-- counterclockwise arrows button (Emoji 1.0) -->
+        <item>1f519</item> <!-- BACK arrow (Emoji 0.6) -->
+        <item>1f51a</item> <!-- END arrow (Emoji 0.6) -->
+        <item>1f51b</item> <!-- ON! arrow (Emoji 0.6) -->
+        <item>1f51c</item> <!-- SOON arrow (Emoji 0.6) -->
+        <item>1f51d</item> <!-- TOP arrow (Emoji 0.6) -->
+        <item>1f6d0</item> <!-- place of worship (Emoji 1.0) -->
+        <item>269b,fe0f</item> <!-- atom symbol (Emoji 1.0) -->
+        <item>1f549,fe0f</item> <!-- om (Emoji 0.7) -->
+        <item>2721,fe0f</item> <!-- star of David (Emoji 0.7) -->
+        <item>2638,fe0f</item> <!-- wheel of dharma (Emoji 0.7) -->
+        <item>262f,fe0f</item> <!-- yin yang (Emoji 0.7) -->
+        <item>271d,fe0f</item> <!-- latin cross (Emoji 0.7) -->
+        <item>2626,fe0f</item> <!-- orthodox cross (Emoji 1.0) -->
+        <item>262a,fe0f</item> <!-- star and crescent (Emoji 0.7) -->
+        <item>262e,fe0f</item> <!-- peace symbol (Emoji 1.0) -->
+        <item>1f54e</item> <!-- menorah (Emoji 1.0) -->
+        <item>1f52f</item> <!-- dotted six-pointed star (Emoji 0.6) -->
+        <item>1faaf</item> <!-- khanda (Emoji 15.0) -->
+        <item>2648</item> <!-- Aries (Emoji 0.6) -->
+        <item>2649</item> <!-- Taurus (Emoji 0.6) -->
+        <item>264a</item> <!-- Gemini (Emoji 0.6) -->
+        <item>264b</item> <!-- Cancer (Emoji 0.6) -->
+        <item>264c</item> <!-- Leo (Emoji 0.6) -->
+        <item>264d</item> <!-- Virgo (Emoji 0.6) -->
+        <item>264e</item> <!-- Libra (Emoji 0.6) -->
+        <item>264f</item> <!-- Scorpio (Emoji 0.6) -->
+        <item>2650</item> <!-- Sagittarius (Emoji 0.6) -->
+        <item>2651</item> <!-- Capricorn (Emoji 0.6) -->
+        <item>2652</item> <!-- Aquarius (Emoji 0.6) -->
+        <item>2653</item> <!-- Pisces (Emoji 0.6) -->
+        <item>26ce</item> <!-- Ophiuchus (Emoji 0.6) -->
+        <item>1f500</item> <!-- shuffle tracks button (Emoji 1.0) -->
+        <item>1f501</item> <!-- repeat button (Emoji 1.0) -->
+        <item>1f502</item> <!-- repeat single button (Emoji 1.0) -->
+        <item>25b6,fe0f</item> <!-- play button (Emoji 0.6) -->
+        <item>23e9</item> <!-- fast-forward button (Emoji 0.6) -->
+        <item>23ed,fe0f</item> <!-- next track button (Emoji 0.7) -->
+        <item>23ef,fe0f</item> <!-- play or pause button (Emoji 1.0) -->
+        <item>25c0,fe0f</item> <!-- reverse button (Emoji 0.6) -->
+        <item>23ea</item> <!-- fast reverse button (Emoji 0.6) -->
+        <item>23ee,fe0f</item> <!-- last track button (Emoji 0.7) -->
+        <item>1f53c</item> <!-- upwards button (Emoji 0.6) -->
+        <item>23eb</item> <!-- fast up button (Emoji 0.6) -->
+        <item>1f53d</item> <!-- downwards button (Emoji 0.6) -->
+        <item>23ec</item> <!-- fast down button (Emoji 0.6) -->
+        <item>23f8,fe0f</item> <!-- pause button (Emoji 0.7) -->
+        <item>23f9,fe0f</item> <!-- stop button (Emoji 0.7) -->
+        <item>23fa,fe0f</item> <!-- record button (Emoji 0.7) -->
+        <item>23cf,fe0f</item> <!-- eject button (Emoji 1.0) -->
+        <item>1f3a6</item> <!-- cinema (Emoji 0.6) -->
+        <item>1f505</item> <!-- dim button (Emoji 1.0) -->
+        <item>1f506</item> <!-- bright button (Emoji 1.0) -->
+        <item>1f4f6</item> <!-- antenna bars (Emoji 0.6) -->
+        <item>1f6dc</item> <!-- wireless (Emoji 15.0) -->
+        <item>1f4f3</item> <!-- vibration mode (Emoji 0.6) -->
+        <item>1f4f4</item> <!-- mobile phone off (Emoji 0.6) -->
+        <item>2640,fe0f</item> <!-- female sign (Emoji 4.0) -->
+        <item>2642,fe0f</item> <!-- male sign (Emoji 4.0) -->
+        <item>26a7,fe0f</item> <!-- transgender symbol (Emoji 13.0) -->
+        <item>2716,fe0f</item> <!-- multiply (Emoji 0.6) -->
+        <item>2795</item> <!-- plus (Emoji 0.6) -->
+        <item>2796</item> <!-- minus (Emoji 0.6) -->
+        <item>2797</item> <!-- divide (Emoji 0.6) -->
+        <item>1f7f0</item> <!-- heavy equals sign (Emoji 14.0) -->
+        <item>267e,fe0f</item> <!-- infinity (Emoji 11.0) -->
+        <item>203c,fe0f</item> <!-- double exclamation mark (Emoji 0.6) -->
+        <item>2049,fe0f</item> <!-- exclamation question mark (Emoji 0.6) -->
+        <item>2753</item> <!-- red question mark (Emoji 0.6) -->
+        <item>2754</item> <!-- white question mark (Emoji 0.6) -->
+        <item>2755</item> <!-- white exclamation mark (Emoji 0.6) -->
+        <item>2757</item> <!-- red exclamation mark (Emoji 0.6) -->
+        <item>3030,fe0f</item> <!-- wavy dash (Emoji 0.6) -->
+        <item>1f4b1</item> <!-- currency exchange (Emoji 0.6) -->
+        <item>1f4b2</item> <!-- heavy dollar sign (Emoji 0.6) -->
+        <item>2695,fe0f</item> <!-- medical symbol (Emoji 4.0) -->
+        <item>267b,fe0f</item> <!-- recycling symbol (Emoji 0.6) -->
+        <item>269c,fe0f</item> <!-- fleur-de-lis (Emoji 1.0) -->
+        <item>1f531</item> <!-- trident emblem (Emoji 0.6) -->
+        <item>1f4db</item> <!-- name badge (Emoji 0.6) -->
+        <item>1f530</item> <!-- Japanese symbol for beginner (Emoji 0.6) -->
+        <item>2b55</item> <!-- hollow red circle (Emoji 0.6) -->
+        <item>2705</item> <!-- check mark button (Emoji 0.6) -->
+        <item>2611,fe0f</item> <!-- check box with check (Emoji 0.6) -->
+        <item>2714,fe0f</item> <!-- check mark (Emoji 0.6) -->
+        <item>274c</item> <!-- cross mark (Emoji 0.6) -->
+        <item>274e</item> <!-- cross mark button (Emoji 0.6) -->
+        <item>27b0</item> <!-- curly loop (Emoji 0.6) -->
+        <item>27bf</item> <!-- double curly loop (Emoji 1.0) -->
+        <item>303d,fe0f</item> <!-- part alternation mark (Emoji 0.6) -->
+        <item>2733,fe0f</item> <!-- eight-spoked asterisk (Emoji 0.6) -->
+        <item>2734,fe0f</item> <!-- eight-pointed star (Emoji 0.6) -->
+        <item>2747,fe0f</item> <!-- sparkle (Emoji 0.6) -->
+        <item>a9,fe0f</item> <!-- copyright (Emoji 0.6) -->
+        <item>ae,fe0f</item> <!-- registered (Emoji 0.6) -->
+        <item>2122,fe0f</item> <!-- trade mark (Emoji 0.6) -->
+        <item>1fadf</item> <!-- splatter (Emoji 16.0) -->
+        <item>23,fe0f,20e3</item> <!-- keycap # (Emoji 0.6) -->
+        <item>2a,fe0f,20e3</item> <!-- keycap * (Emoji 2.0) -->
+        <item>30,fe0f,20e3</item> <!-- keycap 0 (Emoji 0.6) -->
+        <item>31,fe0f,20e3</item> <!-- keycap 1 (Emoji 0.6) -->
+        <item>32,fe0f,20e3</item> <!-- keycap 2 (Emoji 0.6) -->
+        <item>33,fe0f,20e3</item> <!-- keycap 3 (Emoji 0.6) -->
+        <item>34,fe0f,20e3</item> <!-- keycap 4 (Emoji 0.6) -->
+        <item>35,fe0f,20e3</item> <!-- keycap 5 (Emoji 0.6) -->
+        <item>36,fe0f,20e3</item> <!-- keycap 6 (Emoji 0.6) -->
+        <item>37,fe0f,20e3</item> <!-- keycap 7 (Emoji 0.6) -->
+        <item>38,fe0f,20e3</item> <!-- keycap 8 (Emoji 0.6) -->
+        <item>39,fe0f,20e3</item> <!-- keycap 9 (Emoji 0.6) -->
+        <item>1f51f</item> <!-- keycap 10 (Emoji 0.6) -->
+        <item>1f520</item> <!-- input latin uppercase (Emoji 0.6) -->
+        <item>1f521</item> <!-- input latin lowercase (Emoji 0.6) -->
+        <item>1f522</item> <!-- input numbers (Emoji 0.6) -->
+        <item>1f523</item> <!-- input symbols (Emoji 0.6) -->
+        <item>1f524</item> <!-- input latin letters (Emoji 0.6) -->
+        <item>1f170,fe0f</item> <!-- A button (blood type) (Emoji 0.6) -->
+        <item>1f18e</item> <!-- AB button (blood type) (Emoji 0.6) -->
+        <item>1f171,fe0f</item> <!-- B button (blood type) (Emoji 0.6) -->
+        <item>1f191</item> <!-- CL button (Emoji 0.6) -->
+        <item>1f192</item> <!-- COOL button (Emoji 0.6) -->
+        <item>1f193</item> <!-- FREE button (Emoji 0.6) -->
+        <item>2139,fe0f</item> <!-- information (Emoji 0.6) -->
+        <item>1f194</item> <!-- ID button (Emoji 0.6) -->
+        <item>24c2,fe0f</item> <!-- circled M (Emoji 0.6) -->
+        <item>1f195</item> <!-- NEW button (Emoji 0.6) -->
+        <item>1f196</item> <!-- NG button (Emoji 0.6) -->
+        <item>1f17e,fe0f</item> <!-- O button (blood type) (Emoji 0.6) -->
+        <item>1f197</item> <!-- OK button (Emoji 0.6) -->
+        <item>1f17f,fe0f</item> <!-- P button (Emoji 0.6) -->
+        <item>1f198</item> <!-- SOS button (Emoji 0.6) -->
+        <item>1f199</item> <!-- UP! button (Emoji 0.6) -->
+        <item>1f19a</item> <!-- VS button (Emoji 0.6) -->
+        <item>1f201</item> <!-- Japanese “here” button (Emoji 0.6) -->
+        <item>1f202,fe0f</item> <!-- Japanese “service charge” button (Emoji 0.6) -->
+        <item>1f237,fe0f</item> <!-- Japanese “monthly amount” button (Emoji 0.6) -->
+        <item>1f236</item> <!-- Japanese “not free of charge” button (Emoji 0.6) -->
+        <item>1f22f</item> <!-- Japanese “reserved” button (Emoji 0.6) -->
+        <item>1f250</item> <!-- Japanese “bargain” button (Emoji 0.6) -->
+        <item>1f239</item> <!-- Japanese “discount” button (Emoji 0.6) -->
+        <item>1f21a</item> <!-- Japanese “free of charge” button (Emoji 0.6) -->
+        <item>1f232</item> <!-- Japanese “prohibited” button (Emoji 0.6) -->
+        <item>1f251</item> <!-- Japanese “acceptable” button (Emoji 0.6) -->
+        <item>1f238</item> <!-- Japanese “application” button (Emoji 0.6) -->
+        <item>1f234</item> <!-- Japanese “passing grade” button (Emoji 0.6) -->
+        <item>1f233</item> <!-- Japanese “vacancy” button (Emoji 0.6) -->
+        <item>3297,fe0f</item> <!-- Japanese “congratulations” button (Emoji 0.6) -->
+        <item>3299,fe0f</item> <!-- Japanese “secret” button (Emoji 0.6) -->
+        <item>1f23a</item> <!-- Japanese “open for business” button (Emoji 0.6) -->
+        <item>1f235</item> <!-- Japanese “no vacancy” button (Emoji 0.6) -->
+        <item>1f534</item> <!-- red circle (Emoji 0.6) -->
+        <item>1f7e0</item> <!-- orange circle (Emoji 12.0) -->
+        <item>1f7e1</item> <!-- yellow circle (Emoji 12.0) -->
+        <item>1f7e2</item> <!-- green circle (Emoji 12.0) -->
+        <item>1f535</item> <!-- blue circle (Emoji 0.6) -->
+        <item>1f7e3</item> <!-- purple circle (Emoji 12.0) -->
+        <item>1f7e4</item> <!-- brown circle (Emoji 12.0) -->
+        <item>26ab</item> <!-- black circle (Emoji 0.6) -->
+        <item>26aa</item> <!-- white circle (Emoji 0.6) -->
+        <item>1f7e5</item> <!-- red square (Emoji 12.0) -->
+        <item>1f7e7</item> <!-- orange square (Emoji 12.0) -->
+        <item>1f7e8</item> <!-- yellow square (Emoji 12.0) -->
+        <item>1f7e9</item> <!-- green square (Emoji 12.0) -->
+        <item>1f7e6</item> <!-- blue square (Emoji 12.0) -->
+        <item>1f7ea</item> <!-- purple square (Emoji 12.0) -->
+        <item>1f7eb</item> <!-- brown square (Emoji 12.0) -->
+        <item>2b1b</item> <!-- black large square (Emoji 0.6) -->
+        <item>2b1c</item> <!-- white large square (Emoji 0.6) -->
+        <item>25fc,fe0f</item> <!-- black medium square (Emoji 0.6) -->
+        <item>25fb,fe0f</item> <!-- white medium square (Emoji 0.6) -->
+        <item>25fe</item> <!-- black medium-small square (Emoji 0.6) -->
+        <item>25fd</item> <!-- white medium-small square (Emoji 0.6) -->
+        <item>25aa,fe0f</item> <!-- black small square (Emoji 0.6) -->
+        <item>25ab,fe0f</item> <!-- white small square (Emoji 0.6) -->
+        <item>1f536</item> <!-- large orange diamond (Emoji 0.6) -->
+        <item>1f537</item> <!-- large blue diamond (Emoji 0.6) -->
+        <item>1f538</item> <!-- small orange diamond (Emoji 0.6) -->
+        <item>1f539</item> <!-- small blue diamond (Emoji 0.6) -->
+        <item>1f53a</item> <!-- red triangle pointed up (Emoji 0.6) -->
+        <item>1f53b</item> <!-- red triangle pointed down (Emoji 0.6) -->
+        <item>1f4a0</item> <!-- diamond with a dot (Emoji 0.6) -->
+        <item>1f518</item> <!-- radio button (Emoji 0.6) -->
+        <item>1f533</item> <!-- white square button (Emoji 0.6) -->
+        <item>1f532</item> <!-- black square button (Emoji 0.6) -->
+    </array>
+    <array
+        name="emoji_faces"
+        format="string"
+    >
+        <item>1f600</item> <!-- grinning face (Emoji 1.0) -->
+        <item>1f603</item> <!-- grinning face with big eyes (Emoji 0.6) -->
+        <item>1f604</item> <!-- grinning face with smiling eyes (Emoji 0.6) -->
+        <item>1f601</item> <!-- beaming face with smiling eyes (Emoji 0.6) -->
+        <item>1f606</item> <!-- grinning squinting face (Emoji 0.6) -->
+        <item>1f605</item> <!-- grinning face with sweat (Emoji 0.6) -->
+        <item>1f923</item> <!-- rolling on the floor laughing (Emoji 3.0) -->
+        <item>1f602</item> <!-- face with tears of joy (Emoji 0.6) -->
+        <item>1f642</item> <!-- slightly smiling face (Emoji 1.0) -->
+        <item>1f643</item> <!-- upside-down face (Emoji 1.0) -->
+        <item>1fae0</item> <!-- melting face (Emoji 14.0) -->
+        <item>1f609</item> <!-- winking face (Emoji 0.6) -->
+        <item>1f60a</item> <!-- smiling face with smiling eyes (Emoji 0.6) -->
+        <item>1f607</item> <!-- smiling face with halo (Emoji 1.0) -->
+        <item>1f970</item> <!-- smiling face with hearts (Emoji 11.0) -->
+        <item>1f60d</item> <!-- smiling face with heart-eyes (Emoji 0.6) -->
+        <item>1f929</item> <!-- star-struck (Emoji 5.0) -->
+        <item>1f618</item> <!-- face blowing a kiss (Emoji 0.6) -->
+        <item>1f617</item> <!-- kissing face (Emoji 1.0) -->
+        <item>263a,fe0f</item> <!-- smiling face (Emoji 0.6) -->
+        <item>1f61a</item> <!-- kissing face with closed eyes (Emoji 0.6) -->
+        <item>1f619</item> <!-- kissing face with smiling eyes (Emoji 1.0) -->
+        <item>1f972</item> <!-- smiling face with tear (Emoji 13.0) -->
+        <item>1f60b</item> <!-- face savoring food (Emoji 0.6) -->
+        <item>1f61b</item> <!-- face with tongue (Emoji 1.0) -->
+        <item>1f61c</item> <!-- winking face with tongue (Emoji 0.6) -->
+        <item>1f92a</item> <!-- zany face (Emoji 5.0) -->
+        <item>1f61d</item> <!-- squinting face with tongue (Emoji 0.6) -->
+        <item>1f911</item> <!-- money-mouth face (Emoji 1.0) -->
+        <item>1f917</item> <!-- smiling face with open hands (Emoji 1.0) -->
+        <item>1f92d</item> <!-- face with hand over mouth (Emoji 5.0) -->
+        <item>1fae2</item> <!-- face with open eyes and hand over mouth (Emoji 14.0) -->
+        <item>1fae3</item> <!-- face with peeking eye (Emoji 14.0) -->
+        <item>1f92b</item> <!-- shushing face (Emoji 5.0) -->
+        <item>1f914</item> <!-- thinking face (Emoji 1.0) -->
+        <item>1fae1</item> <!-- saluting face (Emoji 14.0) -->
+        <item>1f910</item> <!-- zipper-mouth face (Emoji 1.0) -->
+        <item>1f928</item> <!-- face with raised eyebrow (Emoji 5.0) -->
+        <item>1f610</item> <!-- neutral face (Emoji 0.7) -->
+        <item>1f611</item> <!-- expressionless face (Emoji 1.0) -->
+        <item>1f636</item> <!-- face without mouth (Emoji 1.0) -->
+        <item>1fae5</item> <!-- dotted line face (Emoji 14.0) -->
+        <item>1f636,200d,1f32b,fe0f</item> <!-- face in clouds (Emoji 13.1) -->
+        <item>1f60f</item> <!-- smirking face (Emoji 0.6) -->
+        <item>1f612</item> <!-- unamused face (Emoji 0.6) -->
+        <item>1f644</item> <!-- face with rolling eyes (Emoji 1.0) -->
+        <item>1f62c</item> <!-- grimacing face (Emoji 1.0) -->
+        <item>1f62e,200d,1f4a8</item> <!-- face exhaling (Emoji 13.1) -->
+        <item>1f925</item> <!-- lying face (Emoji 3.0) -->
+        <item>1fae8</item> <!-- shaking face (Emoji 15.0) -->
+        <item>1f642,200d,2194,fe0f</item> <!-- head shaking horizontally (Emoji 15.1) -->
+        <item>1f642,200d,2195,fe0f</item> <!-- head shaking vertically (Emoji 15.1) -->
+        <item>1f60c</item> <!-- relieved face (Emoji 0.6) -->
+        <item>1f614</item> <!-- pensive face (Emoji 0.6) -->
+        <item>1f62a</item> <!-- sleepy face (Emoji 0.6) -->
+        <item>1f924</item> <!-- drooling face (Emoji 3.0) -->
+        <item>1f634</item> <!-- sleeping face (Emoji 1.0) -->
+        <item>1fae9</item> <!-- face with bags under eyes (Emoji 16.0) -->
+        <item>1f637</item> <!-- face with medical mask (Emoji 0.6) -->
+        <item>1f912</item> <!-- face with thermometer (Emoji 1.0) -->
+        <item>1f915</item> <!-- face with head-bandage (Emoji 1.0) -->
+        <item>1f922</item> <!-- nauseated face (Emoji 3.0) -->
+        <item>1f92e</item> <!-- face vomiting (Emoji 5.0) -->
+        <item>1f927</item> <!-- sneezing face (Emoji 3.0) -->
+        <item>1f975</item> <!-- hot face (Emoji 11.0) -->
+        <item>1f976</item> <!-- cold face (Emoji 11.0) -->
+        <item>1f974</item> <!-- woozy face (Emoji 11.0) -->
+        <item>1f635</item> <!-- face with crossed-out eyes (Emoji 0.6) -->
+        <item>1f635,200d,1f4ab</item> <!-- face with spiral eyes (Emoji 13.1) -->
+        <item>1f92f</item> <!-- exploding head (Emoji 5.0) -->
+        <item>1f920</item> <!-- cowboy hat face (Emoji 3.0) -->
+        <item>1f973</item> <!-- partying face (Emoji 11.0) -->
+        <item>1f978</item> <!-- disguised face (Emoji 13.0) -->
+        <item>1f60e</item> <!-- smiling face with sunglasses (Emoji 1.0) -->
+        <item>1f913</item> <!-- nerd face (Emoji 1.0) -->
+        <item>1f9d0</item> <!-- face with monocle (Emoji 5.0) -->
+        <item>1f615</item> <!-- confused face (Emoji 1.0) -->
+        <item>1fae4</item> <!-- face with diagonal mouth (Emoji 14.0) -->
+        <item>1f61f</item> <!-- worried face (Emoji 1.0) -->
+        <item>1f641</item> <!-- slightly frowning face (Emoji 1.0) -->
+        <item>2639,fe0f</item> <!-- frowning face (Emoji 0.7) -->
+        <item>1f62e</item> <!-- face with open mouth (Emoji 1.0) -->
+        <item>1f62f</item> <!-- hushed face (Emoji 1.0) -->
+        <item>1f632</item> <!-- astonished face (Emoji 0.6) -->
+        <item>1f633</item> <!-- flushed face (Emoji 0.6) -->
+        <item>1faea</item> <!-- distorted face (Emoji 17.0) -->
+        <item>1f97a</item> <!-- pleading face (Emoji 11.0) -->
+        <item>1f979</item> <!-- face holding back tears (Emoji 14.0) -->
+        <item>1f626</item> <!-- frowning face with open mouth (Emoji 1.0) -->
+        <item>1f627</item> <!-- anguished face (Emoji 1.0) -->
+        <item>1f628</item> <!-- fearful face (Emoji 0.6) -->
+        <item>1f630</item> <!-- anxious face with sweat (Emoji 0.6) -->
+        <item>1f625</item> <!-- sad but relieved face (Emoji 0.6) -->
+        <item>1f622</item> <!-- crying face (Emoji 0.6) -->
+        <item>1f62d</item> <!-- loudly crying face (Emoji 0.6) -->
+        <item>1f631</item> <!-- face screaming in fear (Emoji 0.6) -->
+        <item>1f616</item> <!-- confounded face (Emoji 0.6) -->
+        <item>1f623</item> <!-- persevering face (Emoji 0.6) -->
+        <item>1f61e</item> <!-- disappointed face (Emoji 0.6) -->
+        <item>1f613</item> <!-- downcast face with sweat (Emoji 0.6) -->
+        <item>1f629</item> <!-- weary face (Emoji 0.6) -->
+        <item>1f62b</item> <!-- tired face (Emoji 0.6) -->
+        <item>1f971</item> <!-- yawning face (Emoji 12.0) -->
+        <item>1f624</item> <!-- face with steam from nose (Emoji 0.6) -->
+        <item>1f621</item> <!-- enraged face (Emoji 0.6) -->
+        <item>1f620</item> <!-- angry face (Emoji 0.6) -->
+        <item>1f92c</item> <!-- face with symbols on mouth (Emoji 5.0) -->
+        <item>1f608</item> <!-- smiling face with horns (Emoji 1.0) -->
+        <item>1f47f</item> <!-- angry face with horns (Emoji 0.6) -->
+        <item>1f480</item> <!-- skull (Emoji 0.6) -->
+        <item>2620,fe0f</item> <!-- skull and crossbones (Emoji 1.0) -->
+        <item>1f4a9</item> <!-- pile of poo (Emoji 0.6) -->
+        <item>1f921</item> <!-- clown face (Emoji 3.0) -->
+        <item>1f479</item> <!-- ogre (Emoji 0.6) -->
+        <item>1f47a</item> <!-- goblin (Emoji 0.6) -->
+        <item>1f47b</item> <!-- ghost (Emoji 0.6) -->
+        <item>1f47d</item> <!-- alien (Emoji 0.6) -->
+        <item>1f47e</item> <!-- alien monster (Emoji 0.6) -->
+        <item>1f916</item> <!-- robot (Emoji 1.0) -->
+        <item>1f63a</item> <!-- grinning cat (Emoji 0.6) -->
+        <item>1f638</item> <!-- grinning cat with smiling eyes (Emoji 0.6) -->
+        <item>1f639</item> <!-- cat with tears of joy (Emoji 0.6) -->
+        <item>1f63b</item> <!-- smiling cat with heart-eyes (Emoji 0.6) -->
+        <item>1f63c</item> <!-- cat with wry smile (Emoji 0.6) -->
+        <item>1f63d</item> <!-- kissing cat (Emoji 0.6) -->
+        <item>1f640</item> <!-- weary cat (Emoji 0.6) -->
+        <item>1f63f</item> <!-- crying cat (Emoji 0.6) -->
+        <item>1f63e</item> <!-- pouting cat (Emoji 0.6) -->
+        <item>1f648</item> <!-- see-no-evil monkey (Emoji 0.6) -->
+        <item>1f649</item> <!-- hear-no-evil monkey (Emoji 0.6) -->
+        <item>1f64a</item> <!-- speak-no-evil monkey (Emoji 0.6) -->
+        <item>1f48c</item> <!-- love letter (Emoji 0.6) -->
+        <item>1f498</item> <!-- heart with arrow (Emoji 0.6) -->
+        <item>1f49d</item> <!-- heart with ribbon (Emoji 0.6) -->
+        <item>1f496</item> <!-- sparkling heart (Emoji 0.6) -->
+        <item>1f497</item> <!-- growing heart (Emoji 0.6) -->
+        <item>1f493</item> <!-- beating heart (Emoji 0.6) -->
+        <item>1f49e</item> <!-- revolving hearts (Emoji 0.6) -->
+        <item>1f495</item> <!-- two hearts (Emoji 0.6) -->
+        <item>1f49f</item> <!-- heart decoration (Emoji 0.6) -->
+        <item>2763,fe0f</item> <!-- heart exclamation (Emoji 1.0) -->
+        <item>1f494</item> <!-- broken heart (Emoji 0.6) -->
+        <item>2764,fe0f,200d,1f525</item> <!-- heart on fire (Emoji 13.1) -->
+        <item>2764,fe0f,200d,1fa79</item> <!-- mending heart (Emoji 13.1) -->
+        <item>2764,fe0f</item> <!-- red heart (Emoji 0.6) -->
+        <item>1fa77</item> <!-- pink heart (Emoji 15.0) -->
+        <item>1f9e1</item> <!-- orange heart (Emoji 5.0) -->
+        <item>1f49b</item> <!-- yellow heart (Emoji 0.6) -->
+        <item>1f49a</item> <!-- green heart (Emoji 0.6) -->
+        <item>1f499</item> <!-- blue heart (Emoji 0.6) -->
+        <item>1fa75</item> <!-- light blue heart (Emoji 15.0) -->
+        <item>1f49c</item> <!-- purple heart (Emoji 0.6) -->
+        <item>1f90e</item> <!-- brown heart (Emoji 12.0) -->
+        <item>1f5a4</item> <!-- black heart (Emoji 3.0) -->
+        <item>1fa76</item> <!-- grey heart (Emoji 15.0) -->
+        <item>1f90d</item> <!-- white heart (Emoji 12.0) -->
+        <item>1f48b</item> <!-- kiss mark (Emoji 0.6) -->
+        <item>1f4af</item> <!-- hundred points (Emoji 0.6) -->
+        <item>1f4a2</item> <!-- anger symbol (Emoji 0.6) -->
+        <item>1faef</item> <!-- fight cloud (Emoji 17.0) -->
+        <item>1f4a5</item> <!-- collision (Emoji 0.6) -->
+        <item>1f4ab</item> <!-- dizzy (Emoji 0.6) -->
+        <item>1f4a6</item> <!-- sweat droplets (Emoji 0.6) -->
+        <item>1f4a8</item> <!-- dashing away (Emoji 0.6) -->
+        <item>1f573,fe0f</item> <!-- hole (Emoji 0.7) -->
+        <item>1f4ac</item> <!-- speech balloon (Emoji 0.6) -->
+        <item>1f441,fe0f,200d,1f5e8,fe0f</item> <!-- eye in speech bubble (Emoji 2.0) -->
+        <item>1f5e8,fe0f</item> <!-- left speech bubble (Emoji 2.0) -->
+        <item>1f5ef,fe0f</item> <!-- right anger bubble (Emoji 0.7) -->
+        <item>1f4ad</item> <!-- thought balloon (Emoji 1.0) -->
+        <item>1f4a4</item> <!-- ZZZ (Emoji 0.6) -->
+        <item>1f44b</item> <!-- waving hand (Emoji 0.6) -->
+        <item>1f91a</item> <!-- raised back of hand (Emoji 3.0) -->
+        <item>1f590,fe0f</item> <!-- hand with fingers splayed (Emoji 0.7) -->
+        <item>270b</item> <!-- raised hand (Emoji 0.6) -->
+        <item>1f596</item> <!-- vulcan salute (Emoji 1.0) -->
+        <item>1faf1</item> <!-- rightwards hand (Emoji 14.0) -->
+        <item>1faf2</item> <!-- leftwards hand (Emoji 14.0) -->
+        <item>1faf3</item> <!-- palm down hand (Emoji 14.0) -->
+        <item>1faf4</item> <!-- palm up hand (Emoji 14.0) -->
+        <item>1faf7</item> <!-- leftwards pushing hand (Emoji 15.0) -->
+        <item>1faf8</item> <!-- rightwards pushing hand (Emoji 15.0) -->
+        <item>1f44c</item> <!-- OK hand (Emoji 0.6) -->
+        <item>1f90c</item> <!-- pinched fingers (Emoji 13.0) -->
+        <item>1f90f</item> <!-- pinching hand (Emoji 12.0) -->
+        <item>270c,fe0f</item> <!-- victory hand (Emoji 0.6) -->
+        <item>1f91e</item> <!-- crossed fingers (Emoji 3.0) -->
+        <item>1faf0</item> <!-- hand with index finger and thumb crossed (Emoji 14.0) -->
+        <item>1f91f</item> <!-- love-you gesture (Emoji 5.0) -->
+        <item>1f918</item> <!-- sign of the horns (Emoji 1.0) -->
+        <item>1f919</item> <!-- call me hand (Emoji 3.0) -->
+        <item>1f448</item> <!-- backhand index pointing left (Emoji 0.6) -->
+        <item>1f449</item> <!-- backhand index pointing right (Emoji 0.6) -->
+        <item>1f446</item> <!-- backhand index pointing up (Emoji 0.6) -->
+        <item>1f595</item> <!-- middle finger (Emoji 1.0) -->
+        <item>1f447</item> <!-- backhand index pointing down (Emoji 0.6) -->
+        <item>261d,fe0f</item> <!-- index pointing up (Emoji 0.6) -->
+        <item>1faf5</item> <!-- index pointing at the viewer (Emoji 14.0) -->
+        <item>1f44d</item> <!-- thumbs up (Emoji 0.6) -->
+        <item>1f44e</item> <!-- thumbs down (Emoji 0.6) -->
+        <item>270a</item> <!-- raised fist (Emoji 0.6) -->
+        <item>1f44a</item> <!-- oncoming fist (Emoji 0.6) -->
+        <item>1f91b</item> <!-- left-facing fist (Emoji 3.0) -->
+        <item>1f91c</item> <!-- right-facing fist (Emoji 3.0) -->
+        <item>1f44f</item> <!-- clapping hands (Emoji 0.6) -->
+        <item>1f64c</item> <!-- raising hands (Emoji 0.6) -->
+        <item>1faf6</item> <!-- heart hands (Emoji 14.0) -->
+        <item>1f450</item> <!-- open hands (Emoji 0.6) -->
+        <item>1f932</item> <!-- palms up together (Emoji 5.0) -->
+        <item>1f91d</item> <!-- handshake (Emoji 3.0) -->
+        <item>1f64f</item> <!-- folded hands (Emoji 0.6) -->
+        <item>270d,fe0f</item> <!-- writing hand (Emoji 0.7) -->
+        <item>1f485</item> <!-- nail polish (Emoji 0.6) -->
+        <item>1f933</item> <!-- selfie (Emoji 3.0) -->
+        <item>1f4aa</item> <!-- flexed biceps (Emoji 0.6) -->
+        <item>1f9be</item> <!-- mechanical arm (Emoji 12.0) -->
+        <item>1f9bf</item> <!-- mechanical leg (Emoji 12.0) -->
+        <item>1f9b5</item> <!-- leg (Emoji 11.0) -->
+        <item>1f9b6</item> <!-- foot (Emoji 11.0) -->
+        <item>1f442</item> <!-- ear (Emoji 0.6) -->
+        <item>1f9bb</item> <!-- ear with hearing aid (Emoji 12.0) -->
+        <item>1f443</item> <!-- nose (Emoji 0.6) -->
+        <item>1f9e0</item> <!-- brain (Emoji 5.0) -->
+        <item>1fac0</item> <!-- anatomical heart (Emoji 13.0) -->
+        <item>1fac1</item> <!-- lungs (Emoji 13.0) -->
+        <item>1f9b7</item> <!-- tooth (Emoji 11.0) -->
+        <item>1f9b4</item> <!-- bone (Emoji 11.0) -->
+        <item>1f440</item> <!-- eyes (Emoji 0.6) -->
+        <item>1f441,fe0f</item> <!-- eye (Emoji 0.7) -->
+        <item>1f445</item> <!-- tongue (Emoji 0.6) -->
+        <item>1f444</item> <!-- mouth (Emoji 0.6) -->
+        <item>1fae6</item> <!-- biting lip (Emoji 14.0) -->
+        <item>1f476</item> <!-- baby (Emoji 0.6) -->
+        <item>1f9d2</item> <!-- child (Emoji 5.0) -->
+        <item>1f466</item> <!-- boy (Emoji 0.6) -->
+        <item>1f467</item> <!-- girl (Emoji 0.6) -->
+        <item>1f9d1</item> <!-- person (Emoji 5.0) -->
+        <item>1f471</item> <!-- person blond hair (Emoji 0.6) -->
+        <item>1f468</item> <!-- man (Emoji 0.6) -->
+        <item>1f9d4</item> <!-- person beard (Emoji 5.0) -->
+        <item>1f9d4,200d,2642,fe0f</item> <!-- man beard (Emoji 13.1) -->
+        <item>1f9d4,200d,2640,fe0f</item> <!-- woman beard (Emoji 13.1) -->
+        <item>1f468,200d,1f9b0</item> <!-- man red hair (Emoji 11.0) -->
+        <item>1f468,200d,1f9b1</item> <!-- man curly hair (Emoji 11.0) -->
+        <item>1f468,200d,1f9b3</item> <!-- man white hair (Emoji 11.0) -->
+        <item>1f468,200d,1f9b2</item> <!-- man bald (Emoji 11.0) -->
+        <item>1f469</item> <!-- woman (Emoji 0.6) -->
+        <item>1f469,200d,1f9b0</item> <!-- woman red hair (Emoji 11.0) -->
+        <item>1f9d1,200d,1f9b0</item> <!-- person red hair (Emoji 12.1) -->
+        <item>1f469,200d,1f9b1</item> <!-- woman curly hair (Emoji 11.0) -->
+        <item>1f9d1,200d,1f9b1</item> <!-- person curly hair (Emoji 12.1) -->
+        <item>1f469,200d,1f9b3</item> <!-- woman white hair (Emoji 11.0) -->
+        <item>1f9d1,200d,1f9b3</item> <!-- person white hair (Emoji 12.1) -->
+        <item>1f469,200d,1f9b2</item> <!-- woman bald (Emoji 11.0) -->
+        <item>1f9d1,200d,1f9b2</item> <!-- person bald (Emoji 12.1) -->
+        <item>1f471,200d,2640,fe0f</item> <!-- woman blond hair (Emoji 4.0) -->
+        <item>1f471,200d,2642,fe0f</item> <!-- man blond hair (Emoji 4.0) -->
+        <item>1f9d3</item> <!-- older person (Emoji 5.0) -->
+        <item>1f474</item> <!-- old man (Emoji 0.6) -->
+        <item>1f475</item> <!-- old woman (Emoji 0.6) -->
+        <item>1f64d</item> <!-- person frowning (Emoji 0.6) -->
+        <item>1f64d,200d,2642,fe0f</item> <!-- man frowning (Emoji 4.0) -->
+        <item>1f64d,200d,2640,fe0f</item> <!-- woman frowning (Emoji 4.0) -->
+        <item>1f64e</item> <!-- person pouting (Emoji 0.6) -->
+        <item>1f64e,200d,2642,fe0f</item> <!-- man pouting (Emoji 4.0) -->
+        <item>1f64e,200d,2640,fe0f</item> <!-- woman pouting (Emoji 4.0) -->
+        <item>1f645</item> <!-- person gesturing NO (Emoji 0.6) -->
+        <item>1f645,200d,2642,fe0f</item> <!-- man gesturing NO (Emoji 4.0) -->
+        <item>1f645,200d,2640,fe0f</item> <!-- woman gesturing NO (Emoji 4.0) -->
+        <item>1f646</item> <!-- person gesturing OK (Emoji 0.6) -->
+        <item>1f646,200d,2642,fe0f</item> <!-- man gesturing OK (Emoji 4.0) -->
+        <item>1f646,200d,2640,fe0f</item> <!-- woman gesturing OK (Emoji 4.0) -->
+        <item>1f481</item> <!-- person tipping hand (Emoji 0.6) -->
+        <item>1f481,200d,2642,fe0f</item> <!-- man tipping hand (Emoji 4.0) -->
+        <item>1f481,200d,2640,fe0f</item> <!-- woman tipping hand (Emoji 4.0) -->
+        <item>1f64b</item> <!-- person raising hand (Emoji 0.6) -->
+        <item>1f64b,200d,2642,fe0f</item> <!-- man raising hand (Emoji 4.0) -->
+        <item>1f64b,200d,2640,fe0f</item> <!-- woman raising hand (Emoji 4.0) -->
+        <item>1f9cf</item> <!-- deaf person (Emoji 12.0) -->
+        <item>1f9cf,200d,2642,fe0f</item> <!-- deaf man (Emoji 12.0) -->
+        <item>1f9cf,200d,2640,fe0f</item> <!-- deaf woman (Emoji 12.0) -->
+        <item>1f647</item> <!-- person bowing (Emoji 0.6) -->
+        <item>1f647,200d,2642,fe0f</item> <!-- man bowing (Emoji 4.0) -->
+        <item>1f647,200d,2640,fe0f</item> <!-- woman bowing (Emoji 4.0) -->
+        <item>1f926</item> <!-- person facepalming (Emoji 3.0) -->
+        <item>1f926,200d,2642,fe0f</item> <!-- man facepalming (Emoji 4.0) -->
+        <item>1f926,200d,2640,fe0f</item> <!-- woman facepalming (Emoji 4.0) -->
+        <item>1f937</item> <!-- person shrugging (Emoji 3.0) -->
+        <item>1f937,200d,2642,fe0f</item> <!-- man shrugging (Emoji 4.0) -->
+        <item>1f937,200d,2640,fe0f</item> <!-- woman shrugging (Emoji 4.0) -->
+        <item>1f9d1,200d,2695,fe0f</item> <!-- health worker (Emoji 12.1) -->
+        <item>1f468,200d,2695,fe0f</item> <!-- man health worker (Emoji 4.0) -->
+        <item>1f469,200d,2695,fe0f</item> <!-- woman health worker (Emoji 4.0) -->
+        <item>1f9d1,200d,1f393</item> <!-- student (Emoji 12.1) -->
+        <item>1f468,200d,1f393</item> <!-- man student (Emoji 4.0) -->
+        <item>1f469,200d,1f393</item> <!-- woman student (Emoji 4.0) -->
+        <item>1f9d1,200d,1f3eb</item> <!-- teacher (Emoji 12.1) -->
+        <item>1f468,200d,1f3eb</item> <!-- man teacher (Emoji 4.0) -->
+        <item>1f469,200d,1f3eb</item> <!-- woman teacher (Emoji 4.0) -->
+        <item>1f9d1,200d,2696,fe0f</item> <!-- judge (Emoji 12.1) -->
+        <item>1f468,200d,2696,fe0f</item> <!-- man judge (Emoji 4.0) -->
+        <item>1f469,200d,2696,fe0f</item> <!-- woman judge (Emoji 4.0) -->
+        <item>1f9d1,200d,1f33e</item> <!-- farmer (Emoji 12.1) -->
+        <item>1f468,200d,1f33e</item> <!-- man farmer (Emoji 4.0) -->
+        <item>1f469,200d,1f33e</item> <!-- woman farmer (Emoji 4.0) -->
+        <item>1f9d1,200d,1f373</item> <!-- cook (Emoji 12.1) -->
+        <item>1f468,200d,1f373</item> <!-- man cook (Emoji 4.0) -->
+        <item>1f469,200d,1f373</item> <!-- woman cook (Emoji 4.0) -->
+        <item>1f9d1,200d,1f527</item> <!-- mechanic (Emoji 12.1) -->
+        <item>1f468,200d,1f527</item> <!-- man mechanic (Emoji 4.0) -->
+        <item>1f469,200d,1f527</item> <!-- woman mechanic (Emoji 4.0) -->
+        <item>1f9d1,200d,1f3ed</item> <!-- factory worker (Emoji 12.1) -->
+        <item>1f468,200d,1f3ed</item> <!-- man factory worker (Emoji 4.0) -->
+        <item>1f469,200d,1f3ed</item> <!-- woman factory worker (Emoji 4.0) -->
+        <item>1f9d1,200d,1f4bc</item> <!-- office worker (Emoji 12.1) -->
+        <item>1f468,200d,1f4bc</item> <!-- man office worker (Emoji 4.0) -->
+        <item>1f469,200d,1f4bc</item> <!-- woman office worker (Emoji 4.0) -->
+        <item>1f9d1,200d,1f52c</item> <!-- scientist (Emoji 12.1) -->
+        <item>1f468,200d,1f52c</item> <!-- man scientist (Emoji 4.0) -->
+        <item>1f469,200d,1f52c</item> <!-- woman scientist (Emoji 4.0) -->
+        <item>1f9d1,200d,1f4bb</item> <!-- technologist (Emoji 12.1) -->
+        <item>1f468,200d,1f4bb</item> <!-- man technologist (Emoji 4.0) -->
+        <item>1f469,200d,1f4bb</item> <!-- woman technologist (Emoji 4.0) -->
+        <item>1f9d1,200d,1f3a4</item> <!-- singer (Emoji 12.1) -->
+        <item>1f468,200d,1f3a4</item> <!-- man singer (Emoji 4.0) -->
+        <item>1f469,200d,1f3a4</item> <!-- woman singer (Emoji 4.0) -->
+        <item>1f9d1,200d,1f3a8</item> <!-- artist (Emoji 12.1) -->
+        <item>1f468,200d,1f3a8</item> <!-- man artist (Emoji 4.0) -->
+        <item>1f469,200d,1f3a8</item> <!-- woman artist (Emoji 4.0) -->
+        <item>1f9d1,200d,2708,fe0f</item> <!-- pilot (Emoji 12.1) -->
+        <item>1f468,200d,2708,fe0f</item> <!-- man pilot (Emoji 4.0) -->
+        <item>1f469,200d,2708,fe0f</item> <!-- woman pilot (Emoji 4.0) -->
+        <item>1f9d1,200d,1f680</item> <!-- astronaut (Emoji 12.1) -->
+        <item>1f468,200d,1f680</item> <!-- man astronaut (Emoji 4.0) -->
+        <item>1f469,200d,1f680</item> <!-- woman astronaut (Emoji 4.0) -->
+        <item>1f9d1,200d,1f692</item> <!-- firefighter (Emoji 12.1) -->
+        <item>1f468,200d,1f692</item> <!-- man firefighter (Emoji 4.0) -->
+        <item>1f469,200d,1f692</item> <!-- woman firefighter (Emoji 4.0) -->
+        <item>1f46e</item> <!-- police officer (Emoji 0.6) -->
+        <item>1f46e,200d,2642,fe0f</item> <!-- man police officer (Emoji 4.0) -->
+        <item>1f46e,200d,2640,fe0f</item> <!-- woman police officer (Emoji 4.0) -->
+        <item>1f575,fe0f</item> <!-- detective (Emoji 0.7) -->
+        <item>1f575,fe0f,200d,2642,fe0f</item> <!-- man detective (Emoji 4.0) -->
+        <item>1f575,fe0f,200d,2640,fe0f</item> <!-- woman detective (Emoji 4.0) -->
+        <item>1f482</item> <!-- guard (Emoji 0.6) -->
+        <item>1f482,200d,2642,fe0f</item> <!-- man guard (Emoji 4.0) -->
+        <item>1f482,200d,2640,fe0f</item> <!-- woman guard (Emoji 4.0) -->
+        <item>1f977</item> <!-- ninja (Emoji 13.0) -->
+        <item>1f477</item> <!-- construction worker (Emoji 0.6) -->
+        <item>1f477,200d,2642,fe0f</item> <!-- man construction worker (Emoji 4.0) -->
+        <item>1f477,200d,2640,fe0f</item> <!-- woman construction worker (Emoji 4.0) -->
+        <item>1fac5</item> <!-- person with crown (Emoji 14.0) -->
+        <item>1f934</item> <!-- prince (Emoji 3.0) -->
+        <item>1f478</item> <!-- princess (Emoji 0.6) -->
+        <item>1f473</item> <!-- person wearing turban (Emoji 0.6) -->
+        <item>1f473,200d,2642,fe0f</item> <!-- man wearing turban (Emoji 4.0) -->
+        <item>1f473,200d,2640,fe0f</item> <!-- woman wearing turban (Emoji 4.0) -->
+        <item>1f472</item> <!-- person with skullcap (Emoji 0.6) -->
+        <item>1f9d5</item> <!-- woman with headscarf (Emoji 5.0) -->
+        <item>1f935</item> <!-- person in tuxedo (Emoji 3.0) -->
+        <item>1f935,200d,2642,fe0f</item> <!-- man in tuxedo (Emoji 13.0) -->
+        <item>1f935,200d,2640,fe0f</item> <!-- woman in tuxedo (Emoji 13.0) -->
+        <item>1f470</item> <!-- person with veil (Emoji 0.6) -->
+        <item>1f470,200d,2642,fe0f</item> <!-- man with veil (Emoji 13.0) -->
+        <item>1f470,200d,2640,fe0f</item> <!-- woman with veil (Emoji 13.0) -->
+        <item>1f930</item> <!-- pregnant woman (Emoji 3.0) -->
+        <item>1fac3</item> <!-- pregnant man (Emoji 14.0) -->
+        <item>1fac4</item> <!-- pregnant person (Emoji 14.0) -->
+        <item>1f931</item> <!-- breast-feeding (Emoji 5.0) -->
+        <item>1f469,200d,1f37c</item> <!-- woman feeding baby (Emoji 13.0) -->
+        <item>1f468,200d,1f37c</item> <!-- man feeding baby (Emoji 13.0) -->
+        <item>1f9d1,200d,1f37c</item> <!-- person feeding baby (Emoji 13.0) -->
+        <item>1f47c</item> <!-- baby angel (Emoji 0.6) -->
+        <item>1f385</item> <!-- Santa Claus (Emoji 0.6) -->
+        <item>1f936</item> <!-- Mrs. Claus (Emoji 3.0) -->
+        <item>1f9d1,200d,1f384</item> <!-- Mx Claus (Emoji 13.0) -->
+        <item>1f9b8</item> <!-- superhero (Emoji 11.0) -->
+        <item>1f9b8,200d,2642,fe0f</item> <!-- man superhero (Emoji 11.0) -->
+        <item>1f9b8,200d,2640,fe0f</item> <!-- woman superhero (Emoji 11.0) -->
+        <item>1f9b9</item> <!-- supervillain (Emoji 11.0) -->
+        <item>1f9b9,200d,2642,fe0f</item> <!-- man supervillain (Emoji 11.0) -->
+        <item>1f9b9,200d,2640,fe0f</item> <!-- woman supervillain (Emoji 11.0) -->
+        <item>1f9d9</item> <!-- mage (Emoji 5.0) -->
+        <item>1f9d9,200d,2642,fe0f</item> <!-- man mage (Emoji 5.0) -->
+        <item>1f9d9,200d,2640,fe0f</item> <!-- woman mage (Emoji 5.0) -->
+        <item>1f9da</item> <!-- fairy (Emoji 5.0) -->
+        <item>1f9da,200d,2642,fe0f</item> <!-- man fairy (Emoji 5.0) -->
+        <item>1f9da,200d,2640,fe0f</item> <!-- woman fairy (Emoji 5.0) -->
+        <item>1f9db</item> <!-- vampire (Emoji 5.0) -->
+        <item>1f9db,200d,2642,fe0f</item> <!-- man vampire (Emoji 5.0) -->
+        <item>1f9db,200d,2640,fe0f</item> <!-- woman vampire (Emoji 5.0) -->
+        <item>1f9dc</item> <!-- merperson (Emoji 5.0) -->
+        <item>1f9dc,200d,2642,fe0f</item> <!-- merman (Emoji 5.0) -->
+        <item>1f9dc,200d,2640,fe0f</item> <!-- mermaid (Emoji 5.0) -->
+        <item>1f9dd</item> <!-- elf (Emoji 5.0) -->
+        <item>1f9dd,200d,2642,fe0f</item> <!-- man elf (Emoji 5.0) -->
+        <item>1f9dd,200d,2640,fe0f</item> <!-- woman elf (Emoji 5.0) -->
+        <item>1f9de</item> <!-- genie (Emoji 5.0) -->
+        <item>1f9de,200d,2642,fe0f</item> <!-- man genie (Emoji 5.0) -->
+        <item>1f9de,200d,2640,fe0f</item> <!-- woman genie (Emoji 5.0) -->
+        <item>1f9df</item> <!-- zombie (Emoji 5.0) -->
+        <item>1f9df,200d,2642,fe0f</item> <!-- man zombie (Emoji 5.0) -->
+        <item>1f9df,200d,2640,fe0f</item> <!-- woman zombie (Emoji 5.0) -->
+        <item>1f9cc</item> <!-- troll (Emoji 14.0) -->
+        <item>1fac8</item> <!-- hairy creature (Emoji 17.0) -->
+        <item>1f486</item> <!-- person getting massage (Emoji 0.6) -->
+        <item>1f486,200d,2642,fe0f</item> <!-- man getting massage (Emoji 4.0) -->
+        <item>1f486,200d,2640,fe0f</item> <!-- woman getting massage (Emoji 4.0) -->
+        <item>1f487</item> <!-- person getting haircut (Emoji 0.6) -->
+        <item>1f487,200d,2642,fe0f</item> <!-- man getting haircut (Emoji 4.0) -->
+        <item>1f487,200d,2640,fe0f</item> <!-- woman getting haircut (Emoji 4.0) -->
+        <item>1f6b6</item> <!-- person walking (Emoji 0.6) -->
+        <item>1f6b6,200d,2642,fe0f</item> <!-- man walking (Emoji 4.0) -->
+        <item>1f6b6,200d,2640,fe0f</item> <!-- woman walking (Emoji 4.0) -->
+        <item>1f6b6,200d,27a1,fe0f</item> <!-- person walking facing right (Emoji 15.1) -->
+        <item>1f6b6,200d,2640,fe0f,200d,27a1,fe0f</item> <!-- woman walking facing right (Emoji 15.1) -->
+        <item>1f6b6,200d,2642,fe0f,200d,27a1,fe0f</item> <!-- man walking facing right (Emoji 15.1) -->
+        <item>1f9cd</item> <!-- person standing (Emoji 12.0) -->
+        <item>1f9cd,200d,2642,fe0f</item> <!-- man standing (Emoji 12.0) -->
+        <item>1f9cd,200d,2640,fe0f</item> <!-- woman standing (Emoji 12.0) -->
+        <item>1f9ce</item> <!-- person kneeling (Emoji 12.0) -->
+        <item>1f9ce,200d,2642,fe0f</item> <!-- man kneeling (Emoji 12.0) -->
+        <item>1f9ce,200d,2640,fe0f</item> <!-- woman kneeling (Emoji 12.0) -->
+        <item>1f9ce,200d,27a1,fe0f</item> <!-- person kneeling facing right (Emoji 15.1) -->
+        <item>1f9ce,200d,2640,fe0f,200d,27a1,fe0f</item> <!-- woman kneeling facing right (Emoji 15.1) -->
+        <item>1f9ce,200d,2642,fe0f,200d,27a1,fe0f</item> <!-- man kneeling facing right (Emoji 15.1) -->
+        <item>1f9d1,200d,1f9af</item> <!-- person with white cane (Emoji 12.1) -->
+        <item>1f9d1,200d,1f9af,200d,27a1,fe0f</item> <!-- person with white cane facing right (Emoji 15.1) -->
+        <item>1f468,200d,1f9af</item> <!-- man with white cane (Emoji 12.0) -->
+        <item>1f468,200d,1f9af,200d,27a1,fe0f</item> <!-- man with white cane facing right (Emoji 15.1) -->
+        <item>1f469,200d,1f9af</item> <!-- woman with white cane (Emoji 12.0) -->
+        <item>1f469,200d,1f9af,200d,27a1,fe0f</item> <!-- woman with white cane facing right (Emoji 15.1) -->
+        <item>1f9d1,200d,1f9bc</item> <!-- person in motorized wheelchair (Emoji 12.1) -->
+        <item>1f9d1,200d,1f9bc,200d,27a1,fe0f</item> <!-- person in motorized wheelchair facing right (Emoji 15.1) -->
+        <item>1f468,200d,1f9bc</item> <!-- man in motorized wheelchair (Emoji 12.0) -->
+        <item>1f468,200d,1f9bc,200d,27a1,fe0f</item> <!-- man in motorized wheelchair facing right (Emoji 15.1) -->
+        <item>1f469,200d,1f9bc</item> <!-- woman in motorized wheelchair (Emoji 12.0) -->
+        <item>1f469,200d,1f9bc,200d,27a1,fe0f</item> <!-- woman in motorized wheelchair facing right (Emoji 15.1) -->
+        <item>1f9d1,200d,1f9bd</item> <!-- person in manual wheelchair (Emoji 12.1) -->
+        <item>1f9d1,200d,1f9bd,200d,27a1,fe0f</item> <!-- person in manual wheelchair facing right (Emoji 15.1) -->
+        <item>1f468,200d,1f9bd</item> <!-- man in manual wheelchair (Emoji 12.0) -->
+        <item>1f468,200d,1f9bd,200d,27a1,fe0f</item> <!-- man in manual wheelchair facing right (Emoji 15.1) -->
+        <item>1f469,200d,1f9bd</item> <!-- woman in manual wheelchair (Emoji 12.0) -->
+        <item>1f469,200d,1f9bd,200d,27a1,fe0f</item> <!-- woman in manual wheelchair facing right (Emoji 15.1) -->
+        <item>1f3c3</item> <!-- person running (Emoji 0.6) -->
+        <item>1f3c3,200d,2642,fe0f</item> <!-- man running (Emoji 4.0) -->
+        <item>1f3c3,200d,2640,fe0f</item> <!-- woman running (Emoji 4.0) -->
+        <item>1f3c3,200d,27a1,fe0f</item> <!-- person running facing right (Emoji 15.1) -->
+        <item>1f3c3,200d,2640,fe0f,200d,27a1,fe0f</item> <!-- woman running facing right (Emoji 15.1) -->
+        <item>1f3c3,200d,2642,fe0f,200d,27a1,fe0f</item> <!-- man running facing right (Emoji 15.1) -->
+        <item>1f9d1,200d,1fa70</item> <!-- ballet dancer (Emoji 17.0) -->
+        <item>1f483</item> <!-- woman dancing (Emoji 0.6) -->
+        <item>1f57a</item> <!-- man dancing (Emoji 3.0) -->
+        <item>1f574,fe0f</item> <!-- person in suit levitating (Emoji 0.7) -->
+        <item>1f46f</item> <!-- people with bunny ears (Emoji 0.6) -->
+        <item>1f46f,200d,2642,fe0f</item> <!-- men with bunny ears (Emoji 4.0) -->
+        <item>1f46f,200d,2640,fe0f</item> <!-- women with bunny ears (Emoji 4.0) -->
+        <item>1f9d6</item> <!-- person in steamy room (Emoji 5.0) -->
+        <item>1f9d6,200d,2642,fe0f</item> <!-- man in steamy room (Emoji 5.0) -->
+        <item>1f9d6,200d,2640,fe0f</item> <!-- woman in steamy room (Emoji 5.0) -->
+        <item>1f9d7</item> <!-- person climbing (Emoji 5.0) -->
+        <item>1f9d7,200d,2642,fe0f</item> <!-- man climbing (Emoji 5.0) -->
+        <item>1f9d7,200d,2640,fe0f</item> <!-- woman climbing (Emoji 5.0) -->
+        <item>1f93a</item> <!-- person fencing (Emoji 3.0) -->
+        <item>1f3c7</item> <!-- horse racing (Emoji 1.0) -->
+        <item>26f7,fe0f</item> <!-- skier (Emoji 0.7) -->
+        <item>1f3c2</item> <!-- snowboarder (Emoji 0.6) -->
+        <item>1f3cc,fe0f</item> <!-- person golfing (Emoji 0.7) -->
+        <item>1f3cc,fe0f,200d,2642,fe0f</item> <!-- man golfing (Emoji 4.0) -->
+        <item>1f3cc,fe0f,200d,2640,fe0f</item> <!-- woman golfing (Emoji 4.0) -->
+        <item>1f3c4</item> <!-- person surfing (Emoji 0.6) -->
+        <item>1f3c4,200d,2642,fe0f</item> <!-- man surfing (Emoji 4.0) -->
+        <item>1f3c4,200d,2640,fe0f</item> <!-- woman surfing (Emoji 4.0) -->
+        <item>1f6a3</item> <!-- person rowing boat (Emoji 1.0) -->
+        <item>1f6a3,200d,2642,fe0f</item> <!-- man rowing boat (Emoji 4.0) -->
+        <item>1f6a3,200d,2640,fe0f</item> <!-- woman rowing boat (Emoji 4.0) -->
+        <item>1f3ca</item> <!-- person swimming (Emoji 0.6) -->
+        <item>1f3ca,200d,2642,fe0f</item> <!-- man swimming (Emoji 4.0) -->
+        <item>1f3ca,200d,2640,fe0f</item> <!-- woman swimming (Emoji 4.0) -->
+        <item>26f9,fe0f</item> <!-- person bouncing ball (Emoji 0.7) -->
+        <item>26f9,fe0f,200d,2642,fe0f</item> <!-- man bouncing ball (Emoji 4.0) -->
+        <item>26f9,fe0f,200d,2640,fe0f</item> <!-- woman bouncing ball (Emoji 4.0) -->
+        <item>1f3cb,fe0f</item> <!-- person lifting weights (Emoji 0.7) -->
+        <item>1f3cb,fe0f,200d,2642,fe0f</item> <!-- man lifting weights (Emoji 4.0) -->
+        <item>1f3cb,fe0f,200d,2640,fe0f</item> <!-- woman lifting weights (Emoji 4.0) -->
+        <item>1f6b4</item> <!-- person biking (Emoji 1.0) -->
+        <item>1f6b4,200d,2642,fe0f</item> <!-- man biking (Emoji 4.0) -->
+        <item>1f6b4,200d,2640,fe0f</item> <!-- woman biking (Emoji 4.0) -->
+        <item>1f6b5</item> <!-- person mountain biking (Emoji 1.0) -->
+        <item>1f6b5,200d,2642,fe0f</item> <!-- man mountain biking (Emoji 4.0) -->
+        <item>1f6b5,200d,2640,fe0f</item> <!-- woman mountain biking (Emoji 4.0) -->
+        <item>1f938</item> <!-- person cartwheeling (Emoji 3.0) -->
+        <item>1f938,200d,2642,fe0f</item> <!-- man cartwheeling (Emoji 4.0) -->
+        <item>1f938,200d,2640,fe0f</item> <!-- woman cartwheeling (Emoji 4.0) -->
+        <item>1f93c</item> <!-- people wrestling (Emoji 3.0) -->
+        <item>1f93c,200d,2642,fe0f</item> <!-- men wrestling (Emoji 4.0) -->
+        <item>1f93c,200d,2640,fe0f</item> <!-- women wrestling (Emoji 4.0) -->
+        <item>1f93d</item> <!-- person playing water polo (Emoji 3.0) -->
+        <item>1f93d,200d,2642,fe0f</item> <!-- man playing water polo (Emoji 4.0) -->
+        <item>1f93d,200d,2640,fe0f</item> <!-- woman playing water polo (Emoji 4.0) -->
+        <item>1f93e</item> <!-- person playing handball (Emoji 3.0) -->
+        <item>1f93e,200d,2642,fe0f</item> <!-- man playing handball (Emoji 4.0) -->
+        <item>1f93e,200d,2640,fe0f</item> <!-- woman playing handball (Emoji 4.0) -->
+        <item>1f939</item> <!-- person juggling (Emoji 3.0) -->
+        <item>1f939,200d,2642,fe0f</item> <!-- man juggling (Emoji 4.0) -->
+        <item>1f939,200d,2640,fe0f</item> <!-- woman juggling (Emoji 4.0) -->
+        <item>1f9d8</item> <!-- person in lotus position (Emoji 5.0) -->
+        <item>1f9d8,200d,2642,fe0f</item> <!-- man in lotus position (Emoji 5.0) -->
+        <item>1f9d8,200d,2640,fe0f</item> <!-- woman in lotus position (Emoji 5.0) -->
+        <item>1f6c0</item> <!-- person taking bath (Emoji 0.6) -->
+        <item>1f6cc</item> <!-- person in bed (Emoji 1.0) -->
+        <item>1f9d1,200d,1f91d,200d,1f9d1</item> <!-- people holding hands (Emoji 12.0) -->
+        <item>1f46d</item> <!-- women holding hands (Emoji 1.0) -->
+        <item>1f46b</item> <!-- woman and man holding hands (Emoji 0.6) -->
+        <item>1f46c</item> <!-- men holding hands (Emoji 1.0) -->
+        <item>1f48f</item> <!-- kiss (Emoji 0.6) -->
+        <item>1f469,200d,2764,fe0f,200d,1f48b,200d,1f468</item> <!-- kiss woman, man (Emoji 2.0) -->
+        <item>1f468,200d,2764,fe0f,200d,1f48b,200d,1f468</item> <!-- kiss man, man (Emoji 2.0) -->
+        <item>1f469,200d,2764,fe0f,200d,1f48b,200d,1f469</item> <!-- kiss woman, woman (Emoji 2.0) -->
+        <item>1f491</item> <!-- couple with heart (Emoji 0.6) -->
+        <item>1f469,200d,2764,fe0f,200d,1f468</item> <!-- couple with heart woman, man (Emoji 2.0) -->
+        <item>1f468,200d,2764,fe0f,200d,1f468</item> <!-- couple with heart man, man (Emoji 2.0) -->
+        <item>1f469,200d,2764,fe0f,200d,1f469</item> <!-- couple with heart woman, woman (Emoji 2.0) -->
+        <item>1f468,200d,1f469,200d,1f466</item> <!-- family man, woman, boy (Emoji 2.0) -->
+        <item>1f468,200d,1f469,200d,1f467</item> <!-- family man, woman, girl (Emoji 2.0) -->
+        <item>1f468,200d,1f469,200d,1f467,200d,1f466</item> <!-- family man, woman, girl, boy (Emoji 2.0) -->
+        <item>1f468,200d,1f469,200d,1f466,200d,1f466</item> <!-- family man, woman, boy, boy (Emoji 2.0) -->
+        <item>1f468,200d,1f469,200d,1f467,200d,1f467</item> <!-- family man, woman, girl, girl (Emoji 2.0) -->
+        <item>1f468,200d,1f468,200d,1f466</item> <!-- family man, man, boy (Emoji 2.0) -->
+        <item>1f468,200d,1f468,200d,1f467</item> <!-- family man, man, girl (Emoji 2.0) -->
+        <item>1f468,200d,1f468,200d,1f467,200d,1f466</item> <!-- family man, man, girl, boy (Emoji 2.0) -->
+        <item>1f468,200d,1f468,200d,1f466,200d,1f466</item> <!-- family man, man, boy, boy (Emoji 2.0) -->
+        <item>1f468,200d,1f468,200d,1f467,200d,1f467</item> <!-- family man, man, girl, girl (Emoji 2.0) -->
+        <item>1f469,200d,1f469,200d,1f466</item> <!-- family woman, woman, boy (Emoji 2.0) -->
+        <item>1f469,200d,1f469,200d,1f467</item> <!-- family woman, woman, girl (Emoji 2.0) -->
+        <item>1f469,200d,1f469,200d,1f467,200d,1f466</item> <!-- family woman, woman, girl, boy (Emoji 2.0) -->
+        <item>1f469,200d,1f469,200d,1f466,200d,1f466</item> <!-- family woman, woman, boy, boy (Emoji 2.0) -->
+        <item>1f469,200d,1f469,200d,1f467,200d,1f467</item> <!-- family woman, woman, girl, girl (Emoji 2.0) -->
+        <item>1f468,200d,1f466</item> <!-- family man, boy (Emoji 4.0) -->
+        <item>1f468,200d,1f466,200d,1f466</item> <!-- family man, boy, boy (Emoji 4.0) -->
+        <item>1f468,200d,1f467</item> <!-- family man, girl (Emoji 4.0) -->
+        <item>1f468,200d,1f467,200d,1f466</item> <!-- family man, girl, boy (Emoji 4.0) -->
+        <item>1f468,200d,1f467,200d,1f467</item> <!-- family man, girl, girl (Emoji 4.0) -->
+        <item>1f469,200d,1f466</item> <!-- family woman, boy (Emoji 4.0) -->
+        <item>1f469,200d,1f466,200d,1f466</item> <!-- family woman, boy, boy (Emoji 4.0) -->
+        <item>1f469,200d,1f467</item> <!-- family woman, girl (Emoji 4.0) -->
+        <item>1f469,200d,1f467,200d,1f466</item> <!-- family woman, girl, boy (Emoji 4.0) -->
+        <item>1f469,200d,1f467,200d,1f467</item> <!-- family woman, girl, girl (Emoji 4.0) -->
+        <item>1f5e3,fe0f</item> <!-- speaking head (Emoji 0.7) -->
+        <item>1f464</item> <!-- bust in silhouette (Emoji 0.6) -->
+        <item>1f465</item> <!-- busts in silhouette (Emoji 1.0) -->
+        <item>1fac2</item> <!-- people hugging (Emoji 13.0) -->
+        <item>1f46a</item> <!-- family (Emoji 0.6) -->
+        <item>1f9d1,200d,1f9d1,200d,1f9d2</item> <!-- family adult, adult, child (Emoji 15.1) -->
+        <item>1f9d1,200d,1f9d1,200d,1f9d2,200d,1f9d2</item> <!-- family adult, adult, child, child (Emoji 15.1) -->
+        <item>1f9d1,200d,1f9d2</item> <!-- family adult, child (Emoji 15.1) -->
+        <item>1f9d1,200d,1f9d2,200d,1f9d2</item> <!-- family adult, child, child (Emoji 15.1) -->
+        <item>1f463</item> <!-- footprints (Emoji 0.6) -->
+        <item>1fac6</item> <!-- fingerprint (Emoji 16.0) -->
+    </array>
+    <array
+        name="emoji_objects"
+        format="string"
+    >
+        <item>1f347</item> <!-- grapes (Emoji 0.6) -->
+        <item>1f348</item> <!-- melon (Emoji 0.6) -->
+        <item>1f349</item> <!-- watermelon (Emoji 0.6) -->
+        <item>1f34a</item> <!-- tangerine (Emoji 0.6) -->
+        <item>1f34b</item> <!-- lemon (Emoji 1.0) -->
+        <item>1f34b,200d,1f7e9</item> <!-- lime (Emoji 15.1) -->
+        <item>1f34c</item> <!-- banana (Emoji 0.6) -->
+        <item>1f34d</item> <!-- pineapple (Emoji 0.6) -->
+        <item>1f96d</item> <!-- mango (Emoji 11.0) -->
+        <item>1f34e</item> <!-- red apple (Emoji 0.6) -->
+        <item>1f34f</item> <!-- green apple (Emoji 0.6) -->
+        <item>1f350</item> <!-- pear (Emoji 1.0) -->
+        <item>1f351</item> <!-- peach (Emoji 0.6) -->
+        <item>1f352</item> <!-- cherries (Emoji 0.6) -->
+        <item>1f353</item> <!-- strawberry (Emoji 0.6) -->
+        <item>1fad0</item> <!-- blueberries (Emoji 13.0) -->
+        <item>1f95d</item> <!-- kiwi fruit (Emoji 3.0) -->
+        <item>1f345</item> <!-- tomato (Emoji 0.6) -->
+        <item>1fad2</item> <!-- olive (Emoji 13.0) -->
+        <item>1f965</item> <!-- coconut (Emoji 5.0) -->
+        <item>1f951</item> <!-- avocado (Emoji 3.0) -->
+        <item>1f346</item> <!-- eggplant (Emoji 0.6) -->
+        <item>1f954</item> <!-- potato (Emoji 3.0) -->
+        <item>1f955</item> <!-- carrot (Emoji 3.0) -->
+        <item>1f33d</item> <!-- ear of corn (Emoji 0.6) -->
+        <item>1f336,fe0f</item> <!-- hot pepper (Emoji 0.7) -->
+        <item>1fad1</item> <!-- bell pepper (Emoji 13.0) -->
+        <item>1f952</item> <!-- cucumber (Emoji 3.0) -->
+        <item>1f96c</item> <!-- leafy green (Emoji 11.0) -->
+        <item>1f966</item> <!-- broccoli (Emoji 5.0) -->
+        <item>1f9c4</item> <!-- garlic (Emoji 12.0) -->
+        <item>1f9c5</item> <!-- onion (Emoji 12.0) -->
+        <item>1f95c</item> <!-- peanuts (Emoji 3.0) -->
+        <item>1fad8</item> <!-- beans (Emoji 14.0) -->
+        <item>1f330</item> <!-- chestnut (Emoji 0.6) -->
+        <item>1fada</item> <!-- ginger root (Emoji 15.0) -->
+        <item>1fadb</item> <!-- pea pod (Emoji 15.0) -->
+        <item>1f344,200d,1f7eb</item> <!-- brown mushroom (Emoji 15.1) -->
+        <item>1fadc</item> <!-- root vegetable (Emoji 16.0) -->
+        <item>1f35e</item> <!-- bread (Emoji 0.6) -->
+        <item>1f950</item> <!-- croissant (Emoji 3.0) -->
+        <item>1f956</item> <!-- baguette bread (Emoji 3.0) -->
+        <item>1fad3</item> <!-- flatbread (Emoji 13.0) -->
+        <item>1f968</item> <!-- pretzel (Emoji 5.0) -->
+        <item>1f96f</item> <!-- bagel (Emoji 11.0) -->
+        <item>1f95e</item> <!-- pancakes (Emoji 3.0) -->
+        <item>1f9c7</item> <!-- waffle (Emoji 12.0) -->
+        <item>1f9c0</item> <!-- cheese wedge (Emoji 1.0) -->
+        <item>1f356</item> <!-- meat on bone (Emoji 0.6) -->
+        <item>1f357</item> <!-- poultry leg (Emoji 0.6) -->
+        <item>1f969</item> <!-- cut of meat (Emoji 5.0) -->
+        <item>1f953</item> <!-- bacon (Emoji 3.0) -->
+        <item>1f354</item> <!-- hamburger (Emoji 0.6) -->
+        <item>1f35f</item> <!-- french fries (Emoji 0.6) -->
+        <item>1f355</item> <!-- pizza (Emoji 0.6) -->
+        <item>1f32d</item> <!-- hot dog (Emoji 1.0) -->
+        <item>1f96a</item> <!-- sandwich (Emoji 5.0) -->
+        <item>1f32e</item> <!-- taco (Emoji 1.0) -->
+        <item>1f32f</item> <!-- burrito (Emoji 1.0) -->
+        <item>1fad4</item> <!-- tamale (Emoji 13.0) -->
+        <item>1f959</item> <!-- stuffed flatbread (Emoji 3.0) -->
+        <item>1f9c6</item> <!-- falafel (Emoji 12.0) -->
+        <item>1f95a</item> <!-- egg (Emoji 3.0) -->
+        <item>1f373</item> <!-- cooking (Emoji 0.6) -->
+        <item>1f958</item> <!-- shallow pan of food (Emoji 3.0) -->
+        <item>1f372</item> <!-- pot of food (Emoji 0.6) -->
+        <item>1fad5</item> <!-- fondue (Emoji 13.0) -->
+        <item>1f963</item> <!-- bowl with spoon (Emoji 5.0) -->
+        <item>1f957</item> <!-- green salad (Emoji 3.0) -->
+        <item>1f37f</item> <!-- popcorn (Emoji 1.0) -->
+        <item>1f9c8</item> <!-- butter (Emoji 12.0) -->
+        <item>1f9c2</item> <!-- salt (Emoji 11.0) -->
+        <item>1f96b</item> <!-- canned food (Emoji 5.0) -->
+        <item>1f371</item> <!-- bento box (Emoji 0.6) -->
+        <item>1f358</item> <!-- rice cracker (Emoji 0.6) -->
+        <item>1f359</item> <!-- rice ball (Emoji 0.6) -->
+        <item>1f35a</item> <!-- cooked rice (Emoji 0.6) -->
+        <item>1f35b</item> <!-- curry rice (Emoji 0.6) -->
+        <item>1f35c</item> <!-- steaming bowl (Emoji 0.6) -->
+        <item>1f35d</item> <!-- spaghetti (Emoji 0.6) -->
+        <item>1f360</item> <!-- roasted sweet potato (Emoji 0.6) -->
+        <item>1f362</item> <!-- oden (Emoji 0.6) -->
+        <item>1f363</item> <!-- sushi (Emoji 0.6) -->
+        <item>1f364</item> <!-- fried shrimp (Emoji 0.6) -->
+        <item>1f365</item> <!-- fish cake with swirl (Emoji 0.6) -->
+        <item>1f96e</item> <!-- moon cake (Emoji 11.0) -->
+        <item>1f361</item> <!-- dango (Emoji 0.6) -->
+        <item>1f95f</item> <!-- dumpling (Emoji 5.0) -->
+        <item>1f960</item> <!-- fortune cookie (Emoji 5.0) -->
+        <item>1f961</item> <!-- takeout box (Emoji 5.0) -->
+        <item>1f366</item> <!-- soft ice cream (Emoji 0.6) -->
+        <item>1f367</item> <!-- shaved ice (Emoji 0.6) -->
+        <item>1f368</item> <!-- ice cream (Emoji 0.6) -->
+        <item>1f369</item> <!-- doughnut (Emoji 0.6) -->
+        <item>1f36a</item> <!-- cookie (Emoji 0.6) -->
+        <item>1f382</item> <!-- birthday cake (Emoji 0.6) -->
+        <item>1f370</item> <!-- shortcake (Emoji 0.6) -->
+        <item>1f9c1</item> <!-- cupcake (Emoji 11.0) -->
+        <item>1f967</item> <!-- pie (Emoji 5.0) -->
+        <item>1f36b</item> <!-- chocolate bar (Emoji 0.6) -->
+        <item>1f36c</item> <!-- candy (Emoji 0.6) -->
+        <item>1f36d</item> <!-- lollipop (Emoji 0.6) -->
+        <item>1f36e</item> <!-- custard (Emoji 0.6) -->
+        <item>1f36f</item> <!-- honey pot (Emoji 0.6) -->
+        <item>1f37c</item> <!-- baby bottle (Emoji 1.0) -->
+        <item>1f95b</item> <!-- glass of milk (Emoji 3.0) -->
+        <item>2615</item> <!-- hot beverage (Emoji 0.6) -->
+        <item>1fad6</item> <!-- teapot (Emoji 13.0) -->
+        <item>1f375</item> <!-- teacup without handle (Emoji 0.6) -->
+        <item>1f376</item> <!-- sake (Emoji 0.6) -->
+        <item>1f37e</item> <!-- bottle with popping cork (Emoji 1.0) -->
+        <item>1f377</item> <!-- wine glass (Emoji 0.6) -->
+        <item>1f378</item> <!-- cocktail glass (Emoji 0.6) -->
+        <item>1f379</item> <!-- tropical drink (Emoji 0.6) -->
+        <item>1f37a</item> <!-- beer mug (Emoji 0.6) -->
+        <item>1f37b</item> <!-- clinking beer mugs (Emoji 0.6) -->
+        <item>1f942</item> <!-- clinking glasses (Emoji 3.0) -->
+        <item>1f943</item> <!-- tumbler glass (Emoji 3.0) -->
+        <item>1fad7</item> <!-- pouring liquid (Emoji 14.0) -->
+        <item>1f964</item> <!-- cup with straw (Emoji 5.0) -->
+        <item>1f9cb</item> <!-- bubble tea (Emoji 13.0) -->
+        <item>1f9c3</item> <!-- beverage box (Emoji 12.0) -->
+        <item>1f9c9</item> <!-- mate (Emoji 12.0) -->
+        <item>1f9ca</item> <!-- ice (Emoji 12.0) -->
+        <item>1f962</item> <!-- chopsticks (Emoji 5.0) -->
+        <item>1f37d,fe0f</item> <!-- fork and knife with plate (Emoji 0.7) -->
+        <item>1f374</item> <!-- fork and knife (Emoji 0.6) -->
+        <item>1f944</item> <!-- spoon (Emoji 3.0) -->
+        <item>1f52a</item> <!-- kitchen knife (Emoji 0.6) -->
+        <item>1fad9</item> <!-- jar (Emoji 14.0) -->
+        <item>1f3fa</item> <!-- amphora (Emoji 1.0) -->
+        <item>1f383</item> <!-- jack-o-lantern (Emoji 0.6) -->
+        <item>1f384</item> <!-- Christmas tree (Emoji 0.6) -->
+        <item>1f386</item> <!-- fireworks (Emoji 0.6) -->
+        <item>1f387</item> <!-- sparkler (Emoji 0.6) -->
+        <item>1f9e8</item> <!-- firecracker (Emoji 11.0) -->
+        <item>2728</item> <!-- sparkles (Emoji 0.6) -->
+        <item>1f388</item> <!-- balloon (Emoji 0.6) -->
+        <item>1f389</item> <!-- party popper (Emoji 0.6) -->
+        <item>1f38a</item> <!-- confetti ball (Emoji 0.6) -->
+        <item>1f38b</item> <!-- tanabata tree (Emoji 0.6) -->
+        <item>1f38d</item> <!-- pine decoration (Emoji 0.6) -->
+        <item>1f38e</item> <!-- Japanese dolls (Emoji 0.6) -->
+        <item>1f38f</item> <!-- carp streamer (Emoji 0.6) -->
+        <item>1f390</item> <!-- wind chime (Emoji 0.6) -->
+        <item>1f391</item> <!-- moon viewing ceremony (Emoji 0.6) -->
+        <item>1f9e7</item> <!-- red envelope (Emoji 11.0) -->
+        <item>1f380</item> <!-- ribbon (Emoji 0.6) -->
+        <item>1f381</item> <!-- wrapped gift (Emoji 0.6) -->
+        <item>1f397,fe0f</item> <!-- reminder ribbon (Emoji 0.7) -->
+        <item>1f39f,fe0f</item> <!-- admission tickets (Emoji 0.7) -->
+        <item>1f3ab</item> <!-- ticket (Emoji 0.6) -->
+        <item>1f396,fe0f</item> <!-- military medal (Emoji 0.7) -->
+        <item>1f3c6</item> <!-- trophy (Emoji 0.6) -->
+        <item>1f3c5</item> <!-- sports medal (Emoji 1.0) -->
+        <item>1f947</item> <!-- 1st place medal (Emoji 3.0) -->
+        <item>1f948</item> <!-- 2nd place medal (Emoji 3.0) -->
+        <item>1f949</item> <!-- 3rd place medal (Emoji 3.0) -->
+        <item>26bd</item> <!-- soccer ball (Emoji 0.6) -->
+        <item>26be</item> <!-- baseball (Emoji 0.6) -->
+        <item>1f94e</item> <!-- softball (Emoji 11.0) -->
+        <item>1f3c0</item> <!-- basketball (Emoji 0.6) -->
+        <item>1f3d0</item> <!-- volleyball (Emoji 1.0) -->
+        <item>1f3c8</item> <!-- american football (Emoji 0.6) -->
+        <item>1f3c9</item> <!-- rugby football (Emoji 1.0) -->
+        <item>1f3be</item> <!-- tennis (Emoji 0.6) -->
+        <item>1f94f</item> <!-- flying disc (Emoji 11.0) -->
+        <item>1f3b3</item> <!-- bowling (Emoji 0.6) -->
+        <item>1f3cf</item> <!-- cricket game (Emoji 1.0) -->
+        <item>1f3d1</item> <!-- field hockey (Emoji 1.0) -->
+        <item>1f3d2</item> <!-- ice hockey (Emoji 1.0) -->
+        <item>1f94d</item> <!-- lacrosse (Emoji 11.0) -->
+        <item>1f3d3</item> <!-- ping pong (Emoji 1.0) -->
+        <item>1f3f8</item> <!-- badminton (Emoji 1.0) -->
+        <item>1f94a</item> <!-- boxing glove (Emoji 3.0) -->
+        <item>1f94b</item> <!-- martial arts uniform (Emoji 3.0) -->
+        <item>1f945</item> <!-- goal net (Emoji 3.0) -->
+        <item>26f3</item> <!-- flag in hole (Emoji 0.6) -->
+        <item>26f8,fe0f</item> <!-- ice skate (Emoji 0.7) -->
+        <item>1f3a3</item> <!-- fishing pole (Emoji 0.6) -->
+        <item>1f93f</item> <!-- diving mask (Emoji 12.0) -->
+        <item>1f3bd</item> <!-- running shirt (Emoji 0.6) -->
+        <item>1f3bf</item> <!-- skis (Emoji 0.6) -->
+        <item>1f6f7</item> <!-- sled (Emoji 5.0) -->
+        <item>1f94c</item> <!-- curling stone (Emoji 5.0) -->
+        <item>1f3af</item> <!-- bullseye (Emoji 0.6) -->
+        <item>1fa80</item> <!-- yo-yo (Emoji 12.0) -->
+        <item>1fa81</item> <!-- kite (Emoji 12.0) -->
+        <item>1f52b</item> <!-- water pistol (Emoji 0.6) -->
+        <item>1f3b1</item> <!-- pool 8 ball (Emoji 0.6) -->
+        <item>1f52e</item> <!-- crystal ball (Emoji 0.6) -->
+        <item>1fa84</item> <!-- magic wand (Emoji 13.0) -->
+        <item>1f3ae</item> <!-- video game (Emoji 0.6) -->
+        <item>1f579,fe0f</item> <!-- joystick (Emoji 0.7) -->
+        <item>1f3b0</item> <!-- slot machine (Emoji 0.6) -->
+        <item>1f3b2</item> <!-- game die (Emoji 0.6) -->
+        <item>1f9e9</item> <!-- puzzle piece (Emoji 11.0) -->
+        <item>1f9f8</item> <!-- teddy bear (Emoji 11.0) -->
+        <item>1fa85</item> <!-- piñata (Emoji 13.0) -->
+        <item>1faa9</item> <!-- mirror ball (Emoji 14.0) -->
+        <item>1fa86</item> <!-- nesting dolls (Emoji 13.0) -->
+        <item>2660,fe0f</item> <!-- spade suit (Emoji 0.6) -->
+        <item>2665,fe0f</item> <!-- heart suit (Emoji 0.6) -->
+        <item>2666,fe0f</item> <!-- diamond suit (Emoji 0.6) -->
+        <item>2663,fe0f</item> <!-- club suit (Emoji 0.6) -->
+        <item>265f,fe0f</item> <!-- chess pawn (Emoji 11.0) -->
+        <item>1f0cf</item> <!-- joker (Emoji 0.6) -->
+        <item>1f004</item> <!-- mahjong red dragon (Emoji 0.6) -->
+        <item>1f3b4</item> <!-- flower playing cards (Emoji 0.6) -->
+        <item>1f3ad</item> <!-- performing arts (Emoji 0.6) -->
+        <item>1f5bc,fe0f</item> <!-- framed picture (Emoji 0.7) -->
+        <item>1f3a8</item> <!-- artist palette (Emoji 0.6) -->
+        <item>1f9f5</item> <!-- thread (Emoji 11.0) -->
+        <item>1faa1</item> <!-- sewing needle (Emoji 13.0) -->
+        <item>1f9f6</item> <!-- yarn (Emoji 11.0) -->
+        <item>1faa2</item> <!-- knot (Emoji 13.0) -->
+        <item>1f453</item> <!-- glasses (Emoji 0.6) -->
+        <item>1f576,fe0f</item> <!-- sunglasses (Emoji 0.7) -->
+        <item>1f97d</item> <!-- goggles (Emoji 11.0) -->
+        <item>1f97c</item> <!-- lab coat (Emoji 11.0) -->
+        <item>1f9ba</item> <!-- safety vest (Emoji 12.0) -->
+        <item>1f454</item> <!-- necktie (Emoji 0.6) -->
+        <item>1f455</item> <!-- t-shirt (Emoji 0.6) -->
+        <item>1f456</item> <!-- jeans (Emoji 0.6) -->
+        <item>1f9e3</item> <!-- scarf (Emoji 5.0) -->
+        <item>1f9e4</item> <!-- gloves (Emoji 5.0) -->
+        <item>1f9e5</item> <!-- coat (Emoji 5.0) -->
+        <item>1f9e6</item> <!-- socks (Emoji 5.0) -->
+        <item>1f457</item> <!-- dress (Emoji 0.6) -->
+        <item>1f458</item> <!-- kimono (Emoji 0.6) -->
+        <item>1f97b</item> <!-- sari (Emoji 12.0) -->
+        <item>1fa71</item> <!-- one-piece swimsuit (Emoji 12.0) -->
+        <item>1fa72</item> <!-- briefs (Emoji 12.0) -->
+        <item>1fa73</item> <!-- shorts (Emoji 12.0) -->
+        <item>1f459</item> <!-- bikini (Emoji 0.6) -->
+        <item>1f45a</item> <!-- woman’s clothes (Emoji 0.6) -->
+        <item>1faad</item> <!-- folding hand fan (Emoji 15.0) -->
+        <item>1f45b</item> <!-- purse (Emoji 0.6) -->
+        <item>1f45c</item> <!-- handbag (Emoji 0.6) -->
+        <item>1f45d</item> <!-- clutch bag (Emoji 0.6) -->
+        <item>1f6cd,fe0f</item> <!-- shopping bags (Emoji 0.7) -->
+        <item>1f392</item> <!-- backpack (Emoji 0.6) -->
+        <item>1fa74</item> <!-- thong sandal (Emoji 13.0) -->
+        <item>1f45e</item> <!-- man’s shoe (Emoji 0.6) -->
+        <item>1f45f</item> <!-- running shoe (Emoji 0.6) -->
+        <item>1f97e</item> <!-- hiking boot (Emoji 11.0) -->
+        <item>1f97f</item> <!-- flat shoe (Emoji 11.0) -->
+        <item>1f460</item> <!-- high-heeled shoe (Emoji 0.6) -->
+        <item>1f461</item> <!-- woman’s sandal (Emoji 0.6) -->
+        <item>1fa70</item> <!-- ballet shoes (Emoji 12.0) -->
+        <item>1f462</item> <!-- woman’s boot (Emoji 0.6) -->
+        <item>1faae</item> <!-- hair pick (Emoji 15.0) -->
+        <item>1f451</item> <!-- crown (Emoji 0.6) -->
+        <item>1f452</item> <!-- woman’s hat (Emoji 0.6) -->
+        <item>1f3a9</item> <!-- top hat (Emoji 0.6) -->
+        <item>1f393</item> <!-- graduation cap (Emoji 0.6) -->
+        <item>1f9e2</item> <!-- billed cap (Emoji 5.0) -->
+        <item>1fa96</item> <!-- military helmet (Emoji 13.0) -->
+        <item>26d1,fe0f</item> <!-- rescue worker’s helmet (Emoji 0.7) -->
+        <item>1f4ff</item> <!-- prayer beads (Emoji 1.0) -->
+        <item>1f484</item> <!-- lipstick (Emoji 0.6) -->
+        <item>1f48d</item> <!-- ring (Emoji 0.6) -->
+        <item>1f48e</item> <!-- gem stone (Emoji 0.6) -->
+        <item>1f507</item> <!-- muted speaker (Emoji 1.0) -->
+        <item>1f508</item> <!-- speaker low volume (Emoji 0.7) -->
+        <item>1f509</item> <!-- speaker medium volume (Emoji 1.0) -->
+        <item>1f50a</item> <!-- speaker high volume (Emoji 0.6) -->
+        <item>1f4e2</item> <!-- loudspeaker (Emoji 0.6) -->
+        <item>1f4e3</item> <!-- megaphone (Emoji 0.6) -->
+        <item>1f4ef</item> <!-- postal horn (Emoji 1.0) -->
+        <item>1f514</item> <!-- bell (Emoji 0.6) -->
+        <item>1f515</item> <!-- bell with slash (Emoji 1.0) -->
+        <item>1f3bc</item> <!-- musical score (Emoji 0.6) -->
+        <item>1f3b5</item> <!-- musical note (Emoji 0.6) -->
+        <item>1f3b6</item> <!-- musical notes (Emoji 0.6) -->
+        <item>1f399,fe0f</item> <!-- studio microphone (Emoji 0.7) -->
+        <item>1f39a,fe0f</item> <!-- level slider (Emoji 0.7) -->
+        <item>1f39b,fe0f</item> <!-- control knobs (Emoji 0.7) -->
+        <item>1f3a4</item> <!-- microphone (Emoji 0.6) -->
+        <item>1f3a7</item> <!-- headphone (Emoji 0.6) -->
+        <item>1f4fb</item> <!-- radio (Emoji 0.6) -->
+        <item>1f3b7</item> <!-- saxophone (Emoji 0.6) -->
+        <item>1f3ba</item> <!-- trumpet (Emoji 0.6) -->
+        <item>1fa8a</item> <!-- trombone (Emoji 17.0) -->
+        <item>1fa97</item> <!-- accordion (Emoji 13.0) -->
+        <item>1f3b8</item> <!-- guitar (Emoji 0.6) -->
+        <item>1f3b9</item> <!-- musical keyboard (Emoji 0.6) -->
+        <item>1f3bb</item> <!-- violin (Emoji 0.6) -->
+        <item>1fa95</item> <!-- banjo (Emoji 12.0) -->
+        <item>1f941</item> <!-- drum (Emoji 3.0) -->
+        <item>1fa98</item> <!-- long drum (Emoji 13.0) -->
+        <item>1fa87</item> <!-- maracas (Emoji 15.0) -->
+        <item>1fa88</item> <!-- flute (Emoji 15.0) -->
+        <item>1fa89</item> <!-- harp (Emoji 16.0) -->
+        <item>1f4f1</item> <!-- mobile phone (Emoji 0.6) -->
+        <item>1f4f2</item> <!-- mobile phone with arrow (Emoji 0.6) -->
+        <item>260e,fe0f</item> <!-- telephone (Emoji 0.6) -->
+        <item>1f4de</item> <!-- telephone receiver (Emoji 0.6) -->
+        <item>1f4df</item> <!-- pager (Emoji 0.6) -->
+        <item>1f4e0</item> <!-- fax machine (Emoji 0.6) -->
+        <item>1f50b</item> <!-- battery (Emoji 0.6) -->
+        <item>1faab</item> <!-- low battery (Emoji 14.0) -->
+        <item>1f50c</item> <!-- electric plug (Emoji 0.6) -->
+        <item>1f4bb</item> <!-- laptop (Emoji 0.6) -->
+        <item>1f5a5,fe0f</item> <!-- desktop computer (Emoji 0.7) -->
+        <item>1f5a8,fe0f</item> <!-- printer (Emoji 0.7) -->
+        <item>2328,fe0f</item> <!-- keyboard (Emoji 1.0) -->
+        <item>1f5b1,fe0f</item> <!-- computer mouse (Emoji 0.7) -->
+        <item>1f5b2,fe0f</item> <!-- trackball (Emoji 0.7) -->
+        <item>1f4bd</item> <!-- computer disk (Emoji 0.6) -->
+        <item>1f4be</item> <!-- floppy disk (Emoji 0.6) -->
+        <item>1f4bf</item> <!-- optical disk (Emoji 0.6) -->
+        <item>1f4c0</item> <!-- dvd (Emoji 0.6) -->
+        <item>1f9ee</item> <!-- abacus (Emoji 11.0) -->
+        <item>1f3a5</item> <!-- movie camera (Emoji 0.6) -->
+        <item>1f39e,fe0f</item> <!-- film frames (Emoji 0.7) -->
+        <item>1f4fd,fe0f</item> <!-- film projector (Emoji 0.7) -->
+        <item>1f3ac</item> <!-- clapper board (Emoji 0.6) -->
+        <item>1f4fa</item> <!-- television (Emoji 0.6) -->
+        <item>1f4f7</item> <!-- camera (Emoji 0.6) -->
+        <item>1f4f8</item> <!-- camera with flash (Emoji 1.0) -->
+        <item>1f4f9</item> <!-- video camera (Emoji 0.6) -->
+        <item>1f4fc</item> <!-- videocassette (Emoji 0.6) -->
+        <item>1f50d</item> <!-- magnifying glass tilted left (Emoji 0.6) -->
+        <item>1f50e</item> <!-- magnifying glass tilted right (Emoji 0.6) -->
+        <item>1f56f,fe0f</item> <!-- candle (Emoji 0.7) -->
+        <item>1f4a1</item> <!-- light bulb (Emoji 0.6) -->
+        <item>1f526</item> <!-- flashlight (Emoji 0.6) -->
+        <item>1f3ee</item> <!-- red paper lantern (Emoji 0.6) -->
+        <item>1fa94</item> <!-- diya lamp (Emoji 12.0) -->
+        <item>1f4d4</item> <!-- notebook with decorative cover (Emoji 0.6) -->
+        <item>1f4d5</item> <!-- closed book (Emoji 0.6) -->
+        <item>1f4d6</item> <!-- open book (Emoji 0.6) -->
+        <item>1f4d7</item> <!-- green book (Emoji 0.6) -->
+        <item>1f4d8</item> <!-- blue book (Emoji 0.6) -->
+        <item>1f4d9</item> <!-- orange book (Emoji 0.6) -->
+        <item>1f4da</item> <!-- books (Emoji 0.6) -->
+        <item>1f4d3</item> <!-- notebook (Emoji 0.6) -->
+        <item>1f4d2</item> <!-- ledger (Emoji 0.6) -->
+        <item>1f4c3</item> <!-- page with curl (Emoji 0.6) -->
+        <item>1f4dc</item> <!-- scroll (Emoji 0.6) -->
+        <item>1f4c4</item> <!-- page facing up (Emoji 0.6) -->
+        <item>1f4f0</item> <!-- newspaper (Emoji 0.6) -->
+        <item>1f5de,fe0f</item> <!-- rolled-up newspaper (Emoji 0.7) -->
+        <item>1f4d1</item> <!-- bookmark tabs (Emoji 0.6) -->
+        <item>1f516</item> <!-- bookmark (Emoji 0.6) -->
+        <item>1f3f7,fe0f</item> <!-- label (Emoji 0.7) -->
+        <item>1fa99</item> <!-- coin (Emoji 13.0) -->
+        <item>1f4b0</item> <!-- money bag (Emoji 0.6) -->
+        <item>1fa8e</item> <!-- treasure chest (Emoji 17.0) -->
+        <item>1f4b4</item> <!-- yen banknote (Emoji 0.6) -->
+        <item>1f4b5</item> <!-- dollar banknote (Emoji 0.6) -->
+        <item>1f4b6</item> <!-- euro banknote (Emoji 1.0) -->
+        <item>1f4b7</item> <!-- pound banknote (Emoji 1.0) -->
+        <item>1f4b8</item> <!-- money with wings (Emoji 0.6) -->
+        <item>1f4b3</item> <!-- credit card (Emoji 0.6) -->
+        <item>1f9fe</item> <!-- receipt (Emoji 11.0) -->
+        <item>1f4b9</item> <!-- chart increasing with yen (Emoji 0.6) -->
+        <item>2709,fe0f</item> <!-- envelope (Emoji 0.6) -->
+        <item>1f4e7</item> <!-- e-mail (Emoji 0.6) -->
+        <item>1f4e8</item> <!-- incoming envelope (Emoji 0.6) -->
+        <item>1f4e9</item> <!-- envelope with arrow (Emoji 0.6) -->
+        <item>1f4e4</item> <!-- outbox tray (Emoji 0.6) -->
+        <item>1f4e5</item> <!-- inbox tray (Emoji 0.6) -->
+        <item>1f4e6</item> <!-- package (Emoji 0.6) -->
+        <item>1f4eb</item> <!-- closed mailbox with raised flag (Emoji 0.6) -->
+        <item>1f4ea</item> <!-- closed mailbox with lowered flag (Emoji 0.6) -->
+        <item>1f4ec</item> <!-- open mailbox with raised flag (Emoji 0.7) -->
+        <item>1f4ed</item> <!-- open mailbox with lowered flag (Emoji 0.7) -->
+        <item>1f4ee</item> <!-- postbox (Emoji 0.6) -->
+        <item>1f5f3,fe0f</item> <!-- ballot box with ballot (Emoji 0.7) -->
+        <item>270f,fe0f</item> <!-- pencil (Emoji 0.6) -->
+        <item>2712,fe0f</item> <!-- black nib (Emoji 0.6) -->
+        <item>1f58b,fe0f</item> <!-- fountain pen (Emoji 0.7) -->
+        <item>1f58a,fe0f</item> <!-- pen (Emoji 0.7) -->
+        <item>1f58c,fe0f</item> <!-- paintbrush (Emoji 0.7) -->
+        <item>1f58d,fe0f</item> <!-- crayon (Emoji 0.7) -->
+        <item>1f4dd</item> <!-- memo (Emoji 0.6) -->
+        <item>1f4bc</item> <!-- briefcase (Emoji 0.6) -->
+        <item>1f4c1</item> <!-- file folder (Emoji 0.6) -->
+        <item>1f4c2</item> <!-- open file folder (Emoji 0.6) -->
+        <item>1f5c2,fe0f</item> <!-- card index dividers (Emoji 0.7) -->
+        <item>1f4c5</item> <!-- calendar (Emoji 0.6) -->
+        <item>1f4c6</item> <!-- tear-off calendar (Emoji 0.6) -->
+        <item>1f5d2,fe0f</item> <!-- spiral notepad (Emoji 0.7) -->
+        <item>1f5d3,fe0f</item> <!-- spiral calendar (Emoji 0.7) -->
+        <item>1f4c7</item> <!-- card index (Emoji 0.6) -->
+        <item>1f4c8</item> <!-- chart increasing (Emoji 0.6) -->
+        <item>1f4c9</item> <!-- chart decreasing (Emoji 0.6) -->
+        <item>1f4ca</item> <!-- bar chart (Emoji 0.6) -->
+        <item>1f4cb</item> <!-- clipboard (Emoji 0.6) -->
+        <item>1f4cc</item> <!-- pushpin (Emoji 0.6) -->
+        <item>1f4cd</item> <!-- round pushpin (Emoji 0.6) -->
+        <item>1f4ce</item> <!-- paperclip (Emoji 0.6) -->
+        <item>1f587,fe0f</item> <!-- linked paperclips (Emoji 0.7) -->
+        <item>1f4cf</item> <!-- straight ruler (Emoji 0.6) -->
+        <item>1f4d0</item> <!-- triangular ruler (Emoji 0.6) -->
+        <item>2702,fe0f</item> <!-- scissors (Emoji 0.6) -->
+        <item>1f5c3,fe0f</item> <!-- card file box (Emoji 0.7) -->
+        <item>1f5c4,fe0f</item> <!-- file cabinet (Emoji 0.7) -->
+        <item>1f5d1,fe0f</item> <!-- wastebasket (Emoji 0.7) -->
+        <item>1f512</item> <!-- locked (Emoji 0.6) -->
+        <item>1f513</item> <!-- unlocked (Emoji 0.6) -->
+        <item>1f50f</item> <!-- locked with pen (Emoji 0.6) -->
+        <item>1f510</item> <!-- locked with key (Emoji 0.6) -->
+        <item>1f511</item> <!-- key (Emoji 0.6) -->
+        <item>1f5dd,fe0f</item> <!-- old key (Emoji 0.7) -->
+        <item>1f528</item> <!-- hammer (Emoji 0.6) -->
+        <item>1fa93</item> <!-- axe (Emoji 12.0) -->
+        <item>26cf,fe0f</item> <!-- pick (Emoji 0.7) -->
+        <item>2692,fe0f</item> <!-- hammer and pick (Emoji 1.0) -->
+        <item>1f6e0,fe0f</item> <!-- hammer and wrench (Emoji 0.7) -->
+        <item>1f5e1,fe0f</item> <!-- dagger (Emoji 0.7) -->
+        <item>2694,fe0f</item> <!-- crossed swords (Emoji 1.0) -->
+        <item>1f4a3</item> <!-- bomb (Emoji 0.6) -->
+        <item>1fa83</item> <!-- boomerang (Emoji 13.0) -->
+        <item>1f3f9</item> <!-- bow and arrow (Emoji 1.0) -->
+        <item>1f6e1,fe0f</item> <!-- shield (Emoji 0.7) -->
+        <item>1fa9a</item> <!-- carpentry saw (Emoji 13.0) -->
+        <item>1f527</item> <!-- wrench (Emoji 0.6) -->
+        <item>1fa9b</item> <!-- screwdriver (Emoji 13.0) -->
+        <item>1f529</item> <!-- nut and bolt (Emoji 0.6) -->
+        <item>2699,fe0f</item> <!-- gear (Emoji 1.0) -->
+        <item>1f5dc,fe0f</item> <!-- clamp (Emoji 0.7) -->
+        <item>2696,fe0f</item> <!-- balance scale (Emoji 1.0) -->
+        <item>1f9af</item> <!-- white cane (Emoji 12.0) -->
+        <item>1f517</item> <!-- link (Emoji 0.6) -->
+        <item>26d3,fe0f,200d,1f4a5</item> <!-- broken chain (Emoji 15.1) -->
+        <item>26d3,fe0f</item> <!-- chains (Emoji 0.7) -->
+        <item>1fa9d</item> <!-- hook (Emoji 13.0) -->
+        <item>1f9f0</item> <!-- toolbox (Emoji 11.0) -->
+        <item>1f9f2</item> <!-- magnet (Emoji 11.0) -->
+        <item>1fa9c</item> <!-- ladder (Emoji 13.0) -->
+        <item>1fa8f</item> <!-- shovel (Emoji 16.0) -->
+        <item>2697,fe0f</item> <!-- alembic (Emoji 1.0) -->
+        <item>1f9ea</item> <!-- test tube (Emoji 11.0) -->
+        <item>1f9eb</item> <!-- petri dish (Emoji 11.0) -->
+        <item>1f9ec</item> <!-- dna (Emoji 11.0) -->
+        <item>1f52c</item> <!-- microscope (Emoji 1.0) -->
+        <item>1f52d</item> <!-- telescope (Emoji 1.0) -->
+        <item>1f4e1</item> <!-- satellite antenna (Emoji 0.6) -->
+        <item>1f489</item> <!-- syringe (Emoji 0.6) -->
+        <item>1fa78</item> <!-- drop of blood (Emoji 12.0) -->
+        <item>1f48a</item> <!-- pill (Emoji 0.6) -->
+        <item>1fa79</item> <!-- adhesive bandage (Emoji 12.0) -->
+        <item>1fa7c</item> <!-- crutch (Emoji 14.0) -->
+        <item>1fa7a</item> <!-- stethoscope (Emoji 12.0) -->
+        <item>1fa7b</item> <!-- x-ray (Emoji 14.0) -->
+        <item>1f6aa</item> <!-- door (Emoji 0.6) -->
+        <item>1f6d7</item> <!-- elevator (Emoji 13.0) -->
+        <item>1fa9e</item> <!-- mirror (Emoji 13.0) -->
+        <item>1fa9f</item> <!-- window (Emoji 13.0) -->
+        <item>1f6cf,fe0f</item> <!-- bed (Emoji 0.7) -->
+        <item>1f6cb,fe0f</item> <!-- couch and lamp (Emoji 0.7) -->
+        <item>1fa91</item> <!-- chair (Emoji 12.0) -->
+        <item>1f6bd</item> <!-- toilet (Emoji 0.6) -->
+        <item>1faa0</item> <!-- plunger (Emoji 13.0) -->
+        <item>1f6bf</item> <!-- shower (Emoji 1.0) -->
+        <item>1f6c1</item> <!-- bathtub (Emoji 1.0) -->
+        <item>1faa4</item> <!-- mouse trap (Emoji 13.0) -->
+        <item>1fa92</item> <!-- razor (Emoji 12.0) -->
+        <item>1f9f4</item> <!-- lotion bottle (Emoji 11.0) -->
+        <item>1f9f7</item> <!-- safety pin (Emoji 11.0) -->
+        <item>1f9f9</item> <!-- broom (Emoji 11.0) -->
+        <item>1f9fa</item> <!-- basket (Emoji 11.0) -->
+        <item>1f9fb</item> <!-- roll of paper (Emoji 11.0) -->
+        <item>1faa3</item> <!-- bucket (Emoji 13.0) -->
+        <item>1f9fc</item> <!-- soap (Emoji 11.0) -->
+        <item>1fae7</item> <!-- bubbles (Emoji 14.0) -->
+        <item>1faa5</item> <!-- toothbrush (Emoji 13.0) -->
+        <item>1f9fd</item> <!-- sponge (Emoji 11.0) -->
+        <item>1f9ef</item> <!-- fire extinguisher (Emoji 11.0) -->
+        <item>1f6d2</item> <!-- shopping cart (Emoji 3.0) -->
+        <item>1f6ac</item> <!-- cigarette (Emoji 0.6) -->
+        <item>26b0,fe0f</item> <!-- coffin (Emoji 1.0) -->
+        <item>1faa6</item> <!-- headstone (Emoji 13.0) -->
+        <item>26b1,fe0f</item> <!-- funeral urn (Emoji 1.0) -->
+        <item>1f9ff</item> <!-- nazar amulet (Emoji 11.0) -->
+        <item>1faac</item> <!-- hamsa (Emoji 14.0) -->
+        <item>1f5ff</item> <!-- moai (Emoji 0.6) -->
+        <item>1faa7</item> <!-- placard (Emoji 13.0) -->
+        <item>1faaa</item> <!-- identification card (Emoji 14.0) -->
+    </array>
+    <array
+        name="emoji_places"
+        format="string"
+    >
+        <item>1f30d</item> <!-- globe showing Europe-Africa (Emoji 0.7) -->
+        <item>1f30e</item> <!-- globe showing Americas (Emoji 0.7) -->
+        <item>1f30f</item> <!-- globe showing Asia-Australia (Emoji 0.6) -->
+        <item>1f310</item> <!-- globe with meridians (Emoji 1.0) -->
+        <item>1f5fa,fe0f</item> <!-- world map (Emoji 0.7) -->
+        <item>1f5fe</item> <!-- map of Japan (Emoji 0.6) -->
+        <item>1f9ed</item> <!-- compass (Emoji 11.0) -->
+        <item>1f3d4,fe0f</item> <!-- snow-capped mountain (Emoji 0.7) -->
+        <item>26f0,fe0f</item> <!-- mountain (Emoji 0.7) -->
+        <item>1f6d8</item> <!-- landslide (Emoji 17.0) -->
+        <item>1f30b</item> <!-- volcano (Emoji 0.6) -->
+        <item>1f5fb</item> <!-- mount fuji (Emoji 0.6) -->
+        <item>1f3d5,fe0f</item> <!-- camping (Emoji 0.7) -->
+        <item>1f3d6,fe0f</item> <!-- beach with umbrella (Emoji 0.7) -->
+        <item>1f3dc,fe0f</item> <!-- desert (Emoji 0.7) -->
+        <item>1f3dd,fe0f</item> <!-- desert island (Emoji 0.7) -->
+        <item>1f3de,fe0f</item> <!-- national park (Emoji 0.7) -->
+        <item>1f3df,fe0f</item> <!-- stadium (Emoji 0.7) -->
+        <item>1f3db,fe0f</item> <!-- classical building (Emoji 0.7) -->
+        <item>1f3d7,fe0f</item> <!-- building construction (Emoji 0.7) -->
+        <item>1f9f1</item> <!-- brick (Emoji 11.0) -->
+        <item>1faa8</item> <!-- rock (Emoji 13.0) -->
+        <item>1fab5</item> <!-- wood (Emoji 13.0) -->
+        <item>1f6d6</item> <!-- hut (Emoji 13.0) -->
+        <item>1f3d8,fe0f</item> <!-- houses (Emoji 0.7) -->
+        <item>1f3da,fe0f</item> <!-- derelict house (Emoji 0.7) -->
+        <item>1f3e0</item> <!-- house (Emoji 0.6) -->
+        <item>1f3e1</item> <!-- house with garden (Emoji 0.6) -->
+        <item>1f3e2</item> <!-- office building (Emoji 0.6) -->
+        <item>1f3e3</item> <!-- Japanese post office (Emoji 0.6) -->
+        <item>1f3e4</item> <!-- post office (Emoji 1.0) -->
+        <item>1f3e5</item> <!-- hospital (Emoji 0.6) -->
+        <item>1f3e6</item> <!-- bank (Emoji 0.6) -->
+        <item>1f3e8</item> <!-- hotel (Emoji 0.6) -->
+        <item>1f3e9</item> <!-- love hotel (Emoji 0.6) -->
+        <item>1f3ea</item> <!-- convenience store (Emoji 0.6) -->
+        <item>1f3eb</item> <!-- school (Emoji 0.6) -->
+        <item>1f3ec</item> <!-- department store (Emoji 0.6) -->
+        <item>1f3ed</item> <!-- factory (Emoji 0.6) -->
+        <item>1f3ef</item> <!-- Japanese castle (Emoji 0.6) -->
+        <item>1f3f0</item> <!-- castle (Emoji 0.6) -->
+        <item>1f492</item> <!-- wedding (Emoji 0.6) -->
+        <item>1f5fc</item> <!-- Tokyo tower (Emoji 0.6) -->
+        <item>1f5fd</item> <!-- Statue of Liberty (Emoji 0.6) -->
+        <item>26ea</item> <!-- church (Emoji 0.6) -->
+        <item>1f54c</item> <!-- mosque (Emoji 1.0) -->
+        <item>1f6d5</item> <!-- hindu temple (Emoji 12.0) -->
+        <item>1f54d</item> <!-- synagogue (Emoji 1.0) -->
+        <item>26e9,fe0f</item> <!-- shinto shrine (Emoji 0.7) -->
+        <item>1f54b</item> <!-- kaaba (Emoji 1.0) -->
+        <item>26f2</item> <!-- fountain (Emoji 0.6) -->
+        <item>26fa</item> <!-- tent (Emoji 0.6) -->
+        <item>1f301</item> <!-- foggy (Emoji 0.6) -->
+        <item>1f303</item> <!-- night with stars (Emoji 0.6) -->
+        <item>1f3d9,fe0f</item> <!-- cityscape (Emoji 0.7) -->
+        <item>1f304</item> <!-- sunrise over mountains (Emoji 0.6) -->
+        <item>1f305</item> <!-- sunrise (Emoji 0.6) -->
+        <item>1f306</item> <!-- cityscape at dusk (Emoji 0.6) -->
+        <item>1f307</item> <!-- sunset (Emoji 0.6) -->
+        <item>1f309</item> <!-- bridge at night (Emoji 0.6) -->
+        <item>2668,fe0f</item> <!-- hot springs (Emoji 0.6) -->
+        <item>1f3a0</item> <!-- carousel horse (Emoji 0.6) -->
+        <item>1f6dd</item> <!-- playground slide (Emoji 14.0) -->
+        <item>1f3a1</item> <!-- ferris wheel (Emoji 0.6) -->
+        <item>1f3a2</item> <!-- roller coaster (Emoji 0.6) -->
+        <item>1f488</item> <!-- barber pole (Emoji 0.6) -->
+        <item>1f3aa</item> <!-- circus tent (Emoji 0.6) -->
+        <item>1f682</item> <!-- locomotive (Emoji 1.0) -->
+        <item>1f683</item> <!-- railway car (Emoji 0.6) -->
+        <item>1f684</item> <!-- high-speed train (Emoji 0.6) -->
+        <item>1f685</item> <!-- bullet train (Emoji 0.6) -->
+        <item>1f686</item> <!-- train (Emoji 1.0) -->
+        <item>1f687</item> <!-- metro (Emoji 0.6) -->
+        <item>1f688</item> <!-- light rail (Emoji 1.0) -->
+        <item>1f689</item> <!-- station (Emoji 0.6) -->
+        <item>1f68a</item> <!-- tram (Emoji 1.0) -->
+        <item>1f69d</item> <!-- monorail (Emoji 1.0) -->
+        <item>1f69e</item> <!-- mountain railway (Emoji 1.0) -->
+        <item>1f68b</item> <!-- tram car (Emoji 1.0) -->
+        <item>1f68c</item> <!-- bus (Emoji 0.6) -->
+        <item>1f68d</item> <!-- oncoming bus (Emoji 0.7) -->
+        <item>1f68e</item> <!-- trolleybus (Emoji 1.0) -->
+        <item>1f690</item> <!-- minibus (Emoji 1.0) -->
+        <item>1f691</item> <!-- ambulance (Emoji 0.6) -->
+        <item>1f692</item> <!-- fire engine (Emoji 0.6) -->
+        <item>1f693</item> <!-- police car (Emoji 0.6) -->
+        <item>1f694</item> <!-- oncoming police car (Emoji 0.7) -->
+        <item>1f695</item> <!-- taxi (Emoji 0.6) -->
+        <item>1f696</item> <!-- oncoming taxi (Emoji 1.0) -->
+        <item>1f697</item> <!-- automobile (Emoji 0.6) -->
+        <item>1f698</item> <!-- oncoming automobile (Emoji 0.7) -->
+        <item>1f699</item> <!-- sport utility vehicle (Emoji 0.6) -->
+        <item>1f6fb</item> <!-- pickup truck (Emoji 13.0) -->
+        <item>1f69a</item> <!-- delivery truck (Emoji 0.6) -->
+        <item>1f69b</item> <!-- articulated lorry (Emoji 1.0) -->
+        <item>1f69c</item> <!-- tractor (Emoji 1.0) -->
+        <item>1f3ce,fe0f</item> <!-- racing car (Emoji 0.7) -->
+        <item>1f3cd,fe0f</item> <!-- motorcycle (Emoji 0.7) -->
+        <item>1f6f5</item> <!-- motor scooter (Emoji 3.0) -->
+        <item>1f9bd</item> <!-- manual wheelchair (Emoji 12.0) -->
+        <item>1f9bc</item> <!-- motorized wheelchair (Emoji 12.0) -->
+        <item>1f6fa</item> <!-- auto rickshaw (Emoji 12.0) -->
+        <item>1f6b2</item> <!-- bicycle (Emoji 0.6) -->
+        <item>1f6f4</item> <!-- kick scooter (Emoji 3.0) -->
+        <item>1f6f9</item> <!-- skateboard (Emoji 11.0) -->
+        <item>1f6fc</item> <!-- roller skate (Emoji 13.0) -->
+        <item>1f68f</item> <!-- bus stop (Emoji 0.6) -->
+        <item>1f6e3,fe0f</item> <!-- motorway (Emoji 0.7) -->
+        <item>1f6e4,fe0f</item> <!-- railway track (Emoji 0.7) -->
+        <item>1f6e2,fe0f</item> <!-- oil drum (Emoji 0.7) -->
+        <item>26fd</item> <!-- fuel pump (Emoji 0.6) -->
+        <item>1f6de</item> <!-- wheel (Emoji 14.0) -->
+        <item>1f6a8</item> <!-- police car light (Emoji 0.6) -->
+        <item>1f6a5</item> <!-- horizontal traffic light (Emoji 0.6) -->
+        <item>1f6a6</item> <!-- vertical traffic light (Emoji 1.0) -->
+        <item>1f6d1</item> <!-- stop sign (Emoji 3.0) -->
+        <item>1f6a7</item> <!-- construction (Emoji 0.6) -->
+        <item>2693</item> <!-- anchor (Emoji 0.6) -->
+        <item>1f6df</item> <!-- ring buoy (Emoji 14.0) -->
+        <item>26f5</item> <!-- sailboat (Emoji 0.6) -->
+        <item>1f6f6</item> <!-- canoe (Emoji 3.0) -->
+        <item>1f6a4</item> <!-- speedboat (Emoji 0.6) -->
+        <item>1f6f3,fe0f</item> <!-- passenger ship (Emoji 0.7) -->
+        <item>26f4,fe0f</item> <!-- ferry (Emoji 0.7) -->
+        <item>1f6e5,fe0f</item> <!-- motor boat (Emoji 0.7) -->
+        <item>1f6a2</item> <!-- ship (Emoji 0.6) -->
+        <item>2708,fe0f</item> <!-- airplane (Emoji 0.6) -->
+        <item>1f6e9,fe0f</item> <!-- small airplane (Emoji 0.7) -->
+        <item>1f6eb</item> <!-- airplane departure (Emoji 1.0) -->
+        <item>1f6ec</item> <!-- airplane arrival (Emoji 1.0) -->
+        <item>1fa82</item> <!-- parachute (Emoji 12.0) -->
+        <item>1f4ba</item> <!-- seat (Emoji 0.6) -->
+        <item>1f681</item> <!-- helicopter (Emoji 1.0) -->
+        <item>1f69f</item> <!-- suspension railway (Emoji 1.0) -->
+        <item>1f6a0</item> <!-- mountain cableway (Emoji 1.0) -->
+        <item>1f6a1</item> <!-- aerial tramway (Emoji 1.0) -->
+        <item>1f6f0,fe0f</item> <!-- satellite (Emoji 0.7) -->
+        <item>1f680</item> <!-- rocket (Emoji 0.6) -->
+        <item>1f6f8</item> <!-- flying saucer (Emoji 5.0) -->
+        <item>1f6ce,fe0f</item> <!-- bellhop bell (Emoji 0.7) -->
+        <item>1f9f3</item> <!-- luggage (Emoji 11.0) -->
+        <item>231b</item> <!-- hourglass done (Emoji 0.6) -->
+        <item>23f3</item> <!-- hourglass not done (Emoji 0.6) -->
+        <item>231a</item> <!-- watch (Emoji 0.6) -->
+        <item>23f0</item> <!-- alarm clock (Emoji 0.6) -->
+        <item>23f1,fe0f</item> <!-- stopwatch (Emoji 1.0) -->
+        <item>23f2,fe0f</item> <!-- timer clock (Emoji 1.0) -->
+        <item>1f570,fe0f</item> <!-- mantelpiece clock (Emoji 0.7) -->
+        <item>1f55b</item> <!-- twelve o’clock (Emoji 0.6) -->
+        <item>1f567</item> <!-- twelve-thirty (Emoji 0.7) -->
+        <item>1f550</item> <!-- one o’clock (Emoji 0.6) -->
+        <item>1f55c</item> <!-- one-thirty (Emoji 0.7) -->
+        <item>1f551</item> <!-- two o’clock (Emoji 0.6) -->
+        <item>1f55d</item> <!-- two-thirty (Emoji 0.7) -->
+        <item>1f552</item> <!-- three o’clock (Emoji 0.6) -->
+        <item>1f55e</item> <!-- three-thirty (Emoji 0.7) -->
+        <item>1f553</item> <!-- four o’clock (Emoji 0.6) -->
+        <item>1f55f</item> <!-- four-thirty (Emoji 0.7) -->
+        <item>1f554</item> <!-- five o’clock (Emoji 0.6) -->
+        <item>1f560</item> <!-- five-thirty (Emoji 0.7) -->
+        <item>1f555</item> <!-- six o’clock (Emoji 0.6) -->
+        <item>1f561</item> <!-- six-thirty (Emoji 0.7) -->
+        <item>1f556</item> <!-- seven o’clock (Emoji 0.6) -->
+        <item>1f562</item> <!-- seven-thirty (Emoji 0.7) -->
+        <item>1f557</item> <!-- eight o’clock (Emoji 0.6) -->
+        <item>1f563</item> <!-- eight-thirty (Emoji 0.7) -->
+        <item>1f558</item> <!-- nine o’clock (Emoji 0.6) -->
+        <item>1f564</item> <!-- nine-thirty (Emoji 0.7) -->
+        <item>1f559</item> <!-- ten o’clock (Emoji 0.6) -->
+        <item>1f565</item> <!-- ten-thirty (Emoji 0.7) -->
+        <item>1f55a</item> <!-- eleven o’clock (Emoji 0.6) -->
+        <item>1f566</item> <!-- eleven-thirty (Emoji 0.7) -->
+        <item>1f311</item> <!-- new moon (Emoji 0.6) -->
+        <item>1f312</item> <!-- waxing crescent moon (Emoji 1.0) -->
+        <item>1f313</item> <!-- first quarter moon (Emoji 0.6) -->
+        <item>1f314</item> <!-- waxing gibbous moon (Emoji 0.6) -->
+        <item>1f315</item> <!-- full moon (Emoji 0.6) -->
+        <item>1f316</item> <!-- waning gibbous moon (Emoji 1.0) -->
+        <item>1f317</item> <!-- last quarter moon (Emoji 1.0) -->
+        <item>1f318</item> <!-- waning crescent moon (Emoji 1.0) -->
+        <item>1f319</item> <!-- crescent moon (Emoji 0.6) -->
+        <item>1f31a</item> <!-- new moon face (Emoji 1.0) -->
+        <item>1f31b</item> <!-- first quarter moon face (Emoji 0.6) -->
+        <item>1f31c</item> <!-- last quarter moon face (Emoji 0.7) -->
+        <item>1f321,fe0f</item> <!-- thermometer (Emoji 0.7) -->
+        <item>2600,fe0f</item> <!-- sun (Emoji 0.6) -->
+        <item>1f31d</item> <!-- full moon face (Emoji 1.0) -->
+        <item>1f31e</item> <!-- sun with face (Emoji 1.0) -->
+        <item>1fa90</item> <!-- ringed planet (Emoji 12.0) -->
+        <item>2b50</item> <!-- star (Emoji 0.6) -->
+        <item>1f31f</item> <!-- glowing star (Emoji 0.6) -->
+        <item>1f320</item> <!-- shooting star (Emoji 0.6) -->
+        <item>1f30c</item> <!-- milky way (Emoji 0.6) -->
+        <item>2601,fe0f</item> <!-- cloud (Emoji 0.6) -->
+        <item>26c5</item> <!-- sun behind cloud (Emoji 0.6) -->
+        <item>26c8,fe0f</item> <!-- cloud with lightning and rain (Emoji 0.7) -->
+        <item>1f324,fe0f</item> <!-- sun behind small cloud (Emoji 0.7) -->
+        <item>1f325,fe0f</item> <!-- sun behind large cloud (Emoji 0.7) -->
+        <item>1f326,fe0f</item> <!-- sun behind rain cloud (Emoji 0.7) -->
+        <item>1f327,fe0f</item> <!-- cloud with rain (Emoji 0.7) -->
+        <item>1f328,fe0f</item> <!-- cloud with snow (Emoji 0.7) -->
+        <item>1f329,fe0f</item> <!-- cloud with lightning (Emoji 0.7) -->
+        <item>1f32a,fe0f</item> <!-- tornado (Emoji 0.7) -->
+        <item>1f32b,fe0f</item> <!-- fog (Emoji 0.7) -->
+        <item>1f32c,fe0f</item> <!-- wind face (Emoji 0.7) -->
+        <item>1f300</item> <!-- cyclone (Emoji 0.6) -->
+        <item>1f308</item> <!-- rainbow (Emoji 0.6) -->
+        <item>1f302</item> <!-- closed umbrella (Emoji 0.6) -->
+        <item>2602,fe0f</item> <!-- umbrella (Emoji 0.7) -->
+        <item>2614</item> <!-- umbrella with rain drops (Emoji 0.6) -->
+        <item>26f1,fe0f</item> <!-- umbrella on ground (Emoji 0.7) -->
+        <item>26a1</item> <!-- high voltage (Emoji 0.6) -->
+        <item>2744,fe0f</item> <!-- snowflake (Emoji 0.6) -->
+        <item>2603,fe0f</item> <!-- snowman (Emoji 0.7) -->
+        <item>26c4</item> <!-- snowman without snow (Emoji 0.6) -->
+        <item>2604,fe0f</item> <!-- comet (Emoji 1.0) -->
+        <item>1f525</item> <!-- fire (Emoji 0.6) -->
+        <item>1f4a7</item> <!-- droplet (Emoji 0.6) -->
+        <item>1f30a</item> <!-- water wave (Emoji 0.6) -->
+        <item>1f3c1</item> <!-- chequered flag (Emoji 0.6) -->
+        <item>1f6a9</item> <!-- triangular flag (Emoji 0.6) -->
+        <item>1f38c</item> <!-- crossed flags (Emoji 0.6) -->
+        <item>1f3f4</item> <!-- black flag (Emoji 1.0) -->
+        <item>1f3f3,fe0f</item> <!-- white flag (Emoji 0.7) -->
+        <item>1f3f3,fe0f,200d,1f308</item> <!-- rainbow flag (Emoji 4.0) -->
+        <item>1f3f3,fe0f,200d,26a7,fe0f</item> <!-- transgender flag (Emoji 13.0) -->
+        <item>1f3f4,200d,2620,fe0f</item> <!-- pirate flag (Emoji 11.0) -->
+        <item>1f1e6,1f1e8</item> <!-- flag Ascension Island (Emoji 2.0) -->
+        <item>1f1e6,1f1e9</item> <!-- flag Andorra (Emoji 2.0) -->
+        <item>1f1e6,1f1ea</item> <!-- flag United Arab Emirates (Emoji 2.0) -->
+        <item>1f1e6,1f1eb</item> <!-- flag Afghanistan (Emoji 2.0) -->
+        <item>1f1e6,1f1ec</item> <!-- flag Antigua & Barbuda (Emoji 2.0) -->
+        <item>1f1e6,1f1ee</item> <!-- flag Anguilla (Emoji 2.0) -->
+        <item>1f1e6,1f1f1</item> <!-- flag Albania (Emoji 2.0) -->
+        <item>1f1e6,1f1f2</item> <!-- flag Armenia (Emoji 2.0) -->
+        <item>1f1e6,1f1f4</item> <!-- flag Angola (Emoji 2.0) -->
+        <item>1f1e6,1f1f6</item> <!-- flag Antarctica (Emoji 2.0) -->
+        <item>1f1e6,1f1f7</item> <!-- flag Argentina (Emoji 2.0) -->
+        <item>1f1e6,1f1f8</item> <!-- flag American Samoa (Emoji 2.0) -->
+        <item>1f1e6,1f1f9</item> <!-- flag Austria (Emoji 2.0) -->
+        <item>1f1e6,1f1fa</item> <!-- flag Australia (Emoji 2.0) -->
+        <item>1f1e6,1f1fc</item> <!-- flag Aruba (Emoji 2.0) -->
+        <item>1f1e6,1f1fd</item> <!-- flag Åland Islands (Emoji 2.0) -->
+        <item>1f1e6,1f1ff</item> <!-- flag Azerbaijan (Emoji 2.0) -->
+        <item>1f1e7,1f1e6</item> <!-- flag Bosnia & Herzegovina (Emoji 2.0) -->
+        <item>1f1e7,1f1e7</item> <!-- flag Barbados (Emoji 2.0) -->
+        <item>1f1e7,1f1e9</item> <!-- flag Bangladesh (Emoji 2.0) -->
+        <item>1f1e7,1f1ea</item> <!-- flag Belgium (Emoji 2.0) -->
+        <item>1f1e7,1f1eb</item> <!-- flag Burkina Faso (Emoji 2.0) -->
+        <item>1f1e7,1f1ec</item> <!-- flag Bulgaria (Emoji 2.0) -->
+        <item>1f1e7,1f1ed</item> <!-- flag Bahrain (Emoji 2.0) -->
+        <item>1f1e7,1f1ee</item> <!-- flag Burundi (Emoji 2.0) -->
+        <item>1f1e7,1f1ef</item> <!-- flag Benin (Emoji 2.0) -->
+        <item>1f1e7,1f1f1</item> <!-- flag St. Barthélemy (Emoji 2.0) -->
+        <item>1f1e7,1f1f2</item> <!-- flag Bermuda (Emoji 2.0) -->
+        <item>1f1e7,1f1f3</item> <!-- flag Brunei (Emoji 2.0) -->
+        <item>1f1e7,1f1f4</item> <!-- flag Bolivia (Emoji 2.0) -->
+        <item>1f1e7,1f1f6</item> <!-- flag Caribbean Netherlands (Emoji 2.0) -->
+        <item>1f1e7,1f1f7</item> <!-- flag Brazil (Emoji 2.0) -->
+        <item>1f1e7,1f1f8</item> <!-- flag Bahamas (Emoji 2.0) -->
+        <item>1f1e7,1f1f9</item> <!-- flag Bhutan (Emoji 2.0) -->
+        <item>1f1e7,1f1fb</item> <!-- flag Bouvet Island (Emoji 2.0) -->
+        <item>1f1e7,1f1fc</item> <!-- flag Botswana (Emoji 2.0) -->
+        <item>1f1e7,1f1fe</item> <!-- flag Belarus (Emoji 2.0) -->
+        <item>1f1e7,1f1ff</item> <!-- flag Belize (Emoji 2.0) -->
+        <item>1f1e8,1f1e6</item> <!-- flag Canada (Emoji 2.0) -->
+        <item>1f1e8,1f1e8</item> <!-- flag Cocos (Keeling) Islands (Emoji 2.0) -->
+        <item>1f1e8,1f1e9</item> <!-- flag Congo - Kinshasa (Emoji 2.0) -->
+        <item>1f1e8,1f1eb</item> <!-- flag Central African Republic (Emoji 2.0) -->
+        <item>1f1e8,1f1ec</item> <!-- flag Congo - Brazzaville (Emoji 2.0) -->
+        <item>1f1e8,1f1ed</item> <!-- flag Switzerland (Emoji 2.0) -->
+        <item>1f1e8,1f1ee</item> <!-- flag Côte d’Ivoire (Emoji 2.0) -->
+        <item>1f1e8,1f1f0</item> <!-- flag Cook Islands (Emoji 2.0) -->
+        <item>1f1e8,1f1f1</item> <!-- flag Chile (Emoji 2.0) -->
+        <item>1f1e8,1f1f2</item> <!-- flag Cameroon (Emoji 2.0) -->
+        <item>1f1e8,1f1f3</item> <!-- flag China (Emoji 0.6) -->
+        <item>1f1e8,1f1f4</item> <!-- flag Colombia (Emoji 2.0) -->
+        <item>1f1e8,1f1f5</item> <!-- flag Clipperton Island (Emoji 2.0) -->
+        <item>1f1e8,1f1f6</item> <!-- flag Sark (Emoji 16.0) -->
+        <item>1f1e8,1f1f7</item> <!-- flag Costa Rica (Emoji 2.0) -->
+        <item>1f1e8,1f1fa</item> <!-- flag Cuba (Emoji 2.0) -->
+        <item>1f1e8,1f1fb</item> <!-- flag Cape Verde (Emoji 2.0) -->
+        <item>1f1e8,1f1fc</item> <!-- flag Curaçao (Emoji 2.0) -->
+        <item>1f1e8,1f1fd</item> <!-- flag Christmas Island (Emoji 2.0) -->
+        <item>1f1e8,1f1fe</item> <!-- flag Cyprus (Emoji 2.0) -->
+        <item>1f1e8,1f1ff</item> <!-- flag Czechia (Emoji 2.0) -->
+        <item>1f1e9,1f1ea</item> <!-- flag Germany (Emoji 0.6) -->
+        <item>1f1e9,1f1ec</item> <!-- flag Diego Garcia (Emoji 2.0) -->
+        <item>1f1e9,1f1ef</item> <!-- flag Djibouti (Emoji 2.0) -->
+        <item>1f1e9,1f1f0</item> <!-- flag Denmark (Emoji 2.0) -->
+        <item>1f1e9,1f1f2</item> <!-- flag Dominica (Emoji 2.0) -->
+        <item>1f1e9,1f1f4</item> <!-- flag Dominican Republic (Emoji 2.0) -->
+        <item>1f1e9,1f1ff</item> <!-- flag Algeria (Emoji 2.0) -->
+        <item>1f1ea,1f1e6</item> <!-- flag Ceuta & Melilla (Emoji 2.0) -->
+        <item>1f1ea,1f1e8</item> <!-- flag Ecuador (Emoji 2.0) -->
+        <item>1f1ea,1f1ea</item> <!-- flag Estonia (Emoji 2.0) -->
+        <item>1f1ea,1f1ec</item> <!-- flag Egypt (Emoji 2.0) -->
+        <item>1f1ea,1f1ed</item> <!-- flag Western Sahara (Emoji 2.0) -->
+        <item>1f1ea,1f1f7</item> <!-- flag Eritrea (Emoji 2.0) -->
+        <item>1f1ea,1f1f8</item> <!-- flag Spain (Emoji 0.6) -->
+        <item>1f1ea,1f1f9</item> <!-- flag Ethiopia (Emoji 2.0) -->
+        <item>1f1ea,1f1fa</item> <!-- flag European Union (Emoji 2.0) -->
+        <item>1f1eb,1f1ee</item> <!-- flag Finland (Emoji 2.0) -->
+        <item>1f1eb,1f1ef</item> <!-- flag Fiji (Emoji 2.0) -->
+        <item>1f1eb,1f1f0</item> <!-- flag Falkland Islands (Emoji 2.0) -->
+        <item>1f1eb,1f1f2</item> <!-- flag Micronesia (Emoji 2.0) -->
+        <item>1f1eb,1f1f4</item> <!-- flag Faroe Islands (Emoji 2.0) -->
+        <item>1f1eb,1f1f7</item> <!-- flag France (Emoji 0.6) -->
+        <item>1f1ec,1f1e6</item> <!-- flag Gabon (Emoji 2.0) -->
+        <item>1f1ec,1f1e7</item> <!-- flag United Kingdom (Emoji 0.6) -->
+        <item>1f1ec,1f1e9</item> <!-- flag Grenada (Emoji 2.0) -->
+        <item>1f1ec,1f1ea</item> <!-- flag Georgia (Emoji 2.0) -->
+        <item>1f1ec,1f1eb</item> <!-- flag French Guiana (Emoji 2.0) -->
+        <item>1f1ec,1f1ec</item> <!-- flag Guernsey (Emoji 2.0) -->
+        <item>1f1ec,1f1ed</item> <!-- flag Ghana (Emoji 2.0) -->
+        <item>1f1ec,1f1ee</item> <!-- flag Gibraltar (Emoji 2.0) -->
+        <item>1f1ec,1f1f1</item> <!-- flag Greenland (Emoji 2.0) -->
+        <item>1f1ec,1f1f2</item> <!-- flag Gambia (Emoji 2.0) -->
+        <item>1f1ec,1f1f3</item> <!-- flag Guinea (Emoji 2.0) -->
+        <item>1f1ec,1f1f5</item> <!-- flag Guadeloupe (Emoji 2.0) -->
+        <item>1f1ec,1f1f6</item> <!-- flag Equatorial Guinea (Emoji 2.0) -->
+        <item>1f1ec,1f1f7</item> <!-- flag Greece (Emoji 2.0) -->
+        <item>1f1ec,1f1f8</item> <!-- flag South Georgia & South Sandwich Islands (Emoji 2.0) -->
+        <item>1f1ec,1f1f9</item> <!-- flag Guatemala (Emoji 2.0) -->
+        <item>1f1ec,1f1fa</item> <!-- flag Guam (Emoji 2.0) -->
+        <item>1f1ec,1f1fc</item> <!-- flag Guinea-Bissau (Emoji 2.0) -->
+        <item>1f1ec,1f1fe</item> <!-- flag Guyana (Emoji 2.0) -->
+        <item>1f1ed,1f1f0</item> <!-- flag Hong Kong SAR China (Emoji 2.0) -->
+        <item>1f1ed,1f1f2</item> <!-- flag Heard & McDonald Islands (Emoji 2.0) -->
+        <item>1f1ed,1f1f3</item> <!-- flag Honduras (Emoji 2.0) -->
+        <item>1f1ed,1f1f7</item> <!-- flag Croatia (Emoji 2.0) -->
+        <item>1f1ed,1f1f9</item> <!-- flag Haiti (Emoji 2.0) -->
+        <item>1f1ed,1f1fa</item> <!-- flag Hungary (Emoji 2.0) -->
+        <item>1f1ee,1f1e8</item> <!-- flag Canary Islands (Emoji 2.0) -->
+        <item>1f1ee,1f1e9</item> <!-- flag Indonesia (Emoji 2.0) -->
+        <item>1f1ee,1f1ea</item> <!-- flag Ireland (Emoji 2.0) -->
+        <item>1f1ee,1f1f1</item> <!-- flag Israel (Emoji 2.0) -->
+        <item>1f1ee,1f1f2</item> <!-- flag Isle of Man (Emoji 2.0) -->
+        <item>1f1ee,1f1f3</item> <!-- flag India (Emoji 2.0) -->
+        <item>1f1ee,1f1f4</item> <!-- flag British Indian Ocean Territory (Emoji 2.0) -->
+        <item>1f1ee,1f1f6</item> <!-- flag Iraq (Emoji 2.0) -->
+        <item>1f1ee,1f1f7</item> <!-- flag Iran (Emoji 2.0) -->
+        <item>1f1ee,1f1f8</item> <!-- flag Iceland (Emoji 2.0) -->
+        <item>1f1ee,1f1f9</item> <!-- flag Italy (Emoji 0.6) -->
+        <item>1f1ef,1f1ea</item> <!-- flag Jersey (Emoji 2.0) -->
+        <item>1f1ef,1f1f2</item> <!-- flag Jamaica (Emoji 2.0) -->
+        <item>1f1ef,1f1f4</item> <!-- flag Jordan (Emoji 2.0) -->
+        <item>1f1ef,1f1f5</item> <!-- flag Japan (Emoji 0.6) -->
+        <item>1f1f0,1f1ea</item> <!-- flag Kenya (Emoji 2.0) -->
+        <item>1f1f0,1f1ec</item> <!-- flag Kyrgyzstan (Emoji 2.0) -->
+        <item>1f1f0,1f1ed</item> <!-- flag Cambodia (Emoji 2.0) -->
+        <item>1f1f0,1f1ee</item> <!-- flag Kiribati (Emoji 2.0) -->
+        <item>1f1f0,1f1f2</item> <!-- flag Comoros (Emoji 2.0) -->
+        <item>1f1f0,1f1f3</item> <!-- flag St. Kitts & Nevis (Emoji 2.0) -->
+        <item>1f1f0,1f1f5</item> <!-- flag North Korea (Emoji 2.0) -->
+        <item>1f1f0,1f1f7</item> <!-- flag South Korea (Emoji 0.6) -->
+        <item>1f1f0,1f1fc</item> <!-- flag Kuwait (Emoji 2.0) -->
+        <item>1f1f0,1f1fe</item> <!-- flag Cayman Islands (Emoji 2.0) -->
+        <item>1f1f0,1f1ff</item> <!-- flag Kazakhstan (Emoji 2.0) -->
+        <item>1f1f1,1f1e6</item> <!-- flag Laos (Emoji 2.0) -->
+        <item>1f1f1,1f1e7</item> <!-- flag Lebanon (Emoji 2.0) -->
+        <item>1f1f1,1f1e8</item> <!-- flag St. Lucia (Emoji 2.0) -->
+        <item>1f1f1,1f1ee</item> <!-- flag Liechtenstein (Emoji 2.0) -->
+        <item>1f1f1,1f1f0</item> <!-- flag Sri Lanka (Emoji 2.0) -->
+        <item>1f1f1,1f1f7</item> <!-- flag Liberia (Emoji 2.0) -->
+        <item>1f1f1,1f1f8</item> <!-- flag Lesotho (Emoji 2.0) -->
+        <item>1f1f1,1f1f9</item> <!-- flag Lithuania (Emoji 2.0) -->
+        <item>1f1f1,1f1fa</item> <!-- flag Luxembourg (Emoji 2.0) -->
+        <item>1f1f1,1f1fb</item> <!-- flag Latvia (Emoji 2.0) -->
+        <item>1f1f1,1f1fe</item> <!-- flag Libya (Emoji 2.0) -->
+        <item>1f1f2,1f1e6</item> <!-- flag Morocco (Emoji 2.0) -->
+        <item>1f1f2,1f1e8</item> <!-- flag Monaco (Emoji 2.0) -->
+        <item>1f1f2,1f1e9</item> <!-- flag Moldova (Emoji 2.0) -->
+        <item>1f1f2,1f1ea</item> <!-- flag Montenegro (Emoji 2.0) -->
+        <item>1f1f2,1f1eb</item> <!-- flag St. Martin (Emoji 2.0) -->
+        <item>1f1f2,1f1ec</item> <!-- flag Madagascar (Emoji 2.0) -->
+        <item>1f1f2,1f1ed</item> <!-- flag Marshall Islands (Emoji 2.0) -->
+        <item>1f1f2,1f1f0</item> <!-- flag North Macedonia (Emoji 2.0) -->
+        <item>1f1f2,1f1f1</item> <!-- flag Mali (Emoji 2.0) -->
+        <item>1f1f2,1f1f2</item> <!-- flag Myanmar (Burma) (Emoji 2.0) -->
+        <item>1f1f2,1f1f3</item> <!-- flag Mongolia (Emoji 2.0) -->
+        <item>1f1f2,1f1f4</item> <!-- flag Macao SAR China (Emoji 2.0) -->
+        <item>1f1f2,1f1f5</item> <!-- flag Northern Mariana Islands (Emoji 2.0) -->
+        <item>1f1f2,1f1f6</item> <!-- flag Martinique (Emoji 2.0) -->
+        <item>1f1f2,1f1f7</item> <!-- flag Mauritania (Emoji 2.0) -->
+        <item>1f1f2,1f1f8</item> <!-- flag Montserrat (Emoji 2.0) -->
+        <item>1f1f2,1f1f9</item> <!-- flag Malta (Emoji 2.0) -->
+        <item>1f1f2,1f1fa</item> <!-- flag Mauritius (Emoji 2.0) -->
+        <item>1f1f2,1f1fb</item> <!-- flag Maldives (Emoji 2.0) -->
+        <item>1f1f2,1f1fc</item> <!-- flag Malawi (Emoji 2.0) -->
+        <item>1f1f2,1f1fd</item> <!-- flag Mexico (Emoji 2.0) -->
+        <item>1f1f2,1f1fe</item> <!-- flag Malaysia (Emoji 2.0) -->
+        <item>1f1f2,1f1ff</item> <!-- flag Mozambique (Emoji 2.0) -->
+        <item>1f1f3,1f1e6</item> <!-- flag Namibia (Emoji 2.0) -->
+        <item>1f1f3,1f1e8</item> <!-- flag New Caledonia (Emoji 2.0) -->
+        <item>1f1f3,1f1ea</item> <!-- flag Niger (Emoji 2.0) -->
+        <item>1f1f3,1f1eb</item> <!-- flag Norfolk Island (Emoji 2.0) -->
+        <item>1f1f3,1f1ec</item> <!-- flag Nigeria (Emoji 2.0) -->
+        <item>1f1f3,1f1ee</item> <!-- flag Nicaragua (Emoji 2.0) -->
+        <item>1f1f3,1f1f1</item> <!-- flag Netherlands (Emoji 2.0) -->
+        <item>1f1f3,1f1f4</item> <!-- flag Norway (Emoji 2.0) -->
+        <item>1f1f3,1f1f5</item> <!-- flag Nepal (Emoji 2.0) -->
+        <item>1f1f3,1f1f7</item> <!-- flag Nauru (Emoji 2.0) -->
+        <item>1f1f3,1f1fa</item> <!-- flag Niue (Emoji 2.0) -->
+        <item>1f1f3,1f1ff</item> <!-- flag New Zealand (Emoji 2.0) -->
+        <item>1f1f4,1f1f2</item> <!-- flag Oman (Emoji 2.0) -->
+        <item>1f1f5,1f1e6</item> <!-- flag Panama (Emoji 2.0) -->
+        <item>1f1f5,1f1ea</item> <!-- flag Peru (Emoji 2.0) -->
+        <item>1f1f5,1f1eb</item> <!-- flag French Polynesia (Emoji 2.0) -->
+        <item>1f1f5,1f1ec</item> <!-- flag Papua New Guinea (Emoji 2.0) -->
+        <item>1f1f5,1f1ed</item> <!-- flag Philippines (Emoji 2.0) -->
+        <item>1f1f5,1f1f0</item> <!-- flag Pakistan (Emoji 2.0) -->
+        <item>1f1f5,1f1f1</item> <!-- flag Poland (Emoji 2.0) -->
+        <item>1f1f5,1f1f2</item> <!-- flag St. Pierre & Miquelon (Emoji 2.0) -->
+        <item>1f1f5,1f1f3</item> <!-- flag Pitcairn Islands (Emoji 2.0) -->
+        <item>1f1f5,1f1f7</item> <!-- flag Puerto Rico (Emoji 2.0) -->
+        <item>1f1f5,1f1f8</item> <!-- flag Palestinian Territories (Emoji 2.0) -->
+        <item>1f1f5,1f1f9</item> <!-- flag Portugal (Emoji 2.0) -->
+        <item>1f1f5,1f1fc</item> <!-- flag Palau (Emoji 2.0) -->
+        <item>1f1f5,1f1fe</item> <!-- flag Paraguay (Emoji 2.0) -->
+        <item>1f1f6,1f1e6</item> <!-- flag Qatar (Emoji 2.0) -->
+        <item>1f1f7,1f1ea</item> <!-- flag Réunion (Emoji 2.0) -->
+        <item>1f1f7,1f1f4</item> <!-- flag Romania (Emoji 2.0) -->
+        <item>1f1f7,1f1f8</item> <!-- flag Serbia (Emoji 2.0) -->
+        <item>1f1f7,1f1fa</item> <!-- flag Russia (Emoji 0.6) -->
+        <item>1f1f7,1f1fc</item> <!-- flag Rwanda (Emoji 2.0) -->
+        <item>1f1f8,1f1e6</item> <!-- flag Saudi Arabia (Emoji 2.0) -->
+        <item>1f1f8,1f1e7</item> <!-- flag Solomon Islands (Emoji 2.0) -->
+        <item>1f1f8,1f1e8</item> <!-- flag Seychelles (Emoji 2.0) -->
+        <item>1f1f8,1f1e9</item> <!-- flag Sudan (Emoji 2.0) -->
+        <item>1f1f8,1f1ea</item> <!-- flag Sweden (Emoji 2.0) -->
+        <item>1f1f8,1f1ec</item> <!-- flag Singapore (Emoji 2.0) -->
+        <item>1f1f8,1f1ed</item> <!-- flag St. Helena (Emoji 2.0) -->
+        <item>1f1f8,1f1ee</item> <!-- flag Slovenia (Emoji 2.0) -->
+        <item>1f1f8,1f1ef</item> <!-- flag Svalbard & Jan Mayen (Emoji 2.0) -->
+        <item>1f1f8,1f1f0</item> <!-- flag Slovakia (Emoji 2.0) -->
+        <item>1f1f8,1f1f1</item> <!-- flag Sierra Leone (Emoji 2.0) -->
+        <item>1f1f8,1f1f2</item> <!-- flag San Marino (Emoji 2.0) -->
+        <item>1f1f8,1f1f3</item> <!-- flag Senegal (Emoji 2.0) -->
+        <item>1f1f8,1f1f4</item> <!-- flag Somalia (Emoji 2.0) -->
+        <item>1f1f8,1f1f7</item> <!-- flag Suriname (Emoji 2.0) -->
+        <item>1f1f8,1f1f8</item> <!-- flag South Sudan (Emoji 2.0) -->
+        <item>1f1f8,1f1f9</item> <!-- flag São Tomé & Príncipe (Emoji 2.0) -->
+        <item>1f1f8,1f1fb</item> <!-- flag El Salvador (Emoji 2.0) -->
+        <item>1f1f8,1f1fd</item> <!-- flag Sint Maarten (Emoji 2.0) -->
+        <item>1f1f8,1f1fe</item> <!-- flag Syria (Emoji 2.0) -->
+        <item>1f1f8,1f1ff</item> <!-- flag Eswatini (Emoji 2.0) -->
+        <item>1f1f9,1f1e6</item> <!-- flag Tristan da Cunha (Emoji 2.0) -->
+        <item>1f1f9,1f1e8</item> <!-- flag Turks & Caicos Islands (Emoji 2.0) -->
+        <item>1f1f9,1f1e9</item> <!-- flag Chad (Emoji 2.0) -->
+        <item>1f1f9,1f1eb</item> <!-- flag French Southern Territories (Emoji 2.0) -->
+        <item>1f1f9,1f1ec</item> <!-- flag Togo (Emoji 2.0) -->
+        <item>1f1f9,1f1ed</item> <!-- flag Thailand (Emoji 2.0) -->
+        <item>1f1f9,1f1ef</item> <!-- flag Tajikistan (Emoji 2.0) -->
+        <item>1f1f9,1f1f0</item> <!-- flag Tokelau (Emoji 2.0) -->
+        <item>1f1f9,1f1f1</item> <!-- flag Timor-Leste (Emoji 2.0) -->
+        <item>1f1f9,1f1f2</item> <!-- flag Turkmenistan (Emoji 2.0) -->
+        <item>1f1f9,1f1f3</item> <!-- flag Tunisia (Emoji 2.0) -->
+        <item>1f1f9,1f1f4</item> <!-- flag Tonga (Emoji 2.0) -->
+        <item>1f1f9,1f1f7</item> <!-- flag Türkiye (Emoji 2.0) -->
+        <item>1f1f9,1f1f9</item> <!-- flag Trinidad & Tobago (Emoji 2.0) -->
+        <item>1f1f9,1f1fb</item> <!-- flag Tuvalu (Emoji 2.0) -->
+        <item>1f1f9,1f1fc</item> <!-- flag Taiwan (Emoji 2.0) -->
+        <item>1f1f9,1f1ff</item> <!-- flag Tanzania (Emoji 2.0) -->
+        <item>1f1fa,1f1e6</item> <!-- flag Ukraine (Emoji 2.0) -->
+        <item>1f1fa,1f1ec</item> <!-- flag Uganda (Emoji 2.0) -->
+        <item>1f1fa,1f1f2</item> <!-- flag U.S. Outlying Islands (Emoji 2.0) -->
+        <item>1f1fa,1f1f3</item> <!-- flag United Nations (Emoji 4.0) -->
+        <item>1f1fa,1f1f8</item> <!-- flag United States (Emoji 0.6) -->
+        <item>1f1fa,1f1fe</item> <!-- flag Uruguay (Emoji 2.0) -->
+        <item>1f1fa,1f1ff</item> <!-- flag Uzbekistan (Emoji 2.0) -->
+        <item>1f1fb,1f1e6</item> <!-- flag Vatican City (Emoji 2.0) -->
+        <item>1f1fb,1f1e8</item> <!-- flag St. Vincent & Grenadines (Emoji 2.0) -->
+        <item>1f1fb,1f1ea</item> <!-- flag Venezuela (Emoji 2.0) -->
+        <item>1f1fb,1f1ec</item> <!-- flag British Virgin Islands (Emoji 2.0) -->
+        <item>1f1fb,1f1ee</item> <!-- flag U.S. Virgin Islands (Emoji 2.0) -->
+        <item>1f1fb,1f1f3</item> <!-- flag Vietnam (Emoji 2.0) -->
+        <item>1f1fb,1f1fa</item> <!-- flag Vanuatu (Emoji 2.0) -->
+        <item>1f1fc,1f1eb</item> <!-- flag Wallis & Futuna (Emoji 2.0) -->
+        <item>1f1fc,1f1f8</item> <!-- flag Samoa (Emoji 2.0) -->
+        <item>1f1fd,1f1f0</item> <!-- flag Kosovo (Emoji 2.0) -->
+        <item>1f1fe,1f1ea</item> <!-- flag Yemen (Emoji 2.0) -->
+        <item>1f1fe,1f1f9</item> <!-- flag Mayotte (Emoji 2.0) -->
+        <item>1f1ff,1f1e6</item> <!-- flag South Africa (Emoji 2.0) -->
+        <item>1f1ff,1f1f2</item> <!-- flag Zambia (Emoji 2.0) -->
+        <item>1f1ff,1f1fc</item> <!-- flag Zimbabwe (Emoji 2.0) -->
+        <item>1f3f4,e0067,e0062,e0065,e006e,e0067,e007f</item> <!-- flag England (Emoji 5.0) -->
+        <item>1f3f4,e0067,e0062,e0073,e0063,e0074,e007f</item> <!-- flag Scotland (Emoji 5.0) -->
+        <item>1f3f4,e0067,e0062,e0077,e006c,e0073,e007f</item> <!-- flag Wales (Emoji 5.0) -->
+    </array>
+    <array
+        name="emoji_emoticons"
+        format="string"
+    >
+        <item>:)</item>
+        <item>;)</item>
+        <item>:(</item>
+        <item>:D</item>
+        <item>:P</item>
+        <item>^^</item>
+        <item>-_-</item>
+        <item>=-O</item>
+        <item>:-P</item>
+        <item>;-)</item>
+        <item>:-(</item>
+        <item>:-)</item>
+        <item>:-!</item>
+        <item>:-$</item>
+        <item>B-)</item>
+        <item>:O</item>
+        <item>:-*</item>
+        <item>:-D</item>
+        <item>:\'(</item>
+        <item>:-\\</item>
+        <item>O:-)</item>
+        <item>:-[</item>
+    </array>
+</resources>
