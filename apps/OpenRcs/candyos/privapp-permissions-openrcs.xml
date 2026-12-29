@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: open-rcs signs in to RCS with the SIM (getIccAuthentication) and reads the SIM's
+     identity for the config request; both need these privileged permissions. -->
+<permissions>
+    <privapp-permissions package="io.github.raidenplays.openrcs">
+        <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+        <permission name="android.permission.MODIFY_PHONE_STATE" />
+    </privapp-permissions>
+</permissions>
