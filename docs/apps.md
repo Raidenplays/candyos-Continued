@@ -19,6 +19,7 @@
 
 - Calculator
 - Calendar
+- Music (CyanogenMod 11's Apollo)
 - Voice memos
 - Reminders 
 - Contacts 
