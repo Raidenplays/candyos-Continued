@@ -312,6 +312,13 @@ public final class ApolloUtils {
             shortcutIntent.putExtra(Config.NAME, displayName);
             shortcutIntent.putExtra(Config.MIME_TYPE, mimeType);
 
+            // CandyOS: Android 8+ launchers take pin requests, not the broadcast
+            if (com.andrew.apollo.CandyCompat.pinShortcut(context,
+                    mimeType + "/" + id, displayName,
+                    BitmapUtils.resizeAndCropCenter(bitmap, 96), shortcutIntent)) {
+                return;
+            }
+
             // Intent that actually sets the shortcut
             final Intent intent = new Intent();
             intent.putExtra(Intent.EXTRA_SHORTCUT_ICON, BitmapUtils.resizeAndCropCenter(bitmap, 96));

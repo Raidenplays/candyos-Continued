@@ -20,8 +20,13 @@
 
     <!-- ICS to Jelly Bean -->
     <uses-sdk
-        android:minSdkVersion="14"
-        android:targetSdkVersion="18" />
+        android:minSdkVersion="29"
+        android:targetSdkVersion="29" />
+
+    <!-- CandyOS: Android 8 to 17 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Used for caching and creating new playlists -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
@@ -52,6 +57,7 @@
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:largeHeap="@bool/config_largeHeap"
+        android:requestLegacyExternalStorage="true"
         android:taskAffinity="com.andrew.apollo.task" >
 
         <!-- Searchable -->
@@ -61,6 +67,7 @@
         <!-- Main activity -->
         <activity
             android:name=".ui.activities.HomeActivity"
+            android:exported="true"
             android:windowSoftInputMode="adjustPan" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -177,7 +184,7 @@
         <!-- 4x1 App Widget -->
         <receiver
             android:name="com.andrew.apollo.appwidgets.AppWidgetSmall"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/app_widget_small" >
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -190,7 +197,7 @@
         <!-- 4x2  App Widget -->
         <receiver
             android:name="com.andrew.apollo.appwidgets.AppWidgetLarge"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/app_widget_large" >
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -203,7 +210,7 @@
         <!-- 4x2 alternate App Widget -->
         <receiver
             android:name="com.andrew.apollo.appwidgets.AppWidgetLargeAlternate"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/app_widget_large_alt" >
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -216,7 +223,7 @@
         <!-- Resizable recently listened App Widget -->
         <receiver
             android:name="com.andrew.apollo.appwidgets.RecentWidgetProvider"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/app_widget_recent" >
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -231,7 +238,9 @@
             android:name="com.andrew.apollo.appwidgets.RecentWidgetService"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
         <!-- Media button receiver -->
-        <receiver android:name=".MediaButtonIntentReceiver" >
+        <receiver
+            android:name=".MediaButtonIntentReceiver"
+            android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
                 <action android:name="android.media.AUDIO_BECOMING_NOISY" />
@@ -241,7 +250,9 @@
         <service
             android:name=".MusicPlaybackService"
             android:label="@string/app_name"
-            android:process=":main" />
+            android:process=":main"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
     </application>
 
 </manifest>

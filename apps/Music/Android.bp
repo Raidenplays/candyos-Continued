@@ -1,0 +1,39 @@
+// CandyOS: CyanogenMod 11's music player, Apollo (com.andrew.apollo), from
+// CyanogenMod/android_packages_apps_Apollo at cm-11.0. See README.md for what
+// changed to run it on Android 10 to 17.
+//
+// The module keeps the name Twelve: los-24's media3 player is removed from the
+// manifest (manifest/candyos.xml) and this takes its slot, so vendor/lineage's
+// PRODUCT_PACKAGES resolves unchanged. It overrides Music, as Apollo always did.
+android_app {
+    name: "Twelve",
+    // Product partition, like the app it replaces (the lineage_sdk target
+    // enforces GSI artifact-path rules on /system).
+    product_specific: true,
+    overrides: [
+        "Music",
+    ],
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "29",
+    srcs: [
+        "src/**/*.java",
+        "src/**/*.aidl",
+    ],
+    aidl: {
+        local_include_dirs: ["src"],
+    },
+    resource_dirs: ["res"],
+    asset_dirs: ["assets"],
+    static_libs: [
+        // The 4.4 support-v4 library, as androidx
+        "androidx.legacy_legacy-support-v13",
+        "androidx.fragment_fragment",
+        "androidx.viewpager_viewpager",
+        "androidx.core_core",
+    ],
+    // Apollo picks its theme resources by name; shrinking would drop them.
+    optimize: {
+        enabled: false,
+    },
+}

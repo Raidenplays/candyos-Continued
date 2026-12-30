@@ -106,12 +106,15 @@ public class RecentWidgetProvider extends AppWidgetBase {
             updateIntent.setFlags(Intent.FLAG_RECEIVER_REGISTERED_ONLY);
             context.sendBroadcast(updateIntent);
 
-            final Intent onClickIntent = new Intent(context, RecentWidgetProvider.class);
+            // CandyOS: rows open ShortcutActivity directly. Android 12+ blocks
+            // activities started from a broadcast a widget sent.
+            final Intent onClickIntent = new Intent(context, ShortcutActivity.class);
             onClickIntent.setAction(RecentWidgetProvider.CLICK_ACTION);
             onClickIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
             onClickIntent.setData(Uri.parse(onClickIntent.toUri(Intent.URI_INTENT_SCHEME)));
-            final PendingIntent onClickPendingIntent = PendingIntent.getBroadcast(context, 0,
-                    onClickIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+            final PendingIntent onClickPendingIntent = PendingIntent.getActivity(context, 0,
+                    onClickIntent, PendingIntent.FLAG_UPDATE_CURRENT
+                    | PendingIntent.FLAG_MUTABLE); // filled in per row
             mViews.setPendingIntentTemplate(R.id.app_widget_recents_list, onClickPendingIntent);
 
             // Update the widget
@@ -127,9 +130,20 @@ public class RecentWidgetProvider extends AppWidgetBase {
         final String action = intent.getAction();
 
         if (CLICK_ACTION.equals(action)) {
+            handleClick(context, intent);
+        }
+        super.onReceive(context, intent);
+    }
+
+    /**
+     * Opens what a tapped row asks for. CandyOS: called from ShortcutActivity,
+     * which the row taps now reach directly.
+     */
+    public static void handleClick(final Context context, final Intent intent) {
+        {
             final long albumId = intent.getLongExtra(Config.ID, -1);
 
-            if (intent.getStringExtra(SET_ACTION).equals(PLAY_ALBUM)) {
+            if (PLAY_ALBUM.equals(intent.getStringExtra(SET_ACTION))) {
                 // Play the selected album
                 if (albumId != -1) {
                     final Intent shortcutIntent = new Intent(context, ShortcutActivity.class);
@@ -141,7 +155,7 @@ public class RecentWidgetProvider extends AppWidgetBase {
                     shortcutIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     context.startActivity(shortcutIntent);
                 }
-            } else if (intent.getStringExtra(SET_ACTION).equals(OPEN_PROFILE)) {
+            } else if (OPEN_PROFILE.equals(intent.getStringExtra(SET_ACTION))) {
                 final String albumName = intent.getStringExtra(Config.NAME);
                 // Transfer the album name and MIME type
                 final Bundle bundle = new Bundle();
@@ -163,7 +177,6 @@ public class RecentWidgetProvider extends AppWidgetBase {
             }
 
         }
-        super.onReceive(context, intent);
     }
 
     @SuppressWarnings("deprecation")
@@ -258,12 +271,14 @@ public class RecentWidgetProvider extends AppWidgetBase {
         // Now playing
         if (playerActive) {
             action = new Intent(context, AudioPlayerActivity.class);
-            pendingIntent = PendingIntent.getActivity(context, 0, action, 0);
+            pendingIntent = PendingIntent.getActivity(context, 0, action,
+                    PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.app_widget_recents_action_bar, pendingIntent);
         } else {
             // Home
             action = new Intent(context, HomeActivity.class);
-            pendingIntent = PendingIntent.getActivity(context, 0, action, 0);
+            pendingIntent = PendingIntent.getActivity(context, 0, action,
+                    PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.app_widget_recents_action_bar, pendingIntent);
         }
 

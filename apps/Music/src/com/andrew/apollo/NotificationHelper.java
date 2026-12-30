@@ -13,13 +13,14 @@ package com.andrew.apollo;
 
 import android.annotation.SuppressLint;
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.support.v4.app.NotificationCompat;
+import androidx.core.app.NotificationCompat;
 import android.util.Log;
 import android.widget.RemoteViews;
 
@@ -38,6 +39,9 @@ public class NotificationHelper {
      * Notification ID
      */
     private static final int APOLLO_MUSIC_SERVICE = 1;
+
+    /** CandyOS: notification channel (Android 8+). */
+    private static final String CHANNEL_PLAYBACK = "playback";
 
     /**
      * NotificationManager
@@ -73,6 +77,12 @@ public class NotificationHelper {
         mService = service;
         mNotificationManager = (NotificationManager)service
                 .getSystemService(Context.NOTIFICATION_SERVICE);
+        // Quiet channel: the playback controls shouldn't buzz or pop up
+        final NotificationChannel channel = new NotificationChannel(CHANNEL_PLAYBACK,
+                service.getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW);
+        channel.setShowBadge(false);
+        channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        mNotificationManager.createNotificationChannel(channel);
     }
 
     /**
@@ -90,11 +100,13 @@ public class NotificationHelper {
         initCollapsedLayout(trackName, artistName, albumArt);
 
         // Notification Builder
-        mNotification = new NotificationCompat.Builder(mService)
+        mNotification = new NotificationCompat.Builder(mService, CHANNEL_PLAYBACK)
                 .setSmallIcon(R.drawable.stat_notify_music)
                 .setContentIntent(getPendingIntent())
                 .setPriority(Notification.PRIORITY_DEFAULT)
                 .setContent(mNotificationTemplate)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setOngoing(isPlaying)
                 .build();
         // Control playback from the notification
         initPlaybackActions(isPlaying);
@@ -108,7 +120,14 @@ public class NotificationHelper {
             // Set up the expanded content view
             initExpandedLayout(trackName, albumName, artistName, albumArt);
         }
-        mService.startForeground(APOLLO_MUSIC_SERVICE, mNotification);
+        try {
+            mService.startForeground(APOLLO_MUSIC_SERVICE, mNotification);
+        } catch (final RuntimeException e) {
+            // Android 12+ may refuse to make a background service
+            // foreground; still show the controls.
+            Log.w("NotificationHelper", "startForeground refused", e);
+            mNotificationManager.notify(APOLLO_MUSIC_SERVICE, mNotification);
+        }
     }
 
     /**
@@ -145,7 +164,8 @@ public class NotificationHelper {
      */
     private PendingIntent getPendingIntent() {
         return PendingIntent.getActivity(mService, 0, new Intent("com.andrew.apollo.AUDIO_PLAYER")
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), 0);
+                .setPackage(mService.getPackageName())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), CandyCompat.IMMUTABLE);
     }
 
     /**
@@ -212,25 +232,25 @@ public class NotificationHelper {
                 // Play and pause
                 action = new Intent(MusicPlaybackService.TOGGLEPAUSE_ACTION);
                 action.setComponent(serviceName);
-                pendingIntent = PendingIntent.getService(mService, 1, action, 0);
+                pendingIntent = PendingIntent.getService(mService, 1, action, CandyCompat.IMMUTABLE);
                 return pendingIntent;
             case 2:
                 // Skip tracks
                 action = new Intent(MusicPlaybackService.NEXT_ACTION);
                 action.setComponent(serviceName);
-                pendingIntent = PendingIntent.getService(mService, 2, action, 0);
+                pendingIntent = PendingIntent.getService(mService, 2, action, CandyCompat.IMMUTABLE);
                 return pendingIntent;
             case 3:
                 // Previous tracks
                 action = new Intent(MusicPlaybackService.PREVIOUS_ACTION);
                 action.setComponent(serviceName);
-                pendingIntent = PendingIntent.getService(mService, 3, action, 0);
+                pendingIntent = PendingIntent.getService(mService, 3, action, CandyCompat.IMMUTABLE);
                 return pendingIntent;
             case 4:
                 // Stop and collapse the notification
                 action = new Intent(MusicPlaybackService.STOP_ACTION);
                 action.setComponent(serviceName);
-                pendingIntent = PendingIntent.getService(mService, 4, action, 0);
+                pendingIntent = PendingIntent.getService(mService, 4, action, CandyCompat.IMMUTABLE);
                 return pendingIntent;
             default:
                 break;

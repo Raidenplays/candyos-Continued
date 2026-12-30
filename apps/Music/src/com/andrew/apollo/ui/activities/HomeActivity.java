@@ -12,8 +12,8 @@
 package com.andrew.apollo.ui.activities;
 
 import android.os.Bundle;
-import android.support.v4.app.Fragment;
-import android.support.v4.view.ViewPager;
+import androidx.fragment.app.Fragment;
+import androidx.viewpager.widget.ViewPager;
 
 import com.andrew.apollo.R;
 import com.andrew.apollo.ui.fragments.phone.MusicBrowserPhoneFragment;

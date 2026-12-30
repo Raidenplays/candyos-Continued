@@ -26,7 +26,7 @@ public abstract class AppWidgetBase extends AppWidgetProvider {
         Intent intent = new Intent(action);
         intent.setComponent(serviceName);
         intent.putExtra(MusicPlaybackService.NOW_IN_FOREGROUND, false);
-        return PendingIntent.getService(context, 0, intent, 0);
+        return com.andrew.apollo.CandyCompat.playbackServicePendingIntent(context, 0, intent);
     }
 
 }

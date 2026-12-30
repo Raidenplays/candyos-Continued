@@ -22,9 +22,9 @@ import android.database.Cursor;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.provider.MediaStore;
-import android.support.v4.app.FragmentActivity;
-import android.support.v4.app.LoaderManager.LoaderCallbacks;
-import android.support.v4.content.Loader;
+import androidx.fragment.app.FragmentActivity;
+import androidx.loader.app.LoaderManager.LoaderCallbacks;
+import androidx.loader.content.Loader;
 
 import com.andrew.apollo.Config;
 import com.andrew.apollo.IApolloService;
@@ -97,6 +97,14 @@ public class ShortcutActivity extends FragmentActivity implements ServiceConnect
         super.onCreate(savedInstanceState);
         // Fade it in
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+
+        // CandyOS: taps on the recent-albums widget land here
+        if (com.andrew.apollo.appwidgets.RecentWidgetProvider.CLICK_ACTION.equals(
+                getIntent().getAction())) {
+            com.andrew.apollo.appwidgets.RecentWidgetProvider.handleClick(this, getIntent());
+            finish();
+            return;
+        }
 
         // Bind Apollo's service
         mToken = MusicUtils.bindToService(this, this);

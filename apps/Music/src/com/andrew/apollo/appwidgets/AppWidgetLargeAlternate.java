@@ -198,14 +198,16 @@ public class AppWidgetLargeAlternate extends AppWidgetBase {
         // Now playing
         if (playerActive) {
             action = new Intent(context, AudioPlayerActivity.class);
-            pendingIntent = PendingIntent.getActivity(context, 0, action, 0);
+            pendingIntent = PendingIntent.getActivity(context, 0, action,
+                    PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.app_widget_large_alternate_info_container,
                     pendingIntent);
             views.setOnClickPendingIntent(R.id.app_widget_large_alternate_image, pendingIntent);
         } else {
             // Home
             action = new Intent(context, HomeActivity.class);
-            pendingIntent = PendingIntent.getActivity(context, 0, action, 0);
+            pendingIntent = PendingIntent.getActivity(context, 0, action,
+                    PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.app_widget_large_alternate_info_container,
                     pendingIntent);
             views.setOnClickPendingIntent(R.id.app_widget_large_alternate_image, pendingIntent);

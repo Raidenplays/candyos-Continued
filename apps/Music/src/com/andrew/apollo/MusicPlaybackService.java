@@ -30,7 +30,9 @@ import android.media.AudioManager.OnAudioFocusChangeListener;
 import android.media.MediaMetadataRetriever;
 import android.media.MediaPlayer;
 import android.media.MediaPlayer.OnCompletionListener;
-import android.media.RemoteControlClient;
+import android.media.MediaMetadata;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.media.audiofx.AudioEffect;
 import android.net.Uri;
 import android.os.Handler;
@@ -118,6 +120,13 @@ public class MusicPlaybackService extends Service {
      * {@link MediaButtonIntentReceiver}
      */
     public static final String SERVICECMD = "com.andrew.apollo.musicservicecommand";
+
+    /**
+     * CandyOS: the Android 4.4 Music app's command action. Camera, Sound
+     * Recorder and Messaging send it to pause the music while they record or
+     * play.
+     */
+    public static final String MUSIC_SERVICECMD = "com.android.music.musicservicecommand";
 
     /**
      * Called to go toggle between pausing and playing the music
@@ -431,7 +440,26 @@ public class MusicPlaybackService extends Service {
     /**
      * Lock screen controls
      */
-    private RemoteControlClient mRemoteControlClient;
+    /**
+     * CandyOS: lock screen, shade, Bluetooth and headset controls. Android 5
+     * replaced the RemoteControlClient Apollo used with MediaSession, and
+     * Android 10+ no longer honours the old one at all.
+     */
+    private MediaSession mSession;
+
+    /** CandyOS: pauses when headphones are unplugged (no longer a manifest broadcast). */
+    private BroadcastReceiver mBecomingNoisyReceiver;
+
+    /** CandyOS: the idle shutdown timer runs in-process; background alarms can't start services. */
+    private final Handler mDelayedStopHandler = new Handler();
+
+    private final Runnable mDelayedStop = new Runnable() {
+        @Override
+        public void run() {
+            mShutdownScheduled = false;
+            releaseServiceUiAndStop();
+        }
+    };
 
     private ComponentName mMediaButtonReceiverComponent;
 
@@ -566,10 +594,20 @@ public class MusicPlaybackService extends Service {
         mAudioManager = (AudioManager)getSystemService(Context.AUDIO_SERVICE);
         mMediaButtonReceiverComponent = new ComponentName(getPackageName(),
                 MediaButtonIntentReceiver.class.getName());
-        mAudioManager.registerMediaButtonEventReceiver(mMediaButtonReceiverComponent);
 
-        // Use the remote control APIs to set the playback state
-        setUpRemoteControlClient();
+        // Use the media session to publish the playback state
+        setUpMediaSession();
+
+        mBecomingNoisyReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(final Context context, final Intent intent) {
+                if (isPlaying()) {
+                    pause();
+                }
+            }
+        };
+        registerReceiver(mBecomingNoisyReceiver,
+                new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
 
         // Initialize the preferences
         mPreferences = getSharedPreferences("Service", 0);
@@ -584,6 +622,7 @@ public class MusicPlaybackService extends Service {
         // Initialize the intent filter and each action
         final IntentFilter filter = new IntentFilter();
         filter.addAction(SERVICECMD);
+        filter.addAction(MUSIC_SERVICECMD);
         filter.addAction(TOGGLEPAUSE_ACTION);
         filter.addAction(PAUSE_ACTION);
         filter.addAction(STOP_ACTION);
@@ -604,7 +643,8 @@ public class MusicPlaybackService extends Service {
         shutdownIntent.setAction(SHUTDOWN);
 
         mAlarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-        mShutdownIntent = PendingIntent.getService(this, 0, shutdownIntent, 0);
+        mShutdownIntent = PendingIntent.getService(this, 0, shutdownIntent,
+                CandyCompat.IMMUTABLE);
 
         // Listen for the idle state
         scheduleDelayedShutdown();
@@ -616,44 +656,55 @@ public class MusicPlaybackService extends Service {
     }
 
     /**
-     * Initializes the remote control client
+     * Initializes the media session (CandyOS: replaces the remote control client)
      */
-    private void setUpRemoteControlClient() {
+    private void setUpMediaSession() {
+        mSession = new MediaSession(this, "Apollo");
+        mSession.setCallback(new MediaSession.Callback() {
+            @Override
+            public void onPlay() {
+                play();
+            }
+
+            @Override
+            public void onPause() {
+                pause();
+                mPausedByTransientLossOfFocus = false;
+            }
+
+            @Override
+            public void onStop() {
+                pause();
+                mPausedByTransientLossOfFocus = false;
+                seek(0);
+                releaseServiceUiAndStop();
+            }
+
+            @Override
+            public void onSkipToNext() {
+                gotoNext(true);
+            }
+
+            @Override
+            public void onSkipToPrevious() {
+                prev();
+            }
+
+            @Override
+            public void onSeekTo(final long pos) {
+                seek(pos);
+            }
+        });
         final Intent mediaButtonIntent = new Intent(Intent.ACTION_MEDIA_BUTTON);
         mediaButtonIntent.setComponent(mMediaButtonReceiverComponent);
-        mRemoteControlClient = new RemoteControlClient(
-                PendingIntent.getBroadcast(getApplicationContext(), 0, mediaButtonIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT));
-        mAudioManager.registerRemoteControlClient(mRemoteControlClient);
-
-        // Flags for the media transport control that this client supports.
-        int flags = RemoteControlClient.FLAG_KEY_MEDIA_PREVIOUS
-                | RemoteControlClient.FLAG_KEY_MEDIA_NEXT
-                | RemoteControlClient.FLAG_KEY_MEDIA_PLAY
-                | RemoteControlClient.FLAG_KEY_MEDIA_PAUSE
-                | RemoteControlClient.FLAG_KEY_MEDIA_PLAY_PAUSE
-                | RemoteControlClient.FLAG_KEY_MEDIA_STOP;
-
-        if (ApolloUtils.hasJellyBeanMR2()) {
-            flags |= RemoteControlClient.FLAG_KEY_MEDIA_POSITION_UPDATE;
-
-            mRemoteControlClient.setOnGetPlaybackPositionListener(
-                    new RemoteControlClient.OnGetPlaybackPositionListener() {
-                @Override
-                public long onGetPlaybackPosition() {
-                    return position();
-                }
-            });
-            mRemoteControlClient.setPlaybackPositionUpdateListener(
-                    new RemoteControlClient.OnPlaybackPositionUpdateListener() {
-                @Override
-                public void onPlaybackPositionUpdate(long newPositionMs) {
-                    seek(newPositionMs);
-                }
-            });
-        }
-
-        mRemoteControlClient.setTransportControlFlags(flags);
+        mSession.setMediaButtonReceiver(PendingIntent.getBroadcast(getApplicationContext(), 0,
+                mediaButtonIntent, PendingIntent.FLAG_UPDATE_CURRENT | CandyCompat.IMMUTABLE));
+        mSession.setSessionActivity(PendingIntent.getActivity(this, 0,
+                new Intent("com.andrew.apollo.AUDIO_PLAYER")
+                        .setPackage(getPackageName())
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_UPDATE_CURRENT | CandyCompat.IMMUTABLE));
+        mSession.setActive(true);
     }
 
     /**
@@ -672,6 +723,7 @@ public class MusicPlaybackService extends Service {
 
         // remove any pending alarms
         mAlarmManager.cancel(mShutdownIntent);
+        mDelayedStopHandler.removeCallbacks(mDelayedStop);
 
         // Remove all pending messages before kill the player
         mPlayerHandler.removeCallbacksAndMessages(null);
@@ -682,7 +734,8 @@ public class MusicPlaybackService extends Service {
 
         // Remove the audio focus listener and lock screen controls
         mAudioManager.abandonAudioFocus(mAudioFocusListener);
-        mAudioManager.unregisterRemoteControlClient(mRemoteControlClient);
+        mSession.release();
+        unregisterReceiver(mBecomingNoisyReceiver);
 
         // Remove any callbacks from the handler
         mPlayerHandler.removeCallbacksAndMessages(null);
@@ -708,6 +761,13 @@ public class MusicPlaybackService extends Service {
     public int onStartCommand(final Intent intent, final int flags, final int startId) {
         if (D) Log.d(TAG, "Got new intent " + intent + ", startId = " + startId);
         mServiceStartId = startId;
+
+        if (intent != null && intent.getBooleanExtra(CandyCompat.EXTRA_START_FOREGROUND, false)) {
+            // Started with startForegroundService (headset button, widget):
+            // Android requires the notification right away.
+            mNotificationHelper.buildNotification(getAlbumName(), getArtistName(),
+                    getTrackName(), getAlbumId(), getAlbumArt(), isPlaying());
+        }
 
         if (intent != null) {
             final String action = intent.getAction();
@@ -756,7 +816,8 @@ public class MusicPlaybackService extends Service {
 
     private void handleCommandIntent(Intent intent) {
         final String action = intent.getAction();
-        final String command = SERVICECMD.equals(action) ? intent.getStringExtra(CMDNAME) : null;
+        final String command = SERVICECMD.equals(action) || MUSIC_SERVICECMD.equals(action)
+                ? intent.getStringExtra(CMDNAME) : null;
 
         if (D) Log.d(TAG, "handleCommandIntent: action = " + action + ", command = " + command);
 
@@ -797,7 +858,10 @@ public class MusicPlaybackService extends Service {
      * Updates the notification, considering the current play and activity state
      */
     private void updateNotification() {
-        if (!mAnyActivityInForeground && isPlaying()) {
+        // CandyOS: the notification stays while music plays, even with Apollo
+        // open - it is what keeps the playback service foreground, so Android
+        // doesn't stop the music.
+        if (isPlaying()) {
             mNotificationHelper.buildNotification(getAlbumName(), getArtistName(),
                     getTrackName(), getAlbumId(), getAlbumArt(), isPlaying());
         } else if (mAnyActivityInForeground) {
@@ -872,15 +936,15 @@ public class MusicPlaybackService extends Service {
 
     private void scheduleDelayedShutdown() {
         if (D) Log.v(TAG, "Scheduling shutdown in " + IDLE_DELAY + " ms");
-        mAlarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                SystemClock.elapsedRealtime() + IDLE_DELAY, mShutdownIntent);
+        mDelayedStopHandler.removeCallbacks(mDelayedStop);
+        mDelayedStopHandler.postDelayed(mDelayedStop, IDLE_DELAY);
         mShutdownScheduled = true;
     }
 
     private void cancelShutdown() {
         if (D) Log.d(TAG, "Cancelling delayed shutdown, scheduled = " + mShutdownScheduled);
         if (mShutdownScheduled) {
-            mAlarmManager.cancel(mShutdownIntent);
+            mDelayedStopHandler.removeCallbacks(mDelayedStop);
             mShutdownScheduled = false;
         }
     }
@@ -1318,7 +1382,7 @@ public class MusicPlaybackService extends Service {
         if (D) Log.d(TAG, "notifyChange: what = " + what);
 
         // Update the lockscreen controls
-        updateRemoteControlClient(what);
+        updateMediaSession(what);
 
         if (what.equals(POSITION_CHANGED)) {
             return;
@@ -1368,45 +1432,47 @@ public class MusicPlaybackService extends Service {
     }
 
     /**
-     * Updates the lockscreen controls.
+     * Updates the lockscreen controls (CandyOS: through the media session).
      *
      * @param what The broadcast
      */
-    private void updateRemoteControlClient(final String what) {
-        int playState = mIsSupposedToBePlaying
-                ? RemoteControlClient.PLAYSTATE_PLAYING
-                : RemoteControlClient.PLAYSTATE_PAUSED;
+    private void updateMediaSession(final String what) {
+        final int playState = mIsSupposedToBePlaying
+                ? PlaybackState.STATE_PLAYING
+                : PlaybackState.STATE_PAUSED;
 
-        if (ApolloUtils.hasJellyBeanMR2()
-                && (what.equals(PLAYSTATE_CHANGED) || what.equals(POSITION_CHANGED))) {
-            mRemoteControlClient.setPlaybackState(playState, position(), 1.0f);
-        } else if (what.equals(PLAYSTATE_CHANGED)) {
-            mRemoteControlClient.setPlaybackState(playState);
-        } else if (what.equals(META_CHANGED) || what.equals(QUEUE_CHANGED)) {
+        if (what.equals(PLAYSTATE_CHANGED) || what.equals(POSITION_CHANGED)
+                || what.equals(META_CHANGED) || what.equals(QUEUE_CHANGED)) {
+            mSession.setPlaybackState(new PlaybackState.Builder()
+                    .setActions(PlaybackState.ACTION_PLAY
+                            | PlaybackState.ACTION_PAUSE
+                            | PlaybackState.ACTION_PLAY_PAUSE
+                            | PlaybackState.ACTION_STOP
+                            | PlaybackState.ACTION_SKIP_TO_NEXT
+                            | PlaybackState.ACTION_SKIP_TO_PREVIOUS
+                            | PlaybackState.ACTION_SEEK_TO)
+                    .setState(playState, position(), 1.0f)
+                    .build());
+        }
+        if (what.equals(META_CHANGED) || what.equals(QUEUE_CHANGED)) {
             Bitmap albumArt = getAlbumArt();
             if (albumArt != null) {
-                // RemoteControlClient wants to recycle the bitmaps thrown at it, so we need
-                // to make sure not to hand out our cache copy
+                // The session may hold on to the bitmap; don't hand out our
+                // cache copy
                 Bitmap.Config config = albumArt.getConfig();
                 if (config == null) {
                     config = Bitmap.Config.ARGB_8888;
                 }
                 albumArt = albumArt.copy(config, false);
             }
-            mRemoteControlClient
-                    .editMetadata(true)
-                    .putString(MediaMetadataRetriever.METADATA_KEY_ARTIST, getArtistName())
-                    .putString(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST,
-                            getAlbumArtistName())
-                    .putString(MediaMetadataRetriever.METADATA_KEY_ALBUM, getAlbumName())
-                    .putString(MediaMetadataRetriever.METADATA_KEY_TITLE, getTrackName())
-                    .putLong(MediaMetadataRetriever.METADATA_KEY_DURATION, duration())
-                    .putBitmap(RemoteControlClient.MetadataEditor.BITMAP_KEY_ARTWORK, albumArt)
-                    .apply();
-
-            if (ApolloUtils.hasJellyBeanMR2()) {
-                mRemoteControlClient.setPlaybackState(playState, position(), 1.0f);
-            }
+            mSession.setMetadata(new MediaMetadata.Builder()
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, getArtistName())
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST, getAlbumArtistName())
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM, getAlbumName())
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, getTrackName())
+                    .putLong(MediaMetadata.METADATA_KEY_DURATION, duration())
+                    .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, albumArt)
+                    .build());
         }
     }
 
@@ -1985,8 +2051,7 @@ public class MusicPlaybackService extends Service {
             return;
         }
 
-        mAudioManager.registerMediaButtonEventReceiver(new ComponentName(getPackageName(),
-                MediaButtonIntentReceiver.class.getName()));
+        mSession.setActive(true);
 
         if (mPlayer.isInitialized()) {
             setNextTrack();

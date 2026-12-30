@@ -912,6 +912,14 @@ public final class MusicUtils {
             resolver.update(uri, values, null, null);
         } catch (final UnsupportedOperationException ingored) {
             return;
+        } catch (final SecurityException ignored) {
+            // CandyOS: Android 11+ won't let the app tag other apps' files;
+            // the ringtone can still be set without the tag.
+        }
+        if (!com.andrew.apollo.CandyCompat.canWriteRingtone(context)) {
+            // CandyOS: the "modify system settings" screen is now open; set
+            // the ringtone again after allowing it.
+            return;
         }
 
         final String[] projection = new String[] {
@@ -1331,6 +1339,13 @@ public final class MusicUtils {
                 // Remove any items in the recents database
                 RecentStore.getInstance(context).removeItem(c.getLong(2));
                 c.moveToNext();
+            }
+
+            // CandyOS: Android 11+ deletes other apps' media only after its
+            // own confirmation; the lists refresh once the user agrees.
+            if (com.andrew.apollo.CandyCompat.requestSystemDelete(context, list)) {
+                c.close();
+                return;
             }
 
             // Step 2: Remove selected tracks from the database

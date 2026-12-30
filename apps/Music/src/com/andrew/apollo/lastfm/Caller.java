@@ -29,7 +29,7 @@ import android.util.Log;
 
 import com.andrew.apollo.lastfm.Result.Status;
 
-import org.apache.http.HttpStatus;
+
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
@@ -71,7 +71,7 @@ public class Caller {
 
     private final static String PARAM_API_KEY = "api_key";
 
-    private final static String DEFAULT_API_ROOT = "http://ws.audioscrobbler.com/2.0/";
+    private final static String DEFAULT_API_ROOT = "https://ws.audioscrobbler.com/2.0/";
 
     private static Caller mInstance = null;
 
@@ -142,7 +142,7 @@ public class Caller {
             } catch (final IOException ioEx) {
                 // We will assume that the server is not ready
                 Log.e(TAG, "Failed to download data", ioEx);
-                lastResult = Result.createHttpErrorResult(HttpStatus.SC_SERVICE_UNAVAILABLE,
+                lastResult = Result.createHttpErrorResult(503 /* HTTP Service Unavailable */,
                         ioEx.getLocalizedMessage());
                 return lastResult;
             }

@@ -34,8 +34,8 @@ import android.os.SystemClock;
 import android.provider.MediaStore.Audio.Playlists;
 import android.provider.MediaStore.Audio.Albums;
 import android.provider.MediaStore.Audio.Artists;
-import android.support.v4.app.FragmentActivity;
-import android.support.v4.view.ViewPager;
+import androidx.fragment.app.FragmentActivity;
+import androidx.viewpager.widget.ViewPager;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -979,6 +979,17 @@ public class AudioPlayerActivity extends FragmentActivity implements ServiceConn
                 mReference.get().mShuffleButton.updateShuffleState();
             }
         }
+    }
+
+
+    /**
+     * CandyOS: the Android 11+ delete confirmation reports back here.
+     */
+    @Override
+    protected void onActivityResult(final int requestCode, final int resultCode,
+            final Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        com.andrew.apollo.CandyCompat.onActivityResult(this, requestCode, resultCode);
     }
 
 }

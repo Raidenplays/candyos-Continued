@@ -11,6 +11,7 @@
 
 package com.andrew.apollo.ui.activities;
 
+import com.andrew.apollo.CandyCompat;
 import static com.andrew.apollo.utils.MusicUtils.mService;
 
 import android.app.SearchManager;
@@ -24,7 +25,7 @@ import android.content.ServiceConnection;
 import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.support.v4.app.FragmentActivity;
+import androidx.fragment.app.FragmentActivity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -123,6 +124,9 @@ public abstract class BaseActivity extends FragmentActivity implements ServiceCo
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // CandyOS: the music library needs a runtime permission since Android 6
+        CandyCompat.requestStoragePermissionIfNeeded(this);
 
         // Initialze the theme resources
         mResources = new ThemeUtils(this);
@@ -225,6 +229,29 @@ public abstract class BaseActivity extends FragmentActivity implements ServiceCo
                 break;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    /**
+     * CandyOS: reload once the library may be read.
+     */
+    @Override
+    public void onRequestPermissionsResult(final int requestCode, final String[] permissions,
+            final int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == CandyCompat.REQUEST_STORAGE && grantResults.length > 0
+                && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            recreate();
+        }
+    }
+
+    /**
+     * CandyOS: the Android 11+ delete confirmation reports back here.
+     */
+    @Override
+    protected void onActivityResult(final int requestCode, final int resultCode,
+            final Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        CandyCompat.onActivityResult(this, requestCode, resultCode);
     }
 
     /**

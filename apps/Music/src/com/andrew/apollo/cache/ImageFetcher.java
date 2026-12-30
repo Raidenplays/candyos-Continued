@@ -97,7 +97,8 @@ public class ImageFetcher extends ImageWorker {
                 ImageSize.SMALL, ImageSize.UNKNOWN};
         for(ImageSize q : QUALITY) {
             String url = e.getImageURL(q);
-            if (url != null) {
+            // CandyOS: skip Last.fm's "no picture" star
+            if (url != null && !com.andrew.apollo.CandyCompat.isLastFmPlaceholder(url)) {
                 return url;
             }
         }
