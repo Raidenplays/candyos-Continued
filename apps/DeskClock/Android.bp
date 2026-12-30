@@ -8,7 +8,9 @@
 // support-v4 ViewPager are vendored in-tree, as before.
 android_app {
     name: "DeskClock",
-    product_specific: true,
+    // system_ext, like LineageParts and SetupWizard: product-partition apps
+    // must build against a public SDK, and this one needs platform APIs.
+    system_ext_specific: true,
     // CM11 alarms can switch the system profile. Lineage's profile service
     // takes that only from platform-signed privileged apps (as LineageParts,
     // which owns the profiles screen), and its SDK is linked the same way.
