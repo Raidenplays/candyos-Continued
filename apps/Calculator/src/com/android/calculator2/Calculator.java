@@ -445,10 +445,11 @@ public class Calculator extends Activity implements Logic.Listener, OnClickListe
         mPersist.setMode(mLogic.getBaseModule().getMode());
         mPersist.save();
 
-        Intent serviceIntent = new Intent(getContext(), FloatingCalculator.class);
-        if (CalculatorSettings.floatingCalculator(getContext())) {
+        if (CalculatorSettings.floatingCalculator(getContext())
+                && android.provider.Settings.canDrawOverlays(getContext())) {
             // Start Floating Calc service if not up yet
-            startService(serviceIntent);
+            // (CandyOS: only once "Display over other apps" is allowed)
+            CandyCompat.startFloatingCalculator(getContext());
         }
     }
 

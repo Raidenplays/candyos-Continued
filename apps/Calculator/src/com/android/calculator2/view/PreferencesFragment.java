@@ -161,9 +161,7 @@ public class PreferencesFragment extends PreferenceFragment {
         return (ListView) getView().findViewById(android.R.id.list);
     }
 
-    protected Context getContext() {
-        return getActivity();
-    }
+    // CandyOS: getContext() is the Fragment's own now (it returned the activity)
 
     public static class ActionsPreferencesFragment extends PreferenceFragment {
         @Override
@@ -180,7 +178,9 @@ public class PreferencesFragment extends PreferenceFragment {
                                 FloatingCalculator.class);
                         if ((Boolean) newValue) {
                             // Start Floating Calc service if not up yet
-                            getActivity().startService(startServiceIntent);
+                            // (CandyOS: asks for overlay access first)
+                            com.android.calculator2.CandyCompat
+                                    .startFloatingCalculator(getActivity());
                         } else {
                             // Stop Floating Calc service if up
                             getActivity().stopService(startServiceIntent);

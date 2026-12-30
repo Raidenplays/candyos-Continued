@@ -24,8 +24,8 @@ public class FloatingCalculatorOpenShortCutActivity extends Activity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
 
-        Intent intent = new Intent(this, FloatingCalculator.class);
-        startService(intent);
+        // CandyOS: asks for overlay access first
+        CandyCompat.startFloatingCalculator(this);
         finish();
     }
 

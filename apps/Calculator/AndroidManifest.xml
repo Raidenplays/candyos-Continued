@@ -18,6 +18,7 @@
     package="com.android.calculator2"
     android:versionName="4.2.1">
 
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="29" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -26,6 +27,7 @@
 
     <application android:label="@string/app_name" android:icon="@drawable/ic_launcher_calculator">
         <activity android:name=".Calculator"
+            android:exported="true"
             android:theme="@style/Theme.Calculator"
             android:windowSoftInputMode="stateAlwaysHidden">
 
@@ -41,24 +43,6 @@
         <activity android:name=".StoreActivity" android:theme="@style/Theme.Calculator" android:label="@string/store" />
         <activity android:name=".StoreInfoActivity" android:theme="@style/Theme.Settings.Calculator" android:label="@string/store" />
 
-        <activity android:name=".GlassHomeActivity"
-            android:label="@string/app_name"
-            android:theme="@style/GlassTheme"
-            android:icon="@drawable/ic_launcher_glass">
-
-            <intent-filter>
-                <action android:name="com.google.android.glass.action.VOICE_TRIGGER" />
-            </intent-filter>
-
-            <meta-data android:name="com.google.android.glass.VoiceTrigger"
-                android:resource="@xml/voice_trigger_start" />
-        </activity>
-
-        <activity android:name=".GlassResultActivity"
-            android:label="@string/app_name"
-            android:theme="@style/GlassTheme"
-            android:icon="@drawable/ic_launcher_glass" />
-
         <activity android:name=".FloatingCalculatorActivity"
             android:theme="@style/TransparentBackground"
             android:label="@string/app_name"
@@ -69,6 +53,7 @@
             android:excludeFromRecents="true"/>
 
         <activity android:name=".FloatingCalculatorCreateShortCutActivity"
+            android:exported="true"
             android:label="@string/app_name"
             android:icon="@drawable/ic_launcher_floating">
 
@@ -88,14 +73,14 @@
             android:excludeFromRecents="true"
             android:exported="true" />
 
-        <receiver android:name=".CalculatorWidget">
+        <receiver android:name=".CalculatorWidget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/calculator_widget_info" />
         </receiver>
 
-        <service android:name=".FloatingCalculator">
+        <service android:name=".FloatingCalculator" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.CONFIGURATION_CHANGED" />
             </intent-filter>

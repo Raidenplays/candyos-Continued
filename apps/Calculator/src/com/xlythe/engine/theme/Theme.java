@@ -41,7 +41,7 @@ import android.graphics.drawable.Drawable;
 import android.media.MediaPlayer;
 import android.media.SoundPool;
 import android.net.Uri;
-import android.support.v4.util.LruCache;
+import android.util.LruCache;
 import android.util.Log;
 import android.util.SparseArray;
 

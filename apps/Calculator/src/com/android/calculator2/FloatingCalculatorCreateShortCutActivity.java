@@ -28,11 +28,26 @@ public class FloatingCalculatorCreateShortCutActivity extends Activity {
 
         if (Intent.ACTION_CREATE_SHORTCUT.equals(getIntent().getAction())) {
             // Create shortcut if requested
+            Intent launchIntent = new Intent(this, FloatingCalculatorOpenShortCutActivity.class);
+            // CandyOS: Android 8+ launchers take a ShortcutManager result
+            android.content.pm.ShortcutManager sm =
+                    getSystemService(android.content.pm.ShortcutManager.class);
+            if (sm != null) {
+                launchIntent.setAction(Intent.ACTION_MAIN);
+                setResult(RESULT_OK, sm.createShortcutResultIntent(
+                        new android.content.pm.ShortcutInfo.Builder(this, "floating")
+                                .setShortLabel(getString(R.string.app_name))
+                                .setIcon(android.graphics.drawable.Icon.createWithResource(
+                                        this, R.drawable.ic_launcher_floating))
+                                .setIntent(launchIntent)
+                                .build()));
+                finish();
+                return;
+            }
             Intent.ShortcutIconResource icon = Intent.ShortcutIconResource.fromContext(
                     this, R.drawable.ic_launcher_floating);
 
             Intent intent = new Intent();
-            Intent launchIntent = new Intent(this, FloatingCalculatorOpenShortCutActivity.class);
 
             intent.putExtra(Intent.EXTRA_SHORTCUT_INTENT, launchIntent);
             intent.putExtra(Intent.EXTRA_SHORTCUT_NAME, getString(R.string.app_name));

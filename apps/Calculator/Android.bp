@@ -1,0 +1,55 @@
+// CandyOS: CyanogenMod 11's calculator (com.android.calculator2), from
+// CyanogenMod/android_packages_apps_Calculator at cm-11.0 (0770ac6c):
+// Xlythe's calculator with matrices, graphing, hex/binary, a floating
+// calculator, a widget and themes. See README.md for what changed to run it
+// on Android 10 to 17.
+//
+// The module keeps the name ExactCalculator: los-24's calculator is removed
+// from the manifest and this takes its slot, so PRODUCT_PACKAGES resolves
+// unchanged.
+android_app {
+    name: "ExactCalculator",
+    // Product partition, like the app it replaces (the lineage_sdk target
+    // enforces GSI artifact-path rules on /system).
+    product_specific: true,
+    overrides: ["Calculator"],
+    sdk_version: "current",
+    min_sdk_version: "29",
+    target_sdk_version: "29",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    static_libs: [
+        "androidx.fragment_fragment",
+        "androidx.viewpager_viewpager",
+        "candyos-calc-arity",
+        "candyos-calc-ejml",
+        "candyos-calc-slider",
+        "candyos-calc-gson",
+    ],
+    // Gson fills the theme store's classes by reflection and the theme
+    // engine looks resources up by name; shrinking would break both.
+    optimize: {
+        enabled: false,
+    },
+}
+
+// The libraries CM11 ships with the calculator, as it shipped them.
+java_import {
+    name: "candyos-calc-arity",
+    jars: ["libs/arity-2.1.6.jar"],
+}
+
+java_import {
+    name: "candyos-calc-ejml",
+    jars: ["libs/ejml-0.21.jar"],
+}
+
+java_import {
+    name: "candyos-calc-slider",
+    jars: ["libs/slider.jar"],
+}
+
+java_import {
+    name: "candyos-calc-gson",
+    jars: ["libs/gson-2.2.4.jar"],
+}

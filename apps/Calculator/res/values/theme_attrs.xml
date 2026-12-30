@@ -22,6 +22,7 @@
         <attr name="src" format="reference" />
         <attr name="themeDivider" format="reference" />
         <attr name="themeBackground" format="reference" />
-        <attr name="font" format="string" />
+        <!-- CandyOS: "font" clashes with androidx core's attribute -->
+        <attr name="themeFont" format="string" />
     </declare-styleable>
 </resources>

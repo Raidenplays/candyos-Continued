@@ -134,14 +134,21 @@ public class FloatingCalculator extends Service implements OnTouchListener {
             int width, int height) {
         mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(width, height,
-                WindowManager.LayoutParams.TYPE_PHONE,
+                // CandyOS: TYPE_PHONE is refused since Android 8
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
 
         params.gravity = gravity;
         params.x = x;
         params.y = y;
 
-        mWindowManager.addView(v, params);
+        try {
+            mWindowManager.addView(v, params);
+        } catch (RuntimeException e) {
+            // CandyOS: overlay access was taken away
+            android.util.Log.w("FloatingCalculator", "Can't show the floating calculator", e);
+            stopSelf();
+        }
 
         return params;
     }

@@ -28,7 +28,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 
-public abstract class Fragment extends android.support.v4.app.Fragment {
+public abstract class Fragment extends androidx.fragment.app.Fragment {
     static final int INTERNAL_PROGRESS_CONTAINER_ID = 0x00ff0002;
     static final int INTERNAL_VIEW_CONTAINER_ID = 0x00ff0003;
 
@@ -57,13 +57,7 @@ public abstract class Fragment extends android.support.v4.app.Fragment {
     private View mViewContainer;
     private boolean mViewShown = true;
 
-    /**
-     * Returns a base context. This context will die when the
-     * activity dies, so don't hold on to it.
-     */
-    protected Context getContext() {
-        return getActivity();
-    }
+    // CandyOS: getContext() is the Fragment's own now (it returned the activity)
 
     @Override
     public View onCreateView(LayoutInflater inflater,

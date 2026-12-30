@@ -78,9 +78,7 @@ public class PageOrderFragment extends ListFragment {
         populateList();
     }
 
-    private Context getContext() {
-        return getActivity();
-    }
+    // CandyOS: getContext() is the Fragment's own now (it returned the activity)
 
     private void populateList() {
         ListView lv = getListView();
