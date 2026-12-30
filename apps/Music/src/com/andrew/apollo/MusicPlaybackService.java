@@ -790,9 +790,6 @@ public class MusicPlaybackService extends Service {
         // just started but not bound to and nothing is playing
         scheduleDelayedShutdown();
 
-        if (intent != null && intent.getBooleanExtra(FROM_MEDIA_BUTTON, false)) {
-            MediaButtonIntentReceiver.completeWakefulIntent(intent);
-        }
 
         return START_STICKY;
     }

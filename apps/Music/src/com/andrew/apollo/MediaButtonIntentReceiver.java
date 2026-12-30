@@ -19,7 +19,6 @@ import android.os.Handler;
 import android.os.Message;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
-import androidx.legacy.content.WakefulBroadcastReceiver;
 import android.util.Log;
 import android.view.KeyEvent;
 
@@ -32,7 +31,10 @@ import com.andrew.apollo.ui.activities.HomeActivity;
  *   Triple press: previous track
  *   Long press: voice search
  */
-public class MediaButtonIntentReceiver extends WakefulBroadcastReceiver {
+// CandyOS: a plain receiver. It starts the service as a foreground service
+// now, which needs no handed-over wake lock; its own wake lock still covers
+// the headset double-click wait.
+public class MediaButtonIntentReceiver extends BroadcastReceiver {
     private static final boolean DEBUG = false;
     private static final String TAG = "MediaButtonIntentReceiver";
 
