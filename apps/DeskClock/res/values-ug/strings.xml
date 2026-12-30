@@ -38,7 +38,7 @@
   <string name="alarm_alert_dismiss_text">تاقا</string>
   <string name="alarm_alert_dismiss_now_text">دەرھال تاقا</string>
   <string name="alarm_missed_title">ئۆتكۈزۈۋەتكەن قوڭغۇراق</string>
-  <string name="alarm_missed_text"><xliff:g id="ALARM_TIME">%s</xliff:g> - <xliff:g id="ALARM_LABEL">%s</xliff:g></string>
+  <string name="alarm_missed_text"><xliff:g id="ALARM_TIME">%1$s</xliff:g> - <xliff:g id="ALARM_LABEL">%2$s</xliff:g></string>
   <string name="alarm_alert_snooze_text">قايتا جىرىڭلاتما</string>
   <plurals name="alarm_alert_snooze_set">
     <item quantity="other">1 مىنۇتقىچە جىرىڭلاتما.</item>
