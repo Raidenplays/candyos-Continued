@@ -77,7 +77,7 @@ public class ThemeUtils {
     /**
      * The theme package name.
      */
-    private final String mThemePackage;
+    private String mThemePackage; // CandyOS: not final, see the constructor
 
     /**
      * The keyword to use when search for different themes.
@@ -125,6 +125,13 @@ public class ThemeUtils {
             // If the user isn't using a theme, then the resources should be
             // Apollo's.
             setThemePackageName(APOLLO_PACKAGE);
+        }
+        // CandyOS: Apollo's own look comes from its own resources, whatever
+        // package name it's installed under (the standalone build installs as
+        // com.andrew.apollo.candyos, which the lookup above can't find).
+        if (mResources == null || APOLLO_PACKAGE.equals(mThemePackage)) {
+            mResources = context.getResources();
+            mThemePackage = mResources.getResourcePackageName(R.layout.action_bar);
         }
         // Get the current theme color
         mCurrentThemeColor = PreferenceUtils.getInstance(context).getDefaultThemeColor(context);
