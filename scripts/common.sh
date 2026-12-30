@@ -42,6 +42,7 @@ CANDYOS_VENDORED=(
     "Calculator         packages/apps/ExactCalculator"
     "SoundRecorder      packages/apps/Recorder"
     "Music             packages/apps/Twelve"
+    # CM11's clock (platform-signed: alarms can switch the system profile).
     "DeskClock         packages/apps/DeskClock"
     "Calendar          packages/apps/Etar"
     "Gallery           packages/apps/Glimpse"
