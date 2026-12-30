@@ -32,12 +32,14 @@ import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Parcel;
 import android.os.Parcelable;
-import android.util.SparseArray;
-import android.widget.EdgeEffect;
+import android.support.v4.util.SparseArrayCompat;
+import android.support.v4.view.MotionEventCompat;
+import android.support.v4.view.VelocityTrackerCompat;
+import android.support.v4.view.ViewCompat;
+import android.support.v4.widget.EdgeEffectCompat;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.util.SparseArray;
-import android.widget.EdgeEffect;
 import android.view.DragEvent;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -207,8 +209,8 @@ public class StaggeredGridView extends ViewGroup {
     private final VelocityTracker mVelocityTracker = VelocityTracker.obtain();
     private final OverScrollerSGV mScroller;
 
-    private final EdgeEffect mTopEdge;
-    private final EdgeEffect mBottomEdge;
+    private final EdgeEffectCompat mTopEdge;
+    private final EdgeEffectCompat mBottomEdge;
 
     private boolean mIsDragReorderingEnabled;
 
@@ -338,8 +340,8 @@ public class StaggeredGridView extends ViewGroup {
     private final Map<Long, ViewRectPair> mChildRectsForAnimation =
             new HashMap<Long, ViewRectPair>();
 
-    private final SparseArray<LayoutRecord> mLayoutRecords =
-            new SparseArray<LayoutRecord>();
+    private final SparseArrayCompat<LayoutRecord> mLayoutRecords =
+            new SparseArrayCompat<LayoutRecord>();
 
     // Handler for executing the scroll runnable
     private Handler mScrollHandler;
@@ -399,8 +401,8 @@ public class StaggeredGridView extends ViewGroup {
         mFlingVelocity = vc.getScaledMinimumFlingVelocity();
         mScroller = new OverScrollerSGV(context);
 
-        mTopEdge = new EdgeEffect(context);
-        mBottomEdge = new EdgeEffect(context);
+        mTopEdge = new EdgeEffectCompat(context);
+        mBottomEdge = new EdgeEffectCompat(context);
         setWillNotDraw(false);
         setClipToPadding(false);
 
@@ -424,7 +426,7 @@ public class StaggeredGridView extends ViewGroup {
      * @return boolean Boolean indicating whether the currently locale is RTL.
      */
     @SuppressLint("NewApi")
-    private boolean isLayoutRtl() {
+    public boolean isLayoutRtl() {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN_MR1) {
             return View.LAYOUT_DIRECTION_RTL == getLayoutDirection();
         } else {
@@ -892,7 +894,7 @@ public class StaggeredGridView extends ViewGroup {
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
         mVelocityTracker.addMovement(ev);
-        final int action = ev.getAction() & MotionEvent.ACTION_MASK;
+        final int action = ev.getAction() & MotionEventCompat.ACTION_MASK;
         switch (action) {
             case MotionEvent.ACTION_DOWN: {
                 mOffsetToAbsoluteX = (int)(ev.getRawX() - ev.getX());
@@ -907,7 +909,7 @@ public class StaggeredGridView extends ViewGroup {
                 mVelocityTracker.clear();
                 mScroller.abortAnimation();
                 mLastTouchY = ev.getY();
-                mActivePointerId = ev.getPointerId(0);
+                mActivePointerId = MotionEventCompat.getPointerId(ev, 0);
                 mTouchRemainderY = 0;
                 if (mTouchMode == TOUCH_MODE_FLINGING) {
                     // Catch!
@@ -917,14 +919,14 @@ public class StaggeredGridView extends ViewGroup {
                 break;
             }
             case MotionEvent.ACTION_MOVE: {
-                final int index = ev.findPointerIndex(mActivePointerId);
+                final int index = MotionEventCompat.findPointerIndex(ev, mActivePointerId);
                 if (index < 0) {
                     Log.e(TAG, "onInterceptTouchEvent could not find pointer with id " +
                             mActivePointerId + " - did StaggeredGridView receive an inconsistent " +
                             "event stream?");
                     return false;
                 }
-                final float y = ev.getY(index);
+                final float y = MotionEventCompat.getY(ev, index);
                 final float dy = y - mLastTouchY + mTouchRemainderY;
                 final int deltaY = (int) dy;
                 mTouchRemainderY = dy - deltaY;
@@ -942,19 +944,19 @@ public class StaggeredGridView extends ViewGroup {
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
         mVelocityTracker.addMovement(ev);
-        final int action = ev.getAction() & MotionEvent.ACTION_MASK;
+        final int action = ev.getAction() & MotionEventCompat.ACTION_MASK;
         switch (action) {
             case MotionEvent.ACTION_DOWN:
                 resetScroller();
                 mVelocityTracker.clear();
                 mScroller.abortAnimation();
                 mLastTouchY = ev.getY();
-                mActivePointerId = ev.getPointerId(0);
+                mActivePointerId = MotionEventCompat.getPointerId(ev, 0);
                 mTouchRemainderY = 0;
                 break;
 
             case MotionEvent.ACTION_MOVE: {
-                final int index = ev.findPointerIndex(mActivePointerId);
+                final int index = MotionEventCompat.findPointerIndex(ev, mActivePointerId);
                 if (index < 0) {
                     Log.e(TAG, "onInterceptTouchEvent could not find pointer with id " +
                             mActivePointerId + " - did StaggeredGridView receive an inconsistent " +
@@ -962,7 +964,7 @@ public class StaggeredGridView extends ViewGroup {
                     return false;
                 }
 
-                final float y = ev.getY(index);
+                final float y = MotionEventCompat.getY(ev, index);
                 final float dy = y - mLastTouchY + mTouchRemainderY;
                 final int deltaY = (int) dy;
                 mTouchRemainderY = dy - deltaY;
@@ -988,14 +990,15 @@ public class StaggeredGridView extends ViewGroup {
 
             case MotionEvent.ACTION_UP: {
                 mVelocityTracker.computeCurrentVelocity(1000, mMaximumVelocity);
-                final float velocity = mVelocityTracker.getYVelocity(mActivePointerId);
+                final float velocity = VelocityTrackerCompat.getYVelocity(mVelocityTracker,
+                        mActivePointerId);
                 if (Math.abs(velocity) > mFlingVelocity) {
                     mTouchMode = TOUCH_MODE_FLINGING;
                     resetScroller();
                     mScroller.fling(0, 0, 0, (int) velocity, 0, 0,
                             Integer.MIN_VALUE, Integer.MAX_VALUE);
                     mLastTouchY = 0;
-                    postInvalidateOnAnimation();
+                    ViewCompat.postInvalidateOnAnimation(this);
                 } else {
                     mTouchMode = TOUCH_MODE_IDLE;
                 }
@@ -1162,15 +1165,15 @@ public class StaggeredGridView extends ViewGroup {
         }
 
         if (allowOverScroll) {
-            final int overScrollMode = getOverScrollMode();
+            final int overScrollMode = ViewCompat.getOverScrollMode(this);
 
-            if (overScrollMode == View.OVER_SCROLL_ALWAYS ||
-                    (overScrollMode == View.OVER_SCROLL_IF_CONTENT_SCROLLS && !contentFits)) {
+            if (overScrollMode == ViewCompat.OVER_SCROLL_ALWAYS ||
+                    (overScrollMode == ViewCompat.OVER_SCROLL_IF_CONTENT_SCROLLS && !contentFits)) {
 
                 if (overScrolledBy > 0) {
-                    final EdgeEffect edge = deltaY > 0 ? mTopEdge : mBottomEdge;
+                    final EdgeEffectCompat edge = deltaY > 0 ? mTopEdge : mBottomEdge;
                     edge.onPull((float) Math.abs(deltaY) / getHeight());
-                    postInvalidateOnAnimation();
+                    ViewCompat.postInvalidateOnAnimation(this);
                 }
             }
         }
@@ -1350,8 +1353,8 @@ public class StaggeredGridView extends ViewGroup {
         if (mTouchMode == TOUCH_MODE_OVERFLING) {
             handleOverfling();
         } else if (mScroller.computeScrollOffset()) {
-            final int overScrollMode = getOverScrollMode();
-            final boolean supportsOverscroll = overScrollMode != View.OVER_SCROLL_NEVER;
+            final int overScrollMode = ViewCompat.getOverScrollMode(this);
+            final boolean supportsOverscroll = overScrollMode != ViewCompat.OVER_SCROLL_NEVER;
             final int y = mScroller.getCurrY();
             final int dy = (int) (y - mLastTouchY);
             // TODO: Figure out why mLastTouchY is being updated here. Consider using a new class
@@ -1366,7 +1369,7 @@ public class StaggeredGridView extends ViewGroup {
             final boolean stopped = !trackMotionScroll(dy, false);
             if (!stopped && !mScroller.isFinished()) {
                 mTouchMode = TOUCH_MODE_IDLE;
-                postInvalidateOnAnimation();
+                ViewCompat.postInvalidateOnAnimation(this);
             } else if (stopped && dy != 0 && supportsOverscroll) {
                     // Check to see if we have bumped into the scroll limit
                     if (motionView != null) {
@@ -1376,7 +1379,7 @@ public class StaggeredGridView extends ViewGroup {
                         overScrollBy(0, overscroll, 0, getScrollY(), 0, 0, 0, mOverscrollDistance,
                                 true);
                     }
-                    final EdgeEffect edge;
+                    final EdgeEffectCompat edge;
                     if (dy > 0) {
                         edge = mTopEdge;
                         mBottomEdge.finish();
@@ -1389,7 +1392,7 @@ public class StaggeredGridView extends ViewGroup {
                         mScroller.notifyVerticalEdgeReached(getScrollY(), 0, mOverscrollDistance);
                     }
                     mTouchMode = TOUCH_MODE_OVERFLING;
-                    postInvalidateOnAnimation();
+                    ViewCompat.postInvalidateOnAnimation(this);
             } else {
                 mTouchMode = TOUCH_MODE_IDLE;
             }
@@ -1419,7 +1422,7 @@ public class StaggeredGridView extends ViewGroup {
                     // Spring back! We are done overscrolling.
                     if (mScroller.springBack(0, scrollY, 0, 0, 0, 0)) {
                         mTouchMode = TOUCH_MODE_OVERFLING;
-                        postInvalidateOnAnimation();
+                        ViewCompat.postInvalidateOnAnimation(this);
                     } else {
                         // If already valid, we are done. Exit overfling mode.
                         mTouchMode = TOUCH_MODE_IDLE;
@@ -1427,7 +1430,7 @@ public class StaggeredGridView extends ViewGroup {
                 }
             } else {
                 // Still over-flinging; just post the next frame of the animation.
-                postInvalidateOnAnimation();
+                ViewCompat.postInvalidateOnAnimation(this);
             }
         } else {
             // Otherwise, exit overfling mode.
@@ -1467,7 +1470,7 @@ public class StaggeredGridView extends ViewGroup {
             }
 
             if (needsInvalidate) {
-                postInvalidateOnAnimation();
+                ViewCompat.postInvalidateOnAnimation(this);
             }
         }
     }
@@ -3793,7 +3796,7 @@ public class StaggeredGridView extends ViewGroup {
             }
 
             final LayoutParams lp = (LayoutParams) v.getLayoutParams();
-            if (v.hasTransientState()) {
+            if (ViewCompat.hasTransientState(v)) {
                 if (mTransientStateViews == null) {
                     mTransientStateViews = new SparseArray<View>();
                 }

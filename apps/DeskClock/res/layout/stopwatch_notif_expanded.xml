@@ -27,13 +27,15 @@
         android:id="@+id/swn_expanded_hitspace"
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:background="@drawable/notification_bg" >
+        internal:layout_maxHeight="64dp"
+        internal:layout_minHeight="64dp"
+        android:background="@+drawable/notification_bg" >
 
         <ImageView
             android:id="@+id/notification_icon"
             android:layout_width="@dimen/notification_large_icon_width"
             android:layout_height="@dimen/notification_large_icon_height"
-            android:background="@drawable/notification_template_icon_bg"
+            android:background="@+drawable/notification_template_icon_bg"
             android:scaleType="center" />
 
         <LinearLayout
@@ -80,7 +82,7 @@
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="1dip"
-        android:background="#28ffffff" />
+        android:background="@color/hairline" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -107,7 +109,7 @@
                 android:gravity="start|center_vertical"
                 android:paddingStart="8dp"
                 android:singleLine="true"
-                android:textColor="#ccc"
+                android:textColor="@color/swn_button_text"
                 android:textSize="14dp" />
 
             <TextView
@@ -121,7 +123,7 @@
                 android:gravity="start|center_vertical"
                 android:paddingStart="8dp"
                 android:singleLine="true"
-                android:textColor="#ccc"
+                android:textColor="@color/swn_button_text"
                 android:textSize="14dp" />
         </LinearLayout>
     </FrameLayout>
