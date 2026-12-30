@@ -24,7 +24,7 @@ Everything CandyOS adds is marked `CandyOS:`; the Android 8+ helpers live in
 - **System profiles**: CM11's `android.app.ProfileManager` is
   `lineageos.app.ProfileManager` in LineageOS, linked from the Lineage SDK. Lineage's
   profile service only takes changes from platform-signed privileged apps, so the
-  clock is built like LineageParts (platform certificate, privileged,
+  clock is built like LineageParts (platform certificate, privileged, in system_ext,
   `lineageos.permission.MODIFY_PROFILES` allow-listed).
 - **Alarms ring on time**: the ring is scheduled with `setAlarmClock`, which fires
   in Doze and shows as the next alarm on the lock screen; the earlier steps
