@@ -379,6 +379,17 @@ public class AddCityDialog implements OnClickListener,
     }
 
     private void requestGpsLocation() {
+        // CandyOS: location is a runtime permission since Android 6. Ask, and
+        // locate on the next tap once it's granted.
+        if (mContext.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            if (mContext instanceof android.app.Activity) {
+                ((android.app.Activity) mContext).requestPermissions(new String[] {
+                        android.Manifest.permission.ACCESS_COARSE_LOCATION,
+                        android.Manifest.permission.ACCESS_FINE_LOCATION }, 0);
+            }
+            return;
+        }
         Criteria criteria = new Criteria();
         criteria.setHorizontalAccuracy(Criteria.ACCURACY_LOW);
         Looper looper = mContext.getMainLooper();
@@ -398,12 +409,17 @@ public class AddCityDialog implements OnClickListener,
         // We have to use the network to locate the city and tz, so user also the network to detect
         // location (we not need to much accuracy and this method is faster). Otherwise, use
         // the GPS to locate the coordinates
-        if (mLocationMgr.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-            mLocationMgr.requestLocationUpdates(
-                    LocationManager.NETWORK_PROVIDER, 5000, 0, this, looper);
-        } else {
-            mLocationMgr.requestLocationUpdates(
-                    LocationManager.GPS_PROVIDER, 5000, 0, this, looper);
+        try {
+            if (mLocationMgr.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                mLocationMgr.requestLocationUpdates(
+                        LocationManager.NETWORK_PROVIDER, 5000, 0, this, looper);
+            } else {
+                mLocationMgr.requestLocationUpdates(
+                        LocationManager.GPS_PROVIDER, 5000, 0, this, looper);
+            }
+        } catch (SecurityException e) {
+            // CandyOS: only coarse location granted and no network provider
+            cancelRequestGpsLocation();
         }
     }
 

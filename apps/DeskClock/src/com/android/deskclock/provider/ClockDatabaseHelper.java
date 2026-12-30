@@ -16,7 +16,7 @@
 
 package com.android.deskclock.provider;
 
-import android.app.ProfileManager;
+import lineageos.app.ProfileManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;

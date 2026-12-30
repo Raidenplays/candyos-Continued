@@ -18,10 +18,20 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="com.android.deskclock.worldclock.permissions.WRITE_DATABASE" />
+    <!-- KitKat UI P16: API 31+ exact alarm grants (4.4 set freely). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- CandyOS: CM11 alarms can switch the system profile (Lineage SDK) -->
+    <uses-permission android:name="lineageos.permission.MODIFY_PROFILES" />
+    <!-- CandyOS: Android 9+ foreground services, full-screen alarms, notifications -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- KitKat UI P16 modernization: target 29 (pre-30 on purpose, same
+         reasoning as Launcher3-Modern/Music). -->
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="29"/>
 
-    <uses-sdk android:minSdkVersion="17" android:targetSdkVersion="17" ></uses-sdk>
-
-    <application android:label="@string/app_label"
+    <application android:theme="@style/KitKatDeskClockTheme"
+        android:label="@string/app_label"
                  android:icon="@mipmap/ic_launcher_alarmclock"
                  android:requiredForAllUsers="true"
                  android:supportsRtl="true">
@@ -36,6 +46,7 @@
                 android:writePermission="com.android.deskclock.worldclock.permissions.WRITE_DATABASE" />
 
         <activity android:name="DeskClock"
+            android:exported="true"
                 android:label="@string/app_label"
                 android:theme="@style/DeskClock"
                 android:icon="@mipmap/ic_launcher_alarmclock"
@@ -109,7 +120,7 @@
                 android:configChanges="orientation|screenSize|keyboardHidden|keyboard" />
 
         <receiver android:name=".alarms.AlarmStateManager"
-                  android:exported="false">
+            android:exported="false">
         </receiver>
 
         <service android:name=".alarms.AlarmService"

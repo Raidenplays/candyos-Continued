@@ -27,21 +27,15 @@ import android.os.AsyncTask;
 import android.util.Log;
 import android.util.Xml;
 
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpStatus;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.DefaultHttpClient;
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public class CityAndTimeZoneLocator {
 
@@ -101,12 +95,9 @@ public class CityAndTimeZoneLocator {
                 return null;
             }
 
-            // Resolve timezone
-            NetworkInfo activeNetworkInfo = mConnMgr.getActiveNetworkInfo();
-            if (activeNetworkInfo != null && activeNetworkInfo.isAvailable()) {
-                mHasNetworkAvailable = true;
-                mTZ = resolveTimeZone();
-            }
+            // Resolve timezone (CandyOS: from the phone, see resolveTimeZone)
+            mHasNetworkAvailable = true;
+            mTZ = resolveTimeZone();
 
             return null;
         }
@@ -163,45 +154,28 @@ public class CityAndTimeZoneLocator {
             } else {
                 Log.w(TAG, "No city data");
             }
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             Log.e(TAG, "Failed to retrieve city", e);
+        }
+        // CandyOS: Android's geocoder needs Google services, which CandyOS
+        // makes optional. Fall back to the city in the phone's time zone name
+        // (America/Halifax -> Halifax).
+        final String id = TimeZone.getDefault().getID();
+        final int slash = id.lastIndexOf('/');
+        if (slash >= 0 && slash < id.length() - 1) {
+            return id.substring(slash + 1).replace('_', ' ');
         }
         return null;
     }
 
+    /**
+     * CandyOS: CM11 asked Google's time zone web API, which now refuses
+     * requests without a paid key. The located city is where the phone is,
+     * so the phone's own time zone is the answer, and works offline.
+     */
     private TZ resolveTimeZone() {
-        BufferedReader br = null;
-        try {
-            HttpClient client = new DefaultHttpClient();
-            boolean gps = mLocation.getProvider().compareTo(LocationManager.GPS_PROVIDER) == 0;
-            final URI uri = new URI(String.format(TIMEZONE_SERVICE_URI,
-                    String.valueOf(mLocation.getLatitude()),
-                    String.valueOf(mLocation.getLongitude()),
-                    String.valueOf(System.currentTimeMillis() / 1000L),
-                    String.valueOf(gps)));
-            HttpGet request = new HttpGet();
-            request.setURI(uri);
-            HttpResponse response = client.execute(request);
-            int status = response.getStatusLine().getStatusCode();
-            if (status == HttpStatus.SC_OK) {
-                // Read the response into XML
-                br = new BufferedReader(new InputStreamReader(response.getEntity().getContent()));
-                return parseTimeZoneResponse(br);
-            }
-        } catch (URISyntaxException e) {
-            Log.wtf(TAG, "Failed constructing the timezone request URI", e);
-        } catch (IOException e) {
-            Log.e(TAG, "Failed to retrieve timezone", e);
-        } finally {
-            if (br != null) {
-                try {
-                    br.close();
-                } catch (IOException e) {
-                    // Ignore
-                }
-            }
-        }
-        return null;
+        final TimeZone tz = TimeZone.getDefault();
+        return new TZ(tz.getID(), tz.getRawOffset() / 1000);
     }
 
     private TZ parseTimeZoneResponse(BufferedReader br) {

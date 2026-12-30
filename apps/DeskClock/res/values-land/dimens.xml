@@ -61,4 +61,10 @@
 
     <dimen name="alarm_alert_clock_padding_left">32dp</dimen>
 
+    <!-- CandyOS: kept from the 4.4 port (vendored datetimepicker etc.) -->
+    <dimen name="dialog_height">200dip</dimen>
+    <dimen name="left_side_width">250dip</dimen>
+    <dimen name="selected_date_year_size">30dp</dimen>
+    <dimen name="selected_date_day_size">100dp</dimen>
+    <dimen name="selected_date_month_size">30dp</dimen>
 </resources>

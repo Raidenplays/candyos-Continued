@@ -13,6 +13,7 @@ import android.preference.PreferenceManager;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import com.android.deskclock.CandyNotifications;
 import com.android.deskclock.CircleTimerView;
 import com.android.deskclock.DeskClock;
 import com.android.deskclock.R;
@@ -239,7 +240,8 @@ public class StopwatchService extends Service {
         Intent dismissIntent = new Intent(context, StopwatchService.class);
         dismissIntent.setAction(Stopwatches.RESET_STOPWATCH);
 
-        Notification notification = new Notification.Builder(context)
+        Notification notification = CandyNotifications.builder(context,
+                        CandyNotifications.CHANNEL_RUNNING)
                 .setAutoCancel(!clockRunning)
                 .setContent(remoteViewsCollapsed)
                 .setOngoing(clockRunning)

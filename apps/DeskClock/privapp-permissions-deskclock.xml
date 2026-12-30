@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: CyanogenMod 11's clock switches the system profile when an
+     alarm that names one rings. -->
+<permissions>
+    <privapp-permissions package="com.android.deskclock">
+        <permission name="lineageos.permission.MODIFY_PROFILES"/>
+    </privapp-permissions>
+</permissions>

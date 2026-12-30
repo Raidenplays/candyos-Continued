@@ -27,6 +27,7 @@ import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.util.Log;
 
+import com.android.deskclock.CandyNotifications;
 import com.android.deskclock.DeskClock;
 import com.android.deskclock.R;
 import com.android.deskclock.TimerRingService;
@@ -105,7 +106,8 @@ public class TimerReceiver extends BroadcastReceiver {
             Intent si = new Intent();
             si.setClass(context, TimerRingService.class);
             si.putExtra(TimerRingService.RINGTONE, t.getRingtone().toString());
-            context.startService(si);
+            // CandyOS: the ringtone plays from a foreground service
+            CandyNotifications.startForegroundService(context, si);
 
             // Update the in-use notification
             if (getNextRunningTimer(mTimers, false, Utils.getTimeNow()) == null) {
@@ -221,7 +223,9 @@ public class TimerReceiver extends BroadcastReceiver {
                 0, intent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT);
         if (t != null) {
             if (Utils.isKitKatOrLater()) {
-                mngr.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, nextTimesup, p);
+                // CandyOS: fires on time in Doze too
+                CandyNotifications.setExactAllowWhileIdle(context,
+                        AlarmManager.ELAPSED_REALTIME_WAKEUP, nextTimesup, p);
             } else {
                 mngr.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, nextTimesup, p);
             }
@@ -323,7 +327,8 @@ public class TimerReceiver extends BroadcastReceiver {
 
     private static void showCollapsedNotification(final Context context, String title, String text,
             int priority, PendingIntent pendingIntent, int notificationId, boolean showTicker) {
-        Notification.Builder builder = new Notification.Builder(context)
+        Notification.Builder builder = CandyNotifications.builder(context,
+                CandyNotifications.CHANNEL_RUNNING)
         .setAutoCancel(false)
         .setContentTitle(title)
         .setContentText(text)
@@ -428,8 +433,10 @@ public class TimerReceiver extends BroadcastReceiver {
                 PendingIntent.FLAG_UPDATE_CURRENT);
 
         // Notification creation
-        Notification notification = new Notification.Builder(context)
+        Notification notification = CandyNotifications.builder(context,
+                        CandyNotifications.CHANNEL_TIMER_TIMES_UP)
                 .setContentIntent(contentIntent)
+                .setCategory(Notification.CATEGORY_ALARM)
                 .addAction(R.drawable.ic_menu_add,
                         context.getResources().getString(R.string.timer_plus_1_min),
                         addOneMinuteAction)

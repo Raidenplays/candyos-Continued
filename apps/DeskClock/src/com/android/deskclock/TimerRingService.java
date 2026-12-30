@@ -17,6 +17,7 @@
 package com.android.deskclock;
 
 import android.app.Service;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
@@ -68,6 +69,7 @@ public class TimerRingService extends Service implements AudioManager.OnAudioFoc
 
     @Override
     public void onDestroy() {
+        stopForeground(true);
         stop();
         // Stop listening for incoming calls.
         mTelephonyManager.listen(mPhoneStateListener, 0);
@@ -81,6 +83,20 @@ public class TimerRingService extends Service implements AudioManager.OnAudioFoc
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // CandyOS: started as a foreground service (Android 8+); the timer's
+        // own "time's up" notification has the stop and +1 minute buttons.
+        CandyNotifications.startForeground(this, CandyNotifications.ID_TIMER_RINGING,
+                CandyNotifications.builder(this, CandyNotifications.CHANNEL_RUNNING)
+                        .setSmallIcon(R.drawable.stat_notify_timer)
+                        .setContentTitle(getString(R.string.timer_times_up))
+                        .setContentIntent(PendingIntent.getActivity(this, 0,
+                                new Intent(this, DeskClock.class)
+                                        .putExtra(DeskClock.SELECT_TAB_INTENT_EXTRA,
+                                                DeskClock.TIMER_TAB_INDEX),
+                                PendingIntent.FLAG_UPDATE_CURRENT
+                                        | PendingIntent.FLAG_IMMUTABLE))
+                        .build());
+
         // No intent, tell the system not to restart us.
         if (intent == null) {
             stopSelf();

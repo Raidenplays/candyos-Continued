@@ -17,7 +17,6 @@
 package com.android.deskclock;
 
 import android.app.Fragment;
-import android.support.v4.widget.PopupMenuCompat;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.PopupMenu;
@@ -49,7 +48,14 @@ public class DeskClockFragment extends Fragment {
             }
         });
 
-        menuButton.setOnTouchListener(PopupMenuCompat.getDragToOpenListener(fakeOverflow));
+        // KitKat UI P16: PopupMenuCompat.getDragToOpenListener has no framework
+        // equivalent; the stock long-press-to-open behavior via the popup's
+        // own touch handling is sufficient for the 4.4 menu button.
+        menuButton.setOnTouchListener(null);
+        menuButton.setOnLongClickListener(v -> {
+            fakeOverflow.show();
+            return true;
+        });
         menuButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

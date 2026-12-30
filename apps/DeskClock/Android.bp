@@ -1,0 +1,34 @@
+// CandyOS: CyanogenMod 11's clock (com.android.deskclock), from
+// CyanogenMod/android_packages_apps_DeskClock at cm-11.0 (16dfc66). It is the
+// Android 4.4 clock plus CM's additions: alarm profiles, world clock city
+// database and "add a city", timer alert sounds, flip/shake actions, random
+// song alarms. See README.md for what changed to run it on Android 10 to 17.
+//
+// com.android.datetimepicker (frameworks/opt/datetimepicker at 4.4) and the
+// support-v4 ViewPager are vendored in-tree, as before.
+android_app {
+    name: "DeskClock",
+    product_specific: true,
+    // CM11 alarms can switch the system profile. Lineage's profile service
+    // takes that only from platform-signed privileged apps (as LineageParts,
+    // which owns the profiles screen), and its SDK is linked the same way.
+    certificate: "platform",
+    privileged: true,
+    privapp_allowlist: "privapp-permissions-deskclock.xml",
+    platform_apis: true,
+    min_sdk_version: "29",
+    target_sdk_version: "29",
+    srcs: [
+        "src/**/*.java",
+    ],
+    resource_dirs: [
+        "res",
+    ],
+    static_libs: [
+        "org.lineageos.platform.internal",
+    ],
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
+    overrides: ["AlarmClock"],
+}

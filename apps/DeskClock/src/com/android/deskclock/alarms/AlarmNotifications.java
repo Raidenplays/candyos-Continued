@@ -19,6 +19,8 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
+
+import com.android.deskclock.CandyNotifications;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
@@ -65,7 +67,7 @@ public final class AlarmNotifications {
                 context.getSystemService(Context.NOTIFICATION_SERVICE);
 
         Resources resources = context.getResources();
-        Notification.Builder notification = new Notification.Builder(context)
+        Notification.Builder notification = CandyNotifications.builder(context, CandyNotifications.CHANNEL_ALARM_STATUS)
                 .setContentTitle(resources.getString(R.string.alarm_alert_predismiss_title))
                 .setContentText(AlarmUtils.getAlarmText(context, instance))
                 .setSmallIcon(R.drawable.stat_notify_alarm)
@@ -106,7 +108,7 @@ public final class AlarmNotifications {
                 context.getSystemService(Context.NOTIFICATION_SERVICE);
 
         Resources resources = context.getResources();
-        Notification.Builder notification = new Notification.Builder(context)
+        Notification.Builder notification = CandyNotifications.builder(context, CandyNotifications.CHANNEL_ALARM_STATUS)
                 .setContentTitle(resources.getString(R.string.alarm_alert_predismiss_title))
                 .setContentText(AlarmUtils.getAlarmText(context, instance))
                 .setSmallIcon(R.drawable.stat_notify_alarm)
@@ -141,7 +143,7 @@ public final class AlarmNotifications {
                 context.getSystemService(Context.NOTIFICATION_SERVICE);
 
         Resources resources = context.getResources();
-        Notification.Builder notification = new Notification.Builder(context)
+        Notification.Builder notification = CandyNotifications.builder(context, CandyNotifications.CHANNEL_ALARM_STATUS)
                 .setContentTitle(instance.getLabelOrDefault(context))
                 .setContentText(resources.getString(R.string.alarm_alert_snooze_until,
                         AlarmUtils.getFormattedTime(context, instance.getAlarmTime())))
@@ -179,7 +181,7 @@ public final class AlarmNotifications {
         String alarmTime = AlarmUtils.getFormattedTime(context, instance.getAlarmTime());
         String contextText = instance.mLabel.isEmpty() ? alarmTime :
                 context.getString(R.string.alarm_missed_text, alarmTime, label);
-        Notification.Builder notification = new Notification.Builder(context)
+        Notification.Builder notification = CandyNotifications.builder(context, CandyNotifications.CHANNEL_ALARM_STATUS)
                 .setContentTitle(context.getString(R.string.alarm_missed_title))
                 .setContentText(contextText)
                 .setSmallIcon(R.drawable.stat_notify_alarm)
@@ -202,7 +204,12 @@ public final class AlarmNotifications {
         nm.notify(instance.hashCode(), notification.build());
     }
 
-    public static void showAlarmNotification(Context context, AlarmInstance instance) {
+    /**
+     * CandyOS: the ringing alarm's notification is AlarmService's foreground
+     * notification (Android 8+ keeps a ringing service alive only in the
+     * foreground), under its own id.
+     */
+    public static Notification buildAlarmNotification(Context context, AlarmInstance instance) {
         Log.v("Displaying alarm notification for alarm instance: " + instance.mId);
         NotificationManager nm = (NotificationManager)
                 context.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -211,7 +218,7 @@ public final class AlarmNotifications {
         context.sendBroadcast(new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
 
         Resources resources = context.getResources();
-        Notification.Builder notification = new Notification.Builder(context)
+        Notification.Builder notification = CandyNotifications.builder(context, CandyNotifications.CHANNEL_ALARM_FIRING)
                 .setContentTitle(instance.getLabelOrDefault(context))
                 .setContentText(AlarmUtils.getFormattedTime(context, instance.getAlarmTime()))
                 .setSmallIcon(R.drawable.stat_notify_alarm)
@@ -254,9 +261,12 @@ public final class AlarmNotifications {
         notification.setFullScreenIntent(PendingIntent.getActivity(context,
                 instance.hashCode(), fullScreenIntent, PendingIntent.FLAG_UPDATE_CURRENT), true);
         notification.setPriority(Notification.PRIORITY_MAX);
+        notification.setCategory(Notification.CATEGORY_ALARM);
+        notification.setVisibility(Notification.VISIBILITY_PUBLIC);
 
+        // Replaces the "upcoming alarm" notification
         nm.cancel(instance.hashCode());
-        nm.notify(instance.hashCode(), notification.build());
+        return notification.build();
     }
 
     public static void clearNotification(Context context, AlarmInstance instance) {

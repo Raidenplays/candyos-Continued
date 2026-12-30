@@ -31,6 +31,7 @@ import android.preference.PreferenceManager;
 import android.widget.Toast;
 import android.telephony.TelephonyManager;
 
+import com.android.deskclock.CandyNotifications;
 import com.android.deskclock.AlarmAlertWakeLock;
 import com.android.deskclock.AlarmClockFragment;
 import com.android.deskclock.AlarmUtils;
@@ -234,20 +235,16 @@ public final class AlarmStateManager extends BroadcastReceiver {
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, instance.hashCode(),
                 stateChangeIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 
-        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        Intent stateChangePowerOffIntent = createStateChangeIntent(context, ALARM_MANAGER_TAG,
-                instance, -1);
-        PendingIntent pendingPowerOffIntent = PendingIntent.getBroadcast(context,
-                instance.hashCode(), stateChangePowerOffIntent, PendingIntent.FLAG_ONE_SHOT);
-        if (Utils.isKitKatOrLater()) {
-            am.setExact(AlarmManager.RTC_WAKEUP, timeInMillis, pendingIntent);
-
-            am.setExact(AlarmManager.RTC_POWEROFF_WAKEUP, instance.getAlarmTime().getTimeInMillis(),
-                    pendingPowerOffIntent);
+        // CandyOS: the ring itself is an alarm clock (fires on time in Doze,
+        // and the system shows it as the next alarm); the earlier state
+        // changes (notify ahead, low/high priority) fire in Doze too.
+        // CM11's extra RTC_POWEROFF_WAKEUP alarm (Qualcomm's power-off alarm
+        // framework) is gone: standard Android rejects that alarm type.
+        if (newState == AlarmInstance.FIRED_STATE) {
+            CandyNotifications.setAlarmClock(context, timeInMillis, pendingIntent);
         } else {
-            am.set(AlarmManager.RTC_WAKEUP, timeInMillis, pendingIntent);
-            am.set(AlarmManager.RTC_POWEROFF_WAKEUP, instance.getAlarmTime().getTimeInMillis(),
-                    pendingPowerOffIntent);
+            CandyNotifications.setExactAllowWhileIdle(context, AlarmManager.RTC_WAKEUP,
+                    timeInMillis, pendingIntent);
         }
     }
 
@@ -801,11 +798,18 @@ public final class AlarmStateManager extends BroadcastReceiver {
         label = context.getString(R.string.alarm_notify_snooze_label, label);
         NotificationManager nm = (NotificationManager) context
                 .getSystemService(Context.NOTIFICATION_SERVICE);
-        Notification n = new Notification(R.drawable.stat_notify_alarm, label, 0);
-        n.setLatestEventInfo(context, label,
-                context.getString(R.string.alarm_notify_snooze_text,
-                        AlarmUtils.getFormattedTime(context, instance.getAlarmTime())),
-                broadcast);
+        // CandyOS: Notification.setLatestEventInfo is gone; same notification
+        // through a builder on the alarm status channel.
+        Notification n = CandyNotifications.builder(context,
+                        CandyNotifications.CHANNEL_ALARM_STATUS)
+                .setSmallIcon(R.drawable.stat_notify_alarm)
+                .setTicker(label)
+                .setContentTitle(label)
+                .setContentText(context.getString(R.string.alarm_notify_snooze_text,
+                        AlarmUtils.getFormattedTime(context, instance.getAlarmTime())))
+                .setContentIntent(broadcast)
+                .setWhen(0)
+                .build();
         n.flags |= Notification.FLAG_AUTO_CANCEL | Notification.FLAG_ONGOING_EVENT;
         nm.notify(instance.hashCode(), n);
         setAlarmState(context, instance, AlarmInstance.SNOOZE_STATE);

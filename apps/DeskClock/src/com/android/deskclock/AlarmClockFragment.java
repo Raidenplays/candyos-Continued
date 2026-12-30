@@ -25,8 +25,8 @@ import android.app.AlertDialog;
 import android.app.Fragment;
 import android.app.FragmentTransaction;
 import android.app.LoaderManager;
-import android.app.Profile;
-import android.app.ProfileManager;
+import lineageos.app.Profile;
+import lineageos.app.ProfileManager;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
@@ -137,7 +137,7 @@ public class AlarmClockFragment extends DeskClockFragment implements
     private AudioManager mAudioManager;
 
     private final Uri PROFILES_SETTINGS_URI =
-        Settings.System.getUriFor(Settings.System.SYSTEM_PROFILES_ENABLED);
+        lineageos.providers.LineageSettings.System.getUriFor(lineageos.providers.LineageSettings.System.SYSTEM_PROFILES_ENABLED);
 
     private static final int MSG_PROFILE_STATUS_CHANGE = 1000;
 
@@ -228,7 +228,7 @@ public class AlarmClockFragment extends DeskClockFragment implements
         }
 
         // Register profiles status
-        mProfileManager = (ProfileManager) getActivity().getSystemService(Context.PROFILE_SERVICE);
+        mProfileManager = ProfileManager.getInstance(getActivity());
         mProfileObserver = new ProfilesObserver(mHandler);
 
         mExpandInterpolator = new DecelerateInterpolator(EXPAND_DECELERATION);
@@ -907,8 +907,8 @@ public class AlarmClockFragment extends DeskClockFragment implements
     }
 
     private boolean isProfilesEnabled() {
-        return Settings.System.getInt(getActivity().getContentResolver(),
-                Settings.System.SYSTEM_PROFILES_ENABLED, 1) == 1;
+        return lineageos.providers.LineageSettings.System.getInt(getActivity().getContentResolver(),
+                lineageos.providers.LineageSettings.System.SYSTEM_PROFILES_ENABLED, 1) == 1;
     }
 
     private String getProfileName(Alarm alarm) {
