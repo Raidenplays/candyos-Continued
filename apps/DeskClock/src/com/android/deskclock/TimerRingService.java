@@ -17,6 +17,7 @@
 package com.android.deskclock;
 
 import android.app.Service;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
@@ -24,7 +25,6 @@ import android.content.res.Resources;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.MediaPlayer.OnErrorListener;
-import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.IBinder;
 import android.telephony.PhoneStateListener;
@@ -39,6 +39,8 @@ public class TimerRingService extends Service implements AudioManager.OnAudioFoc
     private MediaPlayer mMediaPlayer;
     private TelephonyManager mTelephonyManager;
     private int mInitialCallState;
+
+    public final static String RINGTONE = "RINGTONE";
 
 
     private final PhoneStateListener mPhoneStateListener = new PhoneStateListener() {
@@ -67,6 +69,7 @@ public class TimerRingService extends Service implements AudioManager.OnAudioFoc
 
     @Override
     public void onDestroy() {
+        stopForeground(true);
         stop();
         // Stop listening for incoming calls.
         mTelephonyManager.listen(mPhoneStateListener, 0);
@@ -80,13 +83,27 @@ public class TimerRingService extends Service implements AudioManager.OnAudioFoc
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // CandyOS: started as a foreground service (Android 8+); the timer's
+        // own "time's up" notification has the stop and +1 minute buttons.
+        CandyNotifications.startForeground(this, CandyNotifications.ID_TIMER_RINGING,
+                CandyNotifications.builder(this, CandyNotifications.CHANNEL_RUNNING)
+                        .setSmallIcon(R.drawable.stat_notify_timer)
+                        .setContentTitle(getString(R.string.timer_times_up))
+                        .setContentIntent(PendingIntent.getActivity(this, 0,
+                                new Intent(this, DeskClock.class)
+                                        .putExtra(DeskClock.SELECT_TAB_INTENT_EXTRA,
+                                                DeskClock.TIMER_TAB_INDEX),
+                                PendingIntent.FLAG_UPDATE_CURRENT
+                                        | PendingIntent.FLAG_IMMUTABLE))
+                        .build());
+
         // No intent, tell the system not to restart us.
         if (intent == null) {
             stopSelf();
             return START_NOT_STICKY;
         }
 
-        play();
+        play(Uri.parse(intent.getStringExtra(RINGTONE)));
         // Record the initial call state here so that the new alarm has the
         // newest state.
         mInitialCallState = mTelephonyManager.getCallState();
@@ -97,7 +114,7 @@ public class TimerRingService extends Service implements AudioManager.OnAudioFoc
     // Volume suggested by media team for in-call alarms.
     private static final float IN_CALL_VOLUME = 0.125f;
 
-    private void play() {
+    private void play(Uri ringtone) {
 
         if (mPlaying) {
             return;
@@ -130,10 +147,13 @@ public class TimerRingService extends Service implements AudioManager.OnAudioFoc
                 mMediaPlayer.setVolume(IN_CALL_VOLUME, IN_CALL_VOLUME);
                 setDataSourceFromResource(getResources(), mMediaPlayer,
                         R.raw.in_call_alarm);
-            } else {
+            } else if (ringtone.equals(Uri.EMPTY)) {
+                // Default sound
                 AssetFileDescriptor afd = getAssets().openFd("sounds/Timer_Expire.ogg");
                 mMediaPlayer.setDataSource(
                         afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            } else {
+                mMediaPlayer.setDataSource(getApplication(), ringtone);
             }
             startAlarm(mMediaPlayer);
         } catch (Exception ex) {

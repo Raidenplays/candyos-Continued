@@ -43,6 +43,7 @@ CANDYOS_VENDORED=(
     "SoundRecorder      packages/apps/Recorder"
     # CM11's music player, Apollo (module Twelve, overrides Music).
     "Music             packages/apps/Twelve"
+    # CM11's clock (platform-signed: alarms can switch the system profile).
     "DeskClock         packages/apps/DeskClock"
     "Calendar          packages/apps/Etar"
     "Gallery           packages/apps/Glimpse"

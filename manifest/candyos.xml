@@ -20,7 +20,7 @@
 
       packages/apps/ExactCalculator<- apps/Calculator     (4.4.4_r1 Calculator)
       packages/apps/Recorder       <- apps/SoundRecorder   (4.4.4_r1 SoundRecorder)
-      packages/apps/DeskClock      <- apps/DeskClock       (4.4.4_r1 DeskClock)
+      packages/apps/DeskClock      <- apps/DeskClock       (CM11 DeskClock)
       packages/apps/Etar           <- apps/Calendar        (4.4.4_r1 Calendar)
 
       LineageOS 24 replaced the Trebuchet launcher with stock Launcher3
