@@ -28,20 +28,16 @@ install and every OTA after it must use the same keys.
   the release key's. A missing key stops the FP4 build with the list of what's
   missing. `CANDYOS_TEST_KEYS=1` builds with test keys instead, for a throwaway test
   only.
-- **Generating them** (once, on the build server, from the Lineage tree; no password,
-  or the build can't use them):
+- **Generating them:** once, on the build server, as the runner's user:
 
   ```
-  subject='/C=CA/ST=Nova Scotia/L=Truro/O=CandyOS/OU=CandyOS/CN=CandyOS/emailAddress=candyos@users.noreply.github.com'
-  mkdir -p ~/.android-certs
-  for x in releasekey platform shared media networkstack testkey cyngn-priv-app \
-           bluetooth sdk_sandbox verifiedboot nfc; do
-      ./development/tools/make_key ~/.android-certs/$x "$subject"
-  done
+  sudo bash scripts/candyos-make-keys.sh /srv/candyos/lineage
   ```
 
-  If `~/.android-certs` already has some of these, generate only the missing ones;
-  never regenerate a key a phone's installed build was signed with.
+  It creates only the keys that are missing (never replaces one), without a password
+  (the build can't use password-protected keys), with certificates that name CandyOS
+  only (anyone can read them from an APK), and prints the release key's fingerprint
+  and how to make the encrypted backup.
 
 ## Publishing a build
 
