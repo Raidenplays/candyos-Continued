@@ -1,0 +1,103 @@
+From 7dc5fd814e9dc752b0898dafb7c18c7d8bece7e6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:24:30 -0400
+Subject: [PATCH] CandyOS: 4.4's app crash dialog
+
+Android 17's crash dialog lists restart, app info, close, report and mute as
+separate rows, which on the Holo dialog read as buttons floating over the
+app behind. As in 4.4 it is now one Holo alert: "Unfortunately, X has
+stopped." with OK (closes the app) and Report when the app has a feedback
+receiver.
+---
+ .../com/android/server/am/AppErrorDialog.java | 52 ++++++-------------
+ 1 file changed, 17 insertions(+), 35 deletions(-)
+
+diff --git a/services/core/java/com/android/server/am/AppErrorDialog.java b/services/core/java/com/android/server/am/AppErrorDialog.java
+index dccdc287d..740d8bbdc 100644
+--- a/services/core/java/com/android/server/am/AppErrorDialog.java
++++ b/services/core/java/com/android/server/am/AppErrorDialog.java
+@@ -19,6 +19,7 @@ package com.android.server.am;
+ import static android.app.ActivityTaskManager.INVALID_TASK_ID;
+ 
+ import android.content.Context;
++import android.content.DialogInterface;
+ import android.content.res.Resources;
+ import android.os.Build;
+ import android.os.Bundle;
+@@ -74,22 +75,28 @@ final class AppErrorDialog extends BaseErrorDialog implements View.OnClickListen
+         CharSequence name;
+         if (mProc.getPkgList().size() == 1
+                 && (name = context.getPackageManager().getApplicationLabel(mProc.info)) != null) {
+-            setTitle(res.getString(
+-                    data.repeating ? com.android.internal.R.string.aerr_application_repeated
+-                            : com.android.internal.R.string.aerr_application,
+-                    bidi.unicodeWrap(name.toString()),
+-                    bidi.unicodeWrap(mProc.info.processName)));
++            // CandyOS: 4.4's message on a plain Holo alert
++            setMessage(String.format("Unfortunately, %1$s has stopped.",
++                    bidi.unicodeWrap(name.toString())));
+         } else {
+             name = mProc.processName;
+-            setTitle(res.getString(
+-                    data.repeating ? com.android.internal.R.string.aerr_process_repeated
+-                            : com.android.internal.R.string.aerr_process,
++            setMessage(String.format("Unfortunately, the process %1$s has stopped.",
+                     bidi.unicodeWrap(name.toString())));
+         }
+ 
+         setCancelable(true);
+         setCancelMessage(mHandler.obtainMessage(CANCEL));
+ 
++        // CandyOS: 4.4's buttons, along the bottom of the one dialog panel: OK closes
++        // the app, Report (when the app has a feedback receiver) closes and reports.
++        setButton(DialogInterface.BUTTON_POSITIVE, res.getText(android.R.string.ok),
++                mHandler.obtainMessage(FORCE_QUIT));
++        if (mProc.mErrorState.getErrorReportReceiver() != null) {
++            setButton(DialogInterface.BUTTON_NEGATIVE,
++                    "Report",
++                    mHandler.obtainMessage(FORCE_QUIT_AND_REPORT));
++        }
++
+         WindowManager.LayoutParams attrs = getWindow().getAttributes();
+         attrs.setTitle("Application Error: " + mProc.info.processName);
+         attrs.privateFlags |= WindowManager.LayoutParams.PRIVATE_FLAG_SYSTEM_ERROR
+@@ -107,34 +114,9 @@ final class AppErrorDialog extends BaseErrorDialog implements View.OnClickListen
+ 
+     @Override
+     protected void onCreate(Bundle savedInstanceState) {
++        // CandyOS: no Android 17 action list (restart, app info, close, report, mute as
++        // separate rows); the message and the dialog's own buttons, as in 4.4
+         super.onCreate(savedInstanceState);
+-        final FrameLayout frame = findViewById(android.R.id.custom);
+-        final Context context = getContext();
+-        LayoutInflater.from(context).inflate(
+-                com.android.internal.R.layout.app_error_dialog, frame, true);
+-
+-        final boolean hasReceiver = mProc.mErrorState.getErrorReportReceiver() != null;
+-
+-        final TextView restart = findViewById(com.android.internal.R.id.aerr_restart);
+-        restart.setOnClickListener(this);
+-        restart.setVisibility(mIsRestartable ? View.VISIBLE : View.GONE);
+-        final TextView report = findViewById(com.android.internal.R.id.aerr_report);
+-        report.setOnClickListener(this);
+-        report.setVisibility(hasReceiver ? View.VISIBLE : View.GONE);
+-        final TextView close = findViewById(com.android.internal.R.id.aerr_close);
+-        close.setOnClickListener(this);
+-        final TextView appInfo = findViewById(com.android.internal.R.id.aerr_app_info);
+-        appInfo.setOnClickListener(this);
+-
+-        boolean showMute = !Build.IS_USER && Settings.Global.getInt(context.getContentResolver(),
+-                Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 0
+-                && Settings.Global.getInt(context.getContentResolver(),
+-                Settings.Global.SHOW_MUTE_IN_CRASH_DIALOG, 0) != 0;
+-        final TextView mute = findViewById(com.android.internal.R.id.aerr_mute);
+-        mute.setOnClickListener(this);
+-        mute.setVisibility(showMute ? View.VISIBLE : View.GONE);
+-
+-        findViewById(com.android.internal.R.id.customPanel).setVisibility(View.VISIBLE);
+     }
+ 
+     private final Handler mHandler = new Handler() {
+-- 
+2.43.0
+
