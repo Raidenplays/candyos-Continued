@@ -1,3 +1,8 @@
+// CandyOS: CyanogenMod 11's Calendar (cm-11.0 9b55458), merged onto the Android 4.4
+// port below (CM11 = 4.4 + Cyanogen's changes: delete several events, snooze delay,
+// event selection, extra settings, Chinese lunar dates through CM's lunar service when
+// present). Translations from CM's imports fixed for aapt2 (formatted="false").
+//
 // KitKat UI P16 Tier 2: the Android 4.4 Calendar (com.android.calendar)
 // ported per the Launcher3-Modern pattern - donor UI verbatim from
 // android-4.4.4_r1 (95 java files), with its four framework-lib dependencies
@@ -19,7 +24,13 @@ android_app {
     product_specific: true,
     min_sdk_version: "21",
     sdk_version: "29",
-    srcs: ["src/**/*.java"],
+    srcs: [
+        "src/**/*.java",
+        "src/com/android/lunar/ILunarService.aidl",
+    ],
+    aidl: {
+        local_include_dirs: ["src"],
+    },
     resource_dirs: ["res"],
     optimize: {
         proguard_flags_files: ["proguard.flags"],
