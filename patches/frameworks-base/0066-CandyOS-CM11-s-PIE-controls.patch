@@ -1,0 +1,518 @@
+From 1b5ff4761c9788f4da74689d572dcced8a8ba540 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:04:09 -0400
+Subject: [PATCH] CandyOS: CM11's PIE controls
+
+A thin invisible strip along one screen edge (its middle 60%; above the
+navigation bar when that's showing) catches a finger coming in. The
+strip's window then grows to the whole screen, keeping the same touch
+stream, and PieView fans out Back, Home, Recents, Menu and Search in a
+half ring around the finger, with the time, date and battery on an outer
+ring; the slice under the finger lights up Holo blue. Lifting on a slice
+sends that key (injected as a virtual nav key); lifting elsewhere
+cancels.
+
+Settings.Secure: candy_pie (0), candy_pie_edge (0 left, 1 right,
+2 bottom; default 2), candy_pie_hide_nav (0): removes the navigation
+bar while PIE is on, and brings it back when either is turned off.
+---
+ .../android/systemui/candypie/PieHost.java    | 266 ++++++++++++++++++
+ .../android/systemui/candypie/PieView.java    | 195 +++++++++++++
+ .../dagger/SystemUICoreStartableModule.kt     |   6 +
+ 3 files changed, 467 insertions(+)
+ create mode 100644 packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
+ create mode 100644 packages/SystemUI/src/com/android/systemui/candypie/PieView.java
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java b/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
+new file mode 100644
+index 000000000..ab33ef790
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
+@@ -0,0 +1,266 @@
++/*
++ * Copyright (C) 2026 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.systemui.candypie;
++
++import android.content.Context;
++import android.content.Intent;
++import android.content.IntentFilter;
++import android.database.ContentObserver;
++import android.graphics.PixelFormat;
++import android.graphics.drawable.Drawable;
++import android.hardware.input.InputManager;
++import android.os.BatteryManager;
++import android.os.Handler;
++import android.os.Looper;
++import android.os.SystemClock;
++import android.provider.Settings;
++import android.util.Log;
++import android.view.Display;
++import android.view.Gravity;
++import android.view.HapticFeedbackConstants;
++import android.view.InputDevice;
++import android.view.KeyCharacterMap;
++import android.view.KeyEvent;
++import android.view.MotionEvent;
++import android.view.WindowManager;
++
++import com.android.systemui.CoreStartable;
++import com.android.systemui.dagger.SysUISingleton;
++import com.android.systemui.navigationbar.NavigationBarController;
++import com.android.systemui.res.R;
++
++import javax.inject.Inject;
++
++/**
++ * CandyOS PIE controls. A thin, invisible strip along one screen edge catches a finger
++ * coming in; the strip's window then grows to the whole screen (keeping the same touch
++ * stream) and PieView fans out Back, Home, Recents, Menu and Search around the finger.
++ * Lifting on a slice sends that key; lifting elsewhere cancels.
++ *
++ * Settings.Secure (Settings > Buttons > PIE controls):
++ *   candy_pie            on/off (default 0)
++ *   candy_pie_edge       0 left, 1 right, 2 bottom (default 2)
++ *   candy_pie_hide_nav   hide the navigation bar while PIE is on (default 0)
++ */
++@SysUISingleton
++public class PieHost implements CoreStartable {
++    private static final String TAG = "CandyPie";
++    static final String KEY_ENABLED = "candy_pie";
++    static final String KEY_EDGE = "candy_pie_edge";
++    static final String KEY_HIDE_NAV = "candy_pie_hide_nav";
++
++    private static final int[] KEYS = {KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_HOME,
++            KeyEvent.KEYCODE_APP_SWITCH, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SEARCH};
++
++    private final Context mContext;
++    private final WindowManager mWindowManager;
++    private final NavigationBarController mNavBars;
++    private final Handler mHandler = new Handler(Looper.getMainLooper());
++    private PieView mView;
++    private WindowManager.LayoutParams mLp;
++    private boolean mAdded;
++    private boolean mActive;
++    private boolean mNavHidden;
++    private float mDownX, mDownY;
++    private int mEdge;
++    private int mIndex = -1;
++
++    @Inject
++    public PieHost(Context context, WindowManager windowManager,
++            NavigationBarController navBars) {
++        mContext = context;
++        mWindowManager = windowManager;
++        mNavBars = navBars;
++    }
++
++    @Override
++    public void start() {
++        try {
++            ContentObserver o = new ContentObserver(mHandler) {
++                @Override
++                public void onChange(boolean selfChange) {
++                    apply();
++                }
++            };
++            for (String k : new String[] {KEY_ENABLED, KEY_EDGE, KEY_HIDE_NAV}) {
++                mContext.getContentResolver().registerContentObserver(
++                        Settings.Secure.getUriFor(k), false, o);
++            }
++            apply();
++        } catch (RuntimeException e) {
++            Log.e(TAG, "PIE couldn't start", e);
++        }
++    }
++
++    private int setting(String key, int def) {
++        return Settings.Secure.getInt(mContext.getContentResolver(), key, def);
++    }
++
++    private void apply() {
++        boolean on = setting(KEY_ENABLED, 0) != 0;
++        mEdge = setting(KEY_EDGE, PieView.EDGE_BOTTOM);
++        if (on && !mAdded) {
++            Drawable[] icons = {
++                    mContext.getDrawable(R.drawable.ic_sysbar_back),
++                    mContext.getDrawable(R.drawable.ic_sysbar_home),
++                    mContext.getDrawable(R.drawable.ic_sysbar_recent),
++                    mContext.getDrawable(android.R.drawable.ic_menu_more),
++                    mContext.getDrawable(android.R.drawable.ic_menu_search)};
++            mView = new PieView(mContext, icons);
++            mView.setOnTouchListener((v, e) -> onTouch(e));
++            mLp = stripParams();
++            mWindowManager.addView(mView, mLp);
++            mAdded = true;
++        } else if (on) {
++            mLp = stripParams();
++            mWindowManager.updateViewLayout(mView, mLp);
++        } else if (mAdded) {
++            mWindowManager.removeViewImmediate(mView);
++            mAdded = false;
++        }
++        setNavHidden(on && setting(KEY_HIDE_NAV, 0) != 0);
++    }
++
++    private void setNavHidden(boolean hide) {
++        if (hide == mNavHidden) return;
++        mNavHidden = hide;
++        try {
++            if (hide) {
++                mNavBars.removeNavigationBar(Display.DEFAULT_DISPLAY);
++            } else {
++                mNavBars.createNavigationBars(true, null);
++            }
++        } catch (RuntimeException e) {
++            Log.e(TAG, "couldn't " + (hide ? "hide" : "restore") + " the navigation bar", e);
++        }
++    }
++
++    /** The idle strip: 14dp along the chosen edge (its middle 60%). */
++    private WindowManager.LayoutParams stripParams() {
++        int thin = (int) (14 * mContext.getResources().getDisplayMetrics().density);
++        boolean bottom = mEdge == PieView.EDGE_BOTTOM;
++        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
++                bottom ? 0 : thin, bottom ? thin : 0,
++                WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL,
++                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
++                        | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
++                        | WindowManager.LayoutParams.FLAG_SPLIT_TOUCH
++                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
++                PixelFormat.TRANSLUCENT);
++        int w = mContext.getResources().getDisplayMetrics().widthPixels;
++        int h = mContext.getResources().getDisplayMetrics().heightPixels;
++        if (bottom) {
++            lp.width = (int) (w * 0.6f);
++            lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
++            // with the navigation bar showing, sit just above it so its buttons still work
++            if (!mNavHidden && !(setting(KEY_ENABLED, 0) != 0 && setting(KEY_HIDE_NAV, 0) != 0)) {
++                lp.y = mContext.getResources().getDimensionPixelSize(
++                        com.android.internal.R.dimen.navigation_bar_height);
++            }
++        } else {
++            lp.height = (int) (h * 0.6f);
++            lp.gravity = (mEdge == PieView.EDGE_LEFT ? Gravity.LEFT : Gravity.RIGHT)
++                    | Gravity.CENTER_VERTICAL;
++        }
++        lp.layoutInDisplayCutoutMode =
++                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
++        lp.setFitInsetsTypes(0);
++        lp.setTitle("CandyPieTrigger");
++        return lp;
++    }
++
++    private boolean onTouch(MotionEvent e) {
++        switch (e.getActionMasked()) {
++            case MotionEvent.ACTION_DOWN:
++                mDownX = e.getRawX();
++                mDownY = e.getRawY();
++                mActive = false;
++                mIndex = -1;
++                return true;
++            case MotionEvent.ACTION_MOVE: {
++                float travel = mEdge == PieView.EDGE_BOTTOM ? mDownY - e.getRawY()
++                        : mEdge == PieView.EDGE_LEFT ? e.getRawX() - mDownX
++                        : mDownX - e.getRawX();
++                float dp = mContext.getResources().getDisplayMetrics().density;
++                if (!mActive && travel > 12 * dp) {
++                    mActive = true;
++                    expand();
++                    mView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
++                }
++                if (mActive) {
++                    mView.setProgress(travel / (60 * dp));
++                    int i = mView.track(e.getRawX(), e.getRawY());
++                    if (i != mIndex && i >= 0) {
++                        mView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
++                    }
++                    mIndex = i;
++                }
++                return true;
++            }
++            case MotionEvent.ACTION_UP:
++                if (mActive && mIndex >= 0) sendKey(KEYS[mIndex]);
++                collapse();
++                return true;
++            case MotionEvent.ACTION_CANCEL:
++                collapse();
++                return true;
++        }
++        return false;
++    }
++
++    private void expand() {
++        WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
++        lp.copyFrom(mLp);
++        lp.width = WindowManager.LayoutParams.MATCH_PARENT;
++        lp.height = WindowManager.LayoutParams.MATCH_PARENT;
++        lp.gravity = Gravity.TOP | Gravity.LEFT;
++        mWindowManager.updateViewLayout(mView, lp);
++        // the window is now full screen at 0,0: raw coordinates are view coordinates
++        android.util.DisplayMetrics m = new android.util.DisplayMetrics();
++        mContext.getDisplay().getRealMetrics(m);
++        mView.start(mEdge, mDownX, mDownY, m.widthPixels, m.heightPixels, status());
++    }
++
++    private void collapse() {
++        mActive = false;
++        mIndex = -1;
++        if (mView != null) {
++            mView.setProgress(0);
++            if (mAdded) mWindowManager.updateViewLayout(mView, mLp);
++        }
++    }
++
++    private String status() {
++        BatteryManager bm = mContext.getSystemService(BatteryManager.class);
++        int level = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
++        String date = android.text.format.DateFormat.format("EEE, MMM d",
++                System.currentTimeMillis()).toString();
++        return date + "  \u00b7  " + level + "%";
++    }
++
++    /** Sends a key press as if from a navigation button. */
++    private void sendKey(int code) {
++        long now = SystemClock.uptimeMillis();
++        InputManager im = mContext.getSystemService(InputManager.class);
++        for (int action : new int[] {KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
++            KeyEvent ev = new KeyEvent(now, now, action, code, 0, 0,
++                    KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
++                    KeyEvent.FLAG_FROM_SYSTEM | KeyEvent.FLAG_VIRTUAL_HARD_KEY,
++                    InputDevice.SOURCE_KEYBOARD);
++            im.injectInputEvent(ev, InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
++        }
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/candypie/PieView.java b/packages/SystemUI/src/com/android/systemui/candypie/PieView.java
+new file mode 100644
+index 000000000..f5647e0f4
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/candypie/PieView.java
+@@ -0,0 +1,195 @@
++/*
++ * Copyright (C) 2026 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.systemui.candypie;
++
++import android.content.Context;
++import android.graphics.Canvas;
++import android.graphics.Color;
++import android.graphics.Paint;
++import android.graphics.Path;
++import android.graphics.RectF;
++import android.graphics.Typeface;
++import android.graphics.drawable.Drawable;
++import android.text.format.DateFormat;
++import android.view.View;
++
++/**
++ * CandyOS PIE controls (CM10.1/CM11's PIE): a half ring of buttons around the point where
++ * the finger came in from the screen edge, with the time, date and battery on an outer
++ * ring. The slice under the finger lights up in Holo blue; PieHost runs it on release.
++ */
++final class PieView extends View {
++    static final int EDGE_LEFT = 0, EDGE_RIGHT = 1, EDGE_BOTTOM = 2;
++
++    private final float mDp;
++    private final Drawable[] mIcons;
++    private final Paint mSlice = new Paint(Paint.ANTI_ALIAS_FLAG);
++    private final Paint mSelected = new Paint(Paint.ANTI_ALIAS_FLAG);
++    private final Paint mOuter = new Paint(Paint.ANTI_ALIAS_FLAG);
++    private final Paint mText = new Paint(Paint.ANTI_ALIAS_FLAG);
++    private final Paint mLine = new Paint(Paint.ANTI_ALIAS_FLAG);
++
++    private int mEdge = EDGE_BOTTOM;
++    private float mCx, mCy;          // centre, on the edge
++    private float mProgress;         // 0..1 grow-in
++    private int mSelectedIndex = -1;
++    private String mStatus = "";
++
++    PieView(Context context, Drawable[] icons) {
++        super(context);
++        mDp = context.getResources().getDisplayMetrics().density;
++        mIcons = icons;
++        mSlice.setColor(0xdd101010);
++        mSelected.setColor(0xee33b5e5);
++        mOuter.setColor(0xcc000000);
++        mText.setColor(Color.WHITE);
++        mText.setTextSize(14 * mDp);
++        mText.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
++        mText.setTextAlign(Paint.Align.CENTER);
++        mLine.setColor(0x6633b5e5);
++        mLine.setStyle(Paint.Style.STROKE);
++        mLine.setStrokeWidth(Math.max(1f, mDp));
++    }
++
++    /** Starts a pie at (x, y) on the edge of a w x h screen (raw coordinates). */
++    void start(int edge, float x, float y, int w, int h, String status) {
++        mEdge = edge;
++        mStatus = status;
++        if (edge == EDGE_LEFT) {
++            mCx = 0;
++            mCy = y;
++        } else if (edge == EDGE_RIGHT) {
++            mCx = w;
++            mCy = y;
++        } else {
++            mCx = x;
++            mCy = h;
++        }
++        mSelectedIndex = -1;
++        mProgress = 0;
++        invalidate();
++    }
++
++    void setProgress(float p) {
++        mProgress = Math.max(0, Math.min(1, p));
++        invalidate();
++    }
++
++    /** Updates the selection for the finger at (x, y); returns the slice index or -1. */
++    int track(float x, float y) {
++        float dx = x - mCx;
++        float dy = y - mCy;
++        float dist = (float) Math.hypot(dx, dy);
++        int index = -1;
++        if (dist > inner() * 0.6f && dist < outerStatus() + 40 * mDp) {
++            double a = Math.toDegrees(Math.atan2(dy, dx)); // -180..180, 0 = right
++            double start = startAngle();
++            double rel = ((a - start) % 360 + 360) % 360;
++            if (rel <= 180) {
++                index = (int) Math.min(mIcons.length - 1, rel / (180.0 / mIcons.length));
++            }
++        }
++        if (index != mSelectedIndex) {
++            mSelectedIndex = index;
++            invalidate();
++        }
++        return index;
++    }
++
++    private float inner() { return 56 * mDp; }
++    private float outer() { return 128 * mDp; }
++    private float outerStatus() { return 168 * mDp; }
++
++    /** The half circle opens away from the edge. */
++    private double startAngle() {
++        switch (mEdge) {
++            case EDGE_LEFT: return -90;   // sweeps through 0 (right)
++            case EDGE_RIGHT: return 90;   // sweeps through 180 (left)
++            default: return 180;          // sweeps through 270 (up)
++        }
++    }
++
++    @Override
++    protected void onDraw(Canvas canvas) {
++        if (mProgress <= 0) return;
++        float scale = 0.6f + 0.4f * mProgress;
++        int alpha = (int) (255 * mProgress);
++        canvas.save();
++        canvas.scale(scale, scale, mCx, mCy);
++
++        float sweep = 180f / mIcons.length;
++        float start = (float) startAngle();
++
++        // outer status ring
++        RectF so = rect(outerStatus());
++        RectF si = rect(outer() + 6 * mDp);
++        mOuter.setAlpha((int) (0xcc * mProgress));
++        canvas.drawPath(ring(so, si, start, 180), mOuter);
++        drawStatus(canvas, alpha);
++
++        // button slices
++        RectF ro = rect(outer());
++        RectF ri = rect(inner());
++        for (int i = 0; i < mIcons.length; i++) {
++            Paint p = i == mSelectedIndex ? mSelected : mSlice;
++            p.setAlpha(i == mSelectedIndex ? (int) (0xee * mProgress) : (int) (0xdd * mProgress));
++            canvas.drawPath(ring(ro, ri, start + i * sweep + 1, sweep - 2), p);
++            double mid = Math.toRadians(start + (i + 0.5) * sweep);
++            float r = (inner() + outer()) / 2;
++            float ix = mCx + (float) Math.cos(mid) * r;
++            float iy = mCy + (float) Math.sin(mid) * r;
++            Drawable d = mIcons[i];
++            if (d != null) {
++                int s = (int) (28 * mDp);
++                d.setBounds((int) ix - s / 2, (int) iy - s / 2, (int) ix + s / 2, (int) iy + s / 2);
++                d.setTint(Color.WHITE);
++                d.setAlpha(alpha);
++                d.draw(canvas);
++            }
++        }
++        mLine.setAlpha(alpha);
++        canvas.drawArc(rect(outer() + 3 * mDp), start, 180, false, mLine);
++        canvas.restore();
++    }
++
++    private void drawStatus(Canvas canvas, int alpha) {
++        mText.setAlpha(alpha);
++        float r = (outer() + outerStatus()) / 2 + 5 * mDp;
++        String time = DateFormat.format(DateFormat.is24HourFormat(getContext()) ? "H:mm" : "h:mm",
++                System.currentTimeMillis()).toString();
++        // the status text sits at the middle of the outer ring, along its arc
++        Path arc = new Path();
++        double mid = startAngle() + 90;
++        float span = 150;
++        arc.addArc(rect(r), (float) (mid - span / 2), span);
++        mText.setTextSize(20 * mDp);
++        canvas.drawTextOnPath(time, arc, 0, -2 * mDp, mText);
++        mText.setTextSize(12 * mDp);
++        canvas.drawTextOnPath(mStatus, arc, 0, 16 * mDp, mText);
++    }
++
++    private RectF rect(float r) {
++        return new RectF(mCx - r, mCy - r, mCx + r, mCy + r);
++    }
++
++    private static Path ring(RectF outer, RectF inner, float start, float sweep) {
++        Path p = new Path();
++        p.arcTo(outer, start, sweep);
++        p.arcTo(inner, start + sweep, -sweep);
++        p.close();
++        return p;
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreStartableModule.kt b/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreStartableModule.kt
+index fd36328ca..635bbe4f0 100644
+--- a/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreStartableModule.kt
++++ b/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreStartableModule.kt
+@@ -84,6 +84,12 @@ abstract class SystemUICoreStartableModule {
+         host: com.android.systemui.candylock.CandyLockHost
+     ): CoreStartable
+ 
++    /** CandyOS: CM11's PIE controls. */
++    @Binds
++    @IntoMap
++    @ClassKey(com.android.systemui.candypie.PieHost::class)
++    abstract fun bindPieHost(host: com.android.systemui.candypie.PieHost): CoreStartable
++
+     /** CandyOS: Active Display (Raiden's design, CM11's name). */
+     @Binds
+     @IntoMap
+-- 
+2.43.0
+
