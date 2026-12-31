@@ -69,6 +69,9 @@ CANDYOS_VENDORED=(
     # CM11's CMUpdater as "CandyOS updates": replaces LineageOS's Updater in its
     # slot, with its module and package name (see apps/Updater/Android.bp).
     "Updater           packages/apps/Updater"
+    # CM11's Trebuchet launcher: a fresh slot (LineageOS 24 has no Trebuchet),
+    # offered next to CandyLauncher.
+    "Trebuchet         packages/apps/Trebuchet"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.
