@@ -53,6 +53,8 @@ public class AccountSetupType extends AccountSetupActivity implements OnClickLis
         fromActivity.startActivity(i);
     }
 
+    private static final String CANDY_EXCHANGE = "candy_exchange";
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -103,6 +105,20 @@ public class AccountSetupType extends AccountSetupActivity implements OnClickLis
                 // TODO: Remember vendor overlay for exchange name
             }
        }
+        // CandyOS: Exchange isn't in CandyOS (2014-era sign-in can't reach today's
+        // Microsoft 365), but the button stays, for old times' sake.
+        if (accountType == null) {
+            LayoutInflater.from(this).inflate(R.layout.account_type, parent);
+            final Button exchange = (Button) parent.getChildAt(i);
+            if (parent instanceof RelativeLayout) {
+                final LayoutParams params = (LayoutParams) exchange.getLayoutParams();
+                params.addRule(RelativeLayout.BELOW, lastView.getId());
+            }
+            exchange.setId(i);
+            exchange.setTag(CANDY_EXCHANGE);
+            exchange.setText(R.string.candy_exchange_button);
+            exchange.setOnClickListener(this);
+        }
         final Button previousButton = (Button) findViewById(R.id.previous); // xlarge only
         if (previousButton != null) previousButton.setOnClickListener(this);
     }
@@ -145,6 +161,10 @@ public class AccountSetupType extends AccountSetupActivity implements OnClickLis
                 finish();
                 break;
             default:
+                if (CANDY_EXCHANGE.equals(v.getTag())) {
+                    startActivity(new Intent(this, CandyExchangeActivity.class));
+                    break;
+                }
                 if (!mButtonPressed) {
                     mButtonPressed = true;
                     onSelect((String)v.getTag());

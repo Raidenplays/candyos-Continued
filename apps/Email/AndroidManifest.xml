@@ -258,6 +258,10 @@
             android:label="@string/account_setup_account_type_title"
             >
         </activity>
+        <!-- CandyOS: behind the Exchange button -->
+        <activity
+            android:name=".activity.setup.CandyExchangeActivity"
+            android:label="@string/candy_exchange_button" />
         <activity
             android:name=".activity.setup.AccountSetupIncoming"
             android:label="@string/account_setup_incoming_title"
