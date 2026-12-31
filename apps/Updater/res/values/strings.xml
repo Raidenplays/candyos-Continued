@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     Copyright (C) 2012-2014 The CyanogenMod Project
+     Copyright (C) 2012-2014 The CandyOS Project
 
      Licensed under the GNU GPLv2 license
 
@@ -9,7 +9,7 @@
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- General strings -->
-    <string name="app_name">CM Updater</string>
+    <string name="app_name">CandyOS updates</string>
     <string name="display_name">Updates</string>
     <string name="unknown">Unknown</string>
 
@@ -89,6 +89,14 @@
     <string name="loading_changelog">Loading\u2026</string>
 
     <!-- DashClock extension strings -->
-    <string name="extension_label">CyanogenMod Updates</string>
-    <string name="extension_description">Displays number of new updates available.</string>
+    <!-- CandyOS: installing A/B updates through update_engine -->
+    <string name="ab_installing_title">Installing CandyOS update</string>
+    <string name="ab_installing_text">Installing in the background. You can keep using your phone.</string>
+    <string name="ab_finalizing_text">Finishing the installation\u2026</string>
+    <string name="ab_installed_title">Update installed</string>
+    <string name="ab_installed_text">Restart your phone to start using the new version of CandyOS.</string>
+    <string name="ab_reboot_now">Restart now</string>
+    <string name="ab_reboot_later">Later</string>
+    <string name="ab_failed_title">Update failed</string>
+    <string name="ab_failed_text">The update could not be installed. Your phone is unchanged.</string>
 </resources>

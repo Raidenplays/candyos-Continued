@@ -20,16 +20,11 @@ import android.view.View;
 import android.webkit.WebView;
 import android.widget.Toast;
 
-import com.android.volley.Request;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.VolleyLog;
 
-import com.android.volley.toolbox.RequestFuture;
 import com.cyanogenmod.updater.R;
 import com.cyanogenmod.updater.NotifyingWebView;
 import com.cyanogenmod.updater.UpdateApplication;
-import com.cyanogenmod.updater.requests.ChangeLogRequest;
+import com.cyanogenmod.updater.net.Http;
 import com.cyanogenmod.updater.utils.Utils;
 
 import java.io.BufferedReader;
@@ -116,31 +111,17 @@ public class FetchChangeLogTask extends AsyncTask<UpdateInfo, Void, Void>
     private void fetchChangeLog(final UpdateInfo info) {
         Log.d(TAG, "Getting change log for " + info + ", url " + info.getChangelogUrl());
 
-        final Response.ErrorListener errorListener = new Response.ErrorListener() {
-            @Override
-            public void onErrorResponse(VolleyError error) {
-                VolleyLog.e("Error: ", error.getMessage());
-                if (mAlertDialog != null && mAlertDialog.isShowing()) {
-                    mAlertDialog.dismiss();
-                    Toast.makeText(mContext, R.string.no_changelog_alert,
-                            Toast.LENGTH_SHORT).show();
-                }
-            }
-        };
-        // We need to make a blocking request here
-        RequestFuture<String> future = RequestFuture.newFuture();
-        ChangeLogRequest request = new ChangeLogRequest(Request.Method.GET, info.getChangelogUrl(),
-                Utils.getUserAgentString(mContext), future, errorListener);
-        request.setTag(TAG);
-
-        ((UpdateApplication) mContext.getApplicationContext()).getQueue().add(request);
+        // CandyOS: a plain GET (no Volley). The CandyOS feed points at the GitHub
+        // release, whose notes ("body") are the changelog.
         try {
-            String response = future.get();
+            String response = Http.get(info.getChangelogUrl(),
+                    Utils.getUserAgentString(mContext));
+            if (response.trim().startsWith("{")) {
+                response = new org.json.JSONObject(response).optString("body", "");
+            }
             parseChangeLogFromResponse(info, response);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        } catch (ExecutionException e) {
-            e.printStackTrace();
+        } catch (java.io.IOException | org.json.JSONException e) {
+            Log.e(TAG, "Could not get the change log", e);
         }
     }
 
@@ -215,8 +196,6 @@ public class FetchChangeLogTask extends AsyncTask<UpdateInfo, Void, Void>
 
     @Override
     public void onDismiss(DialogInterface dialogInterface) {
-        // Cancel all pending requests
-        ((UpdateApplication) mContext.getApplicationContext()).getQueue().cancelAll(TAG);
         // Clean up
         mChangeLogView.destroy();
         mChangeLogView = null;

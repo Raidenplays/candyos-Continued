@@ -48,6 +48,7 @@ import com.cyanogenmod.updater.misc.UpdateInfo;
 import com.cyanogenmod.updater.receiver.DownloadReceiver;
 import com.cyanogenmod.updater.service.UpdateCheckService;
 import com.cyanogenmod.updater.utils.UpdateFilter;
+import com.cyanogenmod.updater.utils.ABUpdateInstaller;
 import com.cyanogenmod.updater.utils.Utils;
 
 import java.io.File;
@@ -116,9 +117,26 @@ public class UpdatesSettings extends PreferenceActivity implements
                     }
                 }
                 updateLayout();
+            } else if (ABUpdateInstaller.ACTION_INSTALLED.equals(action)) {
+                showRebootDialog();
             }
         }
     };
+
+    /** CandyOS: the A/B update is written; restart into it now or later. */
+    private void showRebootDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.ab_installed_title)
+                .setMessage(R.string.ab_installed_text)
+                .setPositiveButton(R.string.ab_reboot_now, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        ABUpdateInstaller.reboot(UpdatesSettings.this);
+                    }
+                })
+                .setNegativeButton(R.string.ab_reboot_later, null)
+                .show();
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -261,7 +279,8 @@ public class UpdatesSettings extends PreferenceActivity implements
 
         IntentFilter filter = new IntentFilter(UpdateCheckService.ACTION_CHECK_FINISHED);
         filter.addAction(DownloadReceiver.ACTION_DOWNLOAD_STARTED);
-        registerReceiver(mReceiver, filter);
+        filter.addAction(ABUpdateInstaller.ACTION_INSTALLED);
+        registerReceiver(mReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
 
         checkForDownloadCompleted(getIntent());
         setIntent(null);
@@ -791,10 +810,15 @@ public class UpdatesSettings extends PreferenceActivity implements
                 .setPositiveButton(R.string.dialog_update, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
+                        mStartUpdateVisible = false;
                         try {
+                            // CandyOS: installs in the background (A/B), then offers the
+                            // restart; the notification shows the progress
                             Utils.triggerUpdate(UpdatesSettings.this, updateInfo.getFileName());
+                            Toast.makeText(UpdatesSettings.this, R.string.ab_installing_text,
+                                    Toast.LENGTH_SHORT).show();
                         } catch (IOException e) {
-                            Log.e(TAG, "Unable to reboot into recovery mode", e);
+                            Log.e(TAG, "Unable to install the update", e);
                             Toast.makeText(UpdatesSettings.this, R.string.apply_unable_to_reboot_toast,
                                     Toast.LENGTH_SHORT).show();
                         }

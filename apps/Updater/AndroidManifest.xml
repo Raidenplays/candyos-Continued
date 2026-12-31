@@ -3,9 +3,14 @@
     android:versionCode="3"
     android:versionName="2.2" >
 
+    <!-- CandyOS: target 25 keeps CM11's notifications, receivers and services working as
+         they did (no notification channels or background limits); preinstalled system app.
+         The app takes LineageOS Updater's package name (Android.bp renames the manifest
+         package to org.lineageos.updater), so it keeps that app's SELinux domain, which may
+         talk to update_engine and write /data/lineageos_updates. -->
     <uses-sdk
         android:minSdkVersion="17"
-        android:targetSdkVersion="17" />
+        android:targetSdkVersion="25" />
 
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
@@ -18,6 +23,9 @@
     <uses-permission android:name="android.permission.RECOVERY"/>
     <uses-permission android:name="android.permission.ACCESS_CACHE_FILESYSTEM"/>
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND"/>
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
 
     <application
         android:icon="@drawable/ic_launcher"
@@ -26,20 +34,9 @@
         android:name="com.cyanogenmod.updater.UpdateApplication"
         android:supportsRtl="true">
 
-        <service android:name="com.cyanogenmod.updater.service.CMDashClockExtension"
-            android:icon="@drawable/ic_extension_cid"
-            android:label="@string/extension_label"
-            android:permission="com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA">
-            <intent-filter>
-                <action android:name="com.google.android.apps.dashclock.Extension" />
-            </intent-filter>
-            <meta-data android:name="protocolVersion" android:value="1" />
-            <meta-data android:name="description"
-                android:value="@string/extension_description" />
-        </service>
 
         <activity
-            android:name=".UpdatesSettings"
+            android:name="com.cyanogenmod.updater.UpdatesSettings"
             android:launchMode="singleTop"
             android:hardwareAccelerated="true"
             android:label="@string/display_name"
@@ -48,6 +45,11 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="com.android.settings.SHORTCUT" />
+            </intent-filter>
+            <!-- CandyOS: Settings > System updates opens this screen -->
+            <intent-filter>
+                <action android:name="android.settings.SYSTEM_UPDATE_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 
@@ -74,11 +76,14 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name="com.cyanogenmod.updater.receiver.CheckFinishReceiver">
+        <!-- CandyOS: "Restart now" after an A/B update is installed -->
+        <receiver android:name="com.cyanogenmod.updater.receiver.RebootReceiver"
+            android:exported="false">
             <intent-filter>
-                <action android:name="com.cyanogenmod.cmupdater.action.UPDATE_CHECK_FINISHED"/>
+                <action android:name="com.cyanogenmod.updater.action.REBOOT"/>
             </intent-filter>
         </receiver>
+
 
     </application>
 

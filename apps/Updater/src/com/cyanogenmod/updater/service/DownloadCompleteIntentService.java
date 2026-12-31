@@ -21,6 +21,7 @@ import com.cyanogenmod.updater.UpdatesSettings;
 import com.cyanogenmod.updater.misc.Constants;
 import com.cyanogenmod.updater.receiver.DownloadNotifier;
 import com.cyanogenmod.updater.utils.MD5;
+import com.cyanogenmod.updater.utils.Utils;
 
 import java.io.File;
 
@@ -71,6 +72,17 @@ public class DownloadCompleteIntentService extends IntentService {
 
             // Start the MD5 check of the downloaded file
             if (MD5.checkMD5(downloadedMD5, updateFile)) {
+                // CandyOS: update_engine only reads updates from the protected update
+                // folder, which DownloadManager can't write to: move it there now
+                final File installFile = new File(Utils.makeUpdateFolder(), updateFile.getName());
+                if (!Utils.moveFile(updateFile, installFile)) {
+                    mDm.remove(id);
+                    updateFile.delete();
+                    displayErrorResult(updateIntent, R.string.unable_to_download_file);
+                    return;
+                }
+                updateFile = installFile;
+                completedFileFullPath = installFile.getAbsolutePath();
                 // We passed. Bring the main app to the foreground and trigger download completed
                 updateIntent.putExtra(UpdatesSettings.EXTRA_FINISHED_DOWNLOAD_ID, id);
                 updateIntent.putExtra(UpdatesSettings.EXTRA_FINISHED_DOWNLOAD_PATH,

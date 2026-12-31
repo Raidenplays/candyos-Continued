@@ -22,13 +22,10 @@ import android.preference.PreferenceManager;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.VolleyLog;
 
 import com.cyanogenmod.updater.R;
 import com.cyanogenmod.updater.UpdateApplication;
-import com.cyanogenmod.updater.requests.UpdatesJsonObjectRequest;
+import com.cyanogenmod.updater.net.Http;
 import com.cyanogenmod.updater.UpdatesSettings;
 import com.cyanogenmod.updater.misc.Constants;
 import com.cyanogenmod.updater.misc.State;
@@ -46,8 +43,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.LinkedList;
 
-public class UpdateCheckService extends IntentService
-        implements Response.ErrorListener, Response.Listener<JSONObject> {
+public class UpdateCheckService extends IntentService {
 
     private static final String TAG = "UpdateCheckService";
 
@@ -78,7 +74,7 @@ public class UpdateCheckService extends IntentService
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (TextUtils.equals(intent.getAction(), ACTION_CANCEL_CHECK)) {
-            ((UpdateApplication) getApplicationContext()).getQueue().cancelAll(TAG);
+            // CandyOS: the check is one short request; a running one just finishes
             return START_NOT_STICKY;
         }
 
@@ -196,77 +192,77 @@ public class UpdateCheckService extends IntentService
         sendBroadcast(finishedIntent);
     }
 
-    private URI getServerURI() {
-        String propertyUpdateUri = SystemProperties.get("cm.updater.uri");
-        if (!TextUtils.isEmpty(propertyUpdateUri)) {
-            return URI.create(propertyUpdateUri);
+    /**
+     * CandyOS: the update feed. CM11 asked Cyanogen's update server (gone); CandyOS
+     * publishes a LineageOS-style JSON feed per device (scripts/candyos-publish-ota.sh),
+     * named by lineage.updater.uri with {device} for the device name.
+     */
+    private String getFeedUrl() {
+        String uri = SystemProperties.get("lineage.updater.uri");
+        if (TextUtils.isEmpty(uri)) {
+            uri = SystemProperties.get("cm.updater.uri");
         }
-
-        String configUpdateUri = getString(R.string.conf_update_server_url_def);
-        return URI.create(configUpdateUri);
+        if (TextUtils.isEmpty(uri)) {
+            uri = getString(R.string.conf_update_server_url_def);
+        }
+        return uri.replace("{device}", Utils.getDeviceType());
     }
 
     private void getAvailableUpdates() {
-        // Get the type of update we should check for
-        int updateType = Utils.getUpdateType();
-
-        // Get the actual ROM Update Server URL
-        URI updateServerUri = getServerURI();
-        UpdatesJsonObjectRequest request;
+        final Intent finishedIntent = new Intent(ACTION_CHECK_FINISHED);
+        final String json;
         try {
-            request = new UpdatesJsonObjectRequest(updateServerUri.toASCIIString(),
-                    Utils.getUserAgentString(this), buildUpdateRequest(updateType), this, this);
-            // Set the tag for the request, reuse logging tag
-            request.setTag(TAG);
-        } catch (JSONException e) {
-            Log.e(TAG, "Could not build request", e);
+            json = Http.get(getFeedUrl(), Utils.getUserAgentString(this));
+        } catch (java.io.IOException e) {
+            Log.e(TAG, "Could not get the update feed", e);
+            sendBroadcast(finishedIntent);
             return;
         }
+        LinkedList<UpdateInfo> lastUpdates = State.loadState(this);
+        LinkedList<UpdateInfo> updates = parseJSON(json, Utils.getUpdateType());
 
-        ((UpdateApplication) getApplicationContext()).getQueue().add(request);
-    }
-
-    private JSONObject buildUpdateRequest(int updateType) throws JSONException {
-        JSONArray channels = new JSONArray();
-
-        switch(updateType) {
-            case Constants.UPDATE_TYPE_SNAPSHOT:
-                channels.put("snapshot");
-                break;
-            case Constants.UPDATE_TYPE_NIGHTLY:
-            default:
-                channels.put("nightly");
-                break;
+        int newUpdates = 0, realUpdates = 0;
+        for (UpdateInfo ui : updates) {
+            if (!lastUpdates.contains(ui)) {
+                newUpdates++;
+            }
+            if (ui.isNewerThanInstalled()) {
+                realUpdates++;
+            }
         }
-        JSONObject params = new JSONObject();
-        params.put("device", TESTING_DOWNLOAD ? "cmtestdevice" : Utils.getDeviceType());
-        params.put("channels", channels);
-        params.put("source_incremental", Utils.getIncremental());
 
-        JSONObject request = new JSONObject();
-        request.put("method", "get_all_builds");
-        request.put("params", params);
+        finishedIntent.putExtra(EXTRA_UPDATE_COUNT, updates.size());
+        finishedIntent.putExtra(EXTRA_REAL_UPDATE_COUNT, realUpdates);
+        finishedIntent.putExtra(EXTRA_NEW_UPDATE_COUNT, newUpdates);
 
-        return request;
+        recordAvailableUpdates(updates, finishedIntent);
+        State.saveState(this, updates);
     }
 
+    /** The feed: a JSON array of builds, or LineageOS's {"response": [...]}. */
     private LinkedList<UpdateInfo> parseJSON(String jsonString, int updateType) {
         LinkedList<UpdateInfo> updates = new LinkedList<UpdateInfo>();
         try {
-            JSONObject result = new JSONObject(jsonString);
-            JSONArray updateList = result.getJSONArray("result");
-            int length = updateList.length();
-
-            Log.d(TAG, "Got update JSON data with " + length + " entries");
-
-            for (int i = 0; i < length; i++) {
+            final String trimmed = jsonString.trim();
+            final JSONArray updateList = trimmed.startsWith("[")
+                    ? new JSONArray(trimmed)
+                    : new JSONObject(trimmed).getJSONArray("response");
+            Log.d(TAG, "Got update JSON data with " + updateList.length() + " entries");
+            for (int i = 0; i < updateList.length(); i++) {
                 if (updateList.isNull(i)) {
                     continue;
                 }
-                JSONObject item = updateList.getJSONObject(i);
-                UpdateInfo info = parseUpdateJSONObject(item, updateType);
-                if (info != null) {
-                    updates.add(info);
+                final JSONObject build = updateList.getJSONObject(i);
+                final JSONArray files = build.optJSONArray("files");
+                if (files != null) {
+                    for (int j = 0; j < files.length(); j++) {
+                        UpdateInfo info = parseUpdateJSONObject(build, files.getJSONObject(j),
+                                updateType);
+                        if (info != null) updates.add(info);
+                    }
+                } else {
+                    UpdateInfo info = parseUpdateJSONObject(build, build, updateType);
+                    if (info != null) updates.add(info);
                 }
             }
         } catch (JSONException e) {
@@ -275,16 +271,20 @@ public class UpdateCheckService extends IntentService
         return updates;
     }
 
-    private UpdateInfo parseUpdateJSONObject(JSONObject obj, int updateType) throws JSONException {
+    private UpdateInfo parseUpdateJSONObject(JSONObject build, JSONObject file, int updateType)
+            throws JSONException {
+        final String url = file.getString("url");
         UpdateInfo ui = new UpdateInfo.Builder()
-                .setFileName(obj.getString("filename"))
-                .setDownloadUrl(obj.getString("url"))
-                .setChangelogUrl(obj.getString("changes"))
-                .setMD5Sum(obj.getString("md5sum"))
-                .setApiLevel(obj.getInt("api_level"))
-                .setBuildDate(obj.getLong("timestamp"))
-                .setType(obj.getString("channel"))
-                .setIncremental(obj.getString("incremental"))
+                .setFileName(file.getString("filename"))
+                .setDownloadUrl(url)
+                .setChangelogUrl(changelogUrlFor(url))
+                // CandyOS: the feed carries SHA-256; it takes CM11's MD5 slot
+                .setMD5Sum(file.optString("sha256", file.optString("md5sum", "")))
+                .setApiLevel(file.optInt("os_sdk_level", build.optInt("os_sdk_level",
+                        Utils.getInstalledApiLevel())))
+                .setBuildDate(build.optLong("datetime", file.optLong("datetime", 0)))
+                .setType(build.optString("type", "unofficial"))
+                .setIncremental(build.optString("version", ""))
                 .build();
 
         boolean includeAll = updateType == Constants.UPDATE_TYPE_NIGHTLY;
@@ -297,34 +297,12 @@ public class UpdateCheckService extends IntentService
         return ui;
     }
 
-    @Override
-    public void onErrorResponse(VolleyError volleyError) {
-        VolleyLog.e("Error: ", volleyError.getMessage());
-    }
-
-    @Override
-    public void onResponse(JSONObject jsonObject) {
-        int updateType = Utils.getUpdateType();
-
-        LinkedList<UpdateInfo> lastUpdates = State.loadState(this);
-        LinkedList<UpdateInfo> updates = parseJSON(jsonObject.toString(), updateType);
-
-        int newUpdates = 0, realUpdates = 0;
-        for (UpdateInfo ui : updates) {
-            if (!lastUpdates.contains(ui)) {
-                newUpdates++;
-            }
-            if (ui.isNewerThanInstalled()) {
-                realUpdates++;
-            }
-        }
-
-        Intent intent = new Intent(ACTION_CHECK_FINISHED);
-        intent.putExtra(EXTRA_UPDATE_COUNT, updates.size());
-        intent.putExtra(EXTRA_REAL_UPDATE_COUNT, realUpdates);
-        intent.putExtra(EXTRA_NEW_UPDATE_COUNT, newUpdates);
-
-        recordAvailableUpdates(updates, intent);
-        State.saveState(this, updates);
+    /** The GitHub release API page for a release download URL, else "". */
+    private static String changelogUrlFor(String downloadUrl) {
+        final java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("https://github.com/([^/]+)/([^/]+)/releases/download/([^/]+)/.*")
+                .matcher(downloadUrl);
+        return m.matches() ? "https://api.github.com/repos/" + m.group(1) + "/" + m.group(2)
+                + "/releases/tags/" + m.group(3) : "";
     }
 }

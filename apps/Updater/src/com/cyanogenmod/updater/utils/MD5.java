@@ -30,7 +30,9 @@ public class MD5 {
             return false;
         }
 
-        String calculatedDigest = calculateMD5(updateFile);
+        // CandyOS: the CandyOS feed gives SHA-256 (64 hex digits); CM11 gave MD5
+        String calculatedDigest = (md5 != null && md5.length() == 64)
+                ? calculateDigest(updateFile, "SHA-256") : calculateMD5(updateFile);
         if (calculatedDigest == null) {
             Log.e(TAG, "calculatedDigest null");
             return false;
@@ -43,9 +45,13 @@ public class MD5 {
     }
 
     public static String calculateMD5(File updateFile) {
+        return calculateDigest(updateFile, "MD5");
+    }
+
+    public static String calculateDigest(File updateFile, String algorithm) {
         MessageDigest digest;
         try {
-            digest = MessageDigest.getInstance("MD5");
+            digest = MessageDigest.getInstance(algorithm);
         } catch (NoSuchAlgorithmException e) {
             Log.e(TAG, "Exception while getting digest", e);
             return null;

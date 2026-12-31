@@ -43,8 +43,9 @@ public class Utils {
     }
 
     public static File makeUpdateFolder() {
-        return new File(Environment.getExternalStorageDirectory().getAbsolutePath(),
-                Constants.UPDATES_FOLDER);
+        // CandyOS: the folder update_engine installs from (init.lineage-updater.rc,
+        // system:cache 0770; the app is in the cache group through ACCESS_CACHE_FILESYSTEM)
+        return new File("/data/lineageos_updates");
     }
 
     public static void cancelNotification(Context context) {
@@ -55,11 +56,13 @@ public class Utils {
     }
 
     public static String getDeviceType() {
-        return SystemProperties.get("ro.cm.device");
+        // CandyOS: LineageOS's device property, as the CandyOS update feed is named
+        final String device = SystemProperties.get("ro.lineage.device");
+        return TextUtils.isEmpty(device) ? SystemProperties.get("ro.product.device") : device;
     }
 
     public static String getInstalledVersion() {
-        return SystemProperties.get("ro.cm.version");
+        return SystemProperties.get("ro.lineage.version");
     }
 
     public static int getInstalledApiLevel() {
@@ -112,84 +115,38 @@ public class Utils {
         }
     }
 
+    /**
+     * CandyOS: installs a downloaded update. CM11 wrote a recovery command and rebooted
+     * into recovery; the Fairphone and other A/B phones install through update_engine
+     * while Android keeps running, then restart once (ABUpdateInstaller).
+     */
     public static void triggerUpdate(Context context, String updateFileName) throws IOException {
-        /*
-         * Should perform the following steps.
-         * 1.- mkdir -p /cache/recovery
-         * 2.- echo 'boot-recovery' > /cache/recovery/command
-         * 3.- if(mBackup) echo '--nandroid'  >> /cache/recovery/command
-         * 4.- echo '--update_package=SDCARD:update.zip' >> /cache/recovery/command
-         * 5.- reboot recovery
-         */
-
-        // Set the 'boot recovery' command
-        Process p = Runtime.getRuntime().exec("sh");
-        OutputStream os = p.getOutputStream();
-        os.write("mkdir -p /cache/recovery/\n".getBytes());
-        os.write("echo 'boot-recovery' >/cache/recovery/command\n".getBytes());
-
-        // See if backups are enabled and add the nandroid flag
-        /* TODO: add this back once we have a way of doing backups that is not recovery specific
-           if (mPrefs.getBoolean(Constants.BACKUP_PREF, true)) {
-           os.write("echo '--nandroid'  >> /cache/recovery/command\n".getBytes());
-           }
-           */
-
-        // Add the update folder/file name
-        // Emulated external storage moved to user-specific paths in 4.2
-        String userPath = Environment.isExternalStorageEmulated() ? ("/" + UserHandle.myUserId()) : "";
-
-        String cmd = "echo '--update_package=" + getStorageMountpoint(context) + userPath
-            + "/" + Constants.UPDATES_FOLDER + "/" + updateFileName
-            + "' >> /cache/recovery/command\n";
-        os.write(cmd.getBytes());
-        os.flush();
-
-        // Trigger the reboot
-        PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
-        powerManager.reboot("recovery");
+        final File update = new File(makeUpdateFolder(), updateFileName);
+        if (!update.isFile()) {
+            throw new IOException("No downloaded update " + update);
+        }
+        ABUpdateInstaller.get(context).install(update);
     }
 
-    private static String getStorageMountpoint(Context context) {
-        StorageManager sm = (StorageManager) context.getSystemService(Context.STORAGE_SERVICE);
-        StorageVolume[] volumes = sm.getVolumeList();
-        String primaryStoragePath = Environment.getExternalStorageDirectory().getAbsolutePath();
-        boolean alternateIsInternal = context.getResources().getBoolean(R.bool.alternateIsInternal);
-
-        if (volumes.length <= 1) {
-            // single storage, assume only /sdcard exists
-            return "/sdcard";
+    /** Moves a file, copying across filesystems. True on success. */
+    public static boolean moveFile(File from, File to) {
+        if (from.renameTo(to)) return true;
+        try (java.io.InputStream in = new java.io.FileInputStream(from);
+                java.io.OutputStream out = new java.io.FileOutputStream(to)) {
+            byte[] buf = new byte[1 << 20];
+            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+        } catch (IOException e) {
+            to.delete();
+            return false;
         }
-
-        for (int i = 0; i < volumes.length; i++) {
-            StorageVolume v = volumes[i];
-            if (v.getPath().equals(primaryStoragePath)) {
-                /* This is the primary storage, where we stored the update file
-                 *
-                 * For CM10, a non-removable storage (partition or FUSE)
-                 * will always be primary. But we have older recoveries out there
-                 * in which /sdcard is the microSD, and the internal partition is
-                 * mounted at /emmc.
-                 *
-                 * At buildtime, we try to automagically guess from recovery.fstab
-                 * what's the recovery configuration for this device. If "/emmc"
-                 * exists, and the primary isn't removable, we assume it will be
-                 * mounted there.
-                 */
-                if (!v.isRemovable() && alternateIsInternal) {
-                    return "/emmc";
-                }
-            };
-        }
-        // Not found, assume non-alternate
-        return "/sdcard";
+        from.delete();
+        return true;
     }
 
     public static int getUpdateType() {
         int updateType = Constants.UPDATE_TYPE_NIGHTLY;
         try {
-            String cmReleaseType = SystemProperties.get(
-                    Constants.PROPERTY_CM_RELEASETYPE);
+            String cmReleaseType = SystemProperties.get("ro.lineage.releasetype");
 
             // Treat anything that is not SNAPSHOT as NIGHTLY
             if (!cmReleaseType.isEmpty()) {
