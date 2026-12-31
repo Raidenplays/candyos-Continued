@@ -1,0 +1,921 @@
+From f0c71dbc677ac6476f3000047a313af269fc14ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:59:15 -0400
+Subject: [PATCH] CandyOS: CyanogenMod 11's Performance settings
+
+Settings > System > Performance (shown with developer options, as on CM11),
+behind CM11's "Proceed with caution" warning:
+- Processor: current frequency, CPU governor, minimum and maximum frequency,
+  per cluster (the FP4 has two), and Set on boot
+- I/O scheduler, and Set on boot
+- Memory management: Kernel Samepage Merging, when the kernel has it
+
+Settings can read sysfs but not write it, so it sets sys.candy.* (until
+reboot) or persist.sys.candy.* (Set on boot) and init.candy.performance.rc
+writes the value.
+---
+ Android.bp                                    |   9 +
+ candyos/init.candy.performance.rc             | 171 ++++++++++++++++++
+ .../cm11_ic_settings_performance.png          | Bin 0 -> 1343 bytes
+ .../cm11_ic_settings_performance.png          | Bin 0 -> 800 bytes
+ .../cm11_ic_settings_performance.png          | Bin 0 -> 1719 bytes
+ res/values/candyos_performance_strings.xml    |  20 ++
+ res/xml/candy_perf_io.xml                     |   7 +
+ res/xml/candy_perf_processor.xml              |   7 +
+ res/xml/candy_performance.xml                 |  34 ++++
+ res/xml/candyos_top_level_settings.xml        |   8 +
+ .../settings/candyos/CandyHomepage.java       |   2 +
+ .../performance/IoSchedulerSettings.java      |  68 +++++++
+ .../candyos/performance/PerfUtils.java        | 149 +++++++++++++++
+ .../performance/PerformanceSettings.java      |  65 +++++++
+ .../performance/ProcessorSettings.java        | 144 +++++++++++++++
+ 15 files changed, 684 insertions(+)
+ create mode 100644 candyos/init.candy.performance.rc
+ create mode 100644 res/drawable-hdpi/cm11_ic_settings_performance.png
+ create mode 100644 res/drawable-mdpi/cm11_ic_settings_performance.png
+ create mode 100644 res/drawable-xhdpi/cm11_ic_settings_performance.png
+ create mode 100644 res/values/candyos_performance_strings.xml
+ create mode 100644 res/xml/candy_perf_io.xml
+ create mode 100644 res/xml/candy_perf_processor.xml
+ create mode 100644 res/xml/candy_performance.xml
+ create mode 100644 src/com/android/settings/candyos/performance/IoSchedulerSettings.java
+ create mode 100644 src/com/android/settings/candyos/performance/PerfUtils.java
+ create mode 100644 src/com/android/settings/candyos/performance/PerformanceSettings.java
+ create mode 100644 src/com/android/settings/candyos/performance/ProcessorSettings.java
+
+diff --git a/Android.bp b/Android.bp
+index 7f51f2e..2a10387 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -208,6 +208,7 @@ android_app {
+     required: [
+         "privapp_whitelist_com.android.settings",
+         "settings-platform-compat-config",
++        "init.candy.performance.rc",
+     ],
+     static_libs: ["Settings-core"],
+     uses_libs: ["org.apache.http.legacy"],
+@@ -232,3 +233,11 @@ filegroup {
+     name: "Settings_proguard_flags",
+     srcs: ["proguard.flags"],
+ }
++
++// CandyOS: init writes CM11's Performance settings (CPU, I/O scheduler, KSM) to sysfs
++prebuilt_etc {
++    name: "init.candy.performance.rc",
++    src: "candyos/init.candy.performance.rc",
++    sub_dir: "init",
++    system_ext_specific: true,
++}
+diff --git a/candyos/init.candy.performance.rc b/candyos/init.candy.performance.rc
+new file mode 100644
+index 0000000..2da61a7
+--- /dev/null
++++ b/candyos/init.candy.performance.rc
+@@ -0,0 +1,171 @@
++# Copyright (C) 2026 The CandyOS Project. Licensed under the Apache License, Version 2.0.
++# CyanogenMod 11 Performance settings: Settings sets the property, init writes sysfs.
++# sys.candy.* applies until reboot; persist.sys.candy.* (Set on boot) applies at every boot.
++
++on property:sys.candy.cpu.policy0.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor ${sys.candy.cpu.policy0.gov}
++
++on property:sys.candy.cpu.policy0.min=*
++    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq ${sys.candy.cpu.policy0.min}
++
++on property:sys.candy.cpu.policy0.max=*
++    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq ${sys.candy.cpu.policy0.max}
++
++on property:sys.candy.cpu.policy1.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy1/scaling_governor ${sys.candy.cpu.policy1.gov}
++
++on property:sys.candy.cpu.policy1.min=*
++    write /sys/devices/system/cpu/cpufreq/policy1/scaling_min_freq ${sys.candy.cpu.policy1.min}
++
++on property:sys.candy.cpu.policy1.max=*
++    write /sys/devices/system/cpu/cpufreq/policy1/scaling_max_freq ${sys.candy.cpu.policy1.max}
++
++on property:sys.candy.cpu.policy2.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy2/scaling_governor ${sys.candy.cpu.policy2.gov}
++
++on property:sys.candy.cpu.policy2.min=*
++    write /sys/devices/system/cpu/cpufreq/policy2/scaling_min_freq ${sys.candy.cpu.policy2.min}
++
++on property:sys.candy.cpu.policy2.max=*
++    write /sys/devices/system/cpu/cpufreq/policy2/scaling_max_freq ${sys.candy.cpu.policy2.max}
++
++on property:sys.candy.cpu.policy3.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy3/scaling_governor ${sys.candy.cpu.policy3.gov}
++
++on property:sys.candy.cpu.policy3.min=*
++    write /sys/devices/system/cpu/cpufreq/policy3/scaling_min_freq ${sys.candy.cpu.policy3.min}
++
++on property:sys.candy.cpu.policy3.max=*
++    write /sys/devices/system/cpu/cpufreq/policy3/scaling_max_freq ${sys.candy.cpu.policy3.max}
++
++on property:sys.candy.cpu.policy4.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor ${sys.candy.cpu.policy4.gov}
++
++on property:sys.candy.cpu.policy4.min=*
++    write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq ${sys.candy.cpu.policy4.min}
++
++on property:sys.candy.cpu.policy4.max=*
++    write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq ${sys.candy.cpu.policy4.max}
++
++on property:sys.candy.cpu.policy5.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy5/scaling_governor ${sys.candy.cpu.policy5.gov}
++
++on property:sys.candy.cpu.policy5.min=*
++    write /sys/devices/system/cpu/cpufreq/policy5/scaling_min_freq ${sys.candy.cpu.policy5.min}
++
++on property:sys.candy.cpu.policy5.max=*
++    write /sys/devices/system/cpu/cpufreq/policy5/scaling_max_freq ${sys.candy.cpu.policy5.max}
++
++on property:sys.candy.cpu.policy6.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy6/scaling_governor ${sys.candy.cpu.policy6.gov}
++
++on property:sys.candy.cpu.policy6.min=*
++    write /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq ${sys.candy.cpu.policy6.min}
++
++on property:sys.candy.cpu.policy6.max=*
++    write /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq ${sys.candy.cpu.policy6.max}
++
++on property:sys.candy.cpu.policy7.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy7/scaling_governor ${sys.candy.cpu.policy7.gov}
++
++on property:sys.candy.cpu.policy7.min=*
++    write /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq ${sys.candy.cpu.policy7.min}
++
++on property:sys.candy.cpu.policy7.max=*
++    write /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq ${sys.candy.cpu.policy7.max}
++
++on property:sys.candy.io.sched=*
++    write /sys/block/sda/queue/scheduler ${sys.candy.io.sched}
++    write /sys/block/sdb/queue/scheduler ${sys.candy.io.sched}
++    write /sys/block/sdc/queue/scheduler ${sys.candy.io.sched}
++    write /sys/block/sdd/queue/scheduler ${sys.candy.io.sched}
++    write /sys/block/sde/queue/scheduler ${sys.candy.io.sched}
++    write /sys/block/sdf/queue/scheduler ${sys.candy.io.sched}
++    write /sys/block/mmcblk0/queue/scheduler ${sys.candy.io.sched}
++
++on property:sys.candy.ksm=*
++    write /sys/kernel/mm/ksm/run ${sys.candy.ksm}
++
++on property:persist.sys.candy.cpu.policy0.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor ${persist.sys.candy.cpu.policy0.gov}
++
++on property:persist.sys.candy.cpu.policy0.min=*
++    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq ${persist.sys.candy.cpu.policy0.min}
++
++on property:persist.sys.candy.cpu.policy0.max=*
++    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq ${persist.sys.candy.cpu.policy0.max}
++
++on property:persist.sys.candy.cpu.policy1.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy1/scaling_governor ${persist.sys.candy.cpu.policy1.gov}
++
++on property:persist.sys.candy.cpu.policy1.min=*
++    write /sys/devices/system/cpu/cpufreq/policy1/scaling_min_freq ${persist.sys.candy.cpu.policy1.min}
++
++on property:persist.sys.candy.cpu.policy1.max=*
++    write /sys/devices/system/cpu/cpufreq/policy1/scaling_max_freq ${persist.sys.candy.cpu.policy1.max}
++
++on property:persist.sys.candy.cpu.policy2.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy2/scaling_governor ${persist.sys.candy.cpu.policy2.gov}
++
++on property:persist.sys.candy.cpu.policy2.min=*
++    write /sys/devices/system/cpu/cpufreq/policy2/scaling_min_freq ${persist.sys.candy.cpu.policy2.min}
++
++on property:persist.sys.candy.cpu.policy2.max=*
++    write /sys/devices/system/cpu/cpufreq/policy2/scaling_max_freq ${persist.sys.candy.cpu.policy2.max}
++
++on property:persist.sys.candy.cpu.policy3.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy3/scaling_governor ${persist.sys.candy.cpu.policy3.gov}
++
++on property:persist.sys.candy.cpu.policy3.min=*
++    write /sys/devices/system/cpu/cpufreq/policy3/scaling_min_freq ${persist.sys.candy.cpu.policy3.min}
++
++on property:persist.sys.candy.cpu.policy3.max=*
++    write /sys/devices/system/cpu/cpufreq/policy3/scaling_max_freq ${persist.sys.candy.cpu.policy3.max}
++
++on property:persist.sys.candy.cpu.policy4.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor ${persist.sys.candy.cpu.policy4.gov}
++
++on property:persist.sys.candy.cpu.policy4.min=*
++    write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq ${persist.sys.candy.cpu.policy4.min}
++
++on property:persist.sys.candy.cpu.policy4.max=*
++    write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq ${persist.sys.candy.cpu.policy4.max}
++
++on property:persist.sys.candy.cpu.policy5.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy5/scaling_governor ${persist.sys.candy.cpu.policy5.gov}
++
++on property:persist.sys.candy.cpu.policy5.min=*
++    write /sys/devices/system/cpu/cpufreq/policy5/scaling_min_freq ${persist.sys.candy.cpu.policy5.min}
++
++on property:persist.sys.candy.cpu.policy5.max=*
++    write /sys/devices/system/cpu/cpufreq/policy5/scaling_max_freq ${persist.sys.candy.cpu.policy5.max}
++
++on property:persist.sys.candy.cpu.policy6.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy6/scaling_governor ${persist.sys.candy.cpu.policy6.gov}
++
++on property:persist.sys.candy.cpu.policy6.min=*
++    write /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq ${persist.sys.candy.cpu.policy6.min}
++
++on property:persist.sys.candy.cpu.policy6.max=*
++    write /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq ${persist.sys.candy.cpu.policy6.max}
++
++on property:persist.sys.candy.cpu.policy7.gov=*
++    write /sys/devices/system/cpu/cpufreq/policy7/scaling_governor ${persist.sys.candy.cpu.policy7.gov}
++
++on property:persist.sys.candy.cpu.policy7.min=*
++    write /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq ${persist.sys.candy.cpu.policy7.min}
++
++on property:persist.sys.candy.cpu.policy7.max=*
++    write /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq ${persist.sys.candy.cpu.policy7.max}
++
++on property:persist.sys.candy.io.sched=*
++    write /sys/block/sda/queue/scheduler ${persist.sys.candy.io.sched}
++    write /sys/block/sdb/queue/scheduler ${persist.sys.candy.io.sched}
++    write /sys/block/sdc/queue/scheduler ${persist.sys.candy.io.sched}
++    write /sys/block/sdd/queue/scheduler ${persist.sys.candy.io.sched}
++    write /sys/block/sde/queue/scheduler ${persist.sys.candy.io.sched}
++    write /sys/block/sdf/queue/scheduler ${persist.sys.candy.io.sched}
++    write /sys/block/mmcblk0/queue/scheduler ${persist.sys.candy.io.sched}
++
++on property:persist.sys.candy.ksm=*
++    write /sys/kernel/mm/ksm/run ${persist.sys.candy.ksm}
+diff --git a/res/drawable-hdpi/cm11_ic_settings_performance.png b/res/drawable-hdpi/cm11_ic_settings_performance.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5694199a2233d63c1b7c479c07de7cadcb04a3f
+GIT binary patch
+literal 1343
+zcmV-F1;F}=P)<h;3K|Lk000e1NJLTq001xm001xu1^@s6R|5Hm00001b5ch_0Itp)
+z=>Px#1ZP1_K>z@;j|==^1poj532;bRa{vGmbN~PnbOGLGA9w%&02y>eSaefwW^{L9
+za%BKPWN%_+AW3auXJt}lVPtu6$z?nM00gf|L_t(&L+zMZXcku#$5pge(N?Jo3ZmFN
+zNWl#^T;o=%4^=9*iWbF%&^#z2xF8f4)RZc5d(!r?MQE!c7C~&qDx#t&1r?2&Xf-al
+z?^-qScZM_JX1<v@^Ce$m9%kUr+<VWt=lsvP_nuiAHA=5E18D}*45S%oXc?%ito*2=
+zqGCK)2$s>G47xNlo*8_U_yR~Dq+RV|>@)*K+&^t_fk3Jyn5HDFh|@0x&)rDqUzb$@
+z?HWWN5E%k?2NHflx6kL?%Y&;Sea26LsqZZaoVN$7!9AZK?W;<>lMti*Lm2tMiu{6J
+zuX+sxhvUF8hxlXqn?X09h_pe86@aeBHFOJUH?Pw`aPSF^egw}P@(1aE5p>MhcS*<x
+zR^vD3eO4zyV0bV%<Pd*Ie-&sObSTvboX9o+U5!gQKO1^bZ#d)+Gd3(LQ^+P|Lmqvp
+zOn-q_8pKQ51+*LIWHm7Mry9ObdoAscqYNXH!@D<W0O+1aH(%^=pGm(=eMwMWF{srg
+zWHEGAjc%}v$;yByNdiFcKyc5~pW@6NYWXwe80-mdX#msWCTRAzCM5qWb~7GkjCBWZ
+z)!%fJprwGZ39>iED9ETb?tICn?B}=ukiP(HqDm&R&b|%qD=dDd93x+90RM9z9XCN7
+z8szVwGs{@Tj_90IJIhUimI8(*V^GKo#>P}0c{0m^%(!$*$m_-61pXud-%gRGZ^|*Y
+zNcZC{+Wlh!m=TqI=Dh)1z!dN;nBib9?W&TDjW+cEQJ=q?1T6)OEmmU}Xy=9L%YH_7
+zG|Ax&(Rsk!@xEQ!AA%j~^AC%kDR)*NG5~ZYNtUw>fH|dLM4%A30n~m4AhkrZ@gL4I
+z-WriLV_Zt2oRMb^<OQ$Vw}2ZUvMXSCFoTS>2K&_KPBX)n0>)+oDWOvSGOCaUFbLT=
+z+G8B#GqyA0P|N#H=&K0&a){4r02?iSrW|8ZM*S)jTSh~+!jWJA*t#6tHtswPz$>HZ
+zeQy%96fp7?kO!GmlGq1XAb>d`<U_YjU|uH)QUh3R@iXNZ8wl>I!9<^c=*u^<R|@@$
+ze&n_Z1Rx(mFV$axNzhWjSO;)T4KB0vMUMU`IX4dZ*liQoLitYIW0LqYbs%$G11O>W
+zwKV~q?GAZ!+c?jFe#||fzMj(VZuv?i$Ix^?quj-?eE)U`o6LA$a7Rfb+BWDmVa|Nu
+zy|(MzV)`E>B4{aLP_{(@@LsFc!AbfPLhAT>m6su}_K=DQxDR^XlUL_Sxn4)Rg~cmt
+zIfmsx|Lr(?O~06aS1~4c`sF~rrZOH<fy3GgokDQav3HLCH(3+QW&+OS3r+s4d6h}C
+z_OEWUrQAzF>{}=Dkzl_+Uv2!%SpEHW#F_k&^B(z1K%NzHK9)u$1X&)~hW-O*-Wds=
+zev@nxnG;={HpTfoaM2+ozgvEiEc;H7^`^fPRQ=hIAn0%4-Z3X+YGVW<J%o&`fD?$k
+z*zE%H>(G0SII``G#h#Jc@Tu`!NDTn;W_sHttXu36<5B=7a?ee9tT9t#qHY=aYqtaJ
+z0h_>B#&h$ds;-EK*@bj{x=Vef8AvmbW}u!k@D7f&#%-)}NMHZ}002ovPDHLkV1nXC
+BVG#fT
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-mdpi/cm11_ic_settings_performance.png b/res/drawable-mdpi/cm11_ic_settings_performance.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a97d54e982a8c316e9e5fdb271b0f4ad13ec5f43
+GIT binary patch
+literal 800
+zcmV+*1K<3KP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F800001b5ch_0Itp)
+z=>Px#1ZP1_K>z@;j|==^1poj532;bRa{vGmbN~PnbOGLGA9w%&02y>eSaefwW^{L9
+za%BKPWN%_+AW3auXJt}lVPtu6$z?nM00NLnL_t(oN9~qRNL5h~#!Zk=)P*FNCXz;=
+zm5abc#YHY`BeW@sD1yKWTC@<`83-Z>DH4<|G!&%_BsZ<1S|kNYi)a%_D44bowWv_(
+z&wKsmF;9-ibFcU2Q%K&0k2`nn%zWROd*-~Cl9IfV9rzzR5Q#)`z!fkC#=#wMY|GaY
+zjYiWTx(YsFN4d{|6}5k24}#Jy5klc=@LI{{v9E)2FfBgg`hxE!$V!M13T1-!I01Gi
+z*ek`kH(BJXkGy*ej&Di?1uDTiU9}Xfju*t2&GSbu0fyi<?A@V-P`n=eQ1Vvn46_LS
+zi+<$9zX#)*KN?yD$uGe#R~spoivN{Q`=9bYS2u0HiU|HWWVPTk7<07_e;xSa5`e!K
+ze|kKR=PDI&E%0X`DIa_T4?P5o*yO~@7&hDS_{vp4TVMes6v_7oLym%n@GqGHc%B6f
+z9%2uxfLnnD7^*uQ0=gWlpCM-y$hUu{`zI!d*g{>5vzty)hJaQx0Dm!94lsIs#KjIG
+z?s?!V7!K2cQWAcHd)DaH;Cle>%VyJ6ui1?FIxW!$@yRsxh7qujgzrM;mqaHTt-Y{@
+zTsv?i^d^Kj7c7D&UIKV0qx!)(@z#;+9yqE3S^{@~gk2P$0Fz!x#GKlQTsv@11)L2m
+zKoh$)aTp;5)?N^SFZ6wvPnXVXCuO8d!V1VDDSnK~@BRhjbgNbJ+a9wo2ibte%yT~(
+ziriXlql}Rj8^S)IQ*hTVN{o!%B`~M)kGb#vXL4i3#T0s^MOPqr1NK<sR*Ubs#w=i8
+z-ZZh}6g(rFQ%R<=Z-53MD~(;)J@%eSs1P`^A!q_q))_E@uOgvje#Ib@ziKDIX;8Lp
+e#7UwZ*MYyU-YAtW;#Qmh0000<MNUMnLSTa2eo~nL
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/drawable-xhdpi/cm11_ic_settings_performance.png b/res/drawable-xhdpi/cm11_ic_settings_performance.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..aa61cf57fae8f84fc7704b849a4b5e2ae5278512
+GIT binary patch
+literal 1719
+zcmbVNdrVVT7{BE)dFXh|p*$9^1$@o6_x3>_X$x&{d8mb2Ffg4!>Akca+}?6~kwVY`
+zV*{zc#K$xeGowSCAZUDyiCDKm%1{S$Oc|muWy3(!i4ROhSc+8lhjGbHa*~rT-|zQ*
+zzwi7`&USTT+yb8v9{>OrB*Y^c003f~+v_a=0KPWn-2wn0m{O)u$wW3)pd~Rth7wsA
+zn1E~bm<H3Lg?ZhW7y#T+V@ev8rdlV`5ja!p%wbw_GvHj}XscPP%fTox3)34-68eMl
+z7wMo8mC#dpDoABkU<PA+5s4)iC8p?#a&$tJ9xVmMR*@Aq;~1p{t$41<BC<;8v%Dgc
+zMdS>#=-_M$l_R0QXev#m1{DN}fjlO}&_PiU7zHz74wuj8uLju=46z_K3uZH5zKFvX
+zK@d2%=u%KjqS+!15<6FmM6)Gy14WrdELK550keR^BuG6A77B$<4mO)XqS*{fp^4I3
+z8751(ivhtbI?`ySjD!hvGHSDkd`d#6yCmRdmFgw2$uc)69f7l~S~Ck~LM$A2>Y5d7
+zp)}a5HeQ=;NhvgAEDdHM@<|=0!Lq|$U@LBZb0KG<S)~#skw(4Iq|HSLT|SPPs02hp
+zx8i0dYD7hR86=D4@D)m!%TdBGEK@4kG65`<vjsvWo5OK&ybc@1hPZr0hH$xD0Sqf)
+zp<KyULa-cCuz9g;p3sF&Fj*+ANr$=W8jYw6t9T<;q#!XZMUW{3k?V4R+CWf*#Xy)r
+zMKTXeHJVVOz~a1|7g`aFG;YDrSdzfO+3AXmuc^+L|Cj0)SoHr)j3oudET=X8WffOQ
+zgTy+IFO4q+Up*bngi7cnJzCn^8VLh{+r0!tmSX*FVv|kvJ>-w8=Q+FvN=z}|%J!E~
+zZkcYUWN}`hRQX=-jmr%D_<i6FM|_vy>d@!}w>jyQhvVe*t*ymR_aDIr2N*p=6J3#k
+z{@#@yh#Q@@vm|t{u)$In(X`7Jk$b31!mhQA&&Su<Hf=wP&)EJRtg-=6gW99=fp1?T
+ze$gTA?Dq#ddP?m$a(7o`%;TSsL81MEV=(~AYj&!tfWC9(`_4_Z$<vU+zdQt&FGSHQ
+zZzpG%0_p+J>}w|t$3_=wBmD<%bcKBiRQ&44!~@*J9U)}_!@Wh`Hv-$xcj|$6NBrK~
+zm;n?&?tS#5?Dop`z%T9Be_7G|VRqw$$PEuFD`6<dLuiAg!?xR&^3J-mOTEUbA4<9d
+zHhjbxJ2v!Z5_4n^u=bD7uJlH^7Z=ka@=Gsq;~EBz<%y-?_8wwoMg0XsZPtl~JC)m_
+zwlpr}2%gFjzHB16!_G`}oCm&{aBJyq(^aPv<ss;d9-TP@biDOck}SKdry<Jw^JPuk
+z=hM6)Z|PEQ+kDT1Sv0@2Me4rL-@l0S><AvK@jJA7c-O$Q$o0I)XK_uDO}>rdLz!Wk
+z`#vqnRkWMK*Khi^Pc}~PZhhkE8BK+@&zpK2(7PN1K3-B)ayY2(+QC&nr+;;l=_`bd
+z=@~s0NsFekPIqkZ+kWfvwjGFL8KL`R$(oqhX>~uqiG6tYOy&c3a`I8BK%d&#NUu4%
+zw&qg#nUb!$F?HSH`ko0!j-mYnd++=3ldYYN&s$To6f9+bS<bSDhc{Q%wRAE@p;c4l
+z>72Z34@&#Pii!>EHu`N^3<r5ItAj^ds}jcV?C#pp9n-lUA3y%Nee&(*+Kez>*@5HY
+zj_=CODW`0!Yu%ei;&kzrmgSQ%ZX+#M7iCIV-D_BFR~)rRH2vve_M^|@eMW+|KC#ye
+z^u;R*^E}4lM%EUsI*?hi`Ht@1k?NT!zHQEg@i7r#p!vWfh8?KiL+jhOFn!SZl_V$=
+KkrVRFvVQ<C7Kr@-
+
+literal 0
+HcmV?d00001
+
+diff --git a/res/values/candyos_performance_strings.xml b/res/values/candyos_performance_strings.xml
+new file mode 100644
+index 0000000..88d6447
+--- /dev/null
++++ b/res/values/candyos_performance_strings.xml
+@@ -0,0 +1,20 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2012 The CyanogenMod Project; (C) 2026 The CandyOS Project.
++     Licensed under the Apache License, Version 2.0. CM11's Performance strings. -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="candy_perf_title">Performance</string>
++    <string name="candy_perf_system_title">System</string>
++    <string name="candy_perf_processor_title">Processor</string>
++    <string name="candy_perf_cores">Cores <xliff:g id="cores">%1$s</xliff:g></string>
++    <string name="candy_perf_cur_freq">Current CPU frequency</string>
++    <string name="candy_perf_governor">CPU governor</string>
++    <string name="candy_perf_min_freq">Minimum CPU frequency</string>
++    <string name="candy_perf_max_freq">Maximum CPU frequency</string>
++    <string name="candy_perf_set_on_boot">Set on boot</string>
++    <string name="candy_perf_io_title">I/O scheduler</string>
++    <string name="candy_perf_memory_title">Memory management</string>
++    <string name="candy_perf_ksm_title">Kernel Samepage Merging</string>
++    <string name="candy_perf_ksm_summary">KSM reduces physical memory requirements and improves performance</string>
++    <string name="candy_perf_warning_title">Proceed with caution</string>
++    <string name="candy_perf_warning">These settings are experimental and any applied changes have the potential to cause instability, crashes, data loss or hardware failures.\n\nWe request that you do not file bug reports if any settings are changed from their defaults.</string>
++</resources>
+diff --git a/res/xml/candy_perf_io.xml b/res/xml/candy_perf_io.xml
+new file mode 100644
+index 0000000..06835a5
+--- /dev/null
++++ b/res/xml/candy_perf_io.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The CandyOS Project. Licensed under the Apache License, Version 2.0. -->
++<!-- Rows are added in code from what the kernel offers -->
++<PreferenceScreen
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    android:key="candy_perf_io_screen"
++    android:title="@string/candy_perf_io_title" />
+diff --git a/res/xml/candy_perf_processor.xml b/res/xml/candy_perf_processor.xml
+new file mode 100644
+index 0000000..eee1e6e
+--- /dev/null
++++ b/res/xml/candy_perf_processor.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The CandyOS Project. Licensed under the Apache License, Version 2.0. -->
++<!-- Rows are added in code from what the kernel offers -->
++<PreferenceScreen
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    android:key="candy_perf_processor_screen"
++    android:title="@string/candy_perf_processor_title" />
+diff --git a/res/xml/candy_performance.xml b/res/xml/candy_performance.xml
+new file mode 100644
+index 0000000..ce4c515
+--- /dev/null
++++ b/res/xml/candy_performance.xml
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The CandyOS Project. Licensed under the Apache License, Version 2.0. -->
++<!-- CyanogenMod 11's Performance page (performance_settings.xml + memory_management.xml) -->
++<PreferenceScreen
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    android:key="candy_performance_screen"
++    android:title="@string/candy_perf_title">
++
++    <PreferenceCategory
++        android:key="perf_system_prefs"
++        android:title="@string/candy_perf_system_title">
++
++        <Preference
++            android:key="processor"
++            android:title="@string/candy_perf_processor_title"
++            android:fragment="com.android.settings.candyos.performance.ProcessorSettings" />
++
++        <Preference
++            android:key="ioscheduler"
++            android:title="@string/candy_perf_io_title"
++            android:fragment="com.android.settings.candyos.performance.IoSchedulerSettings" />
++    </PreferenceCategory>
++
++    <PreferenceCategory
++        android:key="memory_management"
++        android:title="@string/candy_perf_memory_title">
++
++        <CheckBoxPreference
++            android:key="pref_ksm"
++            android:persistent="false"
++            android:title="@string/candy_perf_ksm_title"
++            android:summary="@string/candy_perf_ksm_summary" />
++    </PreferenceCategory>
++</PreferenceScreen>
+diff --git a/res/xml/candyos_top_level_settings.xml b/res/xml/candyos_top_level_settings.xml
+index 8dc3a24..b7b0578 100644
+--- a/res/xml/candyos_top_level_settings.xml
++++ b/res/xml/candyos_top_level_settings.xml
+@@ -334,6 +334,14 @@
+             android:layout="@layout/candyos_header_item"
+             android:fragment="com.android.settings.development.DevelopmentSettingsDashboardFragment" />
+ 
++        <!-- CM11: Performance, shown with developer options -->
++        <Preference
++            android:key="candyos_performance"
++            android:title="@string/candy_perf_title"
++            android:icon="@drawable/cm11_ic_settings_performance"
++            android:layout="@layout/candyos_header_item"
++            android:fragment="com.android.settings.candyos.performance.PerformanceSettings" />
++
+         <Preference
+             android:key="candyos_about"
+             android:title="@string/candyos_cm11_about"
+diff --git a/src/com/android/settings/candyos/CandyHomepage.java b/src/com/android/settings/candyos/CandyHomepage.java
+index cdf629f..361fa86 100644
+--- a/src/com/android/settings/candyos/CandyHomepage.java
++++ b/src/com/android/settings/candyos/CandyHomepage.java
+@@ -94,6 +94,8 @@ public final class CandyHomepage {
+         show(screen, "candyos_printing", pm.hasSystemFeature(PackageManager.FEATURE_PRINTING));
+         show(screen, "candyos_developer_options",
+                 DevelopmentSettingsEnabler.isDevelopmentSettingsEnabled(context));
++        show(screen, "candyos_performance",
++                DevelopmentSettingsEnabler.isDevelopmentSettingsEnabled(context));
+         show(screen, "candyos_add_account",
+                 !um.hasUserRestriction(UserManager.DISALLOW_MODIFY_ACCOUNTS));
+         updateAccounts(context, screen);
+diff --git a/src/com/android/settings/candyos/performance/IoSchedulerSettings.java b/src/com/android/settings/candyos/performance/IoSchedulerSettings.java
+new file mode 100644
+index 0000000..fe82fe3
+--- /dev/null
++++ b/src/com/android/settings/candyos/performance/IoSchedulerSettings.java
+@@ -0,0 +1,68 @@
++/*
++ * Copyright (C) 2012 The CyanogenMod Project
++ * Copyright (C) 2026 The CandyOS Project
++ * Licensed under the Apache License, Version 2.0.
++ */
++package com.android.settings.candyos.performance;
++
++import android.app.settings.SettingsEnums;
++import android.os.Bundle;
++
++import androidx.preference.CheckBoxPreference;
++import androidx.preference.ListPreference;
++
++import com.android.settings.R;
++import com.android.settings.SettingsPreferenceFragment;
++
++import java.util.Collections;
++
++/** CM11's Performance > I/O scheduler: the scheduler, and Set on boot. */
++public class IoSchedulerSettings extends SettingsPreferenceFragment {
++    private static final String KEY = "io.sched";
++
++    @Override
++    protected int getPreferenceScreenResId() {
++        return R.xml.candy_perf_io;
++    }
++
++    @Override
++    public int getMetricsCategory() {
++        return SettingsEnums.PAGE_UNKNOWN;
++    }
++
++    @Override
++    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
++        super.onCreatePreferences(savedInstanceState, rootKey);
++        String queue = PerfUtils.schedulerQueue();
++        String line = queue == null ? null : PerfUtils.read(queue);
++        String[] scheds = PerfUtils.schedulers(line);
++
++        ListPreference list = new ListPreference(getPrefContext());
++        list.setKey("pref_io_sched");
++        list.setPersistent(false);
++        list.setTitle(R.string.candy_perf_io_title);
++        list.setDialogTitle(R.string.candy_perf_io_title);
++        list.setEntries(scheds);
++        list.setEntryValues(scheds);
++        list.setEnabled(scheds.length > 0);
++        String cur = PerfUtils.currentScheduler(line);
++        if (cur != null) list.setValue(cur);
++        list.setSummary("%s");
++        list.setOnPreferenceChangeListener((p, v) -> {
++            PerfUtils.apply(KEY, (String) v, PerfUtils.onBoot("io"));
++            return true;
++        });
++        getPreferenceScreen().addPreference(list);
++
++        CheckBoxPreference boot = new CheckBoxPreference(getPrefContext());
++        boot.setKey("pref_io_sched_set_on_boot");
++        boot.setPersistent(false);
++        boot.setTitle(R.string.candy_perf_set_on_boot);
++        boot.setChecked(PerfUtils.onBoot("io"));
++        boot.setOnPreferenceChangeListener((p, v) -> {
++            PerfUtils.setOnBoot("io", Collections.singletonList(KEY), (Boolean) v);
++            return true;
++        });
++        getPreferenceScreen().addPreference(boot);
++    }
++}
+diff --git a/src/com/android/settings/candyos/performance/PerfUtils.java b/src/com/android/settings/candyos/performance/PerfUtils.java
+new file mode 100644
+index 0000000..cf80dc8
+--- /dev/null
++++ b/src/com/android/settings/candyos/performance/PerfUtils.java
+@@ -0,0 +1,149 @@
++/*
++ * Copyright (C) 2012 The CyanogenMod Project
++ * Copyright (C) 2026 The CandyOS Project
++ * Licensed under the Apache License, Version 2.0.
++ */
++package com.android.settings.candyos.performance;
++
++import android.os.SystemProperties;
++
++import java.io.BufferedReader;
++import java.io.File;
++import java.io.FileReader;
++import java.io.IOException;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.List;
++import java.util.TreeSet;
++
++/**
++ * CM11's Performance pages read the kernel's sysfs and change it. Settings can read sysfs but
++ * not write it, so it sets a property and init writes the value (init.candy.performance.rc).
++ * "Set on boot" uses persist.sys.candy.*, which init applies again at every boot; without it
++ * the value goes in sys.candy.* and lasts until reboot, as on CM11.
++ */
++final class PerfUtils {
++    static final String CPUFREQ = "/sys/devices/system/cpu/cpufreq";
++    static final String KSM_RUN = "/sys/kernel/mm/ksm/run";
++    /** UFS LUNs and eMMC: the queues init writes the scheduler to */
++    static final String[] BLOCK = {"sda", "sdb", "sdc", "sdd", "sde", "sdf", "mmcblk0"};
++
++    private PerfUtils() {}
++
++    static String read(String path) {
++        try (BufferedReader r = new BufferedReader(new FileReader(path))) {
++            String l = r.readLine();
++            return l == null ? null : l.trim();
++        } catch (IOException | SecurityException e) {
++            return null;
++        }
++    }
++
++    /** cpufreq policies, e.g. policy0 and policy6 on the FP4 */
++    static List<String> policies() {
++        List<String> out = new ArrayList<>();
++        String[] names = new File(CPUFREQ).list();
++        if (names == null) return out;
++        Arrays.sort(names, (a, b) -> Integer.compare(num(a), num(b)));
++        for (String n : names) {
++            if (n.startsWith("policy") && n.length() > 6 && Character.isDigit(n.charAt(6))) {
++                out.add(n);
++            }
++        }
++        return out;
++    }
++
++    private static int num(String n) {
++        try {
++            return Integer.parseInt(n.replaceAll("\\D", ""));
++        } catch (NumberFormatException e) {
++            return 0;
++        }
++    }
++
++    static String cores(String policy) {
++        String c = read(CPUFREQ + "/" + policy + "/related_cpus");
++        if (c == null) return policy;
++        String[] p = c.split("\\s+");
++        return p.length == 1 ? p[0] : p[0] + "\u2013" + p[p.length - 1];
++    }
++
++    static String[] governors(String policy) {
++        String v = read(CPUFREQ + "/" + policy + "/scaling_available_governors");
++        return v == null || v.isEmpty() ? new String[0] : v.split("\\s+");
++    }
++
++    static String[] frequencies(String policy) {
++        String v = read(CPUFREQ + "/" + policy + "/scaling_available_frequencies");
++        if (v != null && !v.isEmpty()) return v.split("\\s+");
++        // newer kernels: the table is in stats/time_in_state ("freq time" per line)
++        TreeSet<Long> set = new TreeSet<>();
++        try (BufferedReader r = new BufferedReader(
++                new FileReader(CPUFREQ + "/" + policy + "/stats/time_in_state"))) {
++            String l;
++            while ((l = r.readLine()) != null) {
++                String[] p = l.trim().split("\\s+");
++                if (p.length > 0) set.add(Long.parseLong(p[0]));
++            }
++        } catch (IOException | NumberFormatException | SecurityException e) {
++            // fall through
++        }
++        String[] out = new String[set.size()];
++        int i = 0;
++        for (Long f : set) out[i++] = String.valueOf(f);
++        return out;
++    }
++
++    static String value(String policy, String node) {
++        return read(CPUFREQ + "/" + policy + "/" + node);
++    }
++
++    /** kHz to CM11's "1.80 GHz" / "300 MHz" */
++    static String freqLabel(String khz) {
++        try {
++            long k = Long.parseLong(khz);
++            return k >= 1000000 ? String.format("%.2f GHz", k / 1000000f) : (k / 1000) + " MHz";
++        } catch (NumberFormatException e) {
++            return khz;
++        }
++    }
++
++    /** "[mq-deadline] kyber none" -> {mq-deadline, kyber, none}, current first index */
++    static String schedulerQueue() {
++        for (String b : BLOCK) {
++            String p = "/sys/block/" + b + "/queue/scheduler";
++            if (read(p) != null) return p;
++        }
++        return null;
++    }
++
++    static String[] schedulers(String line) {
++        return line == null ? new String[0] : line.replace("[", "").replace("]", "").trim()
++                .split("\\s+");
++    }
++
++    static String currentScheduler(String line) {
++        if (line == null) return null;
++        int a = line.indexOf('['), b = line.indexOf(']');
++        return a >= 0 && b > a ? line.substring(a + 1, b) : null;
++    }
++
++    static boolean onBoot(String group) {
++        return SystemProperties.getBoolean("persist.sys.candy." + group + ".boot", false);
++    }
++
++    /** Apply now, and keep for boot if Set on boot is on. */
++    static void apply(String key, String value, boolean onBoot) {
++        SystemProperties.set("sys.candy." + key, value);
++        SystemProperties.set("persist.sys.candy." + key, onBoot ? value : "");
++    }
++
++    /** Set on boot toggled: copy the current values into persist, or clear them. */
++    static void setOnBoot(String group, List<String> keys, boolean on) {
++        SystemProperties.set("persist.sys.candy." + group + ".boot", on ? "1" : "0");
++        for (String k : keys) {
++            String cur = SystemProperties.get("sys.candy." + k, "");
++            SystemProperties.set("persist.sys.candy." + k, on ? cur : "");
++        }
++    }
++}
+diff --git a/src/com/android/settings/candyos/performance/PerformanceSettings.java b/src/com/android/settings/candyos/performance/PerformanceSettings.java
+new file mode 100644
+index 0000000..f99be6b
+--- /dev/null
++++ b/src/com/android/settings/candyos/performance/PerformanceSettings.java
+@@ -0,0 +1,65 @@
++/*
++ * Copyright (C) 2012 The CyanogenMod Project
++ * Copyright (C) 2026 The CandyOS Project
++ * Licensed under the Apache License, Version 2.0.
++ */
++package com.android.settings.candyos.performance;
++
++import android.app.AlertDialog;
++import android.app.settings.SettingsEnums;
++import android.content.SharedPreferences;
++import android.os.Bundle;
++
++import androidx.preference.Preference;
++import androidx.preference.CheckBoxPreference;
++
++import com.android.settings.R;
++import com.android.settings.SettingsPreferenceFragment;
++
++import java.io.File;
++
++/**
++ * CyanogenMod 11's Performance page (Settings > System, shown with developer options):
++ * Processor, I/O scheduler and Memory management (KSM), behind CM11's "Proceed with
++ * caution" warning the first time it opens.
++ */
++public class PerformanceSettings extends SettingsPreferenceFragment {
++    @Override
++    protected int getPreferenceScreenResId() {
++        return R.xml.candy_performance;
++    }
++
++    @Override
++    public int getMetricsCategory() {
++        return SettingsEnums.PAGE_UNKNOWN;
++    }
++
++    @Override
++    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
++        super.onCreatePreferences(savedInstanceState, rootKey);
++        if (PerfUtils.policies().isEmpty()) removePreference("processor");
++        if (PerfUtils.schedulerQueue() == null) removePreference("ioscheduler");
++
++        Preference ksm = findPreference("pref_ksm");
++        if (!new File(PerfUtils.KSM_RUN).exists()) {
++            removePreference("memory_management");
++        } else if (ksm instanceof CheckBoxPreference) {
++            ((CheckBoxPreference) ksm).setChecked("1".equals(PerfUtils.read(PerfUtils.KSM_RUN)));
++            ksm.setOnPreferenceChangeListener((p, v) -> {
++                // KSM is a boot-time choice on CM11 too: kept across reboots
++                PerfUtils.apply("ksm", (Boolean) v ? "1" : "0", true);
++                return true;
++            });
++        }
++
++        SharedPreferences prefs = getActivity().getSharedPreferences("performance", 0);
++        if (savedInstanceState == null && !prefs.getBoolean("warning_shown", false)) {
++            new AlertDialog.Builder(getActivity())
++                    .setTitle(R.string.candy_perf_warning_title)
++                    .setMessage(R.string.candy_perf_warning)
++                    .setPositiveButton(android.R.string.ok, (d, w) ->
++                            prefs.edit().putBoolean("warning_shown", true).apply())
++                    .show();
++        }
++    }
++}
+diff --git a/src/com/android/settings/candyos/performance/ProcessorSettings.java b/src/com/android/settings/candyos/performance/ProcessorSettings.java
+new file mode 100644
+index 0000000..a561c1a
+--- /dev/null
++++ b/src/com/android/settings/candyos/performance/ProcessorSettings.java
+@@ -0,0 +1,144 @@
++/*
++ * Copyright (C) 2012 The CyanogenMod Project
++ * Copyright (C) 2026 The CandyOS Project
++ * Licensed under the Apache License, Version 2.0.
++ */
++package com.android.settings.candyos.performance;
++
++import android.app.settings.SettingsEnums;
++import android.content.Context;
++import android.os.Bundle;
++import android.os.Handler;
++import android.os.Looper;
++
++import androidx.preference.CheckBoxPreference;
++import androidx.preference.ListPreference;
++import androidx.preference.Preference;
++import androidx.preference.PreferenceCategory;
++import androidx.preference.PreferenceScreen;
++
++import com.android.settings.R;
++import com.android.settings.SettingsPreferenceFragment;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * CM11's Performance > Processor: current frequency, governor, minimum and maximum frequency,
++ * and Set on boot. The FP4 has two clusters, so each gets its own group of the same rows.
++ */
++public class ProcessorSettings extends SettingsPreferenceFragment {
++    private final Handler mHandler = new Handler(Looper.getMainLooper());
++    private final List<Preference> mCurFreq = new ArrayList<>();
++    private final List<String> mPolicies = new ArrayList<>();
++    private final List<String> mKeys = new ArrayList<>();
++
++    private final Runnable mTick = new Runnable() {
++        @Override
++        public void run() {
++            for (int i = 0; i < mCurFreq.size(); i++) {
++                String f = PerfUtils.value(mPolicies.get(i), "scaling_cur_freq");
++                mCurFreq.get(i).setSummary(f == null ? "" : PerfUtils.freqLabel(f));
++            }
++            mHandler.postDelayed(this, 1000);
++        }
++    };
++
++    @Override
++    protected int getPreferenceScreenResId() {
++        return R.xml.candy_perf_processor;
++    }
++
++    @Override
++    public int getMetricsCategory() {
++        return SettingsEnums.PAGE_UNKNOWN;
++    }
++
++    @Override
++    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
++        super.onCreatePreferences(savedInstanceState, rootKey);
++        Context ctx = getPrefContext();
++        PreferenceScreen screen = getPreferenceScreen();
++        List<String> policies = PerfUtils.policies();
++        for (String policy : policies) {
++            PreferenceGroupHolder g = new PreferenceGroupHolder(ctx, screen, policy,
++                    policies.size() > 1);
++            mPolicies.add(policy);
++            mCurFreq.add(g.cur);
++        }
++        CheckBoxPreference boot = new CheckBoxPreference(ctx);
++        boot.setKey("pref_cpu_set_on_boot");
++        boot.setTitle(R.string.candy_perf_set_on_boot);
++        boot.setPersistent(false);
++        boot.setChecked(PerfUtils.onBoot("cpu"));
++        boot.setOnPreferenceChangeListener((p, v) -> {
++            PerfUtils.setOnBoot("cpu", mKeys, (Boolean) v);
++            return true;
++        });
++        screen.addPreference(boot);
++    }
++
++    @Override
++    public void onResume() {
++        super.onResume();
++        mHandler.post(mTick);
++    }
++
++    @Override
++    public void onPause() {
++        super.onPause();
++        mHandler.removeCallbacks(mTick);
++    }
++
++    private final class PreferenceGroupHolder {
++        final Preference cur;
++
++        PreferenceGroupHolder(Context ctx, PreferenceScreen screen, String policy,
++                boolean titled) {
++            PreferenceCategory cat = new PreferenceCategory(ctx);
++            cat.setTitle(titled ? getString(R.string.candy_perf_cores, PerfUtils.cores(policy))
++                    : getString(R.string.candy_perf_processor_title));
++            screen.addPreference(cat);
++
++            cur = new Preference(ctx);
++            cur.setTitle(R.string.candy_perf_cur_freq);
++            cur.setSelectable(false);
++            cat.addPreference(cur);
++
++            String[] govs = PerfUtils.governors(policy);
++            if (govs.length > 0) {
++                cat.addPreference(list(ctx, policy, "gov", R.string.candy_perf_governor,
++                        govs, govs, PerfUtils.value(policy, "scaling_governor")));
++            }
++            String[] freqs = PerfUtils.frequencies(policy);
++            if (freqs.length > 0) {
++                String[] labels = new String[freqs.length];
++                for (int i = 0; i < freqs.length; i++) labels[i] = PerfUtils.freqLabel(freqs[i]);
++                cat.addPreference(list(ctx, policy, "min", R.string.candy_perf_min_freq,
++                        labels, freqs, PerfUtils.value(policy, "scaling_min_freq")));
++                cat.addPreference(list(ctx, policy, "max", R.string.candy_perf_max_freq,
++                        labels, freqs, PerfUtils.value(policy, "scaling_max_freq")));
++            }
++        }
++
++        private ListPreference list(Context ctx, String policy, String what, int title,
++                String[] labels, String[] values, String current) {
++            final String key = "cpu." + policy + "." + what;
++            mKeys.add(key);
++            ListPreference p = new ListPreference(ctx);
++            p.setKey(key);
++            p.setPersistent(false);
++            p.setTitle(title);
++            p.setDialogTitle(title);
++            p.setEntries(labels);
++            p.setEntryValues(values);
++            if (current != null) p.setValue(current);
++            p.setSummary("%s");
++            p.setOnPreferenceChangeListener((pref, v) -> {
++                PerfUtils.apply(key, (String) v, PerfUtils.onBoot("cpu"));
++                return true;
++            });
++            return p;
++        }
++    }
++}
+-- 
+2.43.0
+
