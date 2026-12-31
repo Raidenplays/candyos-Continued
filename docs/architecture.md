@@ -60,7 +60,7 @@ its test bench moved into the CandyOS Experience app's Testing menu; see
 | `apps/CandyLauncher/` | `packages/apps/Launcher3` | vendored | Prebuilt CandyLauncher APK (Flutter launcher, `com.example.thelauncher`); imported as `Launcher3QuickStep`, the module name `vendor/lineage` expects (los-24: upstream replaced Trebuchet with stock Launcher3, which this repo removes from the manifest). Non-privileged install: no privapp whitelist ships for it. |
 | `apps/Calculator/` | `packages/apps/ExactCalculator` | vendored | 4.4.4_r1 Calculator with modernized soong build, module name kept. |
 | `apps/SoundRecorder/` | `packages/apps/Recorder` | vendored | 4.4.4 SoundRecorder port, scoped storage, module name kept. |
-| `apps/Music/` | `packages/apps/Twelve` | vendored | 4.4.4 Music (`com.android.music`), module name `Twelve` (los-24: upstream replaced Eleven with the media3 Twelve player, which this repo removes from the manifest). |
+| `apps/Music/` | `packages/apps/Twelve` | vendored | CyanogenMod 11's Apollo (`com.andrew.apollo`, cm-11.0 `085099c`), module name `Twelve` (los-24 replaced Eleven with the media3 Twelve player, which this repo removes from the manifest); overrides `Music`. MediaSession controls, foreground playback, Android 11+ delete confirmation; see `apps/Music/README.md`. |
 | `apps/DeskClock/` | `packages/apps/DeskClock` | vendored | 4.4.4 DeskClock, datetimepicker vendored in-tree, module name kept. |
 | `apps/Calendar/` | `packages/apps/Etar` | vendored | 4.4.4 Calendar with picker libs vendored in-tree, module name kept. |
 | `apps/Gallery/` | `packages/apps/Glimpse` | vendored | CyanogenMod 11 Gallery2 (`com.android.gallery3d`, Android 4.4 with CM's additions) with its photo editor, module name `Glimpse` kept. Package name is the platform's default `config_systemGallery`. Every change from the donor is listed in `apps/Gallery/README.md`; `standalone/` builds it as an ordinary APK. |
@@ -103,7 +103,7 @@ with zero product-config changes.
 Every built-in app's drawer icon is KitKat-styled. Sources, by app:
 
 * **Already authentic** (no change): the vendored 4.4 ports — Calculator,
-  Browser, Calendar, Contacts, DeskClock, Gallery, Messaging, Music, Phone, Sound Recorder — carry their donor
+  Browser, Calendar, Contacts, DeskClock, Gallery, Messaging, Music (CM11 Apollo), Phone, Sound Recorder — carry their donor
   `ic_launcher_*` PNGs, which match the reference set. CandyOS Experience
   keeps its candy mark by design (already period-styled; user direction).
 * **4.4 donor assets, byte-identical** (Settings, LatinIME keyboard): the

@@ -1,0 +1,44 @@
+// Builds Music (CyanogenMod 11's Apollo) as an ordinary APK, to try it on a
+// phone without a ROM build: gradle -p apps/Music/standalone assembleRelease
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+def app = file('..')
+
+android {
+    namespace 'com.andrew.apollo'
+    compileSdk 37
+
+    defaultConfig {
+        // A separate id so it installs beside the ROM's own copy.
+        applicationId 'com.andrew.apollo.candyos'
+        minSdk 29
+        targetSdk 29
+        versionCode 11000000
+        versionName '1.1-cm11-candyos'
+    }
+    sourceSets.main {
+        manifest.srcFile "$app/AndroidManifest.xml"
+        java.srcDirs = ["$app/src"]
+        aidl.srcDirs = ["$app/src"]
+        res.srcDirs = ["$app/res"]
+        assets.srcDirs = ["$app/assets"]
+    }
+    buildFeatures { aidl true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes.release { signingConfig signingConfigs.debug; minifyEnabled false }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '2000'] }
+
+dependencies {
+    implementation 'androidx.fragment:fragment:1.0.0'
+    implementation 'androidx.loader:loader:1.0.0'
+    implementation 'androidx.viewpager:viewpager:1.0.0'
+    implementation 'androidx.core:core:1.0.0'
+}

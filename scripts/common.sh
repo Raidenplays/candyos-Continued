@@ -41,6 +41,7 @@ CANDYOS_VENDORED=(
     "CandyLauncher      packages/apps/Launcher3"
     "Calculator         packages/apps/ExactCalculator"
     "SoundRecorder      packages/apps/Recorder"
+    # CM11's music player, Apollo (module Twelve, overrides Music).
     "Music             packages/apps/Twelve"
     "DeskClock         packages/apps/DeskClock"
     "Calendar          packages/apps/Etar"
