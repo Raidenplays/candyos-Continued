@@ -67,6 +67,8 @@ CANDYOS_VENDORED=(
     # CM11's CMUpdater as "CandyOS updates": replaces LineageOS's Updater in its
     # slot, with its module and package name (see apps/Updater/Android.bp).
     "Updater           packages/apps/Updater"
+    # DashClock 1.6, the 4.4-era lock screen widget: a fresh slot.
+    "DashClock         packages/apps/DashClock"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.
