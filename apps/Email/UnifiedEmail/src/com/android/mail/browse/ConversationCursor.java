@@ -35,7 +35,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.RemoteException;
 import android.os.SystemClock;
-import android.support.v4.util.SparseArrayCompat;
+import androidx.collection.SparseArrayCompat;
 import android.text.TextUtils;
 
 import com.android.mail.content.ThreadSafeCursorWrapper;
@@ -1967,6 +1967,12 @@ public final class ConversationCursor implements Cursor, ConversationCursorOpera
     @Override
     public Bundle getExtras() {
         return mUnderlyingCursor != null ? mUnderlyingCursor.getExtras() : Bundle.EMPTY;
+    }
+
+    @Override
+    public void setExtras(Bundle extras) {
+        // CandyOS: Cursor.setExtras (Android 6.0+)
+        if (mUnderlyingCursor != null) mUnderlyingCursor.setExtras(extras);
     }
 
     @Override

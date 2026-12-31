@@ -200,7 +200,7 @@
     <string name="account_settings_exit_server_settings" msgid="8006323251094711431">"ยกเลิกการเปลี่ยนแปลงที่ยังไม่ได้บันทึกหรือไม่"</string>
     <string name="account_settings_login_dialog_title" msgid="4024422579146302775">"ลงชื่อเข้าใช้ไม่ได้"</string>
     <string name="account_settings_login_dialog_content_fmt" msgid="8849649646111167377">"ชื่อผู้ใช้หรือรหัสผ่านสำหรับ <xliff:g id="ACCOUNT">%s</xliff:g> ไม่ถูกต้อง คุณต้องการอัปเดตตอนนี้หรือไม่"</string>
-    <string name="account_settings_login_dialog_reason_fmt" msgid="4266359321648406752">"การเข้าสู่ระบบ <xliff:g id="ACCOUNT">%s</xliff:g> ของคุณล้มเหลว เซิร์ฟเวอร์ถามว่า: <xliff:g id="REASON">%s</xliff:g> คุณต้องการอัปเดตชื่อผู้ใช้และ/หรือรหัสผ่านของคุณหรือไม่"</string>
+    <string name="account_settings_login_dialog_reason_fmt" formatted="false" msgid="4266359321648406752">"การเข้าสู่ระบบ <xliff:g id="ACCOUNT">%s</xliff:g> ของคุณล้มเหลว เซิร์ฟเวอร์ถามว่า: <xliff:g id="REASON">%s</xliff:g> คุณต้องการอัปเดตชื่อผู้ใช้และ/หรือรหัสผ่านของคุณหรือไม่"</string>
     <string name="account_settings_background_attachments_label" msgid="2980317599840958688">"ดาวน์โหลดไฟล์แนบ"</string>
     <string name="account_settings_background_attachments_summary" msgid="5954218549226189376">"ดาวน์โหลดไฟล์แนบของข้อความล่าสุดผ่าน WiFi โดยอัตโนมัติ"</string>
     <string name="account_settings_notify_label" msgid="1630001017303007974">"การแจ้งเตือนทางอีเมล"</string>

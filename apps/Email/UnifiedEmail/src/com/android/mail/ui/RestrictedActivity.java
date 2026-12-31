@@ -48,7 +48,7 @@ public interface RestrictedActivity {
     /**
      * @see android.app.Activity#findViewById(int)
      */
-    View findViewById(int id);
+    <T extends View> T findViewById(int id);  // CandyOS: matches Activity's generic form
 
     /**
      * @see android.app.Activity#finish()

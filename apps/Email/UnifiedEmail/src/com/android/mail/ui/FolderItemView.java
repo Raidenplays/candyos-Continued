@@ -17,7 +17,7 @@ package com.android.mail.ui;
 
 import android.content.Context;
 import android.graphics.Color;
-import android.support.v4.text.BidiFormatter;
+import androidx.core.text.BidiFormatter;
 import android.util.AttributeSet;
 import android.view.DragEvent;
 import android.view.View;

@@ -552,7 +552,7 @@
          Do you want to update them now?</string>
     <!-- Dialog content if you were brought here due to a login failure, and the server provided a reason
         [CHAR_LIMIT=none] -->
-    <string name="account_settings_login_dialog_reason_fmt">
+    <string name="account_settings_login_dialog_reason_fmt" formatted="false">
          Your login to <xliff:g id="account">%s</xliff:g> failed; the server said: <xliff:g id="reason">%s</xliff:g>
          Do you want to update your username and/or password?</string>
 

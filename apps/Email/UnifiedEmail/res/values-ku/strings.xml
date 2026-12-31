@@ -33,7 +33,7 @@
     <item>وەڵامدانەوەی هەموو</item>
     <item>بینێرە بۆ</item>
   </string-array>
-  <string name="reply_attribution">لەسەر<xliff:g id="date">%s</xliff:g>, <xliff:g id="person">%s</xliff:g> نووسراو:</string>
+  <string name="reply_attribution" formatted="false">لەسەر<xliff:g id="date">%s</xliff:g>, <xliff:g id="person">%s</xliff:g> نووسراو:</string>
   <string name="forward_attribution">---------- پەیامی دوبارەنێردراو ----------وlt;brوgt;لە: <xliff:g id="from">%1$s</xliff:g>وlt;brوgt;بەروار: <xliff:g id="date">%2$s</xliff:g>وlt;brوgt;بابەت: <xliff:g id="subject">%3$s</xliff:g>وlt;brوgt;بۆ: <xliff:g id="to">%4$s</xliff:g>وlt;brوgt;</string>
   <string name="forward_attribution_no_headers">---------- پەیامی دوبارەنێردراو ----------</string>
   <string name="cc_attribution">Cc: <xliff:g id="cc">%1$s</xliff:g>وlt;brوgt;</string>
@@ -137,7 +137,7 @@
   <string name="read_string">وتووێژ خوێندرایه‌وه‌</string>
   <string name="unread_string">وتووێژ نه‌خوێنراوه‌ته‌وه‌</string>
   <string name="filtered_tag"> [<xliff:g id="tag">%1$s</xliff:g>]<xliff:g id="subject">%2$s</xliff:g></string>
-  <string name="subject_and_snippet"><xliff:g>%s</xliff:g> \u2014 <xliff:g>%s</xliff:g></string>
+  <string name="subject_and_snippet" formatted="false"><xliff:g>%s</xliff:g> \u2014 <xliff:g>%s</xliff:g></string>
   <string name="sending">ناردن\u2026</string>
   <string name="send_failed">نامه‌ نه‌نێردرا.</string>
   <string name="me_object_pronun">من</string>
@@ -286,7 +286,7 @@
   <string name="notification_action_undo_archive">ئه‌رشیف کرا</string>
   <string name="notification_action_undo_remove_label">ته‌خت سڕدرایه‌وه‌</string>
   <string name="notification_action_undo_delete">سڕایەوە</string>
-  <string name="label_notification_ticker">"<xliff:g id="label">%s</xliff:g>: <xliff:g id="notification">%s</xliff:g>"</string>
+  <string name="label_notification_ticker" formatted="false">"<xliff:g id="label">%s</xliff:g>: <xliff:g id="notification">%s</xliff:g>"</string>
   <string name="new_messages"><xliff:g id="count">%1$d</xliff:g>نامه‌ نوێیه‌کان</string>
   <string name="single_new_message_notification_title"><xliff:g id="sender">%1$s</xliff:g>: <xliff:g id="subject">%2$s</xliff:g></string>
   <string name="silent_ringtone">بێدەنگ</string>

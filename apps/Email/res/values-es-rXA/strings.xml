@@ -199,7 +199,7 @@
   <string name="account_settings_exit_server_settings">¿Quies descartar los cambeos non guardaos?</string>
   <string name="account_settings_login_dialog_title">Fallu al aniciar sesión</string>
   <string name="account_settings_login_dialog_content_fmt">El nome d\'usuariu o la contraseña de <xliff:g id="ACCOUNT">%s</xliff:g> son incorreutos. ¿Quies anovalos agora?</string>
-  <string name="account_settings_login_dialog_reason_fmt">Hebo un fallu al aniciar sesión en <xliff:g id="ACCOUNT">%s</xliff:g>. Respuesta del servidor: <xliff:g id="REASON">%s</xliff:g>. ¿Quies anovar el to nome d\'usuariu o la contraseña?</string>
+  <string name="account_settings_login_dialog_reason_fmt" formatted="false">Hebo un fallu al aniciar sesión en <xliff:g id="ACCOUNT">%s</xliff:g>. Respuesta del servidor: <xliff:g id="REASON">%s</xliff:g>. ¿Quies anovar el to nome d\'usuariu o la contraseña?</string>
   <string name="account_settings_background_attachments_label">Descargar axuntos</string>
   <string name="account_settings_background_attachments_summary">Descargar automáticamente axuntos de correos recientes por Wi-Fi</string>
   <string name="account_settings_notify_label">Notificaciones de corréu</string>

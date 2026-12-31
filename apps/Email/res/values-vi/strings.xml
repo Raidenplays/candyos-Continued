@@ -200,7 +200,7 @@
     <string name="account_settings_exit_server_settings" msgid="8006323251094711431">"Hủy những thay đổi chưa lưu?"</string>
     <string name="account_settings_login_dialog_title" msgid="4024422579146302775">"Không thể đăng nhập"</string>
     <string name="account_settings_login_dialog_content_fmt" msgid="8849649646111167377">"Tên người dùng hoặc mật khẩu của <xliff:g id="ACCOUNT">%s</xliff:g> không chính xác. Bạn có muốn cập nhật các thông tin này ngay bây giờ không?"</string>
-    <string name="account_settings_login_dialog_reason_fmt" msgid="4266359321648406752">"Đăng nhập của bạn vào <xliff:g id="ACCOUNT">%s</xliff:g> không thành công; máy chủ cho biết: <xliff:g id="REASON">%s</xliff:g> Bạn có muốn cập nhật tên người dùng và/hoặc mật khẩu của mình không?"</string>
+    <string name="account_settings_login_dialog_reason_fmt" formatted="false" msgid="4266359321648406752">"Đăng nhập của bạn vào <xliff:g id="ACCOUNT">%s</xliff:g> không thành công; máy chủ cho biết: <xliff:g id="REASON">%s</xliff:g> Bạn có muốn cập nhật tên người dùng và/hoặc mật khẩu của mình không?"</string>
     <string name="account_settings_background_attachments_label" msgid="2980317599840958688">"Tải xuống tệp đính kèm"</string>
     <string name="account_settings_background_attachments_summary" msgid="5954218549226189376">"Tự động tải xuống tệp đính kèm tin nhắn gần đây qua Wi-Fi"</string>
     <string name="account_settings_notify_label" msgid="1630001017303007974">"Thông báo qua email"</string>

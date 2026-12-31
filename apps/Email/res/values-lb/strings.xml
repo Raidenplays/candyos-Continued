@@ -201,7 +201,7 @@
   <string name="account_settings_exit_server_settings">Ongespäichert Ännerunge verwerfen?</string>
   <string name="account_settings_login_dialog_title">Alogge war net méiglech</string>
   <string name="account_settings_login_dialog_content_fmt">De Benotzernumm oder d\'Passwuert fir <xliff:g id="account">%s</xliff:g> sinn inkorrekt. Wëlls du s\'elo aktualiséieren?</string>
-  <string name="account_settings_login_dialog_reason_fmt">Deng Umellung bei <xliff:g id="account">%s</xliff:g> ass feelgeschloen; de Server seet: <xliff:g id="reason">%s</xliff:g>
+  <string name="account_settings_login_dialog_reason_fmt" formatted="false">Deng Umellung bei <xliff:g id="account">%s</xliff:g> ass feelgeschloen; de Server seet: <xliff:g id="reason">%s</xliff:g>
 Wëlls du däi Benotzernumm an/oder däi Passwuert aktualiséieren?</string>
   <string name="account_settings_background_attachments_label">Unhäng eroflueden</string>
   <string name="account_settings_background_attachments_summary">Unhäng fir rezent Messagë bei aktiver WLAN-Connectioun automatesch eroflueden</string>

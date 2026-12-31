@@ -200,7 +200,7 @@
     <string name="account_settings_exit_server_settings" msgid="8006323251094711431">"要丟棄尚未儲存的變更嗎？"</string>
     <string name="account_settings_login_dialog_title" msgid="4024422579146302775">"無法登入"</string>
     <string name="account_settings_login_dialog_content_fmt" msgid="8849649646111167377">"<xliff:g id="ACCOUNT">%s</xliff:g> 的用戶名稱或密碼不正確。您要現在更新嗎？"</string>
-    <string name="account_settings_login_dialog_reason_fmt" msgid="4266359321648406752">"您無法登入 <xliff:g id="ACCOUNT">%s</xliff:g> (伺服器顯示訊息：<xliff:g id="REASON">%s</xliff:g>)。您要更新用戶名稱和/或密碼嗎？"</string>
+    <string name="account_settings_login_dialog_reason_fmt" formatted="false" msgid="4266359321648406752">"您無法登入 <xliff:g id="ACCOUNT">%s</xliff:g> (伺服器顯示訊息：<xliff:g id="REASON">%s</xliff:g>)。您要更新用戶名稱和/或密碼嗎？"</string>
     <string name="account_settings_background_attachments_label" msgid="2980317599840958688">"下載附件"</string>
     <string name="account_settings_background_attachments_summary" msgid="5954218549226189376">"經由 Wi-Fi 自動下載最新郵件的附件"</string>
     <string name="account_settings_notify_label" msgid="1630001017303007974">"電子郵件通知"</string>

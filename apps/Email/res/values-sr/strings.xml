@@ -200,7 +200,7 @@
     <string name="account_settings_exit_server_settings" msgid="8006323251094711431">"Желите ли да одбаците несачуване промене?"</string>
     <string name="account_settings_login_dialog_title" msgid="4024422579146302775">"Пријављивање није могуће"</string>
     <string name="account_settings_login_dialog_content_fmt" msgid="8849649646111167377">"Корисничко име или лозинка за налог <xliff:g id="ACCOUNT">%s</xliff:g> нису тачни. Да ли желите да их ажурирате сада?"</string>
-    <string name="account_settings_login_dialog_reason_fmt" msgid="4266359321648406752">"Пријављивање на <xliff:g id="ACCOUNT">%s</xliff:g> није успело; сервер је рекао: <xliff:g id="REASON">%s</xliff:g> Желите ли да ажурирате корисничко име и/или лозинку?"</string>
+    <string name="account_settings_login_dialog_reason_fmt" formatted="false" msgid="4266359321648406752">"Пријављивање на <xliff:g id="ACCOUNT">%s</xliff:g> није успело; сервер је рекао: <xliff:g id="REASON">%s</xliff:g> Желите ли да ажурирате корисничко име и/или лозинку?"</string>
     <string name="account_settings_background_attachments_label" msgid="2980317599840958688">"Преузми прилоге"</string>
     <string name="account_settings_background_attachments_summary" msgid="5954218549226189376">"Аутоматско преузимање прилога за недавне поруке преко Wi-Fi-ја"</string>
     <string name="account_settings_notify_label" msgid="1630001017303007974">"Обавештења е-поштом"</string>

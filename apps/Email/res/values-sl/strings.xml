@@ -200,7 +200,7 @@
     <string name="account_settings_exit_server_settings" msgid="8006323251094711431">"Želite zavreči neshranjene spremembe?"</string>
     <string name="account_settings_login_dialog_title" msgid="4024422579146302775">"Prijava ni uspela"</string>
     <string name="account_settings_login_dialog_content_fmt" msgid="8849649646111167377">"Ime ali geslo za <xliff:g id="ACCOUNT">%s</xliff:g> ni pravilno. Ali ga želite posodobiti zdaj?"</string>
-    <string name="account_settings_login_dialog_reason_fmt" msgid="4266359321648406752">"Prijava v račun <xliff:g id="ACCOUNT">%s</xliff:g> ni uspela; strežnik je navedel razlog: <xliff:g id="REASON">%s</xliff:g> Ali želite posodobiti uporabniško ime ali geslo?"</string>
+    <string name="account_settings_login_dialog_reason_fmt" formatted="false" msgid="4266359321648406752">"Prijava v račun <xliff:g id="ACCOUNT">%s</xliff:g> ni uspela; strežnik je navedel razlog: <xliff:g id="REASON">%s</xliff:g> Ali želite posodobiti uporabniško ime ali geslo?"</string>
     <string name="account_settings_background_attachments_label" msgid="2980317599840958688">"Prenesi priloge"</string>
     <string name="account_settings_background_attachments_summary" msgid="5954218549226189376">"Samodejni prenos prilog k nedavnim sporočilom s povezavo Wi-Fi"</string>
     <string name="account_settings_notify_label" msgid="1630001017303007974">"E-poštna obvestila"</string>

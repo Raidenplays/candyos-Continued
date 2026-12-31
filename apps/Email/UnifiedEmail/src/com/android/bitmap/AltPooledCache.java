@@ -16,7 +16,7 @@
 
 package com.android.bitmap;
 
-import android.support.v4.util.LruCache;
+import androidx.collection.LruCache;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

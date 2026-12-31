@@ -31,11 +31,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.support.v4.app.Fragment;
-import android.support.v4.app.FragmentActivity;
-import android.support.v4.app.LoaderManager;
-import android.support.v4.content.Loader;
-import android.support.v4.view.ViewPager.OnPageChangeListener;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.loader.app.LoaderManager;
+import androidx.loader.content.Loader;
+import androidx.viewpager.widget.ViewPager.OnPageChangeListener;
 import android.view.MenuItem;
 
 import android.text.TextUtils;
@@ -166,7 +166,7 @@ public class PhotoViewActivity extends FragmentActivity implements
 
 
     protected PhotoPagerAdapter createPhotoPagerAdapter(Context context,
-            android.support.v4.app.FragmentManager fm, Cursor c, float maxScale) {
+            androidx.fragment.app.FragmentManager fm, Cursor c, float maxScale) {
         PhotoPagerAdapter adapter = new PhotoPagerAdapter(context, fm, c, maxScale,
                 mDisplayThumbsFullScreen);
         return adapter;
@@ -482,7 +482,7 @@ public class PhotoViewActivity extends FragmentActivity implements
     }
 
     @Override
-    public void onLoaderReset(android.support.v4.content.Loader<Cursor> loader) {
+    public void onLoaderReset(androidx.loader.content.Loader<Cursor> loader) {
         // If the loader is reset, remove the reference in the adapter to this cursor
         // TODO(pwestbro): reenable this when b/7075236 is fixed
         // mAdapter.swapCursor(null);

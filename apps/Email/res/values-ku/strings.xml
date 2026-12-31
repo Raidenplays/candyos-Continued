@@ -255,7 +255,7 @@
   <string name="account_settings_login_dialog_content_fmt">
          ناوی به‌کارهێنه‌ر و وشه‌ی نهێنی بۆ <xliff:g id="account">%s</xliff:g> هه‌ڵه‌یه‌.
          ئه‌ته‌وێ نوێیان بکه‌یته‌وه‌؟</string>
-  <string name="account_settings_login_dialog_reason_fmt">
+  <string name="account_settings_login_dialog_reason_fmt" formatted="false">
          چوونه‌ژووره‌وه‌ت بۆ <xliff:g id="account">%s</xliff:g> نه‌کرا؛ ڕاژه‌که‌ ده‌ڵێ: <xliff:g id="reason">%s</xliff:g>
          ئه‌ته‌وێ ناو و وشه‌ی نهێنی نوێبکه‌یته‌وه‌؟</string>
   <string name="account_settings_background_attachments_label">

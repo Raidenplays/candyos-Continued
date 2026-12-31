@@ -194,7 +194,7 @@
   <string name="account_settings_exit_server_settings">ساقلىمىغان ئۆزگەرتىشلەرنى تاشلىۋېتەمدۇ؟</string>
   <string name="account_settings_login_dialog_title">تىزىمغا كىرەلمىدى</string>
   <string name="account_settings_login_dialog_content_fmt"><xliff:g id="ACCOUNT">%s</xliff:g> نىڭ ئىشلەتكۈچى ئاتى ياكى ئىم خاتا. دەرھال يېڭىلامسىز؟</string>
-  <string name="account_settings_login_dialog_reason_fmt">سىز <xliff:g id="ACCOUNT">%s</xliff:g> تىزىمغا كىرەلمىدىڭىز؛ مۇلازىمېتىر ئەسكەرتىشى: <xliff:g id="REASON">%s</xliff:g> ئىشلەتكۈچى ئاتى ۋە ياكى ئىمنى يېڭىلامسىز؟</string>
+  <string name="account_settings_login_dialog_reason_fmt" formatted="false">سىز <xliff:g id="ACCOUNT">%s</xliff:g> تىزىمغا كىرەلمىدىڭىز؛ مۇلازىمېتىر ئەسكەرتىشى: <xliff:g id="REASON">%s</xliff:g> ئىشلەتكۈچى ئاتى ۋە ياكى ئىمنى يېڭىلامسىز؟</string>
   <string name="account_settings_background_attachments_label">قوشۇمچىلارنى چۈشۈر</string>
   <string name="account_settings_background_attachments_summary">يېقىنقى خەت ۋە قوشۇمچىلارنى Wi-Fi ئارقىلىق ئۆزلۈكىدىن چۈشۈرىدۇ</string>
   <string name="account_settings_notify_label">تورخەت ئۇقتۇرۇشى</string>

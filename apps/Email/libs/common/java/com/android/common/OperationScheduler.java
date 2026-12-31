@@ -17,7 +17,6 @@
 package com.android.common;
 
 import android.content.SharedPreferences;
-import android.net.http.AndroidHttpClient;
 import android.text.format.Time;
 
 import java.util.TreeSet;
@@ -274,9 +273,12 @@ public class OperationScheduler {
             return true;
         } catch (NumberFormatException nfe) {
             try {
-                setMoratoriumTimeMillis(AndroidHttpClient.parseDate(retryAfter));
+                // CandyOS: AndroidHttpClient (Apache HTTP) is gone; parse the HTTP date directly
+                setMoratoriumTimeMillis(new java.text.SimpleDateFormat(
+                        "EEE, dd MMM yyyy HH:mm:ss zzz", java.util.Locale.US)
+                        .parse(retryAfter).getTime());
                 return true;
-            } catch (IllegalArgumentException iae) {
+            } catch (IllegalArgumentException | java.text.ParseException iae) {
                 return false;
             }
         }
