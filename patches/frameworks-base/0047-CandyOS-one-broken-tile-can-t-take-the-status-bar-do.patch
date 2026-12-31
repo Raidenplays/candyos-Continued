@@ -1,0 +1,81 @@
+From 62583d1db8f20c0d379b957c81de77858aa9a31e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:15:58 -0400
+Subject: [PATCH] CandyOS: one broken tile can't take the status bar down
+
+On the FP4 the status bar vanished for good (even after reboots) after a
+brightness change from Android 17's quick settings. CM11's shade now guards
+each tile's creation and settings updates, and if the shade itself fails to
+start, System UI keeps Android's own status bar instead of crashing on every
+boot.
+---
+ .../systemui/candyshade/CandyShadeHost.java        | 14 +++++++++++---
+ .../candyshade/QuickSettingsController.java        | 12 +++++++++++-
+ 2 files changed, 22 insertions(+), 4 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+index ed009af53..731950946 100644
+--- a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+@@ -128,10 +128,18 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+         if (!mContext.getResources().getBoolean(R.bool.config_candyShade)) {
+             return;
+         }
+-        sInstance = this;
+         mLastConfig = new Configuration(mContext.getResources().getConfiguration());
+-        mShade = new CandyShade(mContext, this);
+-        mShade.makeShadeView();
++        try {
++            mShade = new CandyShade(mContext, this);
++            mShade.makeShadeView();
++        } catch (RuntimeException e) {
++            // CandyOS: if CM11's shade can't be built, leave Android's own status bar
++            // working rather than crash System UI on every boot
++            Log.e(TAG, "CandyOS: CM11 shade failed to start, using the stock status bar", e);
++            mShade = null;
++            return;
++        }
++        sInstance = this;
+         mShade.getNotifications().setActions(this);
+         addWindow();
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/QuickSettingsController.java b/packages/SystemUI/src/com/android/systemui/candyshade/QuickSettingsController.java
+index da1c470ec..02ad9c426 100644
+--- a/packages/SystemUI/src/com/android/systemui/candyshade/QuickSettingsController.java
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/QuickSettingsController.java
+@@ -239,6 +239,7 @@ public class QuickSettingsController {
+ 
+         for (String tile : tiles.split("\\|")) {
+             QuickSettingsTile qs = null;
++            try {
+             if (tile.equals(TILE_USER)) {
+                 qs = new UserTile(mContext, this, mHandler);
+             } else if (tile.equals(TILE_BATTERY)) {
+@@ -309,6 +310,10 @@ public class QuickSettingsController {
+                 qs.setupQuickSettingsTile(inflater, mContainerView);
+                 mQuickSettingsTiles.add(qs);
+             }
++            } catch (RuntimeException e) {
++                // CandyOS: one broken tile must not take the whole status bar down
++                Log.e(TAG, "CandyOS: tile " + tile + " failed to load, skipping it", e);
++            }
+         }
+ 
+         if (mRibbonMode) {
+@@ -384,7 +389,12 @@ public class QuickSettingsController {
+                 ContentResolver resolver = mContext.getContentResolver();
+                 if (mObserverMap != null && mObserverMap.get(uri) != null) {
+                     for (QuickSettingsTile tile : mObserverMap.get(uri)) {
+-                        tile.onChangeUri(resolver, uri);
++                        try {
++                            tile.onChangeUri(resolver, uri);
++                        } catch (RuntimeException e) {
++                            // CandyOS: a tile failing on a settings change must not crash
++                            Log.e(TAG, "CandyOS: tile update failed for " + uri, e);
++                        }
+                     }
+                 }
+             }
+-- 
+2.43.0
+
