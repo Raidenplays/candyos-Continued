@@ -39,6 +39,7 @@ import com.cyanogenmod.filemanager.providers.SecureResourceProvider;
 import com.cyanogenmod.filemanager.providers.SecureResourceProvider.AuthorizationResource;
 import com.cyanogenmod.filemanager.ui.dialogs.AssociationsDialog;
 import com.cyanogenmod.filemanager.util.DialogHelper;
+import com.cyanogenmod.filemanager.util.FileUris;
 import com.cyanogenmod.filemanager.util.ExceptionUtil;
 import com.cyanogenmod.filemanager.util.FileHelper;
 import com.cyanogenmod.filemanager.util.MediaHelper;
@@ -107,6 +108,9 @@ public final class IntentsActionPolicy extends ActionsPolicy {
             } else {
                 intent.setData(getUriFromFile(ctx, fso));
             }
+            // CandyOS: content:// links need a grant (editors may write back)
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
 
             // Resolve the intent
             resolveIntent(
@@ -671,7 +675,7 @@ public final class IntentsActionPolicy extends ActionsPolicy {
         ContentResolver cr = ctx.getContentResolver();
         Uri uri = MediaHelper.fileToContentUri(cr, file);
         if (uri == null) {
-            uri = Uri.fromFile(file);
+            uri = FileUris.forFile(ctx, file);
         }
         return uri;
     }

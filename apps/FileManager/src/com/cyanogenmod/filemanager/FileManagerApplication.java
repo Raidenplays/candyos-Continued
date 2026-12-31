@@ -168,6 +168,9 @@ public final class FileManagerApplication extends Application {
      */
     @Override
     public void onCreate() {
+        // CandyOS: files normally leave as content:// links (util/FileUris); this keeps any
+        // remaining file:// hand-off from crashing the app as Android 7.0+ would.
+        android.os.StrictMode.setVmPolicy(new android.os.StrictMode.VmPolicy.Builder().build());
         if (DEBUG) {
             Log.d(TAG, "FileManagerApplication.onCreate"); //$NON-NLS-1$
         }

@@ -21,10 +21,13 @@
 
   <original-package android:name="com.cyanogenmod.filemanager" />
 
-  <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19" />
+  <!-- CandyOS: target 25, the lowest Android 17 installs; with it the app keeps the legacy
+       (full) storage view, and files leave it as content:// links (util/FileUris). -->
+  <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="25" />
 
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+  <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
   <uses-permission android:name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS" />
   <uses-permission android:name="android.permission.SET_PREFERRED_APPLICATIONS" />
   <uses-permission android:name="android.permission.ACCESS_SUPERUSER"/>
@@ -34,6 +37,7 @@
   <uses-permission android:name="com.cyanogenmod.filemanager.permissions.READ_THEME"/>
 
   <application
+    android:requestLegacyExternalStorage="true"
     android:name="FileManagerApplication"
     android:description="@string/app_description"
     android:icon="@drawable/ic_launcher"
@@ -55,6 +59,17 @@
       android:name=".providers.BookmarksContentProvider"
       android:authorities="com.cyanogenmod.filemanager.providers.bookmarks"
       android:exported="false" />
+
+    <!-- CandyOS: content:// links for files sent to other apps (util/FileUris) -->
+    <provider
+      android:name="androidx.core.content.FileProvider"
+      android:authorities="com.cyanogenmod.filemanager.files"
+      android:grantUriPermissions="true"
+      android:exported="false">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/file_paths" />
+    </provider>
 
     <provider
       android:name=".providers.SecureResourceProvider"

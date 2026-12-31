@@ -53,7 +53,6 @@ import com.cyanogenmod.filemanager.util.DialogHelper;
 import com.cyanogenmod.filemanager.util.ExceptionUtil;
 import com.cyanogenmod.filemanager.util.FileHelper;
 
-import org.apache.http.auth.AuthenticationException;
 
 import de.schlichtherle.truezip.crypto.raes.RaesAuthenticationException;
 import de.schlichtherle.truezip.file.TArchiveDetector;
@@ -410,7 +409,7 @@ public class SecureConsole extends VirtualMountPointConsole {
      *
      * @param ctx The current context
      * @throws CancelledOperationException If the operation was cancelled (by the user)
-     * @throws AuthenticationException If the secure storage isn't unlocked
+     * @throws RaesAuthenticationException If the secure storage isn't unlocked
      * @throws NoSuchFileOrDirectory If the secure storage isn't accessible
      */
     @SuppressWarnings("deprecation")

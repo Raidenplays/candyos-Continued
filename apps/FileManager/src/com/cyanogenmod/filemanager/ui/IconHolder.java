@@ -129,7 +129,7 @@ public class IconHolder {
         this.mAppIcons = new LinkedHashMap<String, Drawable>(MAX_CACHE, .75F, true) {
             private static final long serialVersionUID = 1L;
             @Override
-            protected boolean removeEldestEntry(Entry<String, Drawable> eldest) {
+            protected boolean removeEldestEntry(java.util.Map.Entry<String, Drawable> eldest) {
                 return size() > MAX_CACHE;
             }
         };

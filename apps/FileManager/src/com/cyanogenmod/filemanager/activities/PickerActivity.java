@@ -412,7 +412,9 @@ public class PickerActivity extends Activity
                     if (getIntent().getType() != null) {
                         intent.setType(getIntent().getType());
                     }
-                    intent.setData(Uri.fromFile(src));
+                    intent.setData(com.cyanogenmod.filemanager.util.FileUris.forFile(this, src));
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                     intent.putExtras(extras);
                     intent.setComponent(CROP_COMPONENT);
                     try {
@@ -434,7 +436,8 @@ public class PickerActivity extends Activity
             // Return the picked file, as expected (this activity should fill the intent data
             // and return RESULT_OK result)
             Intent result = new Intent();
-            result.setData(getResultUriForFileFromIntent(getContentResolver(), src, getIntent()));
+            result.setData(getResultUriForFileFromIntent(this, src, getIntent()));
+            result.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             setResult(Activity.RESULT_OK, result);
             finish();
 
@@ -496,16 +499,18 @@ public class PickerActivity extends Activity
         return file.getParentFile();
     }
 
-    private static Uri getResultUriForFileFromIntent(ContentResolver cr, File src, Intent intent) {
+    private static Uri getResultUriForFileFromIntent(Context ctx, File src, Intent intent) {
         // Try to find the preferred uri scheme
-        Uri result = MediaHelper.fileToContentUri(cr, src);
+        Uri result = MediaHelper.fileToContentUri(ctx.getContentResolver(), src);
         if (result == null) {
-            result = Uri.fromFile(src);
+            // CandyOS: a content:// link the caller can read (file:// is blocked on 7.0+)
+            result = com.cyanogenmod.filemanager.util.FileUris.forFile(ctx, src);
         }
 
         if (Intent.ACTION_PICK.equals(intent.getAction()) && intent.getData() != null) {
             String scheme = intent.getData().getScheme();
-            if (scheme != null) {
+            // CandyOS: never rewrite a content:// link into a file:// one
+            if (scheme != null && !"file".equals(scheme)) {
                 result = result.buildUpon().scheme(scheme).build();
             }
         }

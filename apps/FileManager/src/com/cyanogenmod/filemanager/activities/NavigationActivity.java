@@ -31,8 +31,6 @@ import android.content.res.XmlResourceParser;
 import android.database.Cursor;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.nfc.NfcAdapter;
-import android.nfc.NfcEvent;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
@@ -57,7 +55,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.android.internal.util.XmlUtils;
+import com.cyanogenmod.filemanager.util.XmlUtils;
 import com.cyanogenmod.filemanager.FileManagerApplication;
 import com.cyanogenmod.filemanager.R;
 import com.cyanogenmod.filemanager.activities.preferences.SettingsPreferences;
@@ -459,30 +457,7 @@ public class NavigationActivity extends Activity
         //Set the main layout of the activity
         setContentView(R.layout.navigation);
 
-        //Initialize nfc adapter
-        NfcAdapter mNfcAdapter = NfcAdapter.getDefaultAdapter(this);
-        if (mNfcAdapter != null) {
-            mNfcAdapter.setBeamPushUrisCallback(new NfcAdapter.CreateBeamUrisCallback() {
-                @Override
-                public Uri[] createBeamUris(NfcEvent event) {
-                    List<FileSystemObject> selectedFiles =
-                            getCurrentNavigationView().getSelectedFiles();
-                    if (selectedFiles.size() > 0) {
-                        List<Uri> fileUri = new ArrayList<Uri>();
-                        for (FileSystemObject f : selectedFiles) {
-                            //Beam ignores folders and system files
-                            if (!FileHelper.isDirectory(f) && !FileHelper.isSystemFile(f)) {
-                                fileUri.add(Uri.fromFile(new File(f.getFullPath())));
-                            }
-                        }
-                        if (fileUri.size() > 0) {
-                            return fileUri.toArray(new Uri[fileUri.size()]);
-                        }
-                    }
-                    return null;
-                }
-            }, this);
-        }
+        // CandyOS: Android Beam is gone from Android 14+; share sends files instead.
 
         //Initialize activity
         init();
