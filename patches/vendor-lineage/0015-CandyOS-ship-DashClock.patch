@@ -1,0 +1,28 @@
+From 792c574d1f49f5c82e2916b6b8048ca531367bd2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:09:21 -0400
+Subject: [PATCH] CandyOS: ship DashClock
+
+---
+ config/common.mk | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index ea042da..0bea728 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -332,6 +332,11 @@ PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+     LockClock
+ 
++# CandyOS: DashClock 1.6, the Android 4.4-era lock screen widget (apps/DashClock,
++# vendored into packages/apps/DashClock).
++PRODUCT_PACKAGES += \
++    DashClock
++
+ # CandyOS: offline speech recognition for the keyboard's voice typing
+ # (apps/CandySpeech, vendored into packages/apps/CandySpeech; its Vosk engine
+ # and English model come from vendor/partner_gms/CandySpeech).
+-- 
+2.43.0
+
