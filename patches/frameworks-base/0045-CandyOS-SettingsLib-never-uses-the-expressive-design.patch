@@ -1,0 +1,48 @@
+From 48626a642c798f575242e507a0f8e7971bfe4c76 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:10:59 -0400
+Subject: [PATCH 45/45] CandyOS: SettingsLib never uses the expressive design
+
+Settings is KitKat Holo: SettingsThemeHelper reports the expressive theme as
+off everywhere, so every page takes SettingsLib's flat, non-expressive
+layouts (no rounded preference cards, no expressive collapsing headers).
+---
+ .../com/android/settingslib/widget/SettingsThemeHelper.kt | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt b/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt
+index 1e2df8635..7eb7663f8 100644
+--- a/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt
++++ b/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt
+@@ -26,6 +26,7 @@ import com.android.settingslib.widget.theme.flags.Flags
+ object SettingsThemeHelper {
+     private const val IS_EXPRESSIVE_DESIGN_ENABLED = "is_expressive_design_enabled"
+     private const val RO_BUILD_CHARACTERISTICS = "ro.build.characteristics"
++    private const val CANDYOS_HOLO = true
+ 
+     @JvmStatic
+     fun isTablet(context: Context): Boolean {
+@@ -36,6 +37,11 @@ object SettingsThemeHelper {
+     @ChecksSdkIntAtLeast(Build.VERSION_CODES.BAKLAVA)
+     @JvmStatic
+     fun isExpressiveTheme(context: Context): Boolean {
++        // CandyOS: Settings is 4.4's Holo, never Android 16's expressive cards and
++        // collapsing headers. Every SettingsLib caller takes the flat, non-expressive path.
++        if (CANDYOS_HOLO) {
++            return false
++        }
+         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) {
+             return false
+         }
+@@ -53,7 +59,7 @@ object SettingsThemeHelper {
+ 
+     @JvmStatic
+     fun isExpressiveDesignEnabled(): Boolean {
+-        return Flags.isExpressiveDesignEnabled()
++        return !CANDYOS_HOLO && Flags.isExpressiveDesignEnabled()
+     }
+ 
+     private fun getActivityFromContext(context: Context): Activity? {
+-- 
+2.43.0
+

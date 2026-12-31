@@ -1,0 +1,134 @@
+From 3df15311708b86494a2dc5a31aa3575771756a2d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:10:58 -0400
+Subject: [PATCH 43/45] CandyOS: 4.4 ticker fits notched status bars
+
+- The text stops before the display cutout (the FP4's waterdrop notch), or
+  starts after it for a hole on the start side.
+- One line at a time, as 4.4 did: the title, then the text rolls up in its
+  place. Two stacked lines were cut off in the status bar.
+---
+ .../systemui/statusbar/phone/Ticker.java      | 60 +++++++++++++++++++
+ 1 file changed, 60 insertions(+)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/Ticker.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/Ticker.java
+index a6afb05ec..bfba5cf1f 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/Ticker.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/Ticker.java
+@@ -60,6 +60,9 @@ public class Ticker {
+     private final TextView mTitle;
+     private final TextView mText;
+     private final BooleanSupplier mGate;
++    // the layout's own padding, before avoidCutout() adds room for a notch
++    private final int mBasePaddingStart;
++    private final int mBasePaddingEnd;
+     private final Handler mHandler = new Handler(Looper.getMainLooper());
+ 
+     private final ArrayDeque<Entry> mQueue = new ArrayDeque<>();
+@@ -83,6 +86,19 @@ public class Ticker {
+     }
+ 
+     private final Runnable mHalt = this::halt;
++    private final Runnable mNextLine = this::nextLine;
++
++    /** 4.4's ticker roll: the current line slides up and out, the next slides in. */
++    private void nextLine() {
++        final float h = mTitle.getHeight() > 0 ? mTitle.getHeight() : 24f;
++        mTitle.animate().translationY(-h).alpha(0f).setDuration(FADE_DURATION)
++                .withEndAction(() -> {
++                    mTitle.setText(mText.getText());
++                    mTitle.setTranslationY(h);
++                    mTitle.animate().translationY(0f).alpha(1f)
++                            .setDuration(FADE_DURATION).start();
++                }).start();
++    }
+ 
+     public Ticker(Context context,
+             PhoneStatusBarView statusBarView,
+@@ -95,6 +111,8 @@ public class Ticker {
+         mIcon = statusBarView.requireViewById(R.id.ticker_icon);
+         mTitle = statusBarView.requireViewById(R.id.ticker_title);
+         mText = statusBarView.requireViewById(R.id.ticker_text);
++        mBasePaddingStart = mTicker.getPaddingStart();
++        mBasePaddingEnd = mTicker.getPaddingEnd();
+ 
+         // Opening the shade cancels the ticker.
+         shadeExpansionStateManager.addExpansionListener(event -> {
+@@ -163,7 +181,18 @@ public class Ticker {
+         mIcon.setImageDrawable(entry.icon);
+         mTitle.setText(entry.title != null ? entry.title : "");
+         mText.setText(entry.text != null ? entry.text : "");
++        // CandyOS: one line at a time, as 4.4 did - the title first, then the text
++        // rolls up in its place. Two stacked lines don't fit a notched status bar.
++        mText.setVisibility(View.GONE);
++        mTitle.setTranslationY(0f);
++        mTitle.setAlpha(1f);
++        if (entry.title == null || entry.title.length() == 0) {
++            mTitle.setText(mText.getText());
++        } else if (entry.text != null && entry.text.length() > 0) {
++            mHandler.postDelayed(mNextLine, TICKER_DURATION / 2);
++        }
+ 
++        avoidCutout();
+         mTicker.setVisibility(View.VISIBLE);
+         mTicker.setAlpha(0f);
+         mContents.animate().alpha(0f).setDuration(FADE_DURATION).start();
+@@ -176,6 +205,34 @@ public class Ticker {
+         mHandler.postDelayed(mHalt, TICKER_DURATION);
+     }
+ 
++    /**
++     * CandyOS: 4.4 had no notches. If the display cutout sits in the status bar, end the
++     * ticker text before it (a notch in the middle or on the end side), or start it after
++     * it (a hole on the start side), so the text never runs behind the cutout.
++     */
++    private void avoidCutout() {
++        final android.view.WindowInsets insets = mTicker.getRootWindowInsets();
++        final android.view.DisplayCutout cutout =
++                insets != null ? insets.getDisplayCutout() : null;
++        final android.graphics.Rect top = cutout != null ? cutout.getBoundingRectTop() : null;
++        final int width = mTicker.getWidth();
++        int start = mBasePaddingStart, end = mBasePaddingEnd;
++        if (top != null && !top.isEmpty() && width > 0) {
++            final int gap = Math.round(6 * mTicker.getResources().getDisplayMetrics().density);
++            final boolean rtl = mTicker.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
++            // distance from the start edge to the cutout, and past it, in layout terms
++            final int before = rtl ? width - top.right : top.left;
++            final int after = rtl ? width - top.left : top.right;
++            if (before > width / 4) {
++                end = Math.max(end, width - before + gap);
++            } else {
++                start = Math.max(start, after + gap);
++            }
++        }
++        mTicker.setPaddingRelative(start, mTicker.getPaddingTop(), end,
++                mTicker.getPaddingBottom());
++    }
++
+     private void halt() {
+         mTicker.animate().alpha(0f).setDuration(FADE_DURATION).withEndAction(() -> {
+             mTicker.setVisibility(View.GONE);
+@@ -191,6 +248,7 @@ public class Ticker {
+         mTicking = false;
+         mCurrentKey = null;
+         mHandler.removeCallbacks(mHalt);
++        mHandler.removeCallbacks(mNextLine);
+         mContents.animate().alpha(1f).setDuration(FADE_DURATION).start();
+     }
+ 
+@@ -202,10 +260,12 @@ public class Ticker {
+         mTicking = false;
+         mCurrentKey = null;
+         mHandler.removeCallbacks(mHalt);
++        mHandler.removeCallbacks(mNextLine);
+         mQueue.clear();
+         mTitle.setSelected(false);
+         mText.setSelected(false);
+         mTicker.animate().cancel();
++        mTitle.animate().cancel();
+         mTicker.setVisibility(View.GONE);
+         mContents.animate().alpha(1f).setDuration(FADE_DURATION).start();
+     }
+-- 
+2.43.0
+
