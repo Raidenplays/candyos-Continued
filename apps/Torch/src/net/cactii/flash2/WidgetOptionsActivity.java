@@ -54,8 +54,8 @@ public class WidgetOptionsActivity extends PreferenceActivity {
                     AppWidgetManager.INVALID_APPWIDGET_ID);
         }
 
-        mHasBrightSetting = getResources().getBoolean(R.bool.hasHighBrightness) &&
-                !getResources().getBoolean(R.bool.useCameraInterface);
+        // CandyOS: high brightness when the flash has strength levels (Android 13+)
+        mHasBrightSetting = FlashDevice.instance(this).hasStrengthLevels();
 
         if (mHasBrightSetting) {
             addPreferencesFromResource(R.layout.optionsview);

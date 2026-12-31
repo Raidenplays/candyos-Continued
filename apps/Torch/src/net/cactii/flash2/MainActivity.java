@@ -132,8 +132,8 @@ public class MainActivity extends Activity {
         mPrefs = PreferenceManager.getDefaultSharedPreferences(this);
         mBright = mPrefs.getBoolean("bright", false);
 
-        mHasBrightSetting = getResources().getBoolean(R.bool.hasHighBrightness) &&
-                !getResources().getBoolean(R.bool.useCameraInterface);
+        // CandyOS: high brightness when the flash has strength levels (Android 13+)
+        mHasBrightSetting = FlashDevice.instance(this).hasStrengthLevels();
 
         mLightbulb.setOnClickListener(new OnClickListener() {
             @Override
