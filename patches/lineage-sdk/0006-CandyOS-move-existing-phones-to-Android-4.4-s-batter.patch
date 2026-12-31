@@ -1,0 +1,55 @@
+From 53525d6980edd7b055fc3d81f4cb83def4ff7ccc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:46:08 -0400
+Subject: [PATCH] CandyOS: move existing phones to Android 4.4's battery icon
+
+Settings database version 25: phones set up before CandyOS made the 4.4
+portrait battery (style 4) the default still hold LineageOS's style 0;
+switch them once. A style the user picked otherwise is kept.
+---
+ .../LineageDatabaseHelper.java                | 22 ++++++++++++++++++-
+ 1 file changed, 21 insertions(+), 1 deletion(-)
+
+diff --git a/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java b/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
+index 2057bee..af4d8d5 100644
+--- a/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
++++ b/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
+@@ -37,7 +37,7 @@ public class LineageDatabaseHelper extends SQLiteOpenHelper{
+     private static final boolean LOCAL_LOGV = false;
+ 
+     private static final String DATABASE_NAME = "lineagesettings.db";
+-    private static final int DATABASE_VERSION = 24;
++    private static final int DATABASE_VERSION = 25;
+ 
+     public static class LineageTableNames {
+         public static final String TABLE_SYSTEM = "system";
+@@ -353,6 +353,26 @@ public class LineageDatabaseHelper extends SQLiteOpenHelper{
+             upgradeVersion = 24;
+         }
+ 
++        if (upgradeVersion < 25) {
++            // CandyOS: phones set up before CandyOS made Android 4.4's battery (style 4) the
++            // default still hold LineageOS's style 0; move them over once. Any other style
++            // the user picked is kept.
++            db.beginTransaction();
++            SQLiteStatement stmt = null;
++            try {
++                stmt = db.compileStatement("UPDATE system SET value='4' WHERE name=? AND value='0'");
++                stmt.bindString(1, LineageSettings.System.STATUS_BAR_BATTERY_STYLE);
++                stmt.execute();
++                db.setTransactionSuccessful();
++            } catch (SQLiteDoneException ex) {
++                // not set
++            } finally {
++                if (stmt != null) stmt.close();
++                db.endTransaction();
++            }
++            upgradeVersion = 25;
++        }
++
+         // *** Remember to update DATABASE_VERSION above!
+         if (upgradeVersion != newVersion) {
+             Log.wtf(TAG, "warning: upgrading settings database to version "
+-- 
+2.43.0
+
