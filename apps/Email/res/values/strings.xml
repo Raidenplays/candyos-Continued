@@ -823,4 +823,8 @@
 
     <!-- Provider name for widgets -->
     <string name="widget_provider" translatable="false">com.android.email.provider.WidgetProvider</string>
+
+    <!-- CandyOS: the Exchange button and what's behind it -->
+    <string name="candy_exchange_button">Exchange</string>
+    <string name="candy_exchange_message">I didn\'t think anyone still used this</string>
 </resources>
