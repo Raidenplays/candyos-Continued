@@ -31,6 +31,12 @@ prop="$out/system/build.prop"
 [ -f "$prop" ] || die "no $prop - build $device first"
 zip="$(ls -t "$out"/lineage-*-"$device".zip 2>/dev/null | head -1)"
 [ -n "$zip" ] || die "no flashable zip in $out"
+# CandyOS branding: the build system names the zip lineage-<version>-<device>.zip;
+# publish it as candyos-<version>-<device>.zip (a hard link, same bytes).
+named="$(mktemp -d)"
+ln "$zip" "$named/candyos-$(basename "$zip" | sed 's/^lineage-//')" 2>/dev/null ||
+    cp "$zip" "$named/candyos-$(basename "$zip" | sed 's/^lineage-//')"
+zip="$(ls "$named"/candyos-*.zip)"
 command -v gh >/dev/null || die "the gh CLI is needed (and signed in)"
 
 size=$(stat -c %s "$zip")
@@ -55,7 +61,7 @@ done
 
 entry="$(python3 "$here/candyos-ota-entry.py" "$zip" "$prop" "$url")"
 
-work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+work="$(mktemp -d)"; trap 'rm -rf "$work" "$named"' EXIT
 git clone -q "https://github.com/$REPO.git" "$work/ota"
 cd "$work/ota"
 if git ls-remote --exit-code --heads origin ota >/dev/null 2>&1; then
