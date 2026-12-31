@@ -45,8 +45,13 @@ echo "candyos: publishing $file as $tag"
 gh release view "$tag" --repo "$REPO" >/dev/null 2>&1 ||
     gh release create "$tag" --repo "$REPO" --prerelease \
         --title "CandyOS $device $(date -u -d "@$datetime" +%Y-%m-%d)" \
-        --notes "CandyOS build for $device. Install it through Settings > System updates on a phone already running CandyOS, or flash it as described in the FP4 install guide."
+        --notes "CandyOS build for $device. On a phone already running CandyOS: Settings > System updates. First install: flash dtbo.img and recovery.img from this page, then sideload the zip in CandyOS Recovery (docs/install-webusb.md)."
 gh release upload "$tag" "$zip" --repo "$REPO" --clobber
+# The images a first install flashes before sideloading the zip (the FP4
+# guide: dtbo, then CandyOS Recovery), so a fresh phone needs only this page.
+for img in dtbo.img recovery.img; do
+    [ -f "$out/$img" ] && gh release upload "$tag" "$out/$img" --repo "$REPO" --clobber
+done
 
 entry="$(python3 "$here/candyos-ota-entry.py" "$zip" "$prop" "$url")"
 
