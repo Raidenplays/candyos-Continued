@@ -1,0 +1,28 @@
+From 10afa89adf28d931c4d8ce1e279297f3830c4e15 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:39:46 -0400
+Subject: [PATCH] CandyOS: ship CyanogenMod 11's Trebuchet launcher
+
+---
+ config/common.mk | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index ea042da..f1f93d1 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -332,6 +332,11 @@ PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+     LockClock
+ 
++# CandyOS: CyanogenMod 11's Trebuchet launcher, offered next to CandyLauncher
++# (apps/Trebuchet, vendored into packages/apps/Trebuchet).
++PRODUCT_PACKAGES += \
++    Trebuchet
++
+ # CandyOS: offline speech recognition for the keyboard's voice typing
+ # (apps/CandySpeech, vendored into packages/apps/CandySpeech; its Vosk engine
+ # and English model come from vendor/partner_gms/CandySpeech).
+-- 
+2.43.0
+
