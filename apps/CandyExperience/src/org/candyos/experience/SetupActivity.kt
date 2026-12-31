@@ -36,6 +36,7 @@ class SetupActivity : Activity() {
     private var playRows: Map<String, android.widget.CheckBox> = emptyMap()
     private lateinit var wifiStep: WifiStep
     private lateinit var launcherStep: LauncherStep
+    private lateinit var ownerStep: org.candyos.experience.setup.OwnerStep
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,6 +84,12 @@ class SetupActivity : Activity() {
         // The setup's own Holo Wi-Fi list (no jump into Android 17's Wi-Fi page)
         wifiStep = WifiStep(this, requireViewById(R.id.wifi_rows)) { updateNetworkStatus() }
         launcherStep = LauncherStep(this, requireViewById(R.id.launcher_rows))
+        ownerStep = org.candyos.experience.setup.OwnerStep(this,
+                requireViewById(R.id.owner_photo),
+                requireViewById(R.id.owner_first_name),
+                requireViewById(R.id.owner_last_name),
+                requireViewById(R.id.owner_take_photo),
+                requireViewById(R.id.owner_choose_photo))
         setUpLockStep()
 
         back.setOnClickListener {
@@ -271,6 +278,15 @@ class SetupActivity : Activity() {
         }
     }
 
+    @Deprecated("Activity result API kept for the plain framework Activity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (::ownerStep.isInitialized && ownerStep.onActivityResult(requestCode, resultCode, data)) {
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
     private fun finishSetup() {
         // Mark setup done first: if applying a choice below fails, the phone must still
         // count as set up (a half-provisioned phone keeps the shade, Home and the lock
@@ -281,6 +297,7 @@ class SetupActivity : Activity() {
         Settings.Secure.putInt(contentResolver, "user_setup_personalization_state", 10)
 
         for ((what, step) in listOf<Pair<String, () -> Unit>>(
+                "owner" to { ownerStep.apply() },
                 "launcher" to { launcherStep.apply() },
                 "apps" to { AppsConfig.applySelections(this, appRows) },
                 "play" to { PlayConfig.applySelections(this, playRows) })) {
@@ -317,10 +334,11 @@ class SetupActivity : Activity() {
         private const val PREFS_SETUP = "candy_setup"
         private const val KEY_SETUP_COMPLETE = "setup_complete"
         private const val STEP_NETWORK = 1
-        private const val STEP_LOCK = 2
-        private const val STEP_LAUNCHER = 3
-        private const val STEP_APPS = 4
-        private const val STEP_PLAY = 5
+        private const val STEP_OWNER = 2
+        private const val STEP_LOCK = 3
+        private const val STEP_LAUNCHER = 4
+        private const val STEP_APPS = 5
+        private const val STEP_PLAY = 6
         private const val SETTINGS = "com.android.settings"
         private const val ACTION_FINGERPRINT_SETUP = "android.settings.FINGERPRINT_SETUP"
         private const val ACTION_SETUP_LOCK_SCREEN = "com.android.settings.SETUP_LOCK_SCREEN"

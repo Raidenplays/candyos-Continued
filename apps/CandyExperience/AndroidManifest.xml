@@ -52,6 +52,10 @@
     <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
     <!-- Persisted JobScheduler jobs re-register at boot through this. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Setup's "This phone belongs to..." page: the owner profile and the user's name/picture -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" />
+    <uses-permission android:name="android.permission.MANAGE_USERS" />
 
     <application
         android:label="@string/app_name"

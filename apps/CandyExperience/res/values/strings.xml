@@ -188,4 +188,13 @@
     </string-array>
     <string name="setup_launcher_title">Home screen</string>
     <string name="setup_launcher_body">Choose the home screen app you want. You can change it later in Settings &gt; Home.</string>
+
+    <!-- Setup: About you (4.4's "This phone belongs to...") -->
+    <string name="setup_owner_title">This phone belongs to\u2026</string>
+    <string name="setup_owner_body">Your name and photo personalize some apps, and show as \u201cMe\u201d in People. You can skip this.</string>
+    <string name="setup_owner_first_name">First name</string>
+    <string name="setup_owner_last_name">Last name</string>
+    <string name="setup_owner_photo">Your photo</string>
+    <string name="setup_owner_take_photo">Take photo</string>
+    <string name="setup_owner_choose_photo">Choose photo</string>
 </resources>

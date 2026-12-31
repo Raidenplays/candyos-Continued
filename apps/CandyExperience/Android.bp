@@ -32,7 +32,10 @@ android_app {
 
     overrides: ["Provision"],
 
-    required: ["privapp_whitelist_org.candyos.experience"],
+    required: [
+        "privapp_whitelist_org.candyos.experience",
+        "default-permissions-org.candyos.experience",
+    ],
 }
 
 prebuilt_etc {

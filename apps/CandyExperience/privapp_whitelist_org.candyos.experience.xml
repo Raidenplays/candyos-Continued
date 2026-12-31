@@ -12,5 +12,7 @@
         <permission name="android.permission.MANAGE_FINGERPRINT" />
         <permission name="android.permission.READ_LOGS" />
         <permission name="android.permission.MANAGE_ROLE_HOLDERS" />
+        <!-- Setup's "This phone belongs to..." page: the user's name and picture -->
+        <permission name="android.permission.MANAGE_USERS" />
     </privapp-permissions>
 </permissions>
