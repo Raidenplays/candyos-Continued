@@ -185,8 +185,36 @@ apply_series() {
 }
 
 # Copy every vendored app into its LineageOS slot, replacing whatever is there.
+# The slots vendored last time are listed in $TREE/.candyos-vendored-slots; a
+# slot this branch doesn't vendor any more (a build server alternating between
+# branches, an app dropped) is removed, or Soong would still build the stale
+# copy. Only slots CandyOS itself filled are ever removed.
 vendor_apps() {
-    local name slot
+    local name slot list="$TREE/.candyos-vendored-slots" old current=""
+    for pair in "${CANDYOS_VENDORED[@]}"; do
+        current="$current ${pair##*[[:space:]]} "
+    done
+    # First run with this list: seed it with slots other branches are known to
+    # vendor (theme-engine's apps), so a tree a theme-engine build left behind
+    # is cleaned too.
+    if [ ! -f "$list" ]; then
+        printf '%s\n' packages/apps/ThemeChooser packages/providers/ThemesProvider \
+            packages/apps/CandyPopTheme > "$list"
+    fi
+    if [ -f "$list" ]; then
+        while IFS= read -r old; do
+            [ -n "$old" ] || continue
+            case "$current" in *" $old "*) ;; *)
+                rm -rf "${TREE:?}/$old"
+                echo "candyos: removed $old (no longer vendored on this branch)"
+                ;;
+            esac
+        done < "$list"
+    fi
+    : > "$list"
+    for pair in "${CANDYOS_VENDORED[@]}"; do
+        echo "${pair##*[[:space:]]}" >> "$list"
+    done
     for pair in "${CANDYOS_VENDORED[@]}"; do
         name="${pair%%[[:space:]]*}"
         slot="${pair##*[[:space:]]}"
