@@ -1,0 +1,41 @@
+From 241972360da0c133a4a7fb788e34cd2389f5f406 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:25:18 -0400
+Subject: [PATCH] CandyOS: no glanceable hub entries in Settings
+
+Lock screen widgets are the CM11 lock screen's own.
+---
+ .../settings/communal/CommunalPreferenceController.java        | 2 ++
+ .../display/WidgetsOnLockscreenPreferenceController.java       | 3 +++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/src/com/android/settings/communal/CommunalPreferenceController.java b/src/com/android/settings/communal/CommunalPreferenceController.java
+index 16eb0e9..e7a0a38 100644
+--- a/src/com/android/settings/communal/CommunalPreferenceController.java
++++ b/src/com/android/settings/communal/CommunalPreferenceController.java
+@@ -39,6 +39,8 @@ public class CommunalPreferenceController extends BasePreferenceController {
+      * Returns whether communal preferences are available.
+      */
+     public static boolean isAvailable(Context context) {
++        // CandyOS: no glanceable hub
++        if (true) return false;
+         if (com.android.systemui.Flags.glanceableHubV2()) {
+             return false;
+         }
+diff --git a/src/com/android/settings/display/WidgetsOnLockscreenPreferenceController.java b/src/com/android/settings/display/WidgetsOnLockscreenPreferenceController.java
+index 4407c3f..fba2d93 100644
+--- a/src/com/android/settings/display/WidgetsOnLockscreenPreferenceController.java
++++ b/src/com/android/settings/display/WidgetsOnLockscreenPreferenceController.java
+@@ -67,6 +67,9 @@ public class WidgetsOnLockscreenPreferenceController extends TogglePreferenceCon
+ 
+     @Override
+     public int getAvailabilityStatus() {
++        // CandyOS: no glanceable hub; lock screen widgets are the CM11 lock screen's own
++        // (Lock screen > Widgets in LineageParts).
++        if (true) return UNSUPPORTED_ON_DEVICE;
+         if (!isMainUser()) {
+             return UNSUPPORTED_ON_DEVICE;
+         }
+-- 
+2.43.0
+
