@@ -48,6 +48,7 @@ class LogsActivity : Activity() {
             setPadding(pad, pad, pad, pad)
         }
         setContentView(ScrollView(this).apply { addView(text) })
+        BelowActionBar.apply(this)
         load()
     }
 

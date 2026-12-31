@@ -28,6 +28,7 @@ class MenuActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.menu_activity)
+        BelowActionBar.apply(this)
         // The daily release-updater job (see updates/) is periodic and
         // persisted, but re-assert the schedule whenever the drawer app
         // opens so a dropped job never stays dropped.
