@@ -16,5 +16,8 @@
     <exception package="org.candyos.experience">
         <!-- Notifications -->
         <permission name="android.permission.POST_NOTIFICATIONS" fixed="false" />
+        <!-- Setup's "This phone belongs to..." page writes the owner profile ("Me") -->
+        <permission name="android.permission.READ_CONTACTS" fixed="false" />
+        <permission name="android.permission.WRITE_CONTACTS" fixed="false" />
     </exception>
 </exceptions>
