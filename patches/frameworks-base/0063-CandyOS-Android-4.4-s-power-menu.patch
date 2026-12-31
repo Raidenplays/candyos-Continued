@@ -1,0 +1,291 @@
+From 72b5cd8a371184cf0b9d13efee9eb7693e170cac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:36:07 -0400
+Subject: [PATCH] CandyOS: Android 4.4's power menu
+
+The power menu was Android 17's translucent grid of buttons. It is now
+4.4's Holo dialog: a solid dark panel with a list, icons on the left,
+toggles with a status line ("Airplane mode is OFF"), every action in
+one list (no overflow). Rows hand taps to the views SystemUI's own
+adapters made, so restart options, screenshot, emergency, lockdown and
+the rest behave as before. The restart/power/user submenus are the same
+Holo list.
+---
+ .../globalactions/CandyPowerMenu.java         | 222 ++++++++++++++++++
+ .../GlobalActionsDialogLite.java              |  10 +
+ .../GlobalActionsPowerDialog.java             |   2 +
+ 3 files changed, 234 insertions(+)
+ create mode 100644 packages/SystemUI/src/com/android/systemui/globalactions/CandyPowerMenu.java
+
+diff --git a/packages/SystemUI/src/com/android/systemui/globalactions/CandyPowerMenu.java b/packages/SystemUI/src/com/android/systemui/globalactions/CandyPowerMenu.java
+new file mode 100644
+index 000000000..9642721a2
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/globalactions/CandyPowerMenu.java
+@@ -0,0 +1,222 @@
++/*
++ * CandyOS: Android 4.4's power menu.
++ *
++ * 4.4 showed the global actions as a Holo dialog: a solid dark panel with a list, the icon
++ * on the left of each row, and a second line for toggles ("Airplane mode is OFF"). Android
++ * 17 shows translucent grid buttons. This draws the 4.4 list on top of SystemUI's own
++ * dialog and adapters: each row hands its tap to the view Android 17's adapter made for that
++ * action, so every action (restart options, screenshot, emergency, lockdown...) keeps its
++ * own behaviour, dismissal and logging. The restart and power submenus get the same list.
++ */
++package com.android.systemui.globalactions;
++
++import android.app.Dialog;
++import android.content.Context;
++import android.content.res.ColorStateList;
++import android.content.res.TypedArray;
++import android.database.DataSetObserver;
++import android.graphics.drawable.ColorDrawable;
++import android.graphics.drawable.Drawable;
++import android.text.TextUtils;
++import android.util.Log;
++import android.util.TypedValue;
++import android.view.ContextThemeWrapper;
++import android.view.Gravity;
++import android.view.LayoutInflater;
++import android.view.View;
++import android.view.ViewGroup;
++import android.view.Window;
++import android.view.WindowManager;
++import android.widget.BaseAdapter;
++import android.widget.FrameLayout;
++import android.widget.ImageView;
++import android.widget.LinearLayout;
++import android.widget.ListAdapter;
++import android.widget.ListView;
++import android.widget.TextView;
++
++final class CandyPowerMenu {
++    private static final String TAG = "CandyPowerMenu";
++
++    /** The 4.4 list replaces the grid. */
++    static final boolean ENABLED = true;
++
++    private CandyPowerMenu() {}
++
++    private static Context holo(Context context) {
++        return new ContextThemeWrapper(context, android.R.style.Theme_Holo_Dialog);
++    }
++
++    /** The Holo dialog frame (4.4's dialog_full_holo_dark). */
++    private static Drawable frame(Context holo) {
++        TypedArray a = holo.obtainStyledAttributes(new int[] {android.R.attr.windowBackground});
++        try {
++            Drawable d = a.getDrawable(0);
++            return d != null ? d : new ColorDrawable(0xff282828);
++        } finally {
++            a.recycle();
++        }
++    }
++
++    /** The panel for the main dialog: a centred Holo frame holding the list. */
++    static View panel(Context context, ListAdapter source) {
++        Context holo = holo(context);
++        float dp = holo.getResources().getDisplayMetrics().density;
++        FrameLayout outer = new FrameLayout(holo);
++        LinearLayout box = new LinearLayout(holo);
++        box.setOrientation(LinearLayout.VERTICAL);
++        box.setBackground(frame(holo));
++        box.addView(list(holo, source), new LinearLayout.LayoutParams(
++                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
++        int screen = holo.getResources().getDisplayMetrics().widthPixels;
++        int width = Math.min(screen - (int) (32 * dp), (int) (360 * dp));
++        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width,
++                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
++        outer.addView(box, lp);
++        // taps outside the box fall through to SystemUI's container, which dismisses
++        outer.setClickable(false);
++        return outer;
++    }
++
++    /** A submenu (restart options, power options, users) as a 4.4 dialog. */
++    static Dialog dialog(Context context, ListAdapter source) {
++        Context holo = holo(context);
++        Dialog dialog = new Dialog(holo, android.R.style.Theme_Holo_Dialog_NoActionBar);
++        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
++        dialog.setContentView(list(holo, source));
++        Window window = dialog.getWindow();
++        window.setType(WindowManager.LayoutParams.TYPE_VOLUME_OVERLAY);
++        window.setTitle("");
++        window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
++        return dialog;
++    }
++
++    private static ListView list(Context holo, ListAdapter source) {
++        ListView list = new ListView(holo);
++        Rows rows = new Rows(holo, source, list);
++        list.setAdapter(rows);
++        list.setOnItemClickListener((parent, view, position, id) -> rows.click(position));
++        list.setOnItemLongClickListener((parent, view, position, id) -> rows.longClick(position));
++        return list;
++    }
++
++    private static final class Rows extends BaseAdapter {
++        private final Context mContext;
++        private final ListAdapter mSource;
++        private final ViewGroup mParent;
++        private View[] mOriginals;
++
++        Rows(Context context, ListAdapter source, ViewGroup parent) {
++            mContext = context;
++            mSource = source;
++            mParent = parent;
++            source.registerDataSetObserver(new DataSetObserver() {
++                @Override public void onChanged() {
++                    mOriginals = null;
++                    notifyDataSetChanged();
++                }
++
++                @Override public void onInvalidated() {
++                    mOriginals = null;
++                    notifyDataSetInvalidated();
++                }
++            });
++        }
++
++        /** The view Android 17's adapter made for this row; it carries the click handling. */
++        private View original(int position) {
++            if (mOriginals == null || mOriginals.length != mSource.getCount()) {
++                mOriginals = new View[mSource.getCount()];
++            }
++            if (mOriginals[position] == null) {
++                mOriginals[position] = mSource.getView(position, null, mParent);
++            }
++            return mOriginals[position];
++        }
++
++        void click(int position) {
++            View v = original(position);
++            if (v != null) v.performClick();
++        }
++
++        boolean longClick(int position) {
++            View v = original(position);
++            return v != null && v.isLongClickable() && v.performLongClick();
++        }
++
++        @Override public int getCount() { return mSource.getCount(); }
++        @Override public Object getItem(int position) { return mSource.getItem(position); }
++        @Override public long getItemId(int position) { return position; }
++
++        @Override
++        public boolean isEnabled(int position) {
++            Object item = getItem(position);
++            return !(item instanceof GlobalActionsDialogLite.Action)
++                    || ((GlobalActionsDialogLite.Action) item).isEnabled();
++        }
++
++        @Override
++        public View getView(int position, View convertView, ViewGroup parent) {
++            Object item = getItem(position);
++            if (!(item instanceof GlobalActionsDialogLite.Action)) {
++                return original(position);
++            }
++            GlobalActionsDialogLite.Action action = (GlobalActionsDialogLite.Action) item;
++            if (action.getClass().getSimpleName().startsWith("SilentModeTriState")) {
++                // 4.4's sound row: the action draws its own three buttons
++                return action.create(mContext, null, parent, LayoutInflater.from(mContext));
++            }
++            return row(action, parent);
++        }
++
++        private View row(GlobalActionsDialogLite.Action action, ViewGroup parent) {
++            float dp = mContext.getResources().getDisplayMetrics().density;
++            LinearLayout row = new LinearLayout(mContext);
++            row.setOrientation(LinearLayout.HORIZONTAL);
++            row.setGravity(Gravity.CENTER_VERTICAL);
++            row.setMinimumHeight((int) (64 * dp));
++            row.setPadding((int) (16 * dp), (int) (8 * dp), (int) (16 * dp), (int) (8 * dp));
++
++            ImageView icon = new ImageView(mContext);
++            try {
++                icon.setImageDrawable(action.getIcon(mContext));
++            } catch (RuntimeException e) {
++                Log.w(TAG, "no icon for " + action, e);
++            }
++            icon.setImageTintList(ColorStateList.valueOf(0xffffffff));
++            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
++            row.addView(icon, new LinearLayout.LayoutParams((int) (32 * dp), (int) (32 * dp)));
++
++            LinearLayout texts = new LinearLayout(mContext);
++            texts.setOrientation(LinearLayout.VERTICAL);
++            texts.setPadding((int) (16 * dp), 0, 0, 0);
++
++            CharSequence message = action.getMessage();
++            if (message == null && action.getMessageResId() != 0) {
++                message = mContext.getText(action.getMessageResId());
++            }
++            CharSequence label = action.getLabelForAccessibility(mContext);
++            TextView title = new TextView(mContext);
++            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
++            title.setTextColor(0xffffffff);
++            title.setSingleLine(true);
++            title.setEllipsize(TextUtils.TruncateAt.END);
++            texts.addView(title);
++            if (label != null && message != null && !TextUtils.equals(label, message)) {
++                // a toggle: "Airplane mode" over "Airplane mode is OFF"
++                title.setText(label);
++                TextView status = new TextView(mContext);
++                status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
++                status.setTextColor(0xffbebebe);
++                status.setText(message);
++                texts.addView(status);
++            } else {
++                title.setText(message != null ? message : label);
++            }
++            row.addView(texts, new LinearLayout.LayoutParams(0,
++                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
++            if (!action.isEnabled()) row.setAlpha(0.5f);
++            return row;
++        }
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java
+index 47fba2553..978b6aef1 100644
+--- a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java
++++ b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java
+@@ -711,6 +711,8 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
+      * layout is being used.
+      */
+     private int getMaxShownPowerItems() {
++        // CandyOS: 4.4's list shows every action; no overflow menu
++        if (CandyPowerMenu.ENABLED) return Integer.MAX_VALUE;
+         return mResources.getInteger(com.android.systemui.res.R.integer.power_menu_lite_max_columns)
+                 * mResources.getInteger(
+                     com.android.systemui.res.R.integer.power_menu_lite_max_rows);
+@@ -3183,6 +3185,14 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
+                 }
+             }
+ 
++            if (CandyPowerMenu.ENABLED) {
++                // CandyOS: 4.4's Holo list over the (hidden) grid
++                mGlobalActionsLayout.setVisibility(View.INVISIBLE);
++                if (overflowButton != null) overflowButton.setVisibility(View.GONE);
++                dialog.addContentView(CandyPowerMenu.panel(dialog.getContext(), mAdapter),
++                        new ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT));
++            }
++
+             if (mBackgroundDrawable == null) {
+                 mBackgroundDrawable = new ScrimDrawable();
+             }
+diff --git a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java
+index 260e869a3..588e0f3a1 100644
+--- a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java
++++ b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java
+@@ -38,6 +38,8 @@ public class GlobalActionsPowerDialog {
+      * Create a dialog for displaying Shut Down and Restart actions.
+      */
+     public static Dialog create(@NonNull Context context, ListAdapter adapter) {
++        // CandyOS: restart/power/user submenus as 4.4 Holo lists
++        if (CandyPowerMenu.ENABLED) return CandyPowerMenu.dialog(context, adapter);
+         ViewGroup listView = (ViewGroup) LayoutInflater.from(context).inflate(
+                 com.android.systemui.res.R.layout.global_actions_power_dialog_flow, null);
+ 
+-- 
+2.43.0
+
