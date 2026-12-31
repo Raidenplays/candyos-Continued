@@ -1,0 +1,59 @@
+From 8d6840c7d8e3a9a2f62401fdea31c981aa1b65fd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 10:00:56 -0400
+Subject: [PATCH] CandyOS: Settings > Themes opens CM11's Theme Chooser
+
+Falls back to Android's wallpaper and style picker if the Theme Chooser
+isn't installed.
+---
+ res/xml/candyos_top_level_settings.xml              |  4 ++--
+ src/com/android/settings/candyos/CandyHomepage.java | 13 ++++++++++++-
+ 2 files changed, 14 insertions(+), 3 deletions(-)
+
+diff --git a/res/xml/candyos_top_level_settings.xml b/res/xml/candyos_top_level_settings.xml
+index 7c3c44a..9741684 100644
+--- a/res/xml/candyos_top_level_settings.xml
++++ b/res/xml/candyos_top_level_settings.xml
+@@ -96,8 +96,8 @@
+             android:layout="@layout/candyos_header_item"
+             android:fragment="com.android.settings.security.LockscreenDashboardFragment" />
+ 
+-        <!-- Until CM11's theme engine is ported, Themes opens Android's wallpaper
+-             and style picker (TopLevelSettings fills in its intent). -->
++        <!-- Themes opens CM11's Theme Chooser (CandyHomepage fills in its intent;
++             Android's wallpaper and style picker if the chooser is missing). -->
+         <Preference
+             android:key="candyos_themes"
+             android:title="@string/candyos_cm11_themes"
+diff --git a/src/com/android/settings/candyos/CandyHomepage.java b/src/com/android/settings/candyos/CandyHomepage.java
+index a491ff6..cdf629f 100644
+--- a/src/com/android/settings/candyos/CandyHomepage.java
++++ b/src/com/android/settings/candyos/CandyHomepage.java
+@@ -152,12 +152,23 @@ public final class CandyHomepage {
+         return count;
+     }
+ 
+-    /** Themes opens Android's wallpaper and style picker until CM11's theme engine is in. */
++    /**
++     * Themes opens CM11's Theme Chooser. If it isn't installed, Android's wallpaper and
++     * style picker stands in, as before the theme engine was ported.
++     */
+     private static void updateThemes(Context context, PreferenceScreen screen) {
+         final Preference pref = screen.findPreference("candyos_themes");
+         if (pref == null) {
+             return;
+         }
++        final Intent chooser = new Intent(Intent.ACTION_MAIN)
++                .setClassName("org.cyanogenmod.theme.chooser",
++                        "org.cyanogenmod.theme.chooser.ChooserActivity");
++        if (context.getPackageManager().resolveActivity(chooser, 0) != null) {
++            pref.setVisible(true);
++            pref.setIntent(chooser);
++            return;
++        }
+         final TopLevelWallpaperPreferenceController picker =
+                 new TopLevelWallpaperPreferenceController(context, "candyos_themes");
+         final boolean available = picker.getAvailabilityStatus()
+-- 
+2.43.0
+
