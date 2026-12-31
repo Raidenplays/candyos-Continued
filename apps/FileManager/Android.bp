@@ -1,0 +1,48 @@
+// CandyOS: CyanogenMod 11's File Manager (cm-11.0 13665f2), on Android 17.
+//
+// Changes from CM11: targetSdk 25 with legacy storage and default storage grants; files
+// sent to other apps as content:// links from a FileProvider (file:// is blocked on
+// Android 7.0+); Android Beam (removed in Android 14) dropped; the two XmlUtils helpers
+// copied in (they left the framework sources); unused Apache HTTP import removed.
+
+// TrueZIP 7 (EPL 1.0), CM11's port, for the encrypted "secure storage" folder
+java_library {
+    name: "libtruezip-candyos",
+    srcs: ["external/libtruezip/src/**/*.java"],
+    sdk_version: "current",
+}
+
+prebuilt_etc {
+    name: "default-permissions_filemanager.xml",
+    src: "etc/default-permissions_filemanager.xml",
+    sub_dir: "default-permissions",
+    system_ext_specific: true,
+}
+
+android_app {
+    name: "CMFileManager",
+    srcs: [
+        "src/**/*.java",
+        "themes/src/**/*.java",
+        "libs/android-syntax-highlight/src/**/*.java",
+        "libs/color-picker-view/src/**/*.java",
+    ],
+    resource_dirs: [
+        "themes/res",
+        "res",
+    ],
+    static_libs: [
+        "libtruezip-candyos",
+        "androidx.core_core",
+    ],
+    certificate: "platform",
+    system_ext_specific: true,
+    platform_apis: true,
+    aaptflags: [
+        "--auto-add-overlay",
+    ],
+    required: ["default-permissions_filemanager.xml"],
+    optimize: {
+        enabled: false,
+    },
+}

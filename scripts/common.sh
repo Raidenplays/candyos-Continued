@@ -78,6 +78,8 @@ CANDYOS_VENDORED=(
     "Updater           packages/apps/Updater"
     # DashClock 1.6, the 4.4-era lock screen widget: a fresh slot.
     "DashClock         packages/apps/DashClock"
+    # CM11's File Manager: a fresh slot (LineageOS 24 has none).
+    "FileManager       packages/apps/CMFileManager"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.
