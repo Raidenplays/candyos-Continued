@@ -76,6 +76,8 @@ CANDYOS_VENDORED=(
     "DashClock         packages/apps/DashClock"
     # CM11's File Manager: a fresh slot (LineageOS 24 has none).
     "FileManager       packages/apps/CMFileManager"
+    # CM11's DSP Manager (audio effects), replacing AudioFX: a fresh slot.
+    "DSPManager        packages/apps/DSPManager"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.
