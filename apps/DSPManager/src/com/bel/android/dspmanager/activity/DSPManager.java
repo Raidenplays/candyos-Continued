@@ -12,10 +12,10 @@ import android.content.ServiceConnection;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.support.v13.app.FragmentPagerAdapter;
-import android.support.v4.app.FragmentActivity;
-import android.support.v4.view.PagerTabStrip;
-import android.support.v4.view.ViewPager;
+import androidx.legacy.app.FragmentPagerAdapter;
+import android.app.Activity;
+import androidx.viewpager.widget.PagerTabStrip;
+import androidx.viewpager.widget.ViewPager;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -35,7 +35,7 @@ import java.util.ArrayList;
  *
  * @author alankila@gmail.com
  */
-public final class DSPManager extends FragmentActivity {
+public final class DSPManager extends Activity {
     public static final String SHARED_PREFERENCES_BASENAME = "com.bel.android.dspmanager";
     public static final String ACTION_UPDATE_PREFERENCES = "com.bel.android.dspmanager.UPDATE";
 

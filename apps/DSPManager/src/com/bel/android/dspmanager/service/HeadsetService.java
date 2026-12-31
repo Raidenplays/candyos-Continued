@@ -11,6 +11,7 @@ import android.media.AudioManager;
 import android.media.audiofx.AudioEffect;
 import android.media.audiofx.BassBoost;
 import android.media.audiofx.Equalizer;
+import android.media.audiofx.LoudnessEnhancer;
 import android.media.audiofx.Virtualizer;
 import android.os.Binder;
 import android.os.IBinder;
@@ -40,11 +41,12 @@ public class HeadsetService extends Service {
      * @author alankila
      */
     protected static class EffectSet {
-        private static final UUID EFFECT_TYPE_VOLUME =
-                UUID.fromString("09e8ede0-ddde-11db-b4f6-0002a5d5c51b");
-
-        /** Session-specific dynamic range compressor */
-        public final AudioEffect mCompression;
+        /**
+         * CandyOS: CM11's compressor was its own native effect (cyanogen-dsp), which
+         * Android 17 doesn't have; Android's LoudnessEnhancer stands in for it. Null if the
+         * device has none.
+         */
+        public final LoudnessEnhancer mCompression;
         /** Session-specific equalizer */
         private final Equalizer mEqualizer;
         /** Session-specific bassboost */
@@ -53,14 +55,13 @@ public class HeadsetService extends Service {
         private final Virtualizer mVirtualizer;
 
         protected EffectSet(int sessionId) {
+            LoudnessEnhancer compression = null;
             try {
-                mCompression = new AudioEffect(EFFECT_TYPE_VOLUME,
-                        AudioEffect.EFFECT_TYPE_NULL, 0, sessionId);
-            } catch (IllegalArgumentException e) {
-                throw new RuntimeException(e);
-            } catch (UnsupportedOperationException e) {
-                throw new RuntimeException(e);
+                compression = new LoudnessEnhancer(sessionId);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "No loudness enhancer for session " + sessionId, e);
             }
+            mCompression = compression;
 
             mEqualizer = new Equalizer(0, sessionId);
             mBassBoost = new BassBoost(0, sessionId);
@@ -68,7 +69,7 @@ public class HeadsetService extends Service {
         }
 
         protected void release() {
-            mCompression.release();
+            if (mCompression != null) mCompression.release();
             mEqualizer.release();
             mBassBoost.release();
             mVirtualizer.release();
@@ -76,6 +77,12 @@ public class HeadsetService extends Service {
     }
 
     protected static final String TAG = HeadsetService.class.getSimpleName();
+
+    // CandyOS: dock audio broadcasts are gone from Android 17's SDK; kept as strings
+    private static final String ACTION_ANALOG_AUDIO_DOCK_PLUG =
+            "android.intent.action.ANALOG_AUDIO_DOCK_PLUG";
+    private static final String ACTION_DIGITAL_AUDIO_DOCK_PLUG =
+            "android.intent.action.DIGITAL_AUDIO_DOCK_PLUG";
 
     public class LocalBinder extends Binder {
         public HeadsetService getService() {
@@ -155,8 +162,8 @@ public class HeadsetService extends Service {
                 int state = intent.getIntExtra(BluetoothA2dp.EXTRA_STATE,
                         BluetoothA2dp.STATE_DISCONNECTED);
                 mUseBluetooth = state == BluetoothA2dp.STATE_CONNECTED;
-            } else if (action.equals(Intent.ACTION_ANALOG_AUDIO_DOCK_PLUG) ||
-                       action.equals(Intent.ACTION_DIGITAL_AUDIO_DOCK_PLUG)) {
+            } else if (action.equals(ACTION_ANALOG_AUDIO_DOCK_PLUG) ||
+                       action.equals(ACTION_DIGITAL_AUDIO_DOCK_PLUG)) {
                 mUseUSB = intent.getIntExtra("state", 0) == 1;
             }
 
@@ -182,8 +189,8 @@ public class HeadsetService extends Service {
 
         final IntentFilter intentFilter = new IntentFilter(Intent.ACTION_HEADSET_PLUG);
         intentFilter.addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED);
-        intentFilter.addAction(Intent.ACTION_ANALOG_AUDIO_DOCK_PLUG);
-        intentFilter.addAction(Intent.ACTION_DIGITAL_AUDIO_DOCK_PLUG);
+        intentFilter.addAction(ACTION_ANALOG_AUDIO_DOCK_PLUG);
+        intentFilter.addAction(ACTION_DIGITAL_AUDIO_DOCK_PLUG);
         intentFilter.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
         registerReceiver(mRoutingReceiver, intentFilter);
 
@@ -273,10 +280,13 @@ public class HeadsetService extends Service {
 
     private void updateDsp(SharedPreferences prefs, EffectSet session) {
         try {
-            session.mCompression.setEnabled(prefs.getBoolean("dsp.compression.enable", false));
-            session.mCompression.setParameter(session.mCompression.intToByteArray(0),
-                    session.mCompression.shortToByteArray(
-                            Short.valueOf(prefs.getString("dsp.compression.mode", "0"))));
+            if (session.mCompression != null) {
+                // Slight/Moderate/Extreme (50/100/300) as +1.5/+3/+9 dB of loudness gain
+                session.mCompression.setTargetGain(3 * Integer.valueOf(
+                        prefs.getString("dsp.compression.mode", "100")));
+                session.mCompression.setEnabled(
+                        prefs.getBoolean("dsp.compression.enable", false));
+            }
         } catch (Exception e) {
             Log.e(TAG, "Error enabling compression!", e);
         }

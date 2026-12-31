@@ -1,0 +1,19 @@
+// CandyOS: CyanogenMod 11's DSP Manager (cm-11.0 0ebc9a6), on Android 17, on Android's
+// standard audio effects (Equalizer, Bass Boost, Virtualizer, and Loudness Enhancer in
+// place of CM11's native compressor).
+android_app {
+    name: "DSPManager",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    static_libs: [
+        "androidx.legacy_legacy-support-v13",
+        "androidx.viewpager_viewpager",
+        "androidx.core_core",
+    ],
+    certificate: "platform",
+    system_ext_specific: true,
+    platform_apis: true,
+    optimize: {
+        enabled: false,
+    },
+}
