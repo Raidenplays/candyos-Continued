@@ -277,32 +277,32 @@ public class ChooserBrowseFragment extends Fragment
 
         @Override
         public Object getItem(int position) {
-            mCursor.moveToPosition(position);
-            int pkgIdx = mCursor.getColumnIndex(ThemesColumns.PKG_NAME);
-            String pkgName = (String) mCursor.getString(pkgIdx);
+            getCursor().moveToPosition(position);
+            int pkgIdx = getCursor().getColumnIndex(ThemesColumns.PKG_NAME);
+            String pkgName = (String) getCursor().getString(pkgIdx);
             return pkgName;
         }
 
         @Override
         public void bindView(View view, Context context, Cursor cursor) {
-            int titleIdx = mCursor.getColumnIndex(ThemesColumns.TITLE);
-            int authorIdx = mCursor.getColumnIndex(ThemesColumns.AUTHOR);
-            int hsIdx = mCursor.getColumnIndex(ThemesColumns.HOMESCREEN_URI);
-            int wpIdx = mCursor.getColumnIndex(ThemesColumns.WALLPAPER_URI);
-            int styleIdx = mCursor.getColumnIndex(ThemesColumns.STYLE_URI);
-            int pkgIdx = mCursor.getColumnIndex(ThemesColumns.PKG_NAME);
-            int legacyIndex = mCursor.getColumnIndex(ThemesColumns.IS_LEGACY_THEME);
-            int defaultIndex = mCursor.getColumnIndex(ThemesColumns.IS_DEFAULT_THEME);
+            int titleIdx = getCursor().getColumnIndex(ThemesColumns.TITLE);
+            int authorIdx = getCursor().getColumnIndex(ThemesColumns.AUTHOR);
+            int hsIdx = getCursor().getColumnIndex(ThemesColumns.HOMESCREEN_URI);
+            int wpIdx = getCursor().getColumnIndex(ThemesColumns.WALLPAPER_URI);
+            int styleIdx = getCursor().getColumnIndex(ThemesColumns.STYLE_URI);
+            int pkgIdx = getCursor().getColumnIndex(ThemesColumns.PKG_NAME);
+            int legacyIndex = getCursor().getColumnIndex(ThemesColumns.IS_LEGACY_THEME);
+            int defaultIndex = getCursor().getColumnIndex(ThemesColumns.IS_DEFAULT_THEME);
 
-            String pkgName = mCursor.getString(pkgIdx);
+            String pkgName = getCursor().getString(pkgIdx);
             String title = DEFAULT.equals(pkgName) ? mContext.getString(R.string.holo)
-                    : mCursor.getString(titleIdx);
-            String author = mCursor.getString(authorIdx);
-            String hsImagePath = DEFAULT.equals(pkgName) ? mCursor.getString(hsIdx) :
-                    mCursor.getString(wpIdx);
-            String styleImagePath = mCursor.getString(styleIdx);
-            boolean isLegacyTheme = mCursor.getInt(legacyIndex) == 1;
-            boolean isDefaultTheme = mCursor.getInt(defaultIndex) == 1;
+                    : getCursor().getString(titleIdx);
+            String author = getCursor().getString(authorIdx);
+            String hsImagePath = DEFAULT.equals(pkgName) ? getCursor().getString(hsIdx) :
+                    getCursor().getString(wpIdx);
+            String styleImagePath = getCursor().getString(styleIdx);
+            boolean isLegacyTheme = getCursor().getInt(legacyIndex) == 1;
+            boolean isDefaultTheme = getCursor().getInt(defaultIndex) == 1;
 
             ThemeItemHolder item = (ThemeItemHolder) view.getTag();
             item.title.setText(title + (isDefaultTheme ? " "

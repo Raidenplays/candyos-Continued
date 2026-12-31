@@ -436,7 +436,7 @@ public class ChooserDetailFragment extends Fragment implements LoaderManager.Loa
         mApply.setText(R.string.apply);
         StateListDrawable d = (StateListDrawable) mApply.getBackground();
         LayerDrawable bg = (LayerDrawable) d.getStateDrawable(
-                d.getStateDrawableIndex(new int[] {android.R.attr.state_enabled}));
+                d.findStateDrawableIndex(new int[] {android.R.attr.state_enabled}));
         final ClipDrawable clip = (ClipDrawable) bg.findDrawableByLayerId(android.R.id.progress);
         clip.setLevel(0);
 
