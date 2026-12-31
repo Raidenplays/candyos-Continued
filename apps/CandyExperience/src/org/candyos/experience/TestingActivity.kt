@@ -37,6 +37,7 @@ class TestingActivity : Activity() {
         )
         super.onCreate(savedInstanceState)
         setContentView(R.layout.testing_activity)
+        BelowActionBar.apply(this)
 
         nm = getSystemService(NotificationManager::class.java) ?: throw IllegalStateException("no NotificationManager")
         nm.createNotificationChannel(

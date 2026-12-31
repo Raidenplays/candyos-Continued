@@ -9,6 +9,7 @@ class AboutActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.about_activity)
+        BelowActionBar.apply(this)
 
         requireViewById<TextView>(R.id.candy_version).text =
             SysInfo.candyVersion().ifBlank { getText(R.string.about_unknown) }

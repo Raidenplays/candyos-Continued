@@ -18,6 +18,7 @@ class PlayServicesActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.play_activity)
+        BelowActionBar.apply(this)
 
         val rows = requireViewById<android.widget.LinearLayout>(R.id.play_rows)
         requireViewById<TextView>(R.id.play_status).setText(

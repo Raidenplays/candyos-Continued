@@ -29,6 +29,7 @@ class UpdatesActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.updates_activity)
+        BelowActionBar.apply(this)
         UpdatesScheduler.ensureScheduled(this)
 
         status = requireViewById(R.id.updates_status)
