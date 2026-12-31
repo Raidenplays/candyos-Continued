@@ -24,10 +24,11 @@
 #include <fcntl.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <string.h> // CandyOS: strerror/strcmp/memset
 #include <termios.h>
 #include <signal.h>
 
-typedef unsigned short char16_t;
+// CandyOS: char16_t is a built-in type in C++11; the old typedef no longer compiles
 
 class String8 {
 public:
@@ -41,7 +42,7 @@ public:
         }
     }
 
-    void set(const char16_t* o, size_t numChars) {
+    void set(const jchar* o, size_t numChars) {
         if (mString) {
             free(mString);
         }
