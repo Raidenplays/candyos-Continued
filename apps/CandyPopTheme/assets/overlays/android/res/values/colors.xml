@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Candy Pop: pink in place of Android 4.4's Holo blue accents. -->
+<resources>
+    <color name="holo_blue_light">#ffff80ab</color>
+    <color name="holo_blue_bright">#ffff4081</color>
+    <color name="holo_blue_dark">#ffc51162</color>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Candy Pop: every app icon on a round candy backing (CM11 composed icons). -->
+<resources>
+    <iconback img1="candypop_iconback" />
+    <iconmask img1="candypop_iconmask" />
+    <iconupon img1="candypop_iconupon" />
+    <scale factor="0.62" />
+</resources>
