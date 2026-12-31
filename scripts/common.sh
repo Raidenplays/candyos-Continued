@@ -80,6 +80,8 @@ CANDYOS_VENDORED=(
     "DSPManager        packages/apps/DSPManager"
     # CM11's Torch: a fresh slot.
     "Torch             packages/apps/Torch"
+    # Android Terminal Emulator (CM11's Terminal): a fresh slot.
+    "Terminal          packages/apps/Terminal"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.
