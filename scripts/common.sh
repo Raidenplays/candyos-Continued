@@ -64,6 +64,8 @@ CANDYOS_VENDORED=(
     "CandySpeech       packages/apps/CandySpeech"
     # open-rcs client: privileged RCS provisioning test (github.com/Raidenplays/open-rcs).
     "OpenRcs           packages/apps/OpenRcs"
+    # CM11's DSP Manager (audio effects), replacing AudioFX: a fresh slot.
+    "DSPManager        packages/apps/DSPManager"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.

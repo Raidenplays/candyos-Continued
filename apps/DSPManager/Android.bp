@@ -13,6 +13,9 @@ android_app {
     certificate: "platform",
     system_ext_specific: true,
     platform_apis: true,
+    // CandyOS: CM11's effects app instead of LineageOS's AudioFX (two effect apps would
+    // both attach to every audio session and stack)
+    overrides: ["AudioFX"],
     optimize: {
         enabled: false,
     },
