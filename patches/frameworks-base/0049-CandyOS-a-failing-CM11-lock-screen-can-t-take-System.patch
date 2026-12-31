@@ -1,0 +1,62 @@
+From 4413912408e4e4026ba61d7cdc1658afef3a9461 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:20:01 -0400
+Subject: [PATCH] CandyOS: a failing CM11 lock screen can't take System UI down
+
+If CandyLockHost fails to start, it logs the error and hands the lock screen
+back to Android instead of crashing System UI on every boot (on the FP4 the
+status bar and shade were gone for good, and the power menu fell back to the
+framework's).
+---
+ .../systemui/candylock/CandyLockHost.java     | 21 ++++++++++++++++++-
+ 1 file changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candylock/CandyLockHost.java b/packages/SystemUI/src/com/android/systemui/candylock/CandyLockHost.java
+index 7be82878f..51ef77abb 100644
+--- a/packages/SystemUI/src/com/android/systemui/candylock/CandyLockHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candylock/CandyLockHost.java
+@@ -106,6 +106,8 @@ public class CandyLockHost implements CoreStartable {
+     private CandyLockView mLockView;
+     private View mStrip;
+     private boolean mEnabled;
++    // CM11's lock screen failed to start: Android's lock screen stays in charge
++    private boolean mFailed;
+     private boolean mDozing;
+     private final SparseLongArray mLockoutDeadlines = new SparseLongArray();
+     private LockPatternUtils.FingerprintCallback mFingerprintCallback;
+@@ -145,6 +147,23 @@ public class CandyLockHost implements CoreStartable {
+         if (!mContext.getResources().getBoolean(R.bool.config_candyLock)) {
+             return;
+         }
++        try {
++            startCandyLock();
++        } catch (RuntimeException e) {
++            // CandyOS: if CM11's lock screen can't start, Android's own lock screen takes
++            // over rather than System UI crashing on every boot (no status bar, no shade)
++            Log.e(TAG, "CandyOS: CM11 lock screen failed to start, using the stock one", e);
++            mFailed = true;
++            mEnabled = false;
++            try {
++                update();
++            } catch (RuntimeException e2) {
++                Log.e(TAG, "CandyOS: could not hand the lock screen back to Android", e2);
++            }
++        }
++    }
++
++    private void startCandyLock() {
+         LockPatternUtils.setBackend(new SystemBackend());
+         CandyLock.setPlatform(new SystemPlatform());
+ 
+@@ -259,7 +278,7 @@ public class CandyLockHost implements CoreStartable {
+     }
+ 
+     private void readEnabled() {
+-        mEnabled = LineageSettings.System.getIntForUser(mContext.getContentResolver(),
++        mEnabled = !mFailed && LineageSettings.System.getIntForUser(mContext.getContentResolver(),
+                 LineageSettings.System.CANDYLOCK_ENABLED, 1, UserHandle.USER_CURRENT) != 0;
+     }
+ 
+-- 
+2.43.0
+
