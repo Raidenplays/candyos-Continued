@@ -16,7 +16,6 @@
 
 package com.android.launcher3;
 
-import com.android.launcher3.backup.BackupProtos;
 
 import android.app.ActivityManager;
 import android.content.ComponentName;

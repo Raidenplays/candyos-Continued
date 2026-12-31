@@ -1,0 +1,41 @@
+// CandyOS: CyanogenMod 11's Trebuchet launcher (cm-11.0 fc63173), on Android 17.
+//
+// One of the launchers to choose from (CandyOS Experience's setup page lists every home
+// app), next to CandyLauncher; it overrides nothing. Package com.cyanogenmod.trebuchet as
+// in CM11 (the code stays in com.android.launcher3, renamed at link time like CM11's
+// Android.mk did).
+//
+// Platform-signed so it holds BIND_APPWIDGET, MANAGE_USERS and the other signature
+// permissions it asks for without being privileged.
+//
+// Changes from CM11: androidx instead of android-support-v13; removed APIs replaced
+// (FloatMath, Canvas.CLIP_SAVE_FLAG, junit Assert, android.util.Pools); CM11's edge
+// gesture service (back-swipe from Google Now) and the unused protobuf layout backup
+// removed; DashClock's permission is left to DashClock; targetSdk 25.
+android_app {
+    name: "Trebuchet",
+    srcs: [
+        "src/**/*.java",
+        "WallpaperPicker/src/**/*.java",
+    ],
+    resource_dirs: [
+        "WallpaperPicker/res",
+        "res",
+    ],
+    static_libs: [
+        "androidx.core_core",
+        "androidx.customview_customview",
+        "androidx.collection_collection",
+    ],
+    certificate: "platform",
+    system_ext_specific: true,
+    platform_apis: true,
+    aaptflags: [
+        "--auto-add-overlay",
+        "--rename-manifest-package",
+        "com.cyanogenmod.trebuchet",
+    ],
+    optimize: {
+        enabled: false,
+    },
+}

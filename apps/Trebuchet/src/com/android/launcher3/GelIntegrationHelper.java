@@ -8,9 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.service.gesture.EdgeGestureManager;
 import android.util.Log;
-import com.android.internal.util.gesture.EdgeGesturePosition;
 
 import java.util.List;
 
@@ -27,7 +25,6 @@ public class GelIntegrationHelper {
     private static final int EDGE_GESTURE_SERVICE_RIGHT_EDGE = 4;
     private static final int EDGE_GESTURE_SERVICE_LEFT_EDGE = 1;
 
-    private EdgeGestureManager.EdgeGestureActivationListener mEdgeGestureActivationListener = null;
     private static GelIntegrationHelper sInstance;
 
     private GelIntegrationHelper() {}
@@ -46,41 +43,8 @@ public class GelIntegrationHelper {
      *    the new Activity appears to slide in as another screen (similar to GEL).
      */
     public void registerSwipeBackGestureListenerAndStartGel(final Activity launcherActivity, boolean isLayoutRtl) {
-        EdgeGestureManager edgeGestureManager = EdgeGestureManager.getInstance();
-        if(mEdgeGestureActivationListener == null) {
-            mEdgeGestureActivationListener = new EdgeGestureManager.EdgeGestureActivationListener() {
-                ActivityManager mAm = (ActivityManager)
-                        launcherActivity.getSystemService(Activity.ACTIVITY_SERVICE);
-
-                @Override
-                public void onEdgeGestureActivation(int touchX, int touchY,
-                                                    EdgeGesturePosition position, int flags) {
-                    // Retrieve the top level activity information
-                    List< ActivityManager.RunningTaskInfo > taskInfo = mAm.getRunningTasks(1);
-                    ComponentName topActivityComponentInfo = taskInfo.get(0).topActivity;
-                    String topActivityClassName = topActivityComponentInfo.getClassName();
-                    String topActivityPackageName = topActivityComponentInfo.getPackageName();
-
-                    // If the top level activity is Google Now, return to home.
-                    // Otherwise, do nothing.
-                    if(GEL_ACTIVITY.equals(topActivityClassName)
-                       && GEL_PACKAGE_NAME.equals(topActivityPackageName)) {
-                        Intent homeIntent = new Intent(Intent.ACTION_MAIN);
-                        homeIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-                        homeIntent.addCategory(Intent.CATEGORY_HOME);
-                        homeIntent.setPackage(launcherActivity.getPackageName());
-                        launcherActivity.startActivity(homeIntent);
-                        launcherActivity.overridePendingTransition(0, 0);
-                        dropEventsUntilLift();
-                    }
-                }
-            };
-            edgeGestureManager.setEdgeGestureActivationListener(mEdgeGestureActivationListener);
-        }
-        mEdgeGestureActivationListener.restoreListenerState();
-        int edge = isLayoutRtl ? EDGE_GESTURE_SERVICE_LEFT_EDGE : EDGE_GESTURE_SERVICE_RIGHT_EDGE;
-        edgeGestureManager.updateEdgeGestureActivationListener(mEdgeGestureActivationListener,
-                                                               edge);
+        // CandyOS: CM11's EdgeGestureManager (swipe back from Google Now) doesn't exist on
+        // Android 17; Back or Home returns to Trebuchet.
         // Attempt to use Intent.ACTION_ASSIST, if supported
         Intent intent = new Intent(Intent.ACTION_ASSIST);
         // Target only the Google Now Activity for right now.

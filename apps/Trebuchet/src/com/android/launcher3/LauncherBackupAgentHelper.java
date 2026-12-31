@@ -64,11 +64,11 @@ public class LauncherBackupAgentHelper extends BackupAgentHelper {
                 getContentResolver(), SETTING_RESTORE_ENABLED, 0);
         if (VERBOSE) Log.v(TAG, "restore is " + (restoreEnabled ? "enabled" : "disabled"));
 
-        addHelper(LauncherBackupHelper.LAUNCHER_PREFS_PREFIX,
+        // CandyOS: the layout backup (LauncherBackupHelper, protobuf nano) is gone; the
+        // manifest never registered this agent anyway. Preferences only.
+        addHelper("LP",
                 new LauncherPreferencesBackupHelper(this,
                         LauncherAppState.getSharedPreferencesKey(),
                         restoreEnabled));
-        addHelper(LauncherBackupHelper.LAUNCHER_PREFIX,
-                new LauncherBackupHelper(this, restoreEnabled));
     }
 }
