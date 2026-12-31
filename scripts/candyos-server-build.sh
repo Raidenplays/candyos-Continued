@@ -130,6 +130,22 @@ if ! pgrep -f "($tree/\.repo/repo/main\.py|git .*$tree)" >/dev/null 2>&1; then
                 || git -C "$tree/$path" rebase --abort >/dev/null 2>&1 || true
         fi
     done
+
+    # The server's tree only ever holds the last build's patch series (never
+    # hand-made work), and the runner builds different branches in turn: a
+    # theme-engine build leaves more frameworks-base commits than fp4-test's
+    # series has, which candyos-sync.sh's guard rightly refuses for a human's
+    # tree. Here, reset each patched project to plain LineageOS first; the sync
+    # re-applies this branch's series.
+    for pair in "${CANDYOS_PATCHED[@]}"; do
+        path="${pair##*[[:space:]]}"
+        [ -d "$tree/$path/.git" ] || [ -f "$tree/$path/.git" ] || continue
+        if git -C "$tree/$path" rev-parse --verify -q "m/$LINEAGE_BRANCH" >/dev/null; then
+            git -C "$tree/$path" reset -q --hard >/dev/null 2>&1 || true
+            git -C "$tree/$path" checkout -q --detach "m/$LINEAGE_BRANCH" >/dev/null 2>&1 \
+                && echo "candyos: reset $path to $LINEAGE_BRANCH for this build's patches"
+        fi
+    done
 fi
 
 "$CANDYOS_ROOT/scripts/candyos-sync.sh" "$tree" -j8 --no-tags --force-sync
