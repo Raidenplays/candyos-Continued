@@ -38,6 +38,9 @@ android_app {
         "assets",
         "UnifiedEmail/assets",
     ],
+    // Soong's resource processor only writes the app's own R class and drops
+    // --extra-packages, so UnifiedEmail/emailcommon/chips/photoviewer had no R (build #27)
+    use_resource_processor: false,
     aaptflags: [
         "--auto-add-overlay",
         "--extra-packages",
