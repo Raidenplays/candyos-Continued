@@ -1,0 +1,85 @@
+From 338f50f2531e2061861f9c772f7bfff4f978a740 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:10:59 -0400
+Subject: [PATCH 44/45] CandyOS: Android 17's shade can't open outside the lock
+ screen
+
+A brightness slide across the status bar sent an ACTION_CANCEL to the stock
+status bar touch path, which never saw the gesture start, and on the FP4
+that opened Android 17's own shade and quick settings. With CM11's shade the
+cancel now goes only to CandyShade. CandyShadeHost also closes the stock shade
+at once if it ever starts opening outside the lock screen.
+---
+ .../systemui/candyshade/CandyShadeHost.java    | 18 +++++++++++++++++-
+ .../statusbar/phone/PhoneStatusBarView.java    |  5 ++++-
+ 2 files changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+index 612e4e62c..ee51f53a0 100644
+--- a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+@@ -88,6 +88,9 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+     private WindowManager.LayoutParams mLp;
+     private final HashMap<String, NotificationEntry> mEntries = new HashMap<>();
+     private Configuration mLastConfig;
++    private final com.android.systemui.shade.ShadeExpansionStateManager
++            mShadeExpansionStateManager;
++    private final com.android.systemui.statusbar.policy.KeyguardStateController mKeyguardState;
+ 
+     @Inject
+     public CandyShadeHost(Context context, WindowManager windowManager,
+@@ -95,7 +98,9 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+             ActivityStarter activityStarter, IStatusBarService barService,
+             DeviceProvisionedController provisionedController,
+             ConfigurationController configurationController,
+-            ShadeController shadeController, CommandQueue commandQueue) {
++            ShadeController shadeController, CommandQueue commandQueue,
++            com.android.systemui.shade.ShadeExpansionStateManager shadeExpansionStateManager,
++            com.android.systemui.statusbar.policy.KeyguardStateController keyguardState) {
+         mContext = context;
+         mWindowManager = windowManager;
+         mNotifPipeline = notifPipeline;
+@@ -106,6 +111,8 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+         mConfigurationController = configurationController;
+         mShadeController = shadeController;
+         mCommandQueue = commandQueue;
++        mShadeExpansionStateManager = shadeExpansionStateManager;
++        mKeyguardState = keyguardState;
+     }
+ 
+     /** The running CM11 shade, or null when it is turned off (config_candyShade). */
+@@ -126,6 +133,15 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+         addWindow();
+ 
+         mNotifPipeline.addOnAfterRenderListListener(this::onShadeListChanged);
++        // CandyOS backstop: outside the lock screen, Android 17's own shade never opens.
++        // If anything still starts pulling it down, shut it at once; CM11's shade is
++        // the only one.
++        mShadeExpansionStateManager.addExpansionListener(event -> {
++            if (event.getFraction() > 0f && !mKeyguardState.isShowing()) {
++                android.util.Log.w(TAG, "CandyOS: Android 17's shade started opening; closing it");
++                mShadeController.instantCollapseShade();
++            }
++        });
+         mCommandQueue.addCallback(new CommandQueue.Callbacks() {
+             @Override
+             public void showTransient(int displayId, int types, boolean isGestureOnSystemBar) {
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+index c1aa8fdd3..198323328 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+@@ -258,7 +258,10 @@ public class PhoneStatusBarView extends FrameLayout {
+         if (mBrightnessControl.onTouchEvent(event) || mBrightnessControl.isTracking()) {
+             // The gesture is a brightness slide now: end it for the rest of the status bar
+             // (shade, chips, clock) once, then keep the events to ourselves.
+-            if (!mBrightnessCancelSent) {
++            // CandyOS: with CM11's shade the stock status bar never saw this gesture
++            // start (every event went to CandyShade), so it gets no cancel either: a
++            // stray ACTION_CANCEL there could open Android 17's own shade.
++            if (!mBrightnessCancelSent && candyShade == null) {
+                 mBrightnessCancelSent = true;
+                 final MotionEvent cancel = MotionEvent.obtain(event);
+                 cancel.setAction(MotionEvent.ACTION_CANCEL);
+-- 
+2.43.0
+

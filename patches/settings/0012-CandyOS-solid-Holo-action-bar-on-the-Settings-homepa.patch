@@ -1,0 +1,61 @@
+From 6d38a45331004db00868afa33358e6559d8c0062 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:10:26 -0400
+Subject: [PATCH] CandyOS: solid Holo action bar on the Settings homepage
+
+The homepage's top bar was transparent, so the list scrolled visibly under
+the title. It now uses the framework's own 4.4 Holo action bar background.
+---
+ .../homepage/SettingsHomepageActivity.java    | 29 +++++++++++++++++--
+ 1 file changed, 27 insertions(+), 2 deletions(-)
+
+diff --git a/src/com/android/settings/homepage/SettingsHomepageActivity.java b/src/com/android/settings/homepage/SettingsHomepageActivity.java
+index 12e9d5a..666e435 100644
+--- a/src/com/android/settings/homepage/SettingsHomepageActivity.java
++++ b/src/com/android/settings/homepage/SettingsHomepageActivity.java
+@@ -254,6 +254,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
+ 
+         setupEdgeToEdge();
+         setContentView(R.layout.settings_homepage_container);
++        applyHoloActionBar();
+ 
+         mIsTwoPane = ActivityEmbeddingUtils.isAlreadyEmbedded(this);
+ 
+@@ -442,8 +443,32 @@ public class SettingsHomepageActivity extends FragmentActivity implements
+ 
+         // Update content background.
+         findViewById(android.R.id.content).setBackgroundColor(color);
+-        //Update search bar background
+-        findViewById(R.id.app_bar_container).setBackgroundColor(color);
++        // CandyOS: the top is 4.4's solid Holo action bar (the framework's own
++        // actionBarStyle background), so the list no longer scrolls visibly under it
++        applyHoloActionBar();
++    }
++
++    /** CandyOS: 4.4's solid Holo action bar behind the homepage title. */
++    private void applyHoloActionBar() {
++        final View appBar = findViewById(R.id.app_bar_container);
++        if (appBar == null) return;
++        final android.graphics.drawable.Drawable holoBar = holoActionBarBackground();
++        if (holoBar != null) {
++            appBar.setBackground(holoBar);
++        } else {
++            appBar.setBackgroundColor(android.graphics.Color.BLACK);
++        }
++    }
++
++    private android.graphics.drawable.Drawable holoActionBarBackground() {
++        final android.content.res.TypedArray bar = obtainStyledAttributes(null,
++                new int[] { android.R.attr.background }, android.R.attr.actionBarStyle,
++                android.R.style.Widget_Holo_ActionBar_Solid);
++        try {
++            return bar.getDrawable(0);
++        } finally {
++            bar.recycle();
++        }
+     }
+ 
+     private void showSuggestionFragment(boolean scrollNeeded) {
+-- 
+2.43.0
+
