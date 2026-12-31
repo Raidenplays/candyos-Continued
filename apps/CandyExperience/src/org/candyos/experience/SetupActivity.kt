@@ -272,11 +272,24 @@ class SetupActivity : Activity() {
     }
 
     private fun finishSetup() {
-        launcherStep.apply()
-        AppsConfig.applySelections(this, appRows)
-        PlayConfig.applySelections(this, playRows)
+        // Mark setup done first: if applying a choice below fails, the phone must still
+        // count as set up (a half-provisioned phone keeps the shade, Home and the lock
+        // screen in their setup-time limits).
         Settings.Global.putInt(contentResolver, Settings.Global.DEVICE_PROVISIONED, 1)
         Settings.Secure.putInt(contentResolver, Settings.Secure.USER_SETUP_COMPLETE, 1)
+        // Android 12+ also tracks the "personalization" part of setup (10 = complete).
+        Settings.Secure.putInt(contentResolver, "user_setup_personalization_state", 10)
+
+        for ((what, step) in listOf<Pair<String, () -> Unit>>(
+                "launcher" to { launcherStep.apply() },
+                "apps" to { AppsConfig.applySelections(this, appRows) },
+                "play" to { PlayConfig.applySelections(this, playRows) })) {
+            try {
+                step()
+            } catch (e: RuntimeException) {
+                android.util.Log.e("CandySetup", "applying the $what choice failed", e)
+            }
+        }
 
         // Pin the once-per-data-image wizard flag synchronously (commit, not
         // apply): nothing else may observe the wizard as unfinished after
