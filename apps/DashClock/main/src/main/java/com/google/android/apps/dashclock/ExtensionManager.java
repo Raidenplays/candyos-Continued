@@ -32,7 +32,7 @@ import android.text.TextUtils;
 
 import com.google.android.apps.dashclock.api.DashClockExtension;
 import com.google.android.apps.dashclock.api.ExtensionData;
-import com.google.android.apps.dashclock.gmail.GmailExtension;
+import com.google.android.apps.dashclock.phone.MissedCallsExtension;
 import com.google.android.apps.dashclock.nextalarm.NextAlarmExtension;
 import com.google.android.apps.dashclock.weather.WeatherExtension;
 
@@ -62,7 +62,8 @@ public class ExtensionManager {
 
     private static final Class[] DEFAULT_EXTENSIONS = {
             WeatherExtension.class,
-            GmailExtension.class,
+            // CandyOS: Gmail's content provider is long gone; missed calls instead
+            MissedCallsExtension.class,
             NextAlarmExtension.class,
     };
 

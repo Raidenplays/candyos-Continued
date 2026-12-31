@@ -93,6 +93,7 @@ public class ConfigurationActivity extends Activity {
         requestWindowFeature(Window.FEATURE_ACTION_BAR);
         setupFauxDialog();
         super.onCreate(savedInstanceState);
+        requestMissingPermissions();
 
         Utils.enableDisablePhoneOnlyExtensions(this);
 
@@ -260,6 +261,30 @@ public class ConfigurationActivity extends Activity {
         sectionSpinner.setSelection(mStartSection);
 
         getActionBar().setCustomView(navContainerView);
+    }
+
+    /**
+     * CandyOS: DashClock 1.6 targeted Android 4.4, where these were granted at install. On
+     * Android 17 they are granted by default (etc/default-permissions); if they were taken
+     * away, ask again here, where the extensions that need them are set up.
+     */
+    private void requestMissingPermissions() {
+        final String[] wanted = {
+                android.Manifest.permission.ACCESS_COARSE_LOCATION,
+                android.Manifest.permission.READ_CALENDAR,
+                android.Manifest.permission.READ_CALL_LOG,
+                android.Manifest.permission.READ_CONTACTS,
+                android.Manifest.permission.READ_SMS,
+        };
+        java.util.List<String> missing = new java.util.ArrayList<String>();
+        for (String p : wanted) {
+            if (checkSelfPermission(p) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                missing.add(p);
+            }
+        }
+        if (!missing.isEmpty()) {
+            requestPermissions(missing.toArray(new String[0]), 1);
+        }
     }
 
     @Override

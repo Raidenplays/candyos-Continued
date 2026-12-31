@@ -1,5 +1,6 @@
 /*
  * Copyright 2013 Google Inc.
+ * Copyright 2026 The CandyOS Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,50 +17,52 @@
 
 package com.google.android.apps.dashclock.weather;
 
+import android.content.Context;
+import android.location.Address;
+import android.location.Geocoder;
 import android.location.Location;
 import android.text.TextUtils;
-import android.util.Pair;
 
-import com.google.android.apps.dashclock.LogUtils;
 import com.google.android.apps.dashclock.Utils;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 import net.nurik.roman.dashclock.R;
 
-import org.xmlpull.v1.XmlPullParser;
-import org.xmlpull.v1.XmlPullParserException;
-import org.xmlpull.v1.XmlPullParserFactory;
-
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-
 import static com.google.android.apps.dashclock.LogUtils.LOGD;
-import static com.google.android.apps.dashclock.LogUtils.LOGE;
 import static com.google.android.apps.dashclock.LogUtils.LOGW;
+import static com.google.android.apps.dashclock.LogUtils.makeLogTag;
 
 /**
- * Client code for the Yahoo! Weather RSS feeds and GeoPlanet API.
+ * CandyOS: Yahoo's weather and GeoPlanet APIs shut down years ago. This keeps the class
+ * name and the interface the rest of DashClock uses, but talks to Open-Meteo
+ * (open-meteo.com: free, no API key, open source): its forecast API for the weather and
+ * its geocoding API for the location search. A "WOEID" is now "latitude:longitude", so
+ * saved manual locations ("woeid,display name") keep their format. Open-Meteo's WMO
+ * weather codes are mapped to the Yahoo condition codes WeatherData's icons use.
  */
 class YahooWeatherApiClient {
-    private static final String TAG = LogUtils.makeLogTag(YahooWeatherApiClient.class);
-
-    private static String sWeatherUnits;
-
-    private static XmlPullParserFactory sXmlPullParserFactory;
+    private static final String TAG = makeLogTag(YahooWeatherApiClient.class);
 
     private static final int MAX_SEARCH_RESULTS = 10;
 
-    static {
-        try {
-            sXmlPullParserFactory = XmlPullParserFactory.newInstance();
-            sXmlPullParserFactory.setNamespaceAware(true);
-        } catch (XmlPullParserException e) {
-            LOGE(TAG, "Could not instantiate XmlPullParserFactory", e);
-        }
+    private static String sWeatherUnits = "f";
+    private static Context sContext;
+
+    /** For the reverse geocoder (town names); WeatherExtension sets it. */
+    static void setContext(Context context) {
+        sContext = context.getApplicationContext();
     }
 
     public static void setWeatherUnits(String weatherUnits) {
@@ -68,348 +71,195 @@ class YahooWeatherApiClient {
 
     public static WeatherData getWeatherForLocationInfo(LocationInfo locationInfo)
             throws CantGetWeatherException {
-        // Loop through the woeids (they're in descending precision order) until weather data
-        // is found.
         for (String woeid : locationInfo.woeids) {
-            LOGD(TAG, "Trying WOEID: " + woeid);
-            WeatherData data = YahooWeatherApiClient.getWeatherForWoeid(woeid, locationInfo.town);
+            LOGD(TAG, "Trying location: " + woeid);
+            WeatherData data = getWeatherForWoeid(woeid, locationInfo.town);
             if (data != null
                     && data.conditionCode != WeatherData.INVALID_CONDITION
                     && data.temperature != WeatherData.INVALID_TEMPERATURE) {
                 return data;
             }
         }
-
-        // No weather could be found :(
         throw new CantGetWeatherException(true, R.string.no_weather_data);
     }
 
     public static WeatherData getWeatherForWoeid(String woeid, String town)
             throws CantGetWeatherException {
-        HttpURLConnection connection = null;
+        double[] latLon = parseLatLon(woeid);
+        if (latLon == null) {
+            // a Yahoo WOEID saved by an older DashClock: can't be used any more
+            throw new CantGetWeatherException(true, R.string.no_weather_data,
+                    "Not a latitude:longitude location: " + woeid);
+        }
+        String url = String.format(Locale.US,
+                "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
+                        + "&current=temperature_2m,weather_code,is_day"
+                        + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
+                        + "&forecast_days=1&timezone=auto&temperature_unit=%s",
+                latLon[0], latLon[1], "c".equals(sWeatherUnits) ? "celsius" : "fahrenheit");
         try {
-            // TODO: proper http library
-            connection = Utils.openUrlConnection(buildWeatherQueryUrl(woeid));
-            XmlPullParser xpp = sXmlPullParserFactory.newPullParser();
-            xpp.setInput(new InputStreamReader(connection.getInputStream()));
-
+            JSONObject json = new JSONObject(get(url));
+            JSONObject current = json.getJSONObject("current");
+            boolean day = current.optInt("is_day", 1) == 1;
             WeatherData data = new WeatherData();
-            boolean hasTodayForecast = false;
-            int eventType = xpp.getEventType();
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                if (eventType == XmlPullParser.START_TAG
-                        && "condition".equals(xpp.getName())) {
-                    for (int i = xpp.getAttributeCount() - 1; i >= 0; i--) {
-                        if ("temp".equals(xpp.getAttributeName(i))) {
-                            data.temperature = Integer.parseInt(xpp.getAttributeValue(i));
-                        } else if ("code".equals(xpp.getAttributeName(i))) {
-                            data.conditionCode = Integer.parseInt(xpp.getAttributeValue(i));
-                        } else if ("text".equals(xpp.getAttributeName(i))) {
-                            data.conditionText = xpp.getAttributeValue(i);
-                        }
-                    }
-                } else if (eventType == XmlPullParser.START_TAG
-                        && "forecast".equals(xpp.getName())
-                        && !hasTodayForecast) {
-                    // TODO: verify this is the forecast for today (this currently assumes the
-                    // first forecast is today's forecast)
-                    hasTodayForecast = true;
-                    for (int i = xpp.getAttributeCount() - 1; i >= 0; i--) {
-                        if ("code".equals(xpp.getAttributeName(i))) {
-                            data.todayForecastConditionCode
-                                    = Integer.parseInt(xpp.getAttributeValue(i));
-                        } else if ("low".equals(xpp.getAttributeName(i))) {
-                            data.low = Integer.parseInt(xpp.getAttributeValue(i));
-                        } else if ("high".equals(xpp.getAttributeName(i))) {
-                            data.high = Integer.parseInt(xpp.getAttributeValue(i));
-                        } else if ("text".equals(xpp.getAttributeName(i))) {
-                            data.forecastText = xpp.getAttributeValue(i);
-                        }
-                    }
-                } else if (eventType == XmlPullParser.START_TAG
-                        && "location".equals(xpp.getName())) {
-                    String cityOrVillage = "--";
-                    String region = null;
-                    String country = "--";
-                    for (int i = xpp.getAttributeCount() - 1; i >= 0; i--) {
-                        if ("city".equals(xpp.getAttributeName(i))) {
-                            cityOrVillage = xpp.getAttributeValue(i);
-                        } else if ("region".equals(xpp.getAttributeName(i))) {
-                            region = xpp.getAttributeValue(i);
-                        } else if ("country".equals(xpp.getAttributeName(i))) {
-                            country = xpp.getAttributeValue(i);
-                        }
-                    }
+            data.temperature = (int) Math.round(current.getDouble("temperature_2m"));
+            int code = current.getInt("weather_code");
+            data.conditionCode = toYahooCode(code, day);
+            data.conditionText = describe(code);
 
-                    if (TextUtils.isEmpty(region)) {
-                        // If no region is available, show the country. Otherwise, don't
-                        // show country information.
-                        region = country;
-                    }
-
-                    if (!TextUtils.isEmpty(town) && !town.equals(cityOrVillage)) {
-                        // If a town is available and it's not equivalent to the city name,
-                        // show it.
-                        cityOrVillage = cityOrVillage + ", " + town;
-                    }
-
-                    data.location = cityOrVillage + ", " + region;
-                }
-                eventType = xpp.next();
+            JSONObject daily = json.optJSONObject("daily");
+            if (daily != null) {
+                int dailyCode = daily.getJSONArray("weather_code").getInt(0);
+                data.todayForecastConditionCode = toYahooCode(dailyCode, true);
+                data.forecastText = describe(dailyCode);
+                data.high = (int) Math.round(
+                        daily.getJSONArray("temperature_2m_max").getDouble(0));
+                data.low = (int) Math.round(
+                        daily.getJSONArray("temperature_2m_min").getDouble(0));
             }
-
-            if (TextUtils.isEmpty(data.location)) {
-                data.location = town;
-            }
-
+            data.location = town;
             return data;
-
-        } catch (IOException e) {
+        } catch (IOException | JSONException e) {
             throw new CantGetWeatherException(true, R.string.no_weather_data,
-                    "Error parsing weather feed XML.", e);
-        } catch (NumberFormatException e) {
-            throw new CantGetWeatherException(true, R.string.no_weather_data,
-                    "Error parsing weather feed XML.", e);
-        } catch (XmlPullParserException e) {
-            throw new CantGetWeatherException(true, R.string.no_weather_data,
-                    "Error parsing weather feed XML.", e);
-        } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
+                    "Error reading the Open-Meteo forecast.", e);
         }
     }
 
+    /** The device's location, plus its town name if the phone can look it up. */
     public static LocationInfo getLocationInfo(Location location) throws CantGetWeatherException {
         LocationInfo li = new LocationInfo();
-
-        // first=tagname (admin1, locality3) second=woeid
-        String primaryWoeid = null;
-        List<Pair<String,String>> alternateWoeids = new ArrayList<Pair<String, String>>();
-
-        HttpURLConnection connection = null;
-        try {
-            connection = Utils.openUrlConnection(buildPlaceSearchUrl(location));
-            XmlPullParser xpp = sXmlPullParserFactory.newPullParser();
-            xpp.setInput(new InputStreamReader(connection.getInputStream()));
-
-            boolean inWoe = false;
-            boolean inTown = false;
-            int eventType = xpp.getEventType();
-
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                String tagName = xpp.getName();
-
-                if (eventType == XmlPullParser.START_TAG && "woeid".equals(tagName)) {
-                    inWoe = true;
-                } else if (eventType == XmlPullParser.TEXT && inWoe) {
-                    primaryWoeid = xpp.getText();
-                }
-
-                if (eventType == XmlPullParser.START_TAG &&
-                        (tagName.startsWith("locality") || tagName.startsWith("admin"))) {
-                    for (int i = xpp.getAttributeCount() - 1; i >= 0; i--) {
-                        String attrName = xpp.getAttributeName(i);
-                        if ("type".equals(attrName)
-                                && "Town".equals(xpp.getAttributeValue(i))) {
-                            inTown = true;
-                        } else if ("woeid".equals(attrName)) {
-                            String woeid = xpp.getAttributeValue(i);
-                            if (!TextUtils.isEmpty(woeid)) {
-                                alternateWoeids.add(
-                                        new Pair<String, String>(tagName, woeid));
-                            }
-                        }
-                    }
-                } else if (eventType == XmlPullParser.TEXT && inTown) {
-                    li.town = xpp.getText();
-                }
-
-                if (eventType == XmlPullParser.END_TAG) {
-                    inWoe = false;
-                    inTown = false;
-                }
-
-                eventType = xpp.next();
-            }
-
-            // Add the primary woeid if it was found.
-            if (!TextUtils.isEmpty(primaryWoeid)) {
-                li.woeids.add(primaryWoeid);
-            }
-
-            // Sort by descending tag name to order by decreasing precision
-            // (locality3, locality2, locality1, admin3, admin2, admin1, etc.)
-            Collections.sort(alternateWoeids, new Comparator<Pair<String, String>>() {
-                @Override
-                public int compare(Pair<String, String> pair1, Pair<String, String> pair2) {
-                    return pair1.first.compareTo(pair2.first);
-                }
-            });
-
-            for (Pair<String, String> pair : alternateWoeids) {
-                li.woeids.add(pair.second);
-            }
-
-            if (li.woeids.size() > 0) {
-                return li;
-            }
-
-            throw new CantGetWeatherException(true, R.string.no_weather_data,
-                    "No WOEIDs found nearby.");
-
-        } catch (IOException e) {
-            throw new CantGetWeatherException(true, R.string.no_weather_data,
-                    "Error parsing place search XML", e);
-        } catch (XmlPullParserException e) {
-            throw new CantGetWeatherException(true, R.string.no_weather_data,
-                    "Error parsing place search XML", e);
-        } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
-        }
+        li.woeids.add(String.format(Locale.US, "%.4f:%.4f",
+                location.getLatitude(), location.getLongitude()));
+        li.town = reverseGeocode(location.getLatitude(), location.getLongitude());
+        return li;
     }
 
-    private static final int PARSE_STATE_NONE = 0;
-    private static final int PARSE_STATE_PLACE = 1;
-    private static final int PARSE_STATE_WOEID = 2;
-    private static final int PARSE_STATE_NAME = 3;
-    private static final int PARSE_STATE_COUNTRY = 4;
-    private static final int PARSE_STATE_ADMIN1 = 5;
-
     public static List<LocationSearchResult> findLocationsAutocomplete(String startsWith) {
-        LOGD(TAG, "Autocompleting locations starting with '" + startsWith + "'");
-
         List<LocationSearchResult> results = new ArrayList<LocationSearchResult>();
-
-        HttpURLConnection connection = null;
-        try {
-            connection = Utils.openUrlConnection(buildPlaceSearchStartsWithUrl(startsWith));
-            XmlPullParser xpp = sXmlPullParserFactory.newPullParser();
-            xpp.setInput(new InputStreamReader(connection.getInputStream()));
-
-            LocationSearchResult result = null;
-            String name = null, country = null, admin1 = null;
-            StringBuilder sb = new StringBuilder();
-
-            int state = PARSE_STATE_NONE;
-            int eventType = xpp.getEventType();
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                String tagName = xpp.getName();
-
-                if (eventType == XmlPullParser.START_TAG) {
-                    switch (state) {
-                        case PARSE_STATE_NONE:
-                            if ("place".equals(tagName)) {
-                                state = PARSE_STATE_PLACE;
-                                result = new LocationSearchResult();
-                                name = country = admin1 = null;
-                            }
-                            break;
-
-                        case PARSE_STATE_PLACE:
-                            if ("name".equals(tagName)) {
-                                state = PARSE_STATE_NAME;
-                            } else if ("woeid".equals(tagName)) {
-                                state = PARSE_STATE_WOEID;
-                            } else if ("country".equals(tagName)) {
-                                state = PARSE_STATE_COUNTRY;
-                            } else if ("admin1".equals(tagName)) {
-                                state = PARSE_STATE_ADMIN1;
-                            }
-                            break;
-                    }
-
-                } else if (eventType == XmlPullParser.TEXT) {
-                    switch (state) {
-                        case PARSE_STATE_WOEID:
-                            result.woeid = xpp.getText();
-                            break;
-
-                        case PARSE_STATE_NAME:
-                            name = xpp.getText();
-                            break;
-
-                        case PARSE_STATE_COUNTRY:
-                            country = xpp.getText();
-                            break;
-
-                        case PARSE_STATE_ADMIN1:
-                            admin1 = xpp.getText();
-                            break;
-                    }
-
-                } else if (eventType == XmlPullParser.END_TAG) {
-                    if ("place".equals(tagName)) {
-//                        // Sort by descending tag name to order by decreasing precision
-//                        // (locality3, locality2, locality1, admin3, admin2, admin1, etc.)
-//                        Collections.sort(alternateWoeids, new Comparator<Pair<String, String>>() {
-//                            @Override
-//                            public int compare(Pair<String, String> pair1,
-//                                    Pair<String, String> pair2) {
-//                                return pair1.first.compareTo(pair2.first);
-//                            }
-//                        });
-                        sb.setLength(0);
-                        if (!TextUtils.isEmpty(name)) {
-                            sb.append(name);
-                        }
-                        if (!TextUtils.isEmpty(admin1)) {
-                            if (sb.length() > 0) {
-                                sb.append(", ");
-                            }
-                            sb.append(admin1);
-                        }
-                        result.displayName = sb.toString();
-                        result.country = country;
-                        results.add(result);
-                        state = PARSE_STATE_NONE;
-
-                    } else if (state != PARSE_STATE_NONE) {
-                        state = PARSE_STATE_PLACE;
-                    }
-                }
-
-                eventType = xpp.next();
-            }
-
-        } catch (IOException e) {
-            LOGW(TAG, "Error parsing place search XML");
-        } catch (XmlPullParserException e) {
-            LOGW(TAG, "Error parsing place search XML");
-        } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
+        if (TextUtils.isEmpty(startsWith) || startsWith.trim().length() < 2) {
+            return results;
         }
-
+        try {
+            String url = "https://geocoding-api.open-meteo.com/v1/search?name="
+                    + URLEncoder.encode(startsWith.trim(), "UTF-8")
+                    + "&count=" + MAX_SEARCH_RESULTS
+                    + "&language=" + Locale.getDefault().getLanguage()
+                    + "&format=json";
+            JSONArray found = new JSONObject(get(url)).optJSONArray("results");
+            if (found == null) return results;
+            for (int i = 0; i < found.length(); i++) {
+                JSONObject place = found.getJSONObject(i);
+                LocationSearchResult r = new LocationSearchResult();
+                r.woeid = String.format(Locale.US, "%.4f:%.4f",
+                        place.getDouble("latitude"), place.getDouble("longitude"));
+                String admin = place.optString("admin1", "");
+                r.displayName = TextUtils.isEmpty(admin)
+                        ? place.getString("name")
+                        : place.getString("name") + ", " + admin;
+                r.country = place.optString("country", "");
+                results.add(r);
+            }
+        } catch (IOException | JSONException e) {
+            LOGW(TAG, "Location search failed: " + e);
+        }
         return results;
     }
 
-    private static String buildWeatherQueryUrl(String woeid) {
-        // http://developer.yahoo.com/weather/
-        return "http://weather.yahooapis.com/forecastrss?w=" + woeid + "&u=" + sWeatherUnits;
+    private static String reverseGeocode(double lat, double lon) {
+        if (sContext == null || !Geocoder.isPresent()) return null;
+        try {
+            List<Address> addresses = new Geocoder(sContext, Locale.getDefault())
+                    .getFromLocation(lat, lon, 1);
+            if (addresses == null || addresses.isEmpty()) return null;
+            Address a = addresses.get(0);
+            String town = a.getLocality() != null ? a.getLocality() : a.getSubAdminArea();
+            if (town == null) return a.getAdminArea();
+            return a.getAdminArea() != null ? town + ", " + a.getAdminArea() : town;
+        } catch (IOException | RuntimeException e) {
+            LOGW(TAG, "No town name for the location: " + e);
+            return null;
+        }
     }
 
-    private static String buildPlaceSearchUrl(Location l) {
-        // GeoPlanet API
-        return "http://where.yahooapis.com/v1/places.q('"
-                + l.getLatitude() + "," + l.getLongitude() + "')"
-                + "?appid=" + YahooWeatherApiConfig.APP_ID;
+    private static double[] parseLatLon(String woeid) {
+        if (woeid == null) return null;
+        String[] parts = woeid.split(":");
+        if (parts.length != 2) return null;
+        try {
+            return new double[] {Double.parseDouble(parts[0]), Double.parseDouble(parts[1])};
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
-    private static String buildPlaceSearchStartsWithUrl(String startsWith) {
-        // GeoPlanet API
-        startsWith = startsWith.replaceAll("[^\\w ]+", "").replaceAll(" ", "%20");
-        return "http://where.yahooapis.com/v1/places.q('" + startsWith + "%2A');"
-                + "count=" + MAX_SEARCH_RESULTS
-                + "?appid=" + YahooWeatherApiConfig.APP_ID;
+    private static String get(String url) throws IOException {
+        HttpURLConnection connection = null;
+        try {
+            connection = Utils.openUrlConnection(url);
+            int status = connection.getResponseCode();
+            if (status != HttpURLConnection.HTTP_OK) {
+                throw new IOException("HTTP " + status + " from " + url);
+            }
+            InputStream in = connection.getInputStream();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+            return out.toString("UTF-8");
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    /** WMO weather code (Open-Meteo) to the Yahoo condition code DashClock's icons use. */
+    static int toYahooCode(int wmo, boolean day) {
+        switch (wmo) {
+            case 0: return day ? 32 : 31;      // sunny / clear night
+            case 1: return day ? 34 : 33;      // fair
+            case 2: return day ? 30 : 29;      // partly cloudy
+            case 3: return 26;                 // cloudy
+            case 45: case 48: return 20;       // fog
+            case 51: case 53: case 55: return 9;   // drizzle
+            case 56: case 57: return 8;        // freezing drizzle
+            case 61: case 63: case 65: return 12;  // rain
+            case 66: case 67: return 10;       // freezing rain
+            case 71: case 73: case 75: return 16;  // snow
+            case 77: return 13;                // snow grains
+            case 80: case 81: case 82: return 11;  // showers
+            case 85: case 86: return 46;       // snow showers
+            case 95: return 4;                 // thunderstorm
+            case 96: case 99: return 17;       // thunderstorm with hail
+            default: return WeatherData.INVALID_CONDITION;
+        }
+    }
+
+    static String describe(int wmo) {
+        switch (wmo) {
+            case 0: return "Clear";
+            case 1: return "Mostly clear";
+            case 2: return "Partly cloudy";
+            case 3: return "Cloudy";
+            case 45: case 48: return "Fog";
+            case 51: case 53: case 55: return "Drizzle";
+            case 56: case 57: return "Freezing drizzle";
+            case 61: return "Light rain";
+            case 63: return "Rain";
+            case 65: return "Heavy rain";
+            case 66: case 67: return "Freezing rain";
+            case 71: return "Light snow";
+            case 73: return "Snow";
+            case 75: return "Heavy snow";
+            case 77: return "Snow grains";
+            case 80: case 81: return "Showers";
+            case 82: return "Heavy showers";
+            case 85: case 86: return "Snow showers";
+            case 95: return "Thunderstorms";
+            case 96: case 99: return "Thunderstorms with hail";
+            default: return "";
+        }
     }
 
     public static class LocationInfo {
-        // Sorted by decreasing precision
-        // (point of interest, locality3, locality2, locality1, admin3, admin2, admin1, etc.)
+        // Sorted by decreasing precision; CandyOS: "latitude:longitude" strings
         List<String> woeids = new ArrayList<String>();
         String town;
     }

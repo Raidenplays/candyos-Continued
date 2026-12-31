@@ -1,0 +1,64 @@
+// CandyOS: DashClock 1.6 (romannurik/dashclock v1.6, Dec 2013, Apache 2.0), the
+// Android 4.4-era lock screen and home screen widget, on Android 17.
+//
+// Changes from 1.6: weather from Open-Meteo instead of Yahoo's closed APIs, located by
+// Android's LocationManager instead of Google Play Services; the Gmail extension is
+// removed (Gmail's content provider is gone) and Missed calls is a default instead;
+// androidx instead of android-support-v13; targetSdk 25 with default permission grants.
+
+// DragSortListView 0.6.1 (bauerca, Apache 2.0), as DashClock 1.6 bundled it
+android_library_import {
+    name: "dashclock-dslv",
+    aars: ["local_aars/drag-sort-listview-0.6.1-SNAPSHOT-AAR.aar"],
+    sdk_version: "current",
+}
+
+// The extension API, for DashClock and for system apps that publish extensions
+// (CandyOS updates' "updates available" row)
+java_library {
+    name: "dashclock-api",
+    srcs: [
+        "api/src/main/java/**/*.java",
+        "api/src/main/aidl/com/google/android/apps/dashclock/api/internal/*.aidl",
+    ],
+    aidl: {
+        local_include_dirs: ["api/src/main/aidl"],
+    },
+    sdk_version: "current",
+}
+
+prebuilt_etc {
+    name: "default-permissions_dashclock.xml",
+    src: "etc/default-permissions_dashclock.xml",
+    sub_dir: "default-permissions",
+    system_ext_specific: true,
+}
+
+android_app {
+    name: "DashClock",
+    srcs: [
+        "main/src/main/java/**/*.java",
+        "main/src/main/aidl/com/google/android/apps/dashclock/api/IDashClockDataProvider.aidl",
+    ],
+    aidl: {
+        local_include_dirs: [
+            "main/src/main/aidl",
+            "api/src/main/aidl",
+        ],
+    },
+    manifest: "main/src/main/AndroidManifest.xml",
+    resource_dirs: ["main/src/main/res"],
+    static_libs: [
+        "dashclock-api",
+        "dashclock-dslv",
+        "androidx.core_core",
+        "androidx.viewpager_viewpager",
+        "androidx.legacy_legacy-support-core-utils",
+    ],
+    sdk_version: "current",
+    system_ext_specific: true,
+    required: ["default-permissions_dashclock.xml"],
+    optimize: {
+        enabled: false,
+    },
+}

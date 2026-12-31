@@ -19,7 +19,9 @@
     android:versionCode="1"
     android:versionName="See version.properties">
 
-    <uses-sdk android:minSdkVersion="17" android:targetSdkVersion="19" />
+    <!-- CandyOS: target 25 keeps 2013 behaviour (exact alarms, background services, implicit
+         broadcasts to manifest receivers) and is the lowest Android 17 installs. -->
+    <uses-sdk android:minSdkVersion="17" android:targetSdkVersion="25" />
 
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
@@ -35,9 +37,6 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-    <!-- Gmail permissions -->
-    <uses-permission android:name="android.permission.GET_ACCOUNTS" />
-    <uses-permission android:name="com.google.android.gm.permission.READ_CONTENT_PROVIDER" />
 
     <!-- Calendar permissions -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
@@ -181,25 +180,6 @@
         <activity android:name="com.google.android.apps.dashclock.nextalarm.NextAlarmSettingsActivity"
             android:label="@string/title_next_alarm_settings" />
 
-        <service
-            android:name="com.google.android.apps.dashclock.gmail.GmailExtension"
-            android:icon="@drawable/ic_extension_gmail"
-            android:label="@string/gmail_extension_title"
-            android:permission="com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA">
-            <intent-filter>
-                <action android:name="com.google.android.apps.dashclock.Extension" />
-            </intent-filter>
-            <meta-data android:name="protocolVersion"
-                android:value="@integer/current_extension_protocol_version" />
-            <meta-data android:name="worldReadable" android:value="true" />
-            <meta-data android:name="description"
-                android:value="@string/gmail_extension_description" />
-            <meta-data android:name="settingsActivity"
-                android:value="com.google.android.apps.dashclock.gmail.GmailSettingsActivity" />
-        </service>
-
-        <activity android:name="com.google.android.apps.dashclock.gmail.GmailSettingsActivity"
-            android:label="@string/title_gmail_settings" />
 
         <service
             android:name="com.google.android.apps.dashclock.calendar.CalendarExtension"
@@ -281,10 +261,6 @@
             android:authorities="com.google.android.apps.dashclock.logs"
             android:exported="true" />
 
-        <!-- Google Play Services -->
-
-        <meta-data android:name="com.google.android.gms.version"
-            android:value="@integer/google_play_services_version" />
 
     </application>
 
