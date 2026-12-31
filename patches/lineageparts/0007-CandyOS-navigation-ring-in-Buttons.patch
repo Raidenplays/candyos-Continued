@@ -1,0 +1,202 @@
+From 93aea6306b2f86c5ce826ba5215979b4db68e7ef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:25:17 -0400
+Subject: [PATCH] CandyOS: navigation ring in Buttons
+
+On/off and the three targets (assistant, camera, flashlight, nothing, or
+an app picked with the system app picker).
+---
+ res/values/candyos_strings.xml                | 21 +++++
+ res/xml/button_settings.xml                   | 28 ++++++
+ .../lineageparts/input/ButtonSettings.java    | 94 +++++++++++++++++++
+ 3 files changed, 143 insertions(+)
+
+diff --git a/res/values/candyos_strings.xml b/res/values/candyos_strings.xml
+index b2ee959..22fe103 100644
+--- a/res/values/candyos_strings.xml
++++ b/res/values/candyos_strings.xml
+@@ -21,4 +21,25 @@
+         <item>1</item>
+         <item>2</item>
+     </string-array>
++
++    <!-- Navigation ring -->
++    <string name="candy_navring_title">Navigation ring</string>
++    <string name="candy_navring_summary">Swipe up from Home for shortcuts</string>
++    <string name="candy_navring_left">Left target</string>
++    <string name="candy_navring_middle">Middle target</string>
++    <string name="candy_navring_right">Right target</string>
++    <string-array name="candy_navring_entries">
++        <item>Assistant</item>
++        <item>Camera</item>
++        <item>Flashlight</item>
++        <item>Nothing</item>
++        <item>Choose app\u2026</item>
++    </string-array>
++    <string-array name="candy_navring_values" translatable="false">
++        <item>assist</item>
++        <item>camera</item>
++        <item>torch</item>
++        <item>none</item>
++        <item>app</item>
++    </string-array>
+ </resources>
+diff --git a/res/xml/button_settings.xml b/res/xml/button_settings.xml
+index 300d0b2..39ad2b7 100644
+--- a/res/xml/button_settings.xml
++++ b/res/xml/button_settings.xml
+@@ -43,6 +43,34 @@
+             <intent android:action="org.candyos.settings.NAVBAR_EDITOR" />
+         </Preference>
+ 
++        <!-- CandyOS: CM11's navigation ring (SystemUI candyring) -->
++        <SwitchPreferenceCompat
++            android:key="candy_navring"
++            android:title="@string/candy_navring_title"
++            android:summary="@string/candy_navring_summary"
++            android:defaultValue="true" />
++
++        <ListPreference
++            android:key="candy_navring_target_0"
++            android:title="@string/candy_navring_left"
++            android:entries="@array/candy_navring_entries"
++            android:entryValues="@array/candy_navring_values"
++            android:dependency="candy_navring" />
++
++        <ListPreference
++            android:key="candy_navring_target_1"
++            android:title="@string/candy_navring_middle"
++            android:entries="@array/candy_navring_entries"
++            android:entryValues="@array/candy_navring_values"
++            android:dependency="candy_navring" />
++
++        <ListPreference
++            android:key="candy_navring_target_2"
++            android:title="@string/candy_navring_right"
++            android:entries="@array/candy_navring_entries"
++            android:entryValues="@array/candy_navring_values"
++            android:dependency="candy_navring" />
++
+         <!-- CandyOS: CM11's PIE controls (SystemUI candypie) -->
+         <SwitchPreferenceCompat
+             android:key="candy_pie"
+diff --git a/src/org/lineageos/lineageparts/input/ButtonSettings.java b/src/org/lineageos/lineageparts/input/ButtonSettings.java
+index 89d162f..f0c99db 100644
+--- a/src/org/lineageos/lineageparts/input/ButtonSettings.java
++++ b/src/org/lineageos/lineageparts/input/ButtonSettings.java
+@@ -148,6 +148,7 @@ public class ButtonSettings extends SettingsPreferenceFragment
+ 
+         addPreferencesFromResource(R.xml.button_settings);
+         setUpCandyPie();
++        setUpCandyNavRing();
+ 
+         final Resources res = getResources();
+         final ContentResolver resolver = requireActivity().getContentResolver();
+@@ -584,6 +585,9 @@ public class ButtonSettings extends SettingsPreferenceFragment
+ 
+     @Override
+     public boolean onPreferenceChange(Preference preference, Object newValue) {
++        if (preference.getKey() != null && preference.getKey().startsWith("candy_navring")) {
++            return onNavRingChange(preference, newValue);
++        }
+         if (preference.getKey() != null && preference.getKey().startsWith("candy_pie")) {
+             int value = newValue instanceof Boolean ? ((Boolean) newValue ? 1 : 0)
+                     : Integer.parseInt(newValue.toString());
+@@ -984,4 +988,94 @@ public class ButtonSettings extends SettingsPreferenceFragment
+             edge.setOnPreferenceChangeListener(this);
+         }
+     }
++
++    // ---- CandyOS: navigation ring (SystemUI candyring) ----
++    private static final String NAVRING_TARGETS = "candy_navring_targets";
++    private static final String NAVRING_DEFAULT = "camera|assist|torch";
++    private static final int REQUEST_NAVRING_APP = 7300;
++    private int mPickingTarget = -1;
++
++    private String[] navRingTargets() {
++        String raw = android.provider.Settings.Secure.getString(getContentResolver(),
++                NAVRING_TARGETS);
++        if (android.text.TextUtils.isEmpty(raw)) raw = NAVRING_DEFAULT;
++        String[] t = raw.split("\\|", -1);
++        String[] out = {"none", "none", "none"};
++        for (int i = 0; i < 3 && i < t.length; i++) out[i] = t[i];
++        return out;
++    }
++
++    private void saveNavRingTarget(int index, String value) {
++        String[] t = navRingTargets();
++        t[index] = value;
++        android.provider.Settings.Secure.putString(getContentResolver(), NAVRING_TARGETS,
++                t[0] + "|" + t[1] + "|" + t[2]);
++        setUpCandyNavRing();
++    }
++
++    private void setUpCandyNavRing() {
++        androidx.preference.TwoStatePreference on = findPreference("candy_navring");
++        if (on != null) {
++            on.setChecked(android.provider.Settings.Secure.getInt(getContentResolver(),
++                    "candy_navring", 1) != 0);
++            on.setOnPreferenceChangeListener(this);
++        }
++        String[] t = navRingTargets();
++        for (int i = 0; i < 3; i++) {
++            ListPreference p = findPreference("candy_navring_target_" + i);
++            if (p == null) continue;
++            String v = t[i];
++            boolean app = v.contains("/");
++            p.setValue(app ? "app" : v);
++            p.setSummary(app ? appLabel(v) : "%s");
++            p.setOnPreferenceChangeListener(this);
++        }
++    }
++
++    private String appLabel(String component) {
++        try {
++            android.content.pm.PackageManager pm = getActivity().getPackageManager();
++            return pm.getActivityInfo(android.content.ComponentName.unflattenFromString(component),
++                    0).loadLabel(pm).toString();
++        } catch (Exception e) {
++            return component;
++        }
++    }
++
++    private boolean onNavRingChange(Preference preference, Object newValue) {
++        String key = preference.getKey();
++        if (key.equals("candy_navring")) {
++            android.provider.Settings.Secure.putInt(getContentResolver(), key,
++                    Boolean.TRUE.equals(newValue) ? 1 : 0);
++            return true;
++        }
++        int index = key.charAt(key.length() - 1) - '0';
++        String value = newValue.toString();
++        if (value.equals("app")) {
++            mPickingTarget = index;
++            android.content.Intent main = new android.content.Intent(
++                    android.content.Intent.ACTION_MAIN)
++                    .addCategory(android.content.Intent.CATEGORY_LAUNCHER);
++            android.content.Intent pick = new android.content.Intent(
++                    android.content.Intent.ACTION_PICK_ACTIVITY)
++                    .putExtra(android.content.Intent.EXTRA_INTENT, main);
++            startActivityForResult(pick, REQUEST_NAVRING_APP);
++            return false;
++        }
++        saveNavRingTarget(index, value);
++        return false; // setUpCandyNavRing updated the value and summary
++    }
++
++    @Override
++    public void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
++        if (requestCode == REQUEST_NAVRING_APP) {
++            if (resultCode == android.app.Activity.RESULT_OK && data != null
++                    && data.getComponent() != null && mPickingTarget >= 0) {
++                saveNavRingTarget(mPickingTarget, data.getComponent().flattenToString());
++            }
++            mPickingTarget = -1;
++            return;
++        }
++        super.onActivityResult(requestCode, resultCode, data);
++    }
+ }
+-- 
+2.43.0
+
