@@ -1,0 +1,13 @@
+// CandyOS: Candy Extras, optional modules (switches over settings CandyOS's own code reads)
+// that bring back things CandyOS replaces or add things that don't fit the project.
+android_app {
+    name: "CandyExtras",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    static_libs: ["org.lineageos.platform.internal"],
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    platform_apis: true,
+    privapp_allowlist: "privapp-permissions_org.candyos.extras.xml",
+}
