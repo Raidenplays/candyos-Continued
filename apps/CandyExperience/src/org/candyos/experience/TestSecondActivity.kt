@@ -14,6 +14,7 @@ class TestSecondActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.test_second)
+        BelowActionBar.apply(this)
         requireViewById<android.view.View>(R.id.test_second_finish)
             .setOnClickListener { finish() }
     }
