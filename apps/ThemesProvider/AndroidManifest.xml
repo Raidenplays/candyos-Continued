@@ -7,9 +7,19 @@
 
     <uses-permission android:name="android.permission.ACCESS_THEME_MANAGER" />
 
+    <!-- CandyOS: CM11 declared these in its framework; the provider declares them here -->
+    <permission android:name="android.permission.READ_THEMES"
+        android:protectionLevel="signature|privileged" />
+    <permission android:name="android.permission.WRITE_THEMES"
+        android:protectionLevel="signature|privileged" />
+    <uses-permission android:name="android.permission.READ_THEMES" />
+    <uses-permission android:name="android.permission.WRITE_THEMES" />
+
+    <!-- CandyOS: target 25 keeps CM11's manifest receivers (package added/removed) and
+         background services working as they did; preinstalled system app -->
     <uses-sdk
         android:minSdkVersion="19"
-        android:targetSdkVersion="19" />
+        android:targetSdkVersion="25" />
 
     <application
         android:allowBackup="true"

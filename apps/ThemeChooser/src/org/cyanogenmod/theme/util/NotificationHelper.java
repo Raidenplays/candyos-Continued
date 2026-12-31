@@ -16,6 +16,7 @@
 package org.cyanogenmod.theme.util;
 
 import android.app.Notification;
+import android.content.pm.ThemePackages;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -32,11 +33,8 @@ public class NotificationHelper {
         String themeName = null;
         try {
             PackageInfo pi = context.getPackageManager().getPackageInfo(pkgName, 0);
-            if (pi.themeInfos != null && pi.themeInfos.length > 0) {
-                themeName = pi.themeInfos[0].name;
-            } else if (pi.legacyThemeInfos != null && pi.legacyThemeInfos[0] != null) {
-                themeName = pi.legacyThemeInfos[0].name;
-            }
+            themeName = ThemePackages.getDisplayName(context.getPackageManager(),
+                    pi.packageName);
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
             return;

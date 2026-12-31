@@ -1,0 +1,33 @@
+// CandyOS: CyanogenMod 11's Theme Chooser (cm-11.0 a2c9e77), on Android 17.
+// Platform-signed privileged app (ACCESS_THEME_MANAGER, WRITE_SECURE_SETTINGS) sharing
+// CM11's org.cyanogenmod.themes user with the Themes provider. The support-v4 library
+// it used is AndroidX here. Needs the theme framework from frameworks-base 0050+.
+android_app {
+    name: "ThemeChooser",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    asset_dirs: ["assets"],
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    platform_apis: true,
+    static_libs: [
+        "androidx.core_core",
+        "androidx.fragment_fragment",
+        "androidx.loader_loader",
+        "androidx.viewpager_viewpager",
+        "androidx.cursoradapter_cursoradapter",
+    ],
+    optimize: {
+        enabled: false,
+    },
+    required: ["privapp_whitelist_org.cyanogenmod.theme.chooser"],
+}
+
+prebuilt_etc {
+    name: "privapp_whitelist_org.cyanogenmod.theme.chooser",
+    system_ext_specific: true,
+    sub_dir: "permissions",
+    src: "privapp_whitelist_org.cyanogenmod.theme.chooser.xml",
+    filename_from_src: true,
+}

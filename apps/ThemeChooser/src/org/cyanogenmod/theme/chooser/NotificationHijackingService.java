@@ -16,6 +16,7 @@
 package org.cyanogenmod.theme.chooser;
 
 import android.app.PendingIntent;
+import android.content.pm.ThemePackages;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -46,8 +47,7 @@ public class NotificationHijackingService extends NotificationListenerService {
                 try {
                     PackageInfo pi = getPackageManager().getPackageInfo(pkgName, 0);
                     if (pi != null) {
-                        if ((pi.themeInfos != null && pi.themeInfos.length > 0) ||
-                                (pi.legacyThemeInfos != null && pi.legacyThemeInfos.length > 0)) {
+                        if (ThemePackages.isThemeApk(getPackageManager(), pi.packageName)) {
                             cancelNotification(GOOGLE_PLAY_PACKAGE_NAME, sbn.getTag(), sbn.getId());
                         }
                     }

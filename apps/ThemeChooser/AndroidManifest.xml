@@ -17,9 +17,11 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
+    <!-- CandyOS: target 25 keeps CM11's manifest receivers (package added/removed) and
+         background services working as they did; preinstalled system app -->
     <uses-sdk
         android:minSdkVersion="19"
-        android:targetSdkVersion="19" />
+        android:targetSdkVersion="25" />
 
     <application
         android:allowBackup="true"

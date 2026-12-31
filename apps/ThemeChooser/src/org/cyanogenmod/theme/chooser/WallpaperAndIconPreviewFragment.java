@@ -31,10 +31,10 @@ import android.graphics.Color;
 import android.graphics.Point;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.support.v4.app.Fragment;
-import android.support.v4.app.LoaderManager.LoaderCallbacks;
-import android.support.v4.content.AsyncTaskLoader;
-import android.support.v4.content.Loader;
+import androidx.fragment.app.Fragment;
+import androidx.loader.app.LoaderManager.LoaderCallbacks;
+import androidx.loader.content.AsyncTaskLoader;
+import androidx.loader.content.Loader;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -285,7 +285,7 @@ public class WallpaperAndIconPreviewFragment extends Fragment
                 final Context themeContext = getContext().createPackageContext(mPkgName,
                         Context.CONTEXT_IGNORE_SECURITY);
                 final Resources res = themeContext.getResources();
-                bitmap = Utils.decodeResource(res, pi.legacyThemeInfos[0].previewResourceId,
+                bitmap = Utils.decodeResource(res, 0 /* CandyOS: no legacy themes */,
                         mDisplaySize.x, mDisplaySize.y);
             } catch (PackageManager.NameNotFoundException e) {
                 bitmap = null;

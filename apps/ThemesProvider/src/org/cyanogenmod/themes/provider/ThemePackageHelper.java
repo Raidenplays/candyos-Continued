@@ -22,6 +22,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.pm.ThemeInfo;
+import android.content.pm.ThemePackages;
 import android.content.pm.ThemeUtils;
 import android.content.res.AssetManager;
 import android.content.res.Configuration;
@@ -70,11 +71,12 @@ public class ThemePackageHelper {
             return false;
 
         Map<String, Boolean> capabilities = getCapabilities(context, pkgName);
-        if (pi.themeInfos != null && pi.themeInfos.length > 0) {
+        // CandyOS: theme metadata from the manifest (ThemePackages); legacy T-Mobile
+        // themes are not read on Android 17
+        final PackageManager pm = context.getPackageManager();
+        if (ThemePackages.isThemeApk(pm, pkgName)) {
             insertPackageInternal(context, pi, capabilities);
-        } else if (pi.legacyThemeInfos != null && pi.legacyThemeInfos.length > 0) {
-            insertLegacyPackageInternal(context, pi, capabilities);
-        } else if (pi.isLegacyIconPackApk){
+        } else if (ThemePackages.isLegacyIconPackApk(pm, pkgName)) {
             // We must be here because it is a legacy icon pack
             capabilities = new HashMap<String, Boolean>();
             capabilities.put(ThemesColumns.MODIFIES_ICONS, true);
@@ -85,7 +87,7 @@ public class ThemePackageHelper {
 
     private static void insertPackageInternal(Context context, PackageInfo pi,
             Map<String, Boolean> capabilities) {
-        ThemeInfo info = pi.themeInfos[0];
+        ThemeInfo info = ThemePackages.getThemeInfo(context.getPackageManager(), pi.packageName);
         boolean isPresentableTheme = ThemePackageHelper.isPresentableTheme(capabilities);
 
         ContentValues values = new ContentValues();
@@ -94,7 +96,7 @@ public class ThemePackageHelper {
         values.put(ThemesColumns.AUTHOR, info.author);
         values.put(ThemesColumns.DATE_CREATED, System.currentTimeMillis());
         values.put(ThemesColumns.PRESENT_AS_THEME, isPresentableTheme);
-        values.put(ThemesColumns.IS_LEGACY_THEME, pi.isLegacyThemeApk);
+        values.put(ThemesColumns.IS_LEGACY_THEME, 0);
         values.put(ThemesColumns.IS_DEFAULT_THEME,
                 ThemeUtils.getDefaultThemePackageName(context).equals(pi.packageName) ? 1 : 0);
         values.put(ThemesColumns.LAST_UPDATE_TIME, pi.lastUpdateTime);
@@ -105,25 +107,6 @@ public class ThemePackageHelper {
         context.getContentResolver().insert(ThemesColumns.CONTENT_URI, values);
     }
 
-    private static void insertLegacyPackageInternal(Context context, PackageInfo pi,
-            Map<String, Boolean> capabilities) {
-        LegacyThemeInfo info = pi.legacyThemeInfos[0];
-        ContentValues values = new ContentValues();
-        values.put(ThemesColumns.PKG_NAME, pi.packageName);
-        values.put(ThemesColumns.TITLE, info.name);
-        values.put(ThemesColumns.AUTHOR, info.author);
-        values.put(ThemesColumns.DATE_CREATED, System.currentTimeMillis());
-        values.put(ThemesColumns.PRESENT_AS_THEME, 1);
-        values.put(ThemesColumns.IS_LEGACY_THEME, pi.isLegacyThemeApk);
-        values.put(ThemesColumns.IS_DEFAULT_THEME,
-                ThemeUtils.getDefaultThemePackageName(context).equals(pi.packageName) ? 1 : 0);
-        values.put(ThemesColumns.LAST_UPDATE_TIME, pi.lastUpdateTime);
-
-        // Insert theme capabilities
-        insertCapabilities(capabilities, values);
-
-        context.getContentResolver().insert(ThemesColumns.CONTENT_URI, values);
-    }
 
     private static void insertLegacyIconPackInternal(Context context, PackageInfo pi,
                                                     Map<String, Boolean> capabilities) {
@@ -151,11 +134,10 @@ public class ThemePackageHelper {
         } else {
             PackageInfo pi = context.getPackageManager().getPackageInfo(pkgName, 0);
             Map<String, Boolean> capabilities = getCapabilities(context, pkgName);
-            if (pi.themeInfos != null && pi.themeInfos.length > 0) {
+            final PackageManager pm = context.getPackageManager();
+            if (ThemePackages.isThemeApk(pm, pkgName)) {
                 updatePackageInternal(context, pi, capabilities);
-            } else if (pi.legacyThemeInfos != null && pi.legacyThemeInfos.length > 0) {
-                updateLegacyPackageInternal(context, pi, capabilities);
-            } else if (pi.isLegacyIconPackApk) {
+            } else if (ThemePackages.isLegacyIconPackApk(pm, pkgName)) {
                 updateLegacyIconPackInternal(context, pi, capabilities);
             }
 
@@ -166,7 +148,7 @@ public class ThemePackageHelper {
 
     private static void updatePackageInternal(Context context, PackageInfo pi,
             Map<String, Boolean> capabilities) {
-        ThemeInfo info = pi.themeInfos[0];
+        ThemeInfo info = ThemePackages.getThemeInfo(context.getPackageManager(), pi.packageName);
         boolean isPresentableTheme = ThemePackageHelper.isPresentableTheme(capabilities);
         ContentValues values = new ContentValues();
         values.put(ThemesColumns.PKG_NAME, pi.packageName);
@@ -174,7 +156,7 @@ public class ThemePackageHelper {
         values.put(ThemesColumns.AUTHOR, info.author);
         values.put(ThemesColumns.DATE_CREATED, System.currentTimeMillis());
         values.put(ThemesColumns.PRESENT_AS_THEME, isPresentableTheme);
-        values.put(ThemesColumns.IS_LEGACY_THEME, pi.isLegacyThemeApk);
+        values.put(ThemesColumns.IS_LEGACY_THEME, 0);
         values.put(ThemesColumns.IS_DEFAULT_THEME,
                 ThemeUtils.getDefaultThemePackageName(context).equals(pi.packageName) ? 1 : 0);
         values.put(ThemesColumns.LAST_UPDATE_TIME, pi.lastUpdateTime);
@@ -193,27 +175,6 @@ public class ThemePackageHelper {
         context.getContentResolver().update(ThemesColumns.CONTENT_URI, values, where, args);
     }
 
-    private static void updateLegacyPackageInternal(Context context, PackageInfo pi,
-            Map<String, Boolean> capabilities) {
-        LegacyThemeInfo info = pi.legacyThemeInfos[0];
-        ContentValues values = new ContentValues();
-        values.put(ThemesColumns.PKG_NAME, pi.packageName);
-        values.put(ThemesColumns.TITLE, info.name);
-        values.put(ThemesColumns.AUTHOR, info.author);
-        values.put(ThemesColumns.DATE_CREATED, System.currentTimeMillis());
-        values.put(ThemesColumns.PRESENT_AS_THEME, 1);
-        values.put(ThemesColumns.IS_LEGACY_THEME, pi.isLegacyThemeApk);
-        values.put(ThemesColumns.IS_DEFAULT_THEME,
-                ThemeUtils.getDefaultThemePackageName(context).equals(pi.packageName) ? 1 : 0);
-        values.put(ThemesColumns.LAST_UPDATE_TIME, pi.lastUpdateTime);
-
-        // Insert theme capabilities
-        insertCapabilities(capabilities, values);
-
-        String where = ThemesColumns.PKG_NAME + "=?";
-        String[] args = { pi.packageName };
-        context.getContentResolver().update(ThemesColumns.CONTENT_URI, values, where, args);
-    }
 
     private static void updateLegacyIconPackInternal(Context context, PackageInfo pi,
                                               Map<String, Boolean> capabilities) {
@@ -250,7 +211,7 @@ public class ThemePackageHelper {
             }
         }
         String pkgName = ThemeUtils.getDefaultThemePackageName(context);
-        ThemeManager manager = (ThemeManager) context.getSystemService(Context.THEME_SERVICE);
+        ThemeManager manager = ThemeManager.get(context);
         manager.requestThemeChange(pkgName, moveToDefault);
 
         // Delete the theme from the db
@@ -288,8 +249,7 @@ public class ThemePackageHelper {
         for (Map.Entry<String, String> entry : sComponentToFolderName.entrySet()) {
             String component = entry.getKey();
             String folderName = entry.getValue();
-            boolean hasComponent = pi.isLegacyThemeApk ? hasThemeComponentLegacy(pi, component)
-                    : hasThemeComponent(themeContext, folderName);
+            boolean hasComponent = hasThemeComponent(themeContext, folderName);
             implementMap.put(component, hasComponent);
         }
         return implementMap;
@@ -304,27 +264,6 @@ public class ThemePackageHelper {
         }
     }
 
-    private static boolean hasThemeComponentLegacy(PackageInfo pi, String component) {
-        if (ThemesColumns.MODIFIES_OVERLAYS.equals(component)) {
-            return true;
-        } else if (ThemesColumns.MODIFIES_LAUNCHER.equals(component)) {
-            if (pi.legacyThemeInfos != null && pi.legacyThemeInfos.length > 0
-                    && pi.legacyThemeInfos[0].wallpaperResourceId != 0) {
-                return true;
-            }
-        } else if (ThemesColumns.MODIFIES_RINGTONES.equals(component)) {
-            if (pi.legacyThemeInfos != null && pi.legacyThemeInfos.length > 0
-                    && !TextUtils.isEmpty(pi.legacyThemeInfos[0].ringtoneFileName)) {
-                return true;
-            }
-        } else if (ThemesColumns.MODIFIES_NOTIFICATIONS.equals(component)) {
-            if (pi.legacyThemeInfos != null && pi.legacyThemeInfos.length > 0
-                    && !TextUtils.isEmpty(pi.legacyThemeInfos[0].notificationFileName)) {
-                return true;
-            }
-        }
-        return false;
-    }
 
     private static boolean hasThemeComponent(Context themeContext, String component) {
         boolean found = false;
@@ -352,14 +291,14 @@ public class ThemePackageHelper {
     }
 
     private static void reapplyInstalledComponentsForTheme(Context context, String pkgName) {
-        Configuration config = context.getResources().getConfiguration();
-        if (config == null || config.themeConfig == null) return;
+        // CandyOS: the applied theme is kept in Settings, not in Configuration
+        final ThemeConfig themeConfig = ThemeConfig.getBootTheme(context.getContentResolver());
+        if (themeConfig == null) return;
 
         List<String> reApply = new LinkedList<String>(); // components to re-apply
         // Other packages such as wallpaper can be changed outside of themes
         // and are not tracked well by the provider. We only care to apply resources that may crash
         // the system if they are not reapplied.
-        ThemeConfig themeConfig = config.themeConfig;
         if (pkgName.equals(themeConfig.getFontPkgName())) {
             reApply.add(ThemesColumns.MODIFIES_FONTS);
         }
@@ -370,7 +309,7 @@ public class ThemePackageHelper {
             reApply.add(ThemesColumns.MODIFIES_OVERLAYS);
         }
 
-        ThemeManager manager = (ThemeManager) context.getSystemService(Context.THEME_SERVICE);
+        ThemeManager manager = ThemeManager.get(context);
         manager.requestThemeChange(pkgName, reApply);
     }
 }

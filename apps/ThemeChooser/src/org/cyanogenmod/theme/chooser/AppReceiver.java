@@ -16,6 +16,8 @@
 package org.cyanogenmod.theme.chooser;
 
 import android.content.BroadcastReceiver;
+import android.content.pm.ThemePackages;
+import android.content.pm.ThemeUtils;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -46,10 +48,10 @@ public class AppReceiver extends BroadcastReceiver {
             }
         } else if (Intent.ACTION_PACKAGE_FULLY_REMOVED.equals(action)) {
             NotificationHelper.cancelNotificationForPackage(context, pkgName);
-        } else if (Intent.ACTION_THEME_RESOURCES_CACHED.equals(action)) {
-            final String themePkgName = intent.getStringExtra(Intent.EXTRA_THEME_PACKAGE_NAME);
-            final int result = intent.getIntExtra(Intent.EXTRA_THEME_RESULT,
-                    PackageManager.INSTALL_FAILED_THEME_UNKNOWN_ERROR);
+        } else if (ThemeUtils.ACTION_THEME_RESOURCES_CACHED.equals(action)) {
+            final String themePkgName = intent.getStringExtra(ThemeUtils.EXTRA_THEME_PACKAGE_NAME);
+            final int result = intent.getIntExtra(ThemeUtils.EXTRA_THEME_RESULT,
+                    ThemeUtils.INSTALL_FAILED_THEME_UNKNOWN_ERROR);
             Set<String> processingThemes =
                     PreferenceUtils.getInstalledThemesBeingProcessed(context);
             if (processingThemes != null &&
@@ -64,8 +66,8 @@ public class AppReceiver extends BroadcastReceiver {
         PackageInfo pi = context.getPackageManager().getPackageInfo(pkgName, 0);
         if (pi == null) return false;
 
-        if ((pi.themeInfos != null && pi.themeInfos.length > 0) ||
-                (pi.legacyThemeInfos != null && pi.legacyThemeInfos.length > 0)) {
+        // CandyOS: theme metadata from the manifest (ThemePackages)
+        if (ThemePackages.isThemeApk(context.getPackageManager(), pi.packageName)) {
             return true;
         }
 
@@ -73,7 +75,7 @@ public class AppReceiver extends BroadcastReceiver {
     }
 
     private boolean isThemeBeingProcessed(Context context, String pkgName) {
-        ThemeManager tm = (ThemeManager) context.getSystemService(Context.THEME_SERVICE);
+        ThemeManager tm = ThemeManager.get(context);
         return tm.isThemeBeingProcessed(pkgName);
     }
 }

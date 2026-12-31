@@ -17,6 +17,7 @@ package org.cyanogenmod.themes.provider;
 
 
 import android.content.ContentProvider;
+import android.content.pm.ThemePackages;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -303,7 +304,9 @@ public class ThemesProvider extends ContentProvider {
             List<PackageInfo> themePackages = new ArrayList<PackageInfo>();
             Map<String, PackageInfo> pmThemes = new HashMap<String, PackageInfo>();
             for (PackageInfo info : packages) {
-                if (info.isThemeApk || info.isLegacyThemeApk || info.isLegacyIconPackApk) {
+                if (ThemePackages.isThemeApk(getContext().getPackageManager(), info.packageName)
+                        || ThemePackages.isLegacyIconPackApk(getContext().getPackageManager(),
+                                info.packageName)) {
                     themePackages.add(info);
                     pmThemes.put(info.packageName, info);
                 }
@@ -372,8 +375,7 @@ public class ThemesProvider extends ContentProvider {
                     moveToDefault.add(component);
                 }
             }
-            ThemeManager mService = (ThemeManager) getContext().getSystemService(
-                    Context.THEME_SERVICE);
+            ThemeManager mService = ThemeManager.get(getContext());
             mService.requestThemeChange(HOLO_DEFAULT, moveToDefault);
 
             // Update the database after we revert to default

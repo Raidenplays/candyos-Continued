@@ -38,12 +38,12 @@ import android.os.AsyncTask;
 import android.os.Bundle;
 import android.provider.Browser;
 import android.provider.ThemesContract.ThemesColumns;
-import android.support.v4.app.Fragment;
-import android.support.v4.app.FragmentTransaction;
-import android.support.v4.app.LoaderManager;
-import android.support.v4.content.CursorLoader;
-import android.support.v4.content.Loader;
-import android.support.v4.widget.CursorAdapter;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.loader.app.LoaderManager;
+import androidx.loader.content.CursorLoader;
+import androidx.loader.content.Loader;
+import androidx.cursoradapter.widget.CursorAdapter;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Display;
@@ -503,8 +503,7 @@ public class ChooserBrowseFragment extends Fragment
                     final Context themeContext = context.createPackageContext(path,
                             Context.CONTEXT_IGNORE_SECURITY);
                     final Resources res = themeContext.getResources();
-                    final int resId = showWallpaper ? pi.legacyThemeInfos[0].wallpaperResourceId :
-                            pi.legacyThemeInfos[0].previewResourceId;
+                    final int resId = showWallpaper ? 0 : 0; // CandyOS: no legacy themes
                     bitmap = Utils.decodeResource(res, resId, mMaxImageSize.x, mMaxImageSize.y);
                 } catch (PackageManager.NameNotFoundException e) {
                     bitmap = null;

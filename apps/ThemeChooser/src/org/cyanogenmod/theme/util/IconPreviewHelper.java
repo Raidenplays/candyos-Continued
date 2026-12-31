@@ -16,7 +16,6 @@
 package org.cyanogenmod.theme.util;
 
 import android.app.ActivityManager;
-import android.app.ComposedIconInfo;
 import android.app.IconPackHelper;
 import android.content.ComponentName;
 import android.content.Context;
@@ -132,6 +131,8 @@ public class IconPreviewHelper {
      * @return
      */
     private Drawable getDefaultIcon(String pkgName, String activityName) {
+        // CandyOS: the app's own icon (CM11 asked its theme-aware Resources), composed
+        // with the previewed pack's iconback/mask/upon/filter when it has them
         Drawable drawable = null;
         ComponentName component = new ComponentName(pkgName, activityName);
         PackageManager pm = mContext.getPackageManager();
@@ -139,48 +140,31 @@ public class IconPreviewHelper {
         try {
             ActivityInfo info = pm.getActivityInfo(component, 0);
             ApplicationInfo appInfo = pm.getApplicationInfo(pkgName, 0);
-
-            res = pm.getThemedResourcesForApplication(pkgName, mThemePkgName);
-
+            res = pm.getResourcesForApplication(appInfo);
             final int iconId = info.icon != 0 ? info.icon : appInfo.icon;
-            info.themedIcon = 0;
-            setupComposedIcon(res, info, iconId);
             drawable = getFullResIcon(res, iconId);
         } catch (NameNotFoundException e2) {
            Log.w(TAG, "Unable to get the icon for " + pkgName + " using default");
         }
         drawable = (drawable != null) ?
-                getComposedIcon(res, drawable) : getFullResDefaultActivityIcon();
+                getComposedIcon(drawable, pkgName + "/" + activityName)
+                : getFullResDefaultActivityIcon();
         return drawable;
     }
 
-    private Drawable getComposedIcon(Resources res, Drawable baseIcon) {
-        ComposedIconInfo iconInfo = mIconPackHelper.getComposedIconInfo();
-        if (res != null && iconInfo != null && (iconInfo.iconBacks != null ||
-                iconInfo.iconMask != 0 || iconInfo.iconUpon != 0)) {
-            return IconPackHelper.IconCustomizer.getComposedIconDrawable(baseIcon, res, iconInfo);
+    private Drawable getComposedIcon(Drawable baseIcon, String key) {
+        IconPackHelper.ComposedIconInfo iconInfo = mIconPackHelper.getComposedIconInfo();
+        if (IconPackHelper.shouldComposeIcon(iconInfo)) {
+            return IconPackHelper.IconCustomizer.getComposedIconDrawable(baseIcon,
+                    mContext.getResources(), iconInfo, key);
         }
         return baseIcon;
-    }
-
-    private void setupComposedIcon(Resources res, ActivityInfo info, int iconId) {
-        ComposedIconInfo iconInfo = mIconPackHelper.getComposedIconInfo();
-        if (iconInfo.iconBacks == null && iconInfo.iconMask == 0 && iconInfo.iconUpon == 0) {
-            return;
-        }
-
-        res.setComposedIconInfo(iconInfo);
-
-        SparseArray<PackageItemInfo> icons = new SparseArray<PackageItemInfo>(1);
-        info.themedIcon = 0;
-        icons.put(iconId, info);
-        res.setIconResources(icons);
     }
 
     private Drawable getFullResIcon(Resources resources, int iconId) {
         Drawable d;
         try {
-            d = resources.getDrawableForDensity(iconId, mIconDpi, false);
+            d = resources.getDrawableForDensity(iconId, mIconDpi, null);
         } catch (Resources.NotFoundException e) {
             d = null;
         }

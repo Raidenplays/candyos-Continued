@@ -64,6 +64,10 @@ CANDYOS_VENDORED=(
     "CandySpeech       packages/apps/CandySpeech"
     # open-rcs client: privileged RCS provisioning test (github.com/Raidenplays/open-rcs).
     "OpenRcs           packages/apps/OpenRcs"
+    # CyanogenMod 11's theme engine apps (fresh slots; the framework side is
+    # patches/frameworks-base 0050+).
+    "ThemeChooser      packages/apps/ThemeChooser"
+    "ThemesProvider    packages/providers/ThemesProvider"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.

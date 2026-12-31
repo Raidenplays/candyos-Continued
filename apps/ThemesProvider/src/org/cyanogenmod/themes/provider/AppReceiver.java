@@ -16,6 +16,7 @@
 package org.cyanogenmod.themes.provider;
 
 import android.content.BroadcastReceiver;
+import android.content.pm.ThemeUtils;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -61,10 +62,10 @@ public class AppReceiver extends BroadcastReceiver {
                     // added to the DB when ACTION_THEME_RESOURCES_CACHED is received
                     PreferenceUtils.addThemeBeingProcessed(context, pkgName);
                 }
-            } else if (Intent.ACTION_THEME_RESOURCES_CACHED.equals(action)) {
-                final String themePkgName = intent.getStringExtra(Intent.EXTRA_THEME_PACKAGE_NAME);
-                final int result = intent.getIntExtra(Intent.EXTRA_THEME_RESULT,
-                        PackageManager.INSTALL_FAILED_THEME_UNKNOWN_ERROR);
+            } else if (ThemeUtils.ACTION_THEME_RESOURCES_CACHED.equals(action)) {
+                final String themePkgName = intent.getStringExtra(ThemeUtils.EXTRA_THEME_PACKAGE_NAME);
+                final int result = intent.getIntExtra(ThemeUtils.EXTRA_THEME_RESULT,
+                        ThemeUtils.INSTALL_FAILED_THEME_UNKNOWN_ERROR);
                 Set<String> processingThemes =
                         PreferenceUtils.getInstalledThemesBeingProcessed(context);
                 if (processingThemes != null &&
@@ -98,7 +99,7 @@ public class AppReceiver extends BroadcastReceiver {
     }
 
     private boolean isThemeBeingProcessed(Context context, String pkgName) {
-        ThemeManager tm = (ThemeManager) context.getSystemService(Context.THEME_SERVICE);
+        ThemeManager tm = ThemeManager.get(context);
         return tm.isThemeBeingProcessed(pkgName);
     }
 }

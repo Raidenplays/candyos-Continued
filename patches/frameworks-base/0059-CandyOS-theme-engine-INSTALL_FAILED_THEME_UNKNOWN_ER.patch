@@ -1,0 +1,28 @@
+From e1dc0947403de6826bd4e1be2a1b23b33ad44389 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 09:59:28 -0400
+Subject: [PATCH] CandyOS theme engine: INSTALL_FAILED_THEME_UNKNOWN_ERROR in
+ ThemeUtils
+
+CM11 had it on PackageManager; the Theme Chooser and Themes provider read it
+from ThemeUtils so Android 17's PackageManager stays untouched.
+---
+ core/java/android/content/pm/ThemeUtils.java | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/core/java/android/content/pm/ThemeUtils.java b/core/java/android/content/pm/ThemeUtils.java
+index 0852c91d4..2ba6114be 100644
+--- a/core/java/android/content/pm/ThemeUtils.java
++++ b/core/java/android/content/pm/ThemeUtils.java
+@@ -109,6 +109,8 @@ public class ThemeUtils {
+             "android.intent.action.THEME_RESOURCES_CACHED";
+     public static final String EXTRA_THEME_PACKAGE_NAME = "android.intent.extra.THEME_PACKAGE_NAME";
+     public static final String EXTRA_THEME_RESULT = "android.intent.extra.THEME_RESULT";
++    /** CM11's PackageManager.INSTALL_FAILED_THEME_UNKNOWN_ERROR. */
++    public static final int INSTALL_FAILED_THEME_UNKNOWN_ERROR = -400;
+ 
+     public static final String ACTION_THEME_CHANGED = "org.cyanogenmod.intent.action.THEME_CHANGED";
+ 
+-- 
+2.43.0
+

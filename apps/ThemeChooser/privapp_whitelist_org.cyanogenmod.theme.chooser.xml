@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: CM11 Theme Chooser and Themes provider (shared org.cyanogenmod.themes user). -->
+<permissions>
+    <privapp-permissions package="org.cyanogenmod.theme.chooser">
+        <permission name="android.permission.ACCESS_THEME_MANAGER" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <permission name="android.permission.ACCESS_NOTIFICATIONS" />
+    </privapp-permissions>
+    <privapp-permissions package="org.cyanogenmod.themes.provider">
+        <permission name="android.permission.ACCESS_THEME_MANAGER" />
+    </privapp-permissions>
+</permissions>
