@@ -1,0 +1,30 @@
+From 3ce6c93926221782d99fe6749184a8509f200b83 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 09:09:12 -0400
+Subject: [PATCH] CandyOS: SELinux rules for the theme engine
+
+Adds vendor/candyos/sepolicy/private to the system_ext policy: the CM11
+theme engine's /data/system/theme, which system_server writes and
+bootanimation reads.
+---
+ config/common.mk | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index ea042da..6d3cfac 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -311,6 +311,10 @@ PRODUCT_PACKAGE_OVERLAYS += vendor/crowdin/overlay
+ # vendor/candyos/README.md in the CandyOS repo.
+ PRODUCT_PACKAGE_OVERLAYS += vendor/candyos/overlay
+ 
++# CandyOS: SELinux rules for CyanogenMod 11's theme engine (/data/system/theme,
++# read by bootanimation). See vendor/candyos/sepolicy in the CandyOS repo.
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/candyos/sepolicy/private
++
+ PRODUCT_EXTRA_RECOVERY_KEYS += \
+     vendor/lineage/build/target/product/security/lineage
+ 
+-- 
+2.43.0
+

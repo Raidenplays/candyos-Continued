@@ -1,0 +1,83 @@
+From 792ac4a3b5ad0d99386c96564b7fd61edd63cec0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:30:56 -0400
+Subject: [PATCH 54/57] CandyOS theme engine: wallpapers, lock screen and icons
+ through Android 17 APIs
+
+- Lock screen wallpaper: WallpaperManager FLAG_LOCK instead of CM11's
+  setKeyguardBitmap/Stream and keyguard-wallpaper broadcast.
+- Icons: no PackageManager icon maps; the pack is read when icons load.
+- Installed themes and icon packs are found through ThemePackages.
+---
+ .../java/com/android/server/ThemeService.java | 23 ++++++++++---------
+ 1 file changed, 12 insertions(+), 11 deletions(-)
+
+diff --git a/services/core/java/com/android/server/ThemeService.java b/services/core/java/com/android/server/ThemeService.java
+index 429eb1a0f..9d911af44 100644
+--- a/services/core/java/com/android/server/ThemeService.java
++++ b/services/core/java/com/android/server/ThemeService.java
+@@ -366,10 +366,11 @@ public class ThemeService extends IThemeService.Stub {
+ 
+     private boolean updateIcons(String pkgName) {
+         try {
+-            if (pkgName.equals(HOLO_DEFAULT)) {
+-                mPM.updateIconMaps(null);
+-            } else {
+-                mPM.updateIconMaps(pkgName);
++            // CandyOS: CM11's PackageManager rebuilt its icon maps here. On Android 17 the
++            // icon pack is read from the theme package when icons load (IconPackHelper);
++            // the new ThemeConfig and the theme-changed broadcast make apps reload them.
++            if (!pkgName.equals(HOLO_DEFAULT)) {
++                mPM.getPackageInfo(pkgName, 0);
+             }
+         } catch (Exception e) {
+             Log.w(TAG, "Changing icons failed", e);
+@@ -522,8 +523,7 @@ public class ThemeService extends IThemeService.Stub {
+         success = setCustomLockScreenWallpaper(pkgName);
+ 
+         if (success) {
+-            mContext.sendBroadcastAsUser(new Intent(Intent.ACTION_KEYGUARD_WALLPAPER_CHANGED),
+-                    UserHandle.ALL);
++            // CandyOS: Android 17's own lock screen wallpaper (FLAG_LOCK) notifies listeners
+         }
+         return success;
+     }
+@@ -534,13 +534,13 @@ public class ThemeService extends IThemeService.Stub {
+             if (HOLO_DEFAULT.equals(pkgName)) {
+                 final Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                         com.android.internal.R.drawable.default_wallpaper);
+-                wm.setKeyguardBitmap(bmp);
++                wm.setBitmap(bmp, null, true, WallpaperManager.FLAG_LOCK);
+             } else if (TextUtils.isEmpty(pkgName)) {
+-                wm.clearKeyguardWallpaper();
++                wm.clear(WallpaperManager.FLAG_LOCK);
+             } else {
+                 InputStream in = ImageUtils.getCroppedKeyguardStream(pkgName, mContext);
+                 if (in != null) {
+-                    wm.setKeyguardStream(in);
++                    wm.setStream(in, null, true, WallpaperManager.FLAG_LOCK);
+                     ThemeUtils.closeQuietly(in);
+                 }
+             }
+@@ -569,7 +569,7 @@ public class ThemeService extends IThemeService.Stub {
+             }
+         } else if (TextUtils.isEmpty(pkgName)) {
+             try {
+-                wm.clear(false);
++                wm.clear(WallpaperManager.FLAG_SYSTEM);
+             } catch (IOException e) {
+                 return false;
+             } finally {
+@@ -986,7 +986,8 @@ public class ThemeService extends IThemeService.Stub {
+         List<PackageInfo> packages = mPM.getInstalledPackages(0);
+         for (PackageInfo info : packages) {
+             if (!defaultTheme.equals(info.packageName) &&
+-                    (info.isThemeApk || info.isLegacyThemeApk || info.isLegacyIconPackApk)) {
++                    (ThemePackages.isThemeApk(mPM, info.packageName)
++                            || ThemePackages.isLegacyIconPackApk(mPM, info.packageName))) {
+                 msg = mHandler.obtainMessage(
+                         ResourceProcessingHandler.MESSAGE_QUEUE_THEME_FOR_PROCESSING,
+                         0, 0, info.packageName);
+-- 
+2.43.0
+

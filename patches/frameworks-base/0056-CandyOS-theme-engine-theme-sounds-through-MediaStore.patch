@@ -1,0 +1,134 @@
+From 27b1660ccb0b2d095c898c2282053286127eadaf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 09:07:31 -0400
+Subject: [PATCH 56/57] CandyOS theme engine: theme sounds through MediaStore
+
+Android 17's MediaStore no longer indexes /data/system, so a theme's
+ringtone, notification and alarm sounds are copied into shared storage
+(Ringtones/Notifications/Alarms, "CandyOS themes" folder) and set as the
+default from there; applying another theme removes the previous ones.
+---
+ core/java/android/content/pm/ThemeUtils.java | 86 +++++++++++++++-----
+ 1 file changed, 64 insertions(+), 22 deletions(-)
+
+diff --git a/core/java/android/content/pm/ThemeUtils.java b/core/java/android/content/pm/ThemeUtils.java
+index 7ac809657..0852c91d4 100644
+--- a/core/java/android/content/pm/ThemeUtils.java
++++ b/core/java/android/content/pm/ThemeUtils.java
+@@ -411,42 +411,76 @@ public class ThemeUtils {
+                 (fileName.endsWith(".mp3") || fileName.endsWith(".ogg")));
+     }
+ 
++    /**
++     * CandyOS: Android 17's MediaStore no longer indexes files under /data/system, so the
++     * theme's sound is copied into shared storage through MediaStore (Ringtones,
++     * Notifications or Alarms, in a "CandyOS themes" folder) and made the default there.
++     */
+     public static boolean setAudible(Context context, File ringtone, int type, String name) {
+-        final String path = ringtone.getAbsolutePath();
+-        final String mimeType = name.endsWith(".ogg") ? "audio/ogg" : "audio/mp3";
+-        ContentValues values = new ContentValues();
+-        values.put(MediaStore.MediaColumns.DATA, path);
+-        values.put(MediaStore.MediaColumns.TITLE, name);
++        final String fileName = ringtone.getName();
++        final String mimeType = fileName.endsWith(".ogg") ? "audio/ogg" : "audio/mpeg";
++        final ContentResolver resolver = context.getContentResolver();
++        final ContentValues values = new ContentValues();
++        values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
++        values.put(MediaStore.MediaColumns.TITLE, name != null ? name : fileName);
+         values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
+-        values.put(MediaStore.MediaColumns.SIZE, ringtone.length());
++        values.put(MediaStore.MediaColumns.RELATIVE_PATH, themedAudibleFolder(type));
++        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+         values.put(MediaStore.Audio.Media.IS_RINGTONE, type == RingtoneManager.TYPE_RINGTONE);
+-        values.put(MediaStore.Audio.Media.IS_NOTIFICATION, type == RingtoneManager.TYPE_NOTIFICATION);
++        values.put(MediaStore.Audio.Media.IS_NOTIFICATION,
++                type == RingtoneManager.TYPE_NOTIFICATION);
+         values.put(MediaStore.Audio.Media.IS_ALARM, type == RingtoneManager.TYPE_ALARM);
+         values.put(MediaStore.Audio.Media.IS_MUSIC, false);
+-
+-        Uri uri = MediaStore.Audio.Media.getContentUriForPath(path);
+         Uri newUri = null;
+-        Cursor c = context.getContentResolver().query(uri,
+-                new String[] {MediaStore.MediaColumns._ID},
+-                MediaStore.MediaColumns.DATA + "='" + path + "'",
+-                null, null);
+-        if (c != null && c.getCount() > 0) {
+-            c.moveToFirst();
+-            long id = c.getLong(0);
+-            c.close();
+-            newUri = Uri.withAppendedPath(Uri.parse(MEDIA_CONTENT_URI), "" + id);
+-            context.getContentResolver().update(uri, values, MediaStore.MediaColumns._ID + "=" + id, null);
+-        }
+-        if (newUri == null)
+-            newUri = context.getContentResolver().insert(uri, values);
+         try {
++            newUri = resolver.insert(MediaStore.Audio.Media.getContentUri(
++                    MediaStore.VOLUME_EXTERNAL_PRIMARY), values);
++            if (newUri == null) return false;
++            try (java.io.InputStream in = new java.io.FileInputStream(ringtone);
++                    OutputStream out = resolver.openOutputStream(newUri)) {
++                in.transferTo(out);
++            }
++            final ContentValues done = new ContentValues();
++            done.put(MediaStore.MediaColumns.IS_PENDING, 0);
++            resolver.update(newUri, done, null, null);
+             RingtoneManager.setActualDefaultRingtoneUri(context, type, newUri);
+         } catch (Exception e) {
++            Log.w(TAG, "Could not set the theme sound " + fileName, e);
++            if (newUri != null) {
++                try {
++                    resolver.delete(newUri, null, null);
++                } catch (RuntimeException ignored) {
++                    // nothing left to clean
++                }
++            }
+             return false;
+         }
+         return true;
+     }
+ 
++    /** Where a theme's sounds of one kind go in shared storage. */
++    public static String themedAudibleFolder(int type) {
++        final String base;
++        switch (type) {
++            case RingtoneManager.TYPE_ALARM: base = "Alarms"; break;
++            case RingtoneManager.TYPE_NOTIFICATION: base = "Notifications"; break;
++            default: base = "Ringtones"; break;
++        }
++        return base + "/CandyOS themes/";
++    }
++
++    /** Removes the previous theme's sounds of one kind from shared storage. */
++    public static void clearThemedAudibles(Context context, int type) {
++        try {
++            context.getContentResolver().delete(MediaStore.Audio.Media.getContentUri(
++                    MediaStore.VOLUME_EXTERNAL_PRIMARY),
++                    MediaStore.MediaColumns.RELATIVE_PATH + "=?",
++                    new String[] { themedAudibleFolder(type) });
++        } catch (RuntimeException e) {
++            Log.w(TAG, "Could not clear the previous theme sounds", e);
++        }
++    }
++
+     public static boolean setDefaultAudible(Context context, int type) {
+         final String audiblePath = getDefaultAudiblePath(type);
+         if (audiblePath != null) {
+@@ -494,6 +528,14 @@ public class ThemeUtils {
+     }
+ 
+     public static void clearAudibles(Context context, String audiblePath) {
++        // CandyOS: the theme's sounds live in shared storage (setAudible)
++        if (audiblePath.equals(SYSTEM_THEME_ALARM_PATH)) {
++            clearThemedAudibles(context, RingtoneManager.TYPE_ALARM);
++        } else if (audiblePath.equals(SYSTEM_THEME_NOTIFICATION_PATH)) {
++            clearThemedAudibles(context, RingtoneManager.TYPE_NOTIFICATION);
++        } else if (audiblePath.equals(SYSTEM_THEME_RINGTONE_PATH)) {
++            clearThemedAudibles(context, RingtoneManager.TYPE_RINGTONE);
++        }
+         final File audibleDir = new File(audiblePath);
+         if (audibleDir.exists()) {
+             String[] files = audibleDir.list();
+-- 
+2.43.0
+

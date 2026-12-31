@@ -1,0 +1,37 @@
+From 19b2ab7736c14ca5c4d14ca2603b61ef5c5aab9f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 09:08:37 -0400
+Subject: [PATCH 57/57] CandyOS theme engine: boot animation plays the applied
+ theme's
+
+As in CM11, bootanimation looks for the theme's animation first
+(/data/system/theme/bootanimation.zip, written by ThemeService), then the
+usual product/oem/system ones.
+---
+ cmds/bootanimation/BootAnimation.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/cmds/bootanimation/BootAnimation.cpp b/cmds/bootanimation/BootAnimation.cpp
+index 31b87d852..2bd0cc2f7 100644
+--- a/cmds/bootanimation/BootAnimation.cpp
++++ b/cmds/bootanimation/BootAnimation.cpp
+@@ -73,6 +73,8 @@ namespace android {
+ 
+ using ui::DisplayMode;
+ 
++// CandyOS: the boot animation of the applied CM11 theme (ThemeService copies it here)
++static const char THEME_BOOTANIMATION_FILE[] = "/data/system/theme/bootanimation.zip";
+ static const char OEM_BOOTANIMATION_FILE[] = "/oem/media/bootanimation.zip";
+ static const char PRODUCT_BOOTANIMATION_DIR[] = "/product/media/";
+ static const char PRODUCT_BOOTANIMATION_DARK_FILE[] = "bootanimation-dark.zip";
+@@ -699,6 +701,7 @@ void BootAnimation::findBootAnimationFile() {
+         android::base::GetProperty("ro.product.bootanim.file", playDarkAnim ?
+         PRODUCT_BOOTANIMATION_DARK_FILE : PRODUCT_BOOTANIMATION_FILE);
+     static const std::vector<std::string> bootFiles = {
++        THEME_BOOTANIMATION_FILE,
+         APEX_BOOTANIMATION_FILE, productBootanimationFile,
+         OEM_BOOTANIMATION_FILE, SYSTEM_BOOTANIMATION_FILE
+     };
+-- 
+2.43.0
+

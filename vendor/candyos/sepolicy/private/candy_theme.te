@@ -1,0 +1,16 @@
+# CandyOS: CyanogenMod 11's theme engine.
+#
+# ThemeService (system_server) keeps the applied theme's boot animation and staging
+# copies of its sounds and overlay images in /data/system/theme. bootanimation reads the
+# theme's boot animation from there at boot, as CM11's did.
+type candy_theme_data_file, file_type, data_file_type, core_data_file_type;
+
+# system_server creates /data/system/theme under /data/system; label it on creation
+type_transition system_server system_data_file:dir candy_theme_data_file "theme";
+allow system_server candy_theme_data_file:dir create_dir_perms;
+allow system_server candy_theme_data_file:file create_file_perms;
+
+# bootanimation plays /data/system/theme/bootanimation.zip
+allow bootanim system_data_file:dir search;
+allow bootanim candy_theme_data_file:dir search;
+allow bootanim candy_theme_data_file:file r_file_perms;

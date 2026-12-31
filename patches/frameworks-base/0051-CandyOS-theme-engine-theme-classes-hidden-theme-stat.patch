@@ -1,0 +1,1036 @@
+From ccbba5ada114047461d096d895f5289d3f6cfffd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:25:35 -0400
+Subject: [PATCH 51/57] CandyOS theme engine: theme classes hidden, theme state
+ in Settings, icon packs from the APK
+
+- Every imported CM11 theme class and AIDL is @hide (no public API change).
+- ThemeConfig keeps CM11's persisted keys itself (themeConfig etc. in
+  Settings.Secure) instead of on Configuration, which has no theme on
+  Android 17; DEFAULT_THEME_PACKAGE/COMPONENTS move there too.
+- ThemeUtils reads the applied theme from Settings; the settings.db boot
+  read is gone (Android 17 keeps settings in binary XML).
+- IconPackHelper reads icons straight from the installed pack: a CM11
+  theme's assets/icons/res (density buckets, appfilter.xml) or an ADW/Nova
+  pack's resources. ComposedIconInfo holds the drawables; CM11's appfilter
+  parsing, composition and colour filters are kept.
+---
+ core/java/android/app/IconPackHelper.java     | 676 +++++++++---------
+ .../android/content/pm/LegacyThemeInfo.aidl   |   1 +
+ core/java/android/content/pm/ThemeInfo.aidl   |   1 +
+ core/java/android/content/pm/ThemeUtils.java  |  50 +-
+ .../java/android/content/res/ThemeConfig.java |  21 +-
+ .../android/internal/util/cm/ImageUtils.java  |   1 +
+ 6 files changed, 362 insertions(+), 388 deletions(-)
+
+diff --git a/core/java/android/app/IconPackHelper.java b/core/java/android/app/IconPackHelper.java
+index ceea8987c..962158725 100644
+--- a/core/java/android/app/IconPackHelper.java
++++ b/core/java/android/app/IconPackHelper.java
+@@ -15,19 +15,16 @@
+  */
+ package android.app;
+ 
+-import java.io.File;
+-import java.io.FilenameFilter;
+-import java.io.IOException;
+-import java.io.InputStream;
+-import java.util.ArrayList;
+-import java.util.HashMap;
+-import java.util.List;
+-import java.util.Map;
+-import java.util.Random;
+-
+-import android.content.pm.PackageInfo;
+-import android.content.res.IThemeService;
++import android.content.ComponentName;
++import android.content.Context;
++import android.content.pm.ActivityInfo;
++import android.content.pm.PackageManager;
++import android.content.pm.PackageManager.NameNotFoundException;
++import android.content.res.AssetManager;
++import android.content.res.Resources;
++import android.content.res.XmlResourceParser;
+ import android.graphics.Bitmap;
++import android.graphics.BitmapFactory;
+ import android.graphics.Canvas;
+ import android.graphics.Color;
+ import android.graphics.ColorMatrix;
+@@ -38,29 +35,40 @@ import android.graphics.PorterDuff;
+ import android.graphics.PorterDuffXfermode;
+ import android.graphics.Rect;
+ import android.graphics.drawable.BitmapDrawable;
+-import android.graphics.drawable.PaintDrawable;
+-import android.os.RemoteException;
+-import android.os.ServiceManager;
++import android.graphics.drawable.Drawable;
++import android.text.TextUtils;
++import android.util.DisplayMetrics;
+ import android.util.Log;
+-import android.util.TypedValue;
++
+ import org.xmlpull.v1.XmlPullParser;
+ import org.xmlpull.v1.XmlPullParserException;
+ import org.xmlpull.v1.XmlPullParserFactory;
+ 
+-import android.content.ComponentName;
+-import android.content.Context;
+-import android.content.pm.ActivityInfo;
+-import android.content.pm.PackageManager.NameNotFoundException;
+-import android.content.pm.ThemeUtils;
+-import android.content.res.AssetManager;
+-import android.content.res.Configuration;
+-import android.content.res.Resources;
+-import android.content.res.XmlResourceParser;
+-import android.graphics.drawable.Drawable;
+-import android.text.TextUtils;
+-import android.util.DisplayMetrics;
++import java.io.IOException;
++import java.io.InputStream;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Random;
+ 
+-/** @hide */
++/**
++ * CyanogenMod 11's icon pack support, on Android 17.
++ *
++ * <p>CM11 compiled each theme's icons into a separate resource table at install time and
++ * looked them up by resource id. Android 17 can't do that, so icons are read straight from
++ * the installed icon pack package, which every app may read:
++ * <ul>
++ *   <li>CM11 themes: {@code assets/icons/res/drawable-<density>/*.png} with
++ *       {@code assets/icons/res/xml/appfilter.xml}, read through the package's assets;</li>
++ *   <li>ADW/Nova-style icon packs: {@code appfilter.xml} in assets or res/xml and the
++ *       drawables as ordinary resources.</li>
++ * </ul>
++ * The appfilter format (item, iconback, iconmask, iconupon, scale, filters) and the icon
++ * composition are CM11's, unchanged.
++ *
++ * @hide
++ */
+ public class IconPackHelper {
+     private static final String TAG = IconPackHelper.class.getSimpleName();
+     private static final String ICON_MASK_TAG = "iconmask";
+@@ -75,12 +83,14 @@ public class IconPackHelper {
+     private static final ComponentName ICON_SCALE_COMPONENT;
+ 
+     private static final float DEFAULT_SCALE = 1.0f;
+-    private static final int COMPOSED_ICON_COOKIE = 128;
++
++    /** Where a CM11 theme keeps its icon pack inside the APK's assets. */
++    public static final String THEME_ICONS_ASSET_DIR = "icons";
+ 
+     private final Context mContext;
+     private Map<ComponentName, String> mIconPackResourceMap;
+     private String mLoadedIconPackName;
+-    private Resources mLoadedIconPackResource;
++    private IconSource mSource;
+     private ComposedIconInfo mComposedIconInfo;
+     private int mIconBackCount = 0;
+     private ColorFilterUtils.Builder mFilterBuilder;
+@@ -92,16 +102,158 @@ public class IconPackHelper {
+         ICON_SCALE_COMPONENT = new ComponentName(ICON_SCALE_TAG, "");
+     }
+ 
++    /** CM11's composed-icon description, holding the drawables themselves. */
++    public static class ComposedIconInfo {
++        public Drawable[] iconBacks;
++        public Drawable iconMask;
++        public Drawable iconUpon;
++        public float iconScale = DEFAULT_SCALE;
++        public int iconSize;
++        public int iconDensity;
++        public float[] colorFilter;
++    }
++
+     public IconPackHelper(Context context) {
+         mContext = context;
+         mIconPackResourceMap = new HashMap<ComponentName, String>();
+-        ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
++        ActivityManager am = context.getSystemService(ActivityManager.class);
+         mComposedIconInfo = new ComposedIconInfo();
+-        mComposedIconInfo.iconSize = am.getLauncherLargeIconSize();
+-        mComposedIconInfo.iconDensity = am.getLauncherLargeIconDensity();
++        mComposedIconInfo.iconSize = am != null ? am.getLauncherLargeIconSize() : 0;
++        mComposedIconInfo.iconDensity = am != null ? am.getLauncherLargeIconDensity()
++                : context.getResources().getDisplayMetrics().densityDpi;
+         mFilterBuilder = new ColorFilterUtils.Builder();
+     }
+ 
++    // ---- where the icons come from ------------------------------------------------------
++
++    private interface IconSource {
++        /** The appfilter parser, or null. */
++        XmlPullParser openAppFilter() throws IOException, XmlPullParserException;
++        /** The named drawable at (about) the given density, or null. */
++        Drawable getDrawable(String name, int density);
++    }
++
++    /** A CM11 theme: icons under assets/icons/res, read through the package's assets. */
++    private static final class ThemeAssetsSource implements IconSource {
++        private final Resources mRes;
++        private final AssetManager mAssets;
++        // density buckets present in the pack, e.g. 480 -> "icons/res/drawable-xxhdpi"
++        private final List<int[]> mDensities = new ArrayList<>();
++        private final List<String> mDirs = new ArrayList<>();
++
++        ThemeAssetsSource(Resources res) throws IOException {
++            mRes = res;
++            mAssets = res.getAssets();
++            final String base = THEME_ICONS_ASSET_DIR + "/res";
++            for (String dir : mAssets.list(base)) {
++                if (!dir.startsWith("drawable")) continue;
++                mDensities.add(new int[] { densityOf(dir) });
++                mDirs.add(base + "/" + dir);
++            }
++        }
++
++        static boolean has(Resources res) {
++            try {
++                final String[] dirs = res.getAssets().list(THEME_ICONS_ASSET_DIR + "/res");
++                return dirs != null && dirs.length > 0;
++            } catch (IOException e) {
++                return false;
++            }
++        }
++
++        private static int densityOf(String dir) {
++            if (dir.contains("xxxhdpi")) return DisplayMetrics.DENSITY_XXXHIGH;
++            if (dir.contains("xxhdpi")) return DisplayMetrics.DENSITY_XXHIGH;
++            if (dir.contains("xhdpi")) return DisplayMetrics.DENSITY_XHIGH;
++            if (dir.contains("hdpi")) return DisplayMetrics.DENSITY_HIGH;
++            if (dir.contains("tvdpi")) return DisplayMetrics.DENSITY_TV;
++            if (dir.contains("ldpi")) return DisplayMetrics.DENSITY_LOW;
++            if (dir.contains("nodpi")) return 0;
++            return DisplayMetrics.DENSITY_MEDIUM;
++        }
++
++        @Override
++        public XmlPullParser openAppFilter() throws IOException, XmlPullParserException {
++            final InputStream in = mAssets.open(THEME_ICONS_ASSET_DIR + "/res/xml/appfilter.xml");
++            final XmlPullParser parser = XmlPullParserFactory.newInstance().newPullParser();
++            parser.setInput(in, "UTF-8");
++            return parser;
++        }
++
++        @Override
++        public Drawable getDrawable(String name, int density) {
++            // the nearest bucket at or above the wanted density, else the largest below it
++            int best = -1;
++            for (int i = 0; i < mDirs.size(); i++) {
++                final int d = mDensities.get(i)[0];
++                if (best < 0) { best = i; continue; }
++                final int b = mDensities.get(best)[0];
++                final boolean dUp = d >= density, bUp = b >= density;
++                if (dUp && (!bUp || d < b)) best = i;
++                else if (!dUp && !bUp && d > b) best = i;
++            }
++            for (int pass = 0; pass < 2; pass++) {
++                for (int i = 0; i < mDirs.size(); i++) {
++                    if (pass == 0 && i != best) continue;
++                    final Drawable d = decode(mDirs.get(i) + "/" + name + ".png",
++                            mDensities.get(i)[0]);
++                    if (d != null) return d;
++                }
++            }
++            return null;
++        }
++
++        private Drawable decode(String path, int bucketDensity) {
++            try (InputStream in = mAssets.open(path)) {
++                final BitmapFactory.Options opts = new BitmapFactory.Options();
++                opts.inDensity = bucketDensity > 0 ? bucketDensity
++                        : mRes.getDisplayMetrics().densityDpi;
++                opts.inTargetDensity = mRes.getDisplayMetrics().densityDpi;
++                final Bitmap bmp = BitmapFactory.decodeStream(in, null, opts);
++                return bmp != null ? new BitmapDrawable(mRes, bmp) : null;
++            } catch (IOException e) {
++                return null;
++            }
++        }
++    }
++
++    /** An ADW/Nova-style icon pack: appfilter and drawables as the package's resources. */
++    private static final class ResourcesSource implements IconSource {
++        private final Resources mRes;
++        private final String mPkg;
++
++        ResourcesSource(Resources res, String pkg) {
++            mRes = res;
++            mPkg = pkg;
++        }
++
++        @Override
++        public XmlPullParser openAppFilter() throws IOException, XmlPullParserException {
++            try {
++                final InputStream in = mRes.getAssets().open("appfilter.xml");
++                final XmlPullParser parser = XmlPullParserFactory.newInstance().newPullParser();
++                parser.setInput(in, "UTF-8");
++                return parser;
++            } catch (IOException e) {
++                final int resId = mRes.getIdentifier("appfilter", "xml", mPkg);
++                return resId != 0 ? mRes.getXml(resId) : null;
++            }
++        }
++
++        @Override
++        public Drawable getDrawable(String name, int density) {
++            final int id = mRes.getIdentifier(name, "drawable", mPkg);
++            if (id == 0) return null;
++            try {
++                return mRes.getDrawableForDensity(id, density, null);
++            } catch (Resources.NotFoundException e) {
++                return null;
++            }
++        }
++    }
++
++    // ---- loading a pack ------------------------------------------------------------------
++
+     private void loadResourcesFromXmlParser(XmlPullParser parser,
+             Map<ComponentName, String> iconPackResources) throws XmlPullParserException, IOException {
+         mIconBackCount = 0;
+@@ -199,26 +351,60 @@ public class IconPackHelper {
+         return false;
+     }
+ 
++    /** Loads an icon pack (a CM11 theme or an ADW/Nova pack); null unloads. */
+     public void loadIconPack(String packageName) throws NameNotFoundException {
++        mComposedIconInfo.iconBacks = null;
++        mComposedIconInfo.iconMask = mComposedIconInfo.iconUpon = null;
++        mComposedIconInfo.iconScale = DEFAULT_SCALE;
++        mComposedIconInfo.colorFilter = null;
++        mIconPackResourceMap = new HashMap<ComponentName, String>();
++        mSource = null;
++        mLoadedIconPackName = null;
+         if (packageName == null) {
+-            mLoadedIconPackResource = null;
+-            mLoadedIconPackName = null;
+-            mComposedIconInfo.iconBacks = null;
+-            mComposedIconInfo.iconMask = mComposedIconInfo.iconUpon = 0;
+-            mComposedIconInfo.iconScale = 0;
+-            mComposedIconInfo.colorFilter = null;
+-        } else {
+-            mIconBackCount = 0;
+-            Resources res = createIconResource(mContext, packageName);
+-            mIconPackResourceMap = getIconResMapFromXml(res, packageName);
+-            mLoadedIconPackResource = res;
+-            mLoadedIconPackName = packageName;
+-            loadComposedIconComponents();
+-            ColorMatrix cm = mFilterBuilder.build();
+-            if (cm != null) {
+-                mComposedIconInfo.colorFilter = cm.getArray().clone();
++            return;
++        }
++        mIconBackCount = 0;
++        mFilterBuilder = new ColorFilterUtils.Builder();
++        final Resources res = mContext.getPackageManager()
++                .getResourcesForApplication(packageName);
++        IconSource source = null;
++        if (ThemeAssetsSource.has(res)) {
++            try {
++                source = new ThemeAssetsSource(res);
++            } catch (IOException e) {
++                Log.w(TAG, "Unreadable theme icons in " + packageName, e);
++            }
++        }
++        if (source == null) {
++            source = new ResourcesSource(res, packageName);
++        }
++        final Map<ComponentName, String> map = new HashMap<ComponentName, String>();
++        try {
++            final XmlPullParser parser = source.openAppFilter();
++            if (parser != null) {
++                try {
++                    loadResourcesFromXmlParser(parser, map);
++                } finally {
++                    if (parser instanceof XmlResourceParser) {
++                        ((XmlResourceParser) parser).close();
++                    }
++                }
+             }
++        } catch (IOException | XmlPullParserException e) {
++            Log.w(TAG, "No usable appfilter in " + packageName, e);
+         }
++        mSource = source;
++        mIconPackResourceMap = map;
++        mLoadedIconPackName = packageName;
++        loadComposedIconComponents();
++        ColorMatrix cm = mFilterBuilder.build();
++        if (cm != null) {
++            mComposedIconInfo.colorFilter = cm.getArray().clone();
++        }
++    }
++
++    public String getLoadedIconPackName() {
++        return mLoadedIconPackName;
+     }
+ 
+     public ComposedIconInfo getComposedIconInfo() {
+@@ -226,17 +412,20 @@ public class IconPackHelper {
+     }
+ 
+     private void loadComposedIconComponents() {
+-        mComposedIconInfo.iconMask = getResourceIdForName(ICON_MASK_COMPONENT);
+-        mComposedIconInfo.iconUpon = getResourceIdForName(ICON_UPON_COMPONENT);
++        final int density = mComposedIconInfo.iconDensity;
++        mComposedIconInfo.iconMask = drawableFor(ICON_MASK_COMPONENT, density);
++        mComposedIconInfo.iconUpon = drawableFor(ICON_UPON_COMPONENT, density);
+ 
+         // Take care of loading iconback which can have multiple images
+         if (mIconBackCount > 0) {
+-            mComposedIconInfo.iconBacks = new int[mIconBackCount];
++            final List<Drawable> backs = new ArrayList<>();
+             for (int i = 0; i < mIconBackCount; i++) {
+-                mComposedIconInfo.iconBacks[i] =
+-                        getResourceIdForName(
+-                                new ComponentName(String.format(ICON_BACK_FORMAT, i), ""));
++                final Drawable d = drawableFor(
++                        new ComponentName(String.format(ICON_BACK_FORMAT, i), ""), density);
++                if (d != null) backs.add(d);
+             }
++            mComposedIconInfo.iconBacks = backs.isEmpty() ? null
++                    : backs.toArray(new Drawable[0]);
+         }
+ 
+         // Get the icon scale from this pack
+@@ -252,262 +441,114 @@ public class IconPackHelper {
+         }
+     }
+ 
+-    private int getResourceIdForName(ComponentName component) {
+-        String item = mIconPackResourceMap.get(component);
+-        if (!TextUtils.isEmpty(item)) {
+-            return getResourceIdForDrawable(item);
+-        }
+-        return 0;
++    private Drawable drawableFor(ComponentName component, int density) {
++        final String item = mIconPackResourceMap.get(component);
++        if (TextUtils.isEmpty(item) || mSource == null) return null;
++        return mSource.getDrawable(item, density);
+     }
+ 
+-    public static Resources createIconResource(Context context, String packageName) throws NameNotFoundException {
+-        PackageInfo info = context.getPackageManager().getPackageInfo(packageName, 0);
+-        String themeApk = info.applicationInfo.publicSourceDir;
+-
+-        String prefixPath;
+-        String iconApkPath;
+-        String iconResPath;
+-        if (info.isLegacyIconPackApk) {
+-            iconResPath = "";
+-            iconApkPath = "";
+-            prefixPath = "";
+-        } else {
+-            prefixPath = ThemeUtils.ICONS_PATH; //path inside APK
+-            iconApkPath = ThemeUtils.getIconPackApkPath(packageName);
+-            iconResPath = ThemeUtils.getIconPackResPath(packageName);
+-        }
+-
+-        AssetManager assets = new AssetManager();
+-        assets.addIconPath(themeApk, iconResPath, iconApkPath,
+-                prefixPath, Resources.THEME_ICON_PKG_ID);
+-
+-        DisplayMetrics dm = context.getResources().getDisplayMetrics();
+-        Configuration config = context.getResources().getConfiguration();
+-        Resources res = new Resources(assets, dm, config);
+-        return res;
++    public boolean isIconPackLoaded() {
++        return mLoadedIconPackName != null && mSource != null;
+     }
+ 
+-    public Map<ComponentName, String> getIconResMapFromXml(Resources res, String packageName) {
+-        XmlPullParser parser = null;
+-        InputStream inputStream = null;
+-        Map<ComponentName, String> iconPackResources = new HashMap<ComponentName, String>();
+-
+-        try {
+-            inputStream = res.getAssets().open("appfilter.xml");
+-            XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
+-            parser = factory.newPullParser();
+-            parser.setInput(inputStream, "UTF-8");
+-        } catch (Exception e) {
+-            // Catch any exception since we want to fall back to parsing the xml/
+-            // resource in all cases
+-            int resId = res.getIdentifier("appfilter", "xml", packageName);
+-            if (resId != 0) {
+-                parser = res.getXml(resId);
+-            }
+-        }
+-
+-        if (parser != null) {
+-            try {
+-                  loadResourcesFromXmlParser(parser, iconPackResources);
+-                  return iconPackResources;
+-            } catch (XmlPullParserException e) {
+-                e.printStackTrace();
+-            } catch (IOException e) {
+-                e.printStackTrace();
+-            } finally {
+-                // Cleanup resources
+-                if (parser instanceof XmlResourceParser) {
+-                    ((XmlResourceParser) parser).close();
+-                } else if (inputStream != null) {
+-                    try {
+-                        inputStream.close();
+-                    } catch (IOException e) {
+-                    }
+-                }
+-            }
+-        }
+-
+-        // Application uses a different theme format (most likely launcher pro)
+-        int arrayId = res.getIdentifier("theme_iconpack", "array", packageName);
+-        if (arrayId == 0) {
+-            arrayId = res.getIdentifier("icon_pack", "array", packageName);
+-        }
+-
+-        if (arrayId != 0) {
+-            String[] iconPack = res.getStringArray(arrayId);
+-            ComponentName compName = null;
+-            for (String entry : iconPack) {
+-
+-                if (TextUtils.isEmpty(entry)) {
+-                    continue;
+-                }
+-
+-                String icon = entry;
+-                entry = entry.replaceAll("_", ".");
+-
+-                compName = new ComponentName(entry.toLowerCase(), "");
+-                iconPackResources.put(compName, icon);
+-
+-                int activityIndex = entry.lastIndexOf(".");
+-                if (activityIndex <= 0 || activityIndex == entry.length() - 1) {
+-                    continue;
+-                }
+-
+-                String iconPackage = entry.substring(0, activityIndex);
+-                if (TextUtils.isEmpty(iconPackage)) {
+-                    continue;
+-                }
+-
+-                String iconActivity = entry.substring(activityIndex + 1);
+-                if (TextUtils.isEmpty(iconActivity)) {
+-                    continue;
+-                }
+-
+-                // Store entries as lower case to ensure match
+-                iconPackage = iconPackage.toLowerCase();
+-                iconActivity = iconActivity.toLowerCase();
+-
+-                iconActivity = iconPackage + "." + iconActivity;
+-                compName = new ComponentName(iconPackage, iconActivity);
+-                iconPackResources.put(compName, icon);
+-            }
+-        }
+-        return iconPackResources;
++    /** True if the pack has its own icon for this activity (or its package). */
++    public boolean hasIconForActivity(ActivityInfo info) {
++        return isIconPackLoaded() && drawableNameFor(info) != null;
+     }
+ 
+-    boolean isIconPackLoaded() {
+-        return mLoadedIconPackResource != null &&
+-                mLoadedIconPackName != null &&
+-                mIconPackResourceMap != null;
++    private String drawableNameFor(ActivityInfo info) {
++        String drawable = mIconPackResourceMap.get(new ComponentName(
++                info.packageName.toLowerCase(), info.name != null ? info.name.toLowerCase() : ""));
++        if (drawable == null) {
++            // Icon pack doesn't have an icon for the activity, fallback to package icon
++            drawable = mIconPackResourceMap.get(
++                    new ComponentName(info.packageName.toLowerCase(), ""));
++        }
++        return drawable;
+     }
+ 
+-    private int getResourceIdForDrawable(String resource) {
+-        int resId = mLoadedIconPackResource.getIdentifier(resource, "drawable", mLoadedIconPackName);
+-        return resId;
++    public Drawable getDrawableForActivity(ActivityInfo info) {
++        return getDrawableForActivityWithDensity(info, mComposedIconInfo.iconDensity);
+     }
+ 
+-    public int getResourceIdForActivityIcon(ActivityInfo info) {
+-        if (!isIconPackLoaded()) {
+-            return 0;
+-        }
+-        ComponentName compName = new ComponentName(info.packageName.toLowerCase(),
+-                info.name.toLowerCase());
+-        String drawable = mIconPackResourceMap.get(compName);
+-        if (drawable != null) {
+-            int resId = getResourceIdForDrawable(drawable);
+-            if (resId != 0) return resId;
+-        }
+-
+-        // Icon pack doesn't have an icon for the activity, fallback to package icon
+-        compName = new ComponentName(info.packageName.toLowerCase(), "");
+-        drawable = mIconPackResourceMap.get(compName);
+-        if (drawable == null) {
+-            return 0;
+-        }
+-        return getResourceIdForDrawable(drawable);
++    public Drawable getDrawableForActivityWithDensity(ActivityInfo info, int density) {
++        if (!isIconPackLoaded()) return null;
++        final String name = drawableNameFor(info);
++        return name != null ? mSource.getDrawable(name, density) : null;
+     }
+ 
+-    public int getResourceIdForApp(String pkgName) {
++    public Drawable getDrawableForApp(String pkgName, int density) {
+         ActivityInfo info = new ActivityInfo();
+         info.packageName = pkgName;
+         info.name = "";
+-        return getResourceIdForActivityIcon(info);
++        return getDrawableForActivityWithDensity(info, density);
+     }
+ 
+-    public Drawable getDrawableForActivity(ActivityInfo info) {
+-        int id = getResourceIdForActivityIcon(info);
+-        if (id == 0) return null;
+-        return mLoadedIconPackResource.getDrawable(id, false);
+-    }
+-
+-    public Drawable getDrawableForActivityWithDensity(ActivityInfo info, int density) {
+-        int id = getResourceIdForActivityIcon(info);
+-        if (id == 0) return null;
+-        return mLoadedIconPackResource.getDrawableForDensity(id, density, false);
++    /**
++     * The icon to show for an activity: the pack's own icon if it has one, else the app's
++     * icon composed with the pack's iconback/mask/upon/filter, else null (keep the app's).
++     */
++    public Drawable getThemedIcon(ActivityInfo info, Drawable appIcon, Resources res) {
++        if (!isIconPackLoaded()) return null;
++        final Drawable own = getDrawableForActivity(info);
++        if (own != null) return own;
++        if (appIcon != null && shouldComposeIcon(mComposedIconInfo)) {
++            return IconCustomizer.getComposedIconDrawable(appIcon, res, mComposedIconInfo,
++                    info.packageName + "/" + info.name);
++        }
++        return null;
+     }
+ 
+     public static boolean shouldComposeIcon(ComposedIconInfo iconInfo) {
+         return iconInfo != null &&
+-                (iconInfo.iconBacks != null || iconInfo.iconMask != 0 ||
+-                        iconInfo.iconUpon != 0 || iconInfo.colorFilter != null);
++                (iconInfo.iconBacks != null || iconInfo.iconMask != null ||
++                        iconInfo.iconUpon != null || iconInfo.colorFilter != null);
+     }
+ 
+     public static class IconCustomizer {
+         private static final Random sRandom = new Random();
+-        private static final IThemeService sThemeService;
+-
+-        static {
+-            sThemeService = IThemeService.Stub.asInterface(
+-                    ServiceManager.getService(Context.THEME_SERVICE));
+-        }
+ 
+         public static Drawable getComposedIconDrawable(Drawable icon, Context context,
+                                                        ComposedIconInfo iconInfo) {
+-            final Resources res = context.getResources();
+-            return getComposedIconDrawable(icon, res, iconInfo);
++            return getComposedIconDrawable(icon, context.getResources(), iconInfo, null);
+         }
+ 
+         public static Drawable getComposedIconDrawable(Drawable icon, Resources res,
+                                                        ComposedIconInfo iconInfo) {
++            return getComposedIconDrawable(icon, res, iconInfo, null);
++        }
++
++        /**
++         * @param key when set, the same app always gets the same iconback (CM11 picked by a
++         *            hash of the cached icon path); otherwise one is picked at random
++         */
++        public static Drawable getComposedIconDrawable(Drawable icon, Resources res,
++                ComposedIconInfo iconInfo, String key) {
+             if (iconInfo == null) return icon;
+-            int back = 0;
++            Drawable back = null;
+             if (iconInfo.iconBacks != null && iconInfo.iconBacks.length > 0) {
+-                back = iconInfo.iconBacks[sRandom.nextInt(iconInfo.iconBacks.length)];
++                final int i = key != null
++                        ? (key.hashCode() & 0x7fffffff) % iconInfo.iconBacks.length
++                        : sRandom.nextInt(iconInfo.iconBacks.length);
++                back = iconInfo.iconBacks[i];
+             }
+             Bitmap bmp = createIconBitmap(icon, res, back, iconInfo.iconMask, iconInfo.iconUpon,
+                     iconInfo.iconScale, iconInfo.iconSize, iconInfo.colorFilter);
+-            return bmp != null ? new BitmapDrawable(res, bmp): null;
+-        }
+-
+-        public static void getValue(Resources res, int resId, TypedValue outValue,
+-                                    Drawable baseIcon) {
+-            if (!(baseIcon instanceof BitmapDrawable)) return;
+-
+-            final String pkgName = res.getAssets().getAppName();
+-            TypedValue tempValue = new TypedValue();
+-            tempValue.setTo(outValue);
+-            outValue.assetCookie = COMPOSED_ICON_COOKIE;
+-            outValue.data = resId & (COMPOSED_ICON_COOKIE << 24 | 0x00ffffff);
+-            outValue.string = getCachedIconPath(pkgName, resId, outValue.density);
+-
+-            if (!(new File(outValue.string.toString()).exists())) {
+-                // compose the icon and cache it
+-                final ComposedIconInfo iconInfo = res.getComposedIconInfo();
+-                int back = 0;
+-                if (iconInfo.iconBacks != null && iconInfo.iconBacks.length > 0) {
+-                    back = iconInfo.iconBacks[(outValue.string.hashCode() & 0x7fffffff)
+-                            % iconInfo.iconBacks.length];
+-                }
+-                Bitmap bmp = createIconBitmap(baseIcon, res, back, iconInfo.iconMask,
+-                        iconInfo.iconUpon, iconInfo.iconScale, iconInfo.iconSize,
+-                        iconInfo.colorFilter);
+-                if (!cacheComposedIcon(bmp, getCachedIconName(pkgName, resId, outValue.density))) {
+-                    Log.w(TAG, "Unable to cache icon " + outValue.string);
+-                    // restore the original TypedValue
+-                    outValue.setTo(tempValue);
+-                }
+-            }
++            return bmp != null ? new BitmapDrawable(res, bmp) : icon;
+         }
+ 
+-        private static Bitmap createIconBitmap(Drawable icon, Resources res, int iconBack,
+-                                               int iconMask, int iconUpon, float scale,
+-                                               int iconSize, float[] colorFilter) {
++        private static Bitmap createIconBitmap(Drawable icon, Resources res, Drawable iconBack,
++                Drawable iconMask, Drawable iconUpon, float scale, int iconSize,
++                float[] colorFilter) {
+             if (iconSize <= 0) return null;
+ 
+             final Canvas canvas = new Canvas();
+             canvas.setDrawFilter(new PaintFlagsDrawFilter(Paint.ANTI_ALIAS_FLAG,
+                     Paint.FILTER_BITMAP_FLAG));
+ 
+-            int width = 0, height = 0;
+-            if (icon instanceof PaintDrawable) {
+-                PaintDrawable painter = (PaintDrawable) icon;
+-                painter.setIntrinsicWidth(iconSize);
+-                painter.setIntrinsicHeight(iconSize);
+-
+-                // A PaintDrawable does not have an exact size
+-                width = iconSize;
+-                height = iconSize;
+-            } else if (icon instanceof BitmapDrawable) {
++            int width = iconSize, height = iconSize;
++            Drawable source = icon;
++            if (icon instanceof BitmapDrawable) {
+                 // Ensure the bitmap has a density.
+                 BitmapDrawable bitmapDrawable = (BitmapDrawable) icon;
+                 Bitmap bitmap = bitmapDrawable.getBitmap();
+@@ -515,115 +556,68 @@ public class IconPackHelper {
+                     bitmapDrawable.setTargetDensity(res.getDisplayMetrics());
+                 }
+                 canvas.setDensity(bitmap.getDensity());
+-
+-                // If the original size of the icon isn't greater
+-                // than twice the size of recommended large icons
+-                // respect the original size of the icon
+-                // otherwise enormous icons can easily create
+-                // OOM situations.
++                // respect the original size unless it is huge (OOM guard, as in CM11)
+                 if ((bitmap.getWidth() < (iconSize * 2))
+                         && (bitmap.getHeight() < (iconSize * 2))) {
+                     width = bitmap.getWidth();
+                     height = bitmap.getHeight();
+-                } else {
+-                    width = iconSize;
+-                    height = iconSize;
+                 }
+             }
++            // CandyOS: Android 8+ adaptive and vector icons draw fine at iconSize
+ 
+             if (width <= 0 || height <= 0) return null;
+ 
+-            Bitmap bitmap = Bitmap.createBitmap(width, height,
+-                    Bitmap.Config.ARGB_8888);
++            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+             canvas.setBitmap(bitmap);
+ 
+             // Scale the original
+             Rect oldBounds = new Rect();
+-            oldBounds.set(icon.getBounds());
+-            icon.setBounds(0, 0, width, height);
++            oldBounds.set(source.getBounds());
++            source.setBounds(0, 0, width, height);
+             canvas.save();
+             canvas.scale(scale, scale, width / 2, height / 2);
+             if (colorFilter != null) {
+-                Paint p = null;
+-                if (icon instanceof BitmapDrawable) {
+-                    p = ((BitmapDrawable) icon).getPaint();
+-                } else if (icon instanceof PaintDrawable) {
+-                    p = ((PaintDrawable) icon).getPaint();
+-                }
+-                p.setColorFilter(new ColorMatrixColorFilter(colorFilter));
++                source = source.mutate();
++                source.setColorFilter(new ColorMatrixColorFilter(colorFilter));
+             }
+-            icon.draw(canvas);
++            source.draw(canvas);
+             canvas.restore();
+ 
++            final Rect bounds = new Rect(0, 0, width, height);
+             // Mask off the original if iconMask is not null
+-            if (iconMask != 0) {
+-                Drawable mask = res.getDrawable(iconMask);
+-                if (mask != null) {
+-                    mask.setBounds(icon.getBounds());
++            if (iconMask != null) {
++                final Drawable mask = iconMask.getConstantState() != null
++                        ? iconMask.getConstantState().newDrawable(res).mutate() : iconMask;
++                mask.setBounds(bounds);
++                if (mask instanceof BitmapDrawable) {
+                     ((BitmapDrawable) mask).getPaint().setXfermode(
+                             new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
+-                    mask.draw(canvas);
+                 }
++                mask.draw(canvas);
+             }
+             // Draw the iconBacks if not null and then the original (scaled and masked) icon on top
+-            if (iconBack != 0) {
+-                Drawable back = res.getDrawable(iconBack);
+-                if (back != null) {
+-                    back.setBounds(icon.getBounds());
++            if (iconBack != null) {
++                final Drawable back = iconBack.getConstantState() != null
++                        ? iconBack.getConstantState().newDrawable(res).mutate() : iconBack;
++                back.setBounds(bounds);
++                if (back instanceof BitmapDrawable) {
+                     ((BitmapDrawable) back).getPaint().setXfermode(
+                             new PorterDuffXfermode(PorterDuff.Mode.DST_OVER));
+-                    back.draw(canvas);
+                 }
++                back.draw(canvas);
+             }
+             // Finally draw the foreground if one was supplied
+-            if (iconUpon != 0) {
+-                Drawable upon = res.getDrawable(iconUpon);
+-                if (upon != null) {
+-                    upon.setBounds(icon.getBounds());
+-                    upon.draw(canvas);
+-                }
++            if (iconUpon != null) {
++                final Drawable upon = iconUpon.getConstantState() != null
++                        ? iconUpon.getConstantState().newDrawable(res) : iconUpon;
++                upon.setBounds(bounds);
++                upon.draw(canvas);
+             }
+-            icon.setBounds(oldBounds);
++            source.setBounds(oldBounds);
+             bitmap.setDensity(canvas.getDensity());
+ 
+             return bitmap;
+         }
+-
+-        private static boolean cacheComposedIcon(Bitmap bmp, String path) {
+-            try {
+-                return sThemeService.cacheComposedIcon(bmp, path);
+-            } catch (RemoteException e) {
+-                Log.e(TAG, "Unable to cache icon.", e);
+-            }
+-
+-            return false;
+-        }
+-
+-        private static String getCachedIconPath(String pkgName, int resId, int density) {
+-            return String.format("%s/%s", ThemeUtils.SYSTEM_THEME_ICON_CACHE_DIR,
+-                    getCachedIconName(pkgName, resId, density));
+-        }
+-
+-
+-        // Returns paths for all densities
+-        public static String[] getCachedIconPaths(String pkgName) {
+-            File iconCache = new File(ThemeUtils.SYSTEM_THEME_ICON_CACHE_DIR);
+-            final String prefix = String.format("%s", pkgName);
+-
+-            FilenameFilter filter = new FilenameFilter() {
+-                @Override
+-                public boolean accept(File dir, String filename) {
+-                    return filename.startsWith(prefix);
+-                }
+-            };
+-
+-            String[] validPaths = iconCache.list(filter);
+-            return validPaths != null ? validPaths : new String[0];
+-        }
+-
+-        private static String getCachedIconName(String pkgName, int resId, int density) {
+-            return String.format("%s_%08x_%d.png", pkgName, resId, density);
+-        }
+     }
+ 
+     public static class ColorFilterUtils {
+diff --git a/core/java/android/content/pm/LegacyThemeInfo.aidl b/core/java/android/content/pm/LegacyThemeInfo.aidl
+index 78cbce3c8..369b1fec2 100644
+--- a/core/java/android/content/pm/LegacyThemeInfo.aidl
++++ b/core/java/android/content/pm/LegacyThemeInfo.aidl
+@@ -1,3 +1,4 @@
+ package android.content.pm;
+ 
++/** @hide */
+ parcelable LegacyThemeInfo;
+diff --git a/core/java/android/content/pm/ThemeInfo.aidl b/core/java/android/content/pm/ThemeInfo.aidl
+index acbc85e9c..e9a5031ef 100644
+--- a/core/java/android/content/pm/ThemeInfo.aidl
++++ b/core/java/android/content/pm/ThemeInfo.aidl
+@@ -1,3 +1,4 @@
+ package android.content.pm;
+ 
++/** @hide */
+ parcelable ThemeInfo;
+diff --git a/core/java/android/content/pm/ThemeUtils.java b/core/java/android/content/pm/ThemeUtils.java
+index 3cf15d32b..dc1d4a743 100644
+--- a/core/java/android/content/pm/ThemeUtils.java
++++ b/core/java/android/content/pm/ThemeUtils.java
+@@ -136,10 +136,6 @@ public class ThemeUtils {
+         return getResTablePath(targetPkgName, overlayPkg.applicationInfo.publicSourceDir);
+     }
+ 
+-    public static String getResTablePath(String targetPkgName, PackageParser.Package overlayPkg) {
+-        return getResTablePath(targetPkgName, overlayPkg.applicationInfo.publicSourceDir);
+-    }
+-
+     public static String getResTablePath(String targetPkgName, String overlayApkPath) {
+         String restablePath = getResDir(targetPkgName, overlayApkPath) + "/resources.arsc";
+         return restablePath;
+@@ -155,10 +151,6 @@ public class ThemeUtils {
+         return getResDir(targetPkgName, overlayPkg.applicationInfo.publicSourceDir);
+     }
+ 
+-    public static String getResDir(String targetPkgName, PackageParser.Package overlayPkg) {
+-        return getResDir(targetPkgName, overlayPkg.applicationInfo.publicSourceDir);
+-    }
+-
+     public static String getResDir(String targetPkgName, String overlayApkPath) {
+         String restableName = overlayApkPath.replaceAll("/", "@") + "@" + targetPkgName;
+         if (restableName.startsWith("@")) restableName = restableName.substring(1);
+@@ -558,7 +550,7 @@ public class ThemeUtils {
+ 
+     public static String getDefaultThemePackageName(Context context) {
+         final String defaultThemePkg = Settings.Secure.getString(context.getContentResolver(),
+-                Settings.Secure.DEFAULT_THEME_PACKAGE);
++                ThemeConfig.DEFAULT_THEME_PACKAGE);
+         if (!TextUtils.isEmpty(defaultThemePkg)) {
+             PackageManager pm = context.getPackageManager();
+             try {
+@@ -686,8 +678,8 @@ public class ThemeUtils {
+      * @return
+      */
+     public static Map<String, String> returnToDefaults(Context context, String themePkgName) {
+-        final Configuration config = context.getResources().getConfiguration();
+-        final ThemeConfig themeConfig = config != null ? config.themeConfig : null;
++        // CandyOS: the applied theme lives in Settings.Secure, not in Configuration
++        final ThemeConfig themeConfig = ThemeConfig.getBootTheme(context.getContentResolver());
+         Map<String, String> returnToDefaultComponents = new HashMap<String, String>();
+         if (themePkgName != null && themeConfig != null) {
+             Map<String, String> defaultComponents = getDefaultComponents(context);
+@@ -729,38 +721,10 @@ public class ThemeUtils {
+      *         config
+      */
+     public static ThemeConfig getBootThemeDirty() {
+-        ThemeConfig config = null;
+-        SQLiteDatabase db = null;
+-        try {
+-            db = SQLiteDatabase.openDatabase(SETTINGS_DB, null,
+-                    SQLiteDatabase.OPEN_READONLY);
+-            if (db != null) {
+-                String selection = "name=?";
+-                String[] selectionArgs =
+-                        { Configuration.THEME_PKG_CONFIGURATION_PERSISTENCE_PROPERTY };
+-                String[] columns = {"value"};
+-                Cursor c = db.query(SETTINGS_SECURE_TABLE, columns, selection, selectionArgs,
+-                        null, null, null);
+-                if (c != null) {
+-                    if (c.getCount() > 0) {
+-                        c.moveToFirst();
+-                        String json = c.getString(0);
+-                        if (json != null) {
+-                            config = ThemeConfig.fromJson(json);
+-                        }
+-                    }
+-                    c.close();
+-                }
+-            }
+-        } catch (Exception e) {
+-            Log.w(TAG, "Unable to open " + SETTINGS_DB, e);
+-        } finally {
+-            if (db != null) {
+-                db.close();
+-            }
+-        }
+-
+-        return config;
++        // CandyOS: Android 17 keeps settings in binary XML, not settings.db, so there is
++        // nothing to read before the settings provider is up. Callers treat null as
++        // "no theme yet" and pick the theme up once the provider is ready.
++        return null;
+     }
+ 
+ 
+diff --git a/core/java/android/content/res/ThemeConfig.java b/core/java/android/content/res/ThemeConfig.java
+index 5deb7deac..6ac639f24 100644
+--- a/core/java/android/content/res/ThemeConfig.java
++++ b/core/java/android/content/res/ThemeConfig.java
+@@ -43,6 +43,19 @@ import java.util.Map;
+  * @hide
+  */
+ public class ThemeConfig implements Cloneable, Parcelable, Comparable<ThemeConfig> {
++    // CandyOS: CM11 kept these keys on Configuration; Android 17's Configuration has no
++    // theme, so the theme engine keeps its persisted state under these Settings.Secure keys.
++    /** Settings.Secure key holding the applied theme as JSON. */
++    public static final String THEME_PKG_CONFIGURATION_PERSISTENCE_PROPERTY = "themeConfig";
++    public static final String THEME_PACKAGE_NAME_PERSISTENCE_PROPERTY = "themePackageName";
++    public static final String THEME_ICONPACK_PACKAGE_NAME_PERSISTENCE_PROPERTY =
++            "themeIconPackPkgName";
++    public static final String THEME_FONT_PACKAGE_NAME_PERSISTENCE_PROPERTY =
++            "themeFontPackPkgName";
++    /** CM11's Settings.Secure.DEFAULT_THEME_PACKAGE / DEFAULT_THEME_COMPONENTS keys. */
++    public static final String DEFAULT_THEME_PACKAGE = "default_theme_package";
++    public static final String DEFAULT_THEME_COMPONENTS = "default_theme_components";
++
+     public static final String TAG = ThemeConfig.class.getCanonicalName();
+     public static final String HOLO_DEFAULT = "holo";
+ 
+@@ -152,17 +165,17 @@ public class ThemeConfig implements Cloneable, Parcelable, Comparable<ThemeConfi
+         ThemeConfig bootTheme = mHoloConfig;
+         try {
+             String json = Settings.Secure.getString(resolver,
+-                    Configuration.THEME_PKG_CONFIGURATION_PERSISTENCE_PROPERTY);
++                    THEME_PKG_CONFIGURATION_PERSISTENCE_PROPERTY);
+             bootTheme = ThemeConfig.fromJson(json);
+ 
+             // Handle upgrade Case: Previously the theme configuration was in separate fields
+             if (bootTheme == null) {
+                 String overlayPkgName =  Settings.Secure.getString(resolver,
+-                        Configuration.THEME_PACKAGE_NAME_PERSISTENCE_PROPERTY);
++                        THEME_PACKAGE_NAME_PERSISTENCE_PROPERTY);
+                 String iconPackPkgName = Settings.Secure.getString(resolver,
+-                        Configuration.THEME_ICONPACK_PACKAGE_NAME_PERSISTENCE_PROPERTY);
++                        THEME_ICONPACK_PACKAGE_NAME_PERSISTENCE_PROPERTY);
+                 String fontPkgName = Settings.Secure.getString(resolver,
+-                        Configuration.THEME_FONT_PACKAGE_NAME_PERSISTENCE_PROPERTY);
++                        THEME_FONT_PACKAGE_NAME_PERSISTENCE_PROPERTY);
+ 
+                 Builder builder = new Builder();
+                 builder.defaultOverlay(overlayPkgName);
+diff --git a/core/java/com/android/internal/util/cm/ImageUtils.java b/core/java/com/android/internal/util/cm/ImageUtils.java
+index f2a5e0cd6..9d48d7bf1 100644
+--- a/core/java/com/android/internal/util/cm/ImageUtils.java
++++ b/core/java/com/android/internal/util/cm/ImageUtils.java
+@@ -39,6 +39,7 @@ import java.io.InputStream;
+ 
+ import libcore.io.IoUtils;
+ 
++/** @hide */
+ public class ImageUtils {
+     private static final String TAG = ImageUtils.class.getSimpleName();
+ 
+-- 
+2.43.0
+

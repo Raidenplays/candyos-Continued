@@ -1,0 +1,183 @@
+From 1afc5f7d39f6cf4273f4f9bb03d1fae8886559d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:32:16 -0400
+Subject: [PATCH 55/57] CandyOS theme engine: icon packs in every app's icons
+
+ThemedIcons gives the applied theme's icon pack to Android 17's icon loading
+paths (ApplicationPackageManager.loadUnbadgedItemIcon and
+LauncherActivityInfo.getIcon): the pack's own icon, or the app icon composed
+with the pack's iconback/mask/upon/filter, as CM11's themed Resources did.
+The theme is read from Settings.Secure themeConfig (readable by apps, as an
+undeclared key), and the pack is loaded once per process and again when it
+changes. A failing pack falls back to the apps' own icons.
+---
+ .../app/ApplicationPackageManager.java        |   2 +
+ core/java/android/app/ThemedIcons.java        | 106 ++++++++++++++++++
+ .../content/pm/LauncherActivityInfo.java      |  10 +-
+ 3 files changed, 116 insertions(+), 2 deletions(-)
+ create mode 100644 core/java/android/app/ThemedIcons.java
+
+diff --git a/core/java/android/app/ApplicationPackageManager.java b/core/java/android/app/ApplicationPackageManager.java
+index cfa0fb68a..a753e2172 100644
+--- a/core/java/android/app/ApplicationPackageManager.java
++++ b/core/java/android/app/ApplicationPackageManager.java
+@@ -3616,6 +3616,8 @@ public class ApplicationPackageManager extends PackageManager {
+         if (dr == null) {
+             dr = itemInfo.loadDefaultIcon(this);
+         }
++        // CandyOS: CM11 theme engine icon packs
++        dr = ThemedIcons.apply(mContext, itemInfo, appInfo, dr);
+         return dr;
+     }
+ 
+diff --git a/core/java/android/app/ThemedIcons.java b/core/java/android/app/ThemedIcons.java
+new file mode 100644
+index 000000000..c27d5ae2b
+--- /dev/null
++++ b/core/java/android/app/ThemedIcons.java
+@@ -0,0 +1,106 @@
++/*
++ * Copyright (C) 2026 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package android.app;
++
++import android.content.Context;
++import android.content.pm.ActivityInfo;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.PackageItemInfo;
++import android.content.res.ThemeConfig;
++import android.graphics.drawable.Drawable;
++import android.provider.Settings;
++import android.text.TextUtils;
++import android.util.Log;
++
++/**
++ * CM11's themed app icons, in every app that loads them.
++ *
++ * <p>CM11 swapped icons inside its theme-aware Resources. On Android 17 the icon loading
++ * paths ({@link ApplicationPackageManager#loadUnbadgedItemIcon} and
++ * {@link android.content.pm.LauncherActivityInfo#getIcon}) ask here: when a theme's icon
++ * pack is applied, the pack's own icon, or the app's icon composed with the pack's
++ * iconback/mask/upon, replaces the app's. The applied theme is read from
++ * {@link ThemeConfig#THEME_PKG_CONFIGURATION_PERSISTENCE_PROPERTY} (Settings.Secure,
++ * readable by every app) and the pack is loaded once per process, again when it changes.
++ *
++ * @hide
++ */
++public final class ThemedIcons {
++    private static final String TAG = "ThemedIcons";
++    private static final Object sLock = new Object();
++    private static String sThemeJson;
++    private static IconPackHelper sHelper;
++    private static boolean sBroken;
++
++    private ThemedIcons() {}
++
++    /** The themed icon for this item, or {@code icon} unchanged. */
++    public static Drawable apply(Context context, PackageItemInfo item, ApplicationInfo appInfo,
++            Drawable icon) {
++        if (context == null || item == null || item.packageName == null || sBroken) {
++            return icon;
++        }
++        try {
++            final IconPackHelper helper = helperFor(context);
++            if (helper == null) return icon;
++            final ActivityInfo ai;
++            if (item instanceof ActivityInfo) {
++                ai = (ActivityInfo) item;
++            } else {
++                ai = new ActivityInfo();
++                ai.packageName = item.packageName;
++                ai.name = "";
++            }
++            // the pack's own package keeps its own icon
++            if (ai.packageName.equals(helper.getLoadedIconPackName())) return icon;
++            final Drawable themed = helper.getThemedIcon(ai, icon, context.getResources());
++            return themed != null ? themed : icon;
++        } catch (RuntimeException e) {
++            // never let a broken icon pack break icon loading
++            Log.w(TAG, "Icon pack failed; showing app icons", e);
++            sBroken = true;
++            return icon;
++        }
++    }
++
++    private static IconPackHelper helperFor(Context context) {
++        final String json;
++        try {
++            json = Settings.Secure.getString(context.getContentResolver(),
++                    ThemeConfig.THEME_PKG_CONFIGURATION_PERSISTENCE_PROPERTY);
++        } catch (RuntimeException e) {
++            return null;
++        }
++        synchronized (sLock) {
++            if (TextUtils.equals(json, sThemeJson)) return sHelper;
++            sThemeJson = json;
++            sHelper = null;
++            final ThemeConfig config = json != null ? ThemeConfig.fromJson(json) : null;
++            final String pack = config != null ? config.getIconPackPkgName() : null;
++            if (pack == null || ThemeConfig.HOLO_DEFAULT.equals(pack)) return null;
++            try {
++                final Context app = context.getApplicationContext() != null
++                        ? context.getApplicationContext() : context;
++                final IconPackHelper helper = new IconPackHelper(app);
++                helper.loadIconPack(pack);
++                sHelper = helper;
++            } catch (Exception e) {
++                Log.w(TAG, "Could not load icon pack " + pack, e);
++            }
++            return sHelper;
++        }
++    }
++}
+diff --git a/core/java/android/content/pm/LauncherActivityInfo.java b/core/java/android/content/pm/LauncherActivityInfo.java
+index 3f18b0ab3..3b83a514e 100644
+--- a/core/java/android/content/pm/LauncherActivityInfo.java
++++ b/core/java/android/content/pm/LauncherActivityInfo.java
+@@ -41,6 +41,8 @@ import java.util.Objects;
+  */
+ public class LauncherActivityInfo {
+     private final PackageManager mPm;
++    // CandyOS: for the theme engine's icon packs
++    private final Context mContext;
+     private final LauncherActivityInfoInternal mInternal;
+ 
+     private static final UnicodeSet INVISIBLE_CHARACTERS =
+@@ -56,6 +58,7 @@ public class LauncherActivityInfo {
+ 
+      */
+     LauncherActivityInfo(Context context, LauncherActivityInfoInternal internal) {
++        mContext = context;
+         mPm = context.getPackageManager();
+         mInternal = internal;
+     }
+@@ -147,9 +150,12 @@ public class LauncherActivityInfo {
+         }
+         // Get the default density icon
+         if (icon == null) {
+-            icon = getActivityInfo().loadIcon(mPm);
++            // already themed by loadUnbadgedItemIcon
++            return getActivityInfo().loadIcon(mPm);
+         }
+-        return icon;
++        // CandyOS: CM11 theme engine icon packs
++        return android.app.ThemedIcons.apply(mContext, getActivityInfo(),
++                getActivityInfo().applicationInfo, icon);
+     }
+ 
+     /**
+-- 
+2.43.0
+
