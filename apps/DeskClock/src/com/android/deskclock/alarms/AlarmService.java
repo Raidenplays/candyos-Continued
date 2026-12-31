@@ -15,14 +15,22 @@
  */
 package com.android.deskclock.alarms;
 
+import lineageos.app.Profile;
+import lineageos.app.ProfileManager;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.IBinder;
+import android.os.Vibrator;
+import android.provider.Settings;
 import android.telephony.PhoneStateListener;
 import android.telephony.TelephonyManager;
 
+import com.android.deskclock.CandyNotifications;
+import com.android.deskclock.R;
 import com.android.deskclock.AlarmAlertWakeLock;
 import com.android.deskclock.Log;
 import com.android.deskclock.provider.AlarmInstance;
@@ -57,7 +65,8 @@ public class AlarmService extends Service {
 
         // Maintain a cpu wake lock until the service can get it
         AlarmAlertWakeLock.acquireCpuWakeLock(context);
-        context.startService(intent);
+        // CandyOS: a ringing alarm is a foreground service (Android 8+)
+        CandyNotifications.startForegroundService(context, intent);
     }
 
     /**
@@ -72,7 +81,7 @@ public class AlarmService extends Service {
         intent.setAction(STOP_ALARM_ACTION);
 
         // We don't need a wake lock here, since we are trying to kill an alarm
-        context.startService(intent);
+        CandyNotifications.startServiceQuietly(context, intent);
     }
 
     private TelephonyManager mTelephonyManager;
@@ -89,9 +98,63 @@ public class AlarmService extends Service {
             if (state != TelephonyManager.CALL_STATE_IDLE && state != mInitialCallState) {
                 sendBroadcast(AlarmStateManager.createStateChangeIntent(AlarmService.this,
                         "AlarmService", mCurrentAlarm, AlarmInstance.MISSED_STATE));
+                stopCurrentAlarm();
             }
         }
     };
+
+    /**
+     * Workaround for com.android.server.VibratorService shutting down all
+     * vibrations when the screen is turned off.
+     */
+    private BroadcastReceiver mBroadcastReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (mCurrentAlarm != null) {
+                if (mCurrentAlarm.mVibrate) {
+                    Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+                    vibrator.vibrate(AlarmKlaxon.sVibratePattern, 0);
+                }
+            }
+        }
+    };
+
+    private void changeToProfile(final Context context, final AlarmInstance instance) {
+        // The alarm is defined to change the active profile?
+        if (instance.mProfile.equals(ProfileManager.NO_PROFILE)) {
+            Log.v("Alarm doesn't define a profile to change to");
+            return;
+        }
+
+        final ProfileManager profileManager =
+                ProfileManager.getInstance(context);
+        boolean isProfilesEnabled = lineageos.providers.LineageSettings.System.getInt(context.getContentResolver(),
+                lineageos.providers.LineageSettings.System.SYSTEM_PROFILES_ENABLED, 1) == 1;
+        if (!isProfilesEnabled) {
+            Log.v("Profiles are disabled");
+            return;
+        }
+
+        // Ensure that the profile still exists
+        Profile profile = profileManager.getProfile(instance.mProfile);
+        if (profile == null) {
+            Log.e("The profile \"" + instance.mProfile
+                    + "\" does not exist. Can't change to this profile");
+            return;
+        }
+
+        // Is the current profile different?
+        Profile activeProfile = profileManager.getActiveProfile();
+        if (activeProfile == null || !profile.getUuid().equals(activeProfile.getUuid())) {
+            // Change to profile
+            Log.i("Changing to profile \"" + profile.getName() + "\" (" + profile.getUuid()
+                    + ") requested by alarm \"" + instance.mLabel + "\" (" + instance.mId + ")");
+            profileManager.setActiveProfile(profile.getUuid());
+        } else {
+            Log.v("The profile \"" + profile.getName() + "\" (" + profile.getUuid()
+                    + " is already active. No need to change to");
+        }
+    }
 
     private void startAlarm(AlarmInstance instance) {
         Log.v("AlarmService.start with instance: " + instance.mId);
@@ -102,11 +165,13 @@ public class AlarmService extends Service {
 
         AlarmAlertWakeLock.acquireCpuWakeLock(this);
         mCurrentAlarm = instance;
-        AlarmNotifications.showAlarmNotification(this, mCurrentAlarm);
+        CandyNotifications.startForeground(this, CandyNotifications.ID_ALARM_FIRING,
+                AlarmNotifications.buildAlarmNotification(this, mCurrentAlarm));
         mInitialCallState = mTelephonyManager.getCallState();
         mTelephonyManager.listen(mPhoneStateListener, PhoneStateListener.LISTEN_CALL_STATE);
         boolean inCall = mInitialCallState != TelephonyManager.CALL_STATE_IDLE;
         AlarmKlaxon.start(this, mCurrentAlarm, inCall);
+        changeToProfile(this, mCurrentAlarm);
         sendBroadcast(new Intent(ALARM_ALERT_ACTION));
     }
 
@@ -128,6 +193,11 @@ public class AlarmService extends Service {
     public void onCreate() {
         super.onCreate();
         mTelephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+
+        IntentFilter intentFilter = new IntentFilter();
+        intentFilter.addAction(Intent.ACTION_SCREEN_OFF);
+        intentFilter.addAction(Intent.ACTION_SCREEN_ON);
+        registerReceiver(mBroadcastReceiver, intentFilter);
     }
 
     @Override
@@ -138,6 +208,16 @@ public class AlarmService extends Service {
         if (START_ALARM_ACTION.equals(intent.getAction())) {
             ContentResolver cr = this.getContentResolver();
             AlarmInstance instance = AlarmInstance.getInstance(cr, instanceId);
+            if (instance == null && mCurrentAlarm == null) {
+                // CandyOS: started as a foreground service, so it must go
+                // foreground even when there turns out to be nothing to ring
+                CandyNotifications.startForeground(this, CandyNotifications.ID_ALARM_FIRING,
+                        CandyNotifications.builder(this, CandyNotifications.CHANNEL_ALARM_FIRING)
+                                .setSmallIcon(R.drawable.stat_notify_alarm)
+                                .setContentTitle(getString(R.string.app_label))
+                                .build());
+                stopSelf();
+            }
             if (instance == null) {
                 Log.e("No instance found to start alarm: " + instanceId);
                 if (mCurrentAlarm != null) {
@@ -166,7 +246,9 @@ public class AlarmService extends Service {
     public void onDestroy() {
         Log.v("AlarmService.onDestroy() called");
         super.onDestroy();
+        unregisterReceiver(mBroadcastReceiver);
         stopCurrentAlarm();
+        stopForeground(true);
     }
 
     @Override
