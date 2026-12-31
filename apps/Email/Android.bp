@@ -1,0 +1,62 @@
+// CandyOS: CyanogenMod 11's Email (cm-11.0), IMAP and POP3 only (Raiden's call: Exchange
+// sign-ins from 2014 can't reach today's Microsoft 365), on Android 17.
+//
+// Built from Email (src/), UnifiedEmail (UnifiedEmail/), emailcommon, and the KitKat
+// frameworks/ex libraries it linked (libs/chips, libs/common, libs/photoviewer), all
+// CM11's. Changes: androidx instead of the support library; platform GridLayout instead
+// of v7's; Exchange-only code (emailsync, the Apache HTTP connection manager) removed;
+// Android Beam gone; Cursor.setExtras and Activity's generic findViewById; translation
+// format strings fixed for aapt2; targetSdk 25.
+android_app {
+    name: "Email",
+    srcs: [
+        "src/com/android/**/*.java",
+        "src/com/beetstra/**/*.java",
+        "UnifiedEmail/src/**/*.java",
+        "emailcommon/src/**/*.java",
+        "emailcommon/src/com/android/emailcommon/service/IEmailService.aidl",
+        "emailcommon/src/com/android/emailcommon/service/IEmailServiceCallback.aidl",
+        "emailcommon/src/com/android/emailcommon/service/IPolicyService.aidl",
+        "emailcommon/src/com/android/emailcommon/service/IAccountService.aidl",
+        "libs/chips/src/**/*.java",
+        "libs/common/java/**/*.java",
+        "libs/photoviewer/src/**/*.java",
+        "libs/photoviewer/activity/src/**/*.java",
+    ],
+    aidl: {
+        local_include_dirs: ["emailcommon/src"],
+    },
+    resource_dirs: [
+        "res",
+        "UnifiedEmail/res",
+        "libs/chips/res",
+        "libs/photoviewer/res",
+        "libs/photoviewer/activity/res",
+        "emailcommon/res",
+    ],
+    asset_dirs: [
+        "assets",
+        "UnifiedEmail/assets",
+    ],
+    aaptflags: [
+        "--auto-add-overlay",
+        "--extra-packages",
+        "com.android.ex.chips:com.android.mail:com.android.emailcommon:com.android.ex.photo",
+    ],
+    static_libs: [
+        "guava",
+        "androidx.core_core",
+        "androidx.collection_collection",
+        "androidx.fragment_fragment",
+        "androidx.loader_loader",
+        "androidx.drawerlayout_drawerlayout",
+        "androidx.viewpager_viewpager",
+        "androidx.legacy_legacy-support-core-ui",
+        "androidx.legacy_legacy-support-v13",
+    ],
+    sdk_version: "current",
+    system_ext_specific: true,
+    optimize: {
+        enabled: false,
+    },
+}
