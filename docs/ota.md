@@ -1,7 +1,10 @@
 # OTA updates
 
 Every CandyOS device build checks for new CandyOS builds itself, from the first
-install on: Settings → System updates (LineageOS's Updater).
+install on: Settings → System updates (CandyOS updates, CM11's CMUpdater
+ported to Android 17 — `apps/Updater`; it installs A/B updates through
+`update_engine` in the background, then offers a restart). Release files are
+named `candyos-<version>-<device>.zip`.
 
 - **Where it looks:** `lineage.updater.uri`, set by CandyOS in vendor/lineage
   (patch 0006), is
