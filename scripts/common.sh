@@ -84,6 +84,8 @@ CANDYOS_VENDORED=(
     "Terminal          packages/apps/Terminal"
     # CM11's Email (IMAP/POP): a fresh slot.
     "Email             packages/apps/Email"
+    # Candy Extras (optional modules): a fresh slot.
+    "CandyExtras       packages/apps/CandyExtras"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.

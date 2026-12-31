@@ -1,0 +1,73 @@
+From 99bc1995801b0161cf137de725e21a5d0a8821f5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:27:08 -0400
+Subject: [PATCH] CandyOS: Android 17's power menu as a Candy Extras switch
+
+The 4.4 Holo list stays the default; Settings.Secure
+candy_extras_power_grid = 1 (Candy Extras) brings Android 17's grid
+back.
+---
+ .../android/systemui/globalactions/CandyPowerMenu.java | 10 ++++++++--
+ .../globalactions/GlobalActionsDialogLite.java         |  4 ++--
+ .../globalactions/GlobalActionsPowerDialog.java        |  2 +-
+ 3 files changed, 11 insertions(+), 5 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/globalactions/CandyPowerMenu.java b/packages/SystemUI/src/com/android/systemui/globalactions/CandyPowerMenu.java
+index 9642721a2..41c72a735 100644
+--- a/packages/SystemUI/src/com/android/systemui/globalactions/CandyPowerMenu.java
++++ b/packages/SystemUI/src/com/android/systemui/globalactions/CandyPowerMenu.java
+@@ -38,8 +38,14 @@ import android.widget.TextView;
+ final class CandyPowerMenu {
+     private static final String TAG = "CandyPowerMenu";
+ 
+-    /** The 4.4 list replaces the grid. */
+-    static final boolean ENABLED = true;
++    /**
++     * The 4.4 list replaces the grid, unless Candy Extras turned Android 17's grid back on
++     * (Settings.Secure candy_extras_power_grid = 1).
++     */
++    static boolean enabled(Context context) {
++        return android.provider.Settings.Secure.getInt(context.getContentResolver(),
++                "candy_extras_power_grid", 0) == 0;
++    }
+ 
+     private CandyPowerMenu() {}
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java
+index 978b6aef1..b6e3c903f 100644
+--- a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java
++++ b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java
+@@ -712,7 +712,7 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
+      */
+     private int getMaxShownPowerItems() {
+         // CandyOS: 4.4's list shows every action; no overflow menu
+-        if (CandyPowerMenu.ENABLED) return Integer.MAX_VALUE;
++        if (CandyPowerMenu.enabled(mContext)) return Integer.MAX_VALUE;
+         return mResources.getInteger(com.android.systemui.res.R.integer.power_menu_lite_max_columns)
+                 * mResources.getInteger(
+                     com.android.systemui.res.R.integer.power_menu_lite_max_rows);
+@@ -3185,7 +3185,7 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
+                 }
+             }
+ 
+-            if (CandyPowerMenu.ENABLED) {
++            if (CandyPowerMenu.enabled(dialog.getContext())) {
+                 // CandyOS: 4.4's Holo list over the (hidden) grid
+                 mGlobalActionsLayout.setVisibility(View.INVISIBLE);
+                 if (overflowButton != null) overflowButton.setVisibility(View.GONE);
+diff --git a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java
+index 588e0f3a1..3661e7a18 100644
+--- a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java
++++ b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java
+@@ -39,7 +39,7 @@ public class GlobalActionsPowerDialog {
+      */
+     public static Dialog create(@NonNull Context context, ListAdapter adapter) {
+         // CandyOS: restart/power/user submenus as 4.4 Holo lists
+-        if (CandyPowerMenu.ENABLED) return CandyPowerMenu.dialog(context, adapter);
++        if (CandyPowerMenu.enabled(context)) return CandyPowerMenu.dialog(context, adapter);
+         ViewGroup listView = (ViewGroup) LayoutInflater.from(context).inflate(
+                 com.android.systemui.res.R.layout.global_actions_power_dialog_flow, null);
+ 
+-- 
+2.43.0
+

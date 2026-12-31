@@ -1,0 +1,28 @@
+From 627f439774e46af34cb50b4c0497205400957389 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:28:33 -0400
+Subject: [PATCH] CandyOS: ship Candy Extras
+
+---
+ config/common.mk | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index ea042da..c90d0e5 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -95,6 +95,11 @@ PRODUCT_COPY_FILES += \
+ PRODUCT_PACKAGES += \
+     lineage-component-overrides.xml
+ 
++# CandyOS: Candy Extras, optional modules (apps/CandyExtras, vendored into
++# packages/apps/CandyExtras).
++PRODUCT_PACKAGES += \
++    CandyExtras
++
+ # This is Lineage!
+ PRODUCT_COPY_FILES += \
+     vendor/lineage/config/permissions/org.lineageos.android.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.android.xml
+-- 
+2.43.0
+
