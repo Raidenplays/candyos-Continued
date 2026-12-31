@@ -73,6 +73,9 @@ CANDYOS_VENDORED=(
     # CM11's Trebuchet launcher: a fresh slot (LineageOS 24 has no Trebuchet),
     # offered next to CandyLauncher.
     "Trebuchet         packages/apps/Trebuchet"
+    # CM11's CMUpdater as "CandyOS updates": replaces LineageOS's Updater in its
+    # slot, with its module and package name (see apps/Updater/Android.bp).
+    "Updater           packages/apps/Updater"
     # DashClock 1.6, the 4.4-era lock screen widget: a fresh slot.
     "DashClock         packages/apps/DashClock"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
