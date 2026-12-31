@@ -238,10 +238,11 @@ class SetupActivity : Activity() {
 
     private fun updateChrome() {
         val step = flipper.displayedChild
-        // The welcome page has KitKat's round start button instead of the bar.
-        requireViewById<View>(R.id.button_bar).visibility =
-            if (step == 0) View.GONE else View.VISIBLE
-        if (step == flipper.childCount - 1) {
+        // Every page, the welcome page too, has the plain Holo button bar along the
+        // bottom; the welcome page has only its Start button (nothing to go back to).
+        requireViewById<View>(R.id.button_bar).visibility = View.VISIBLE
+        back.visibility = if (step == 0) View.INVISIBLE else View.VISIBLE
+        if (step == 0 || step == flipper.childCount - 1) {
             next.setText(R.string.start_label)
         } else {
             next.setText(R.string.next_label)

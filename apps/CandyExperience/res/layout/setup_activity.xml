@@ -22,8 +22,9 @@
         android:inAnimation="@android:anim/fade_in"
         android:outAnimation="@android:anim/fade_out">
 
-        <!-- Welcome: KitKat's welcome screen - a big light "Welcome", the language
-             picker under it, and the round blue start button. -->
+        <!-- Welcome: KitKat's welcome screen - a big light "Welcome" and the language
+             picker under it; Start is the Holo button bar's (the old round button is
+             kept, hidden, for its click handler). -->
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
@@ -62,6 +63,7 @@
 
             <ImageButton
                 android:id="@+id/start"
+                android:visibility="gone"
                 android:layout_width="@dimen/setup_start_size"
                 android:layout_height="@dimen/setup_start_size"
                 android:layout_alignParentEnd="true"
