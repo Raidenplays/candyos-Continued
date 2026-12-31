@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS strings -->
+<resources>
+    <!-- Notification channel for the short-lived "working" notification Android
+         requires while Messaging sends or receives with the app closed. -->
+    <string name="candyos_channel_working">Sending and receiving in the background</string>
+    <string name="candyos_working_text">Sending or receiving messages\u2026</string>
+</resources>

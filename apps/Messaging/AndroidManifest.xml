@@ -22,6 +22,8 @@
 
     <original-package android:name="com.android.mms" />
 
+    <!-- CandyOS: services started from the background run in the foreground -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
