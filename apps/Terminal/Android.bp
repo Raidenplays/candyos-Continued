@@ -1,0 +1,72 @@
+// CandyOS: Android Terminal Emulator 1.0.70 (jackpal, Apache 2.0), which CM11 shipped as
+// its Terminal, on Android 17.
+//
+// Changes: androidx annotations; FloatMath -> Math; the service notification through
+// Notification.Builder (setLatestEventInfo is gone); C++ fixes for today's compilers
+// (char16_t typedef, missing <string.h>); targetSdk 25; Soong build instead of Gradle.
+
+cc_library_shared {
+    name: "libjackpal-androidterm5",
+    srcs: ["term/src/main/jni/*.cpp"],
+    local_include_dirs: ["term/src/main/jni"],
+    header_libs: ["jni_headers"],
+    shared_libs: ["liblog"],
+    sdk_version: "current",
+    stl: "c++_static",
+    cflags: ["-Wno-unused-parameter", "-Wno-error"],
+    system_ext_specific: true,
+}
+
+cc_library_shared {
+    name: "libjackpal-termexec2",
+    srcs: ["libtermexec/src/main/jni/process.cpp"],
+    header_libs: ["jni_headers"],
+    shared_libs: ["liblog"],
+    sdk_version: "current",
+    stl: "c++_static",
+    cflags: ["-Wno-unused-parameter", "-Wno-error"],
+    system_ext_specific: true,
+}
+
+android_library {
+    name: "jackpal-emulatorview",
+    srcs: ["emulatorview/src/main/java/**/*.java"],
+    resource_dirs: ["emulatorview/src/main/res"],
+    manifest: "emulatorview/src/main/AndroidManifest.xml",
+    sdk_version: "current",
+}
+
+android_library {
+    name: "jackpal-libtermexec",
+    srcs: [
+        "libtermexec/src/main/java/**/*.java",
+        "libtermexec/src/main/aidl/**/*.aidl",
+    ],
+    aidl: {
+        local_include_dirs: ["libtermexec/src/main/aidl"],
+    },
+    manifest: "libtermexec/src/main/AndroidManifest.xml",
+    static_libs: ["androidx.annotation_annotation"],
+    sdk_version: "current",
+}
+
+android_app {
+    name: "Terminal",
+    srcs: ["term/src/main/java/**/*.java"],
+    resource_dirs: ["term/src/main/res"],
+    manifest: "term/src/main/AndroidManifest.xml",
+    static_libs: [
+        "jackpal-emulatorview",
+        "jackpal-libtermexec",
+    ],
+    jni_libs: [
+        "libjackpal-androidterm5",
+        "libjackpal-termexec2",
+    ],
+    use_embedded_native_libs: true,
+    sdk_version: "current",
+    system_ext_specific: true,
+    optimize: {
+        enabled: false,
+    },
+}
