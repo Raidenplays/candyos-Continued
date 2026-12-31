@@ -1,0 +1,11 @@
+// CandyOS: CyanogenMod 11's Torch (cm-11.0 f0d22b9), on Android 17. The flash goes through
+// Android's flashlight API (CameraManager.setTorchMode; strength levels for "High
+// brightness" where the flash has them) instead of the old Camera API, sysfs files and
+// CM's torch service; targetSdk 25.
+android_app {
+    name: "Torch",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    sdk_version: "current",
+    system_ext_specific: true,
+}
