@@ -99,4 +99,7 @@
     <string name="ab_reboot_later">Later</string>
     <string name="ab_failed_title">Update failed</string>
     <string name="ab_failed_text">The update could not be installed. Your phone is unchanged.</string>
+    <!-- DashClock extension strings -->
+    <string name="extension_label">CandyOS updates</string>
+    <string name="extension_description">Displays number of new updates available.</string>
 </resources>

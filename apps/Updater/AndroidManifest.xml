@@ -35,6 +35,19 @@
         android:supportsRtl="true">
 
 
+        <!-- CandyOS: "updates available" row for DashClock (apps/DashClock) -->
+        <service android:name="com.cyanogenmod.updater.service.CMDashClockExtension"
+            android:icon="@drawable/cm_updater"
+            android:label="@string/extension_label"
+            android:permission="com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA">
+            <intent-filter>
+                <action android:name="com.google.android.apps.dashclock.Extension" />
+            </intent-filter>
+            <meta-data android:name="protocolVersion" android:value="1" />
+            <meta-data android:name="description"
+                android:value="@string/extension_description" />
+        </service>
+
         <activity
             android:name="com.cyanogenmod.updater.UpdatesSettings"
             android:launchMode="singleTop"
@@ -73,6 +86,12 @@
         <receiver android:name="com.cyanogenmod.updater.receiver.NotificationClickReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.DOWNLOAD_NOTIFICATION_CLICKED"/>
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name="com.cyanogenmod.updater.receiver.CheckFinishReceiver">
+            <intent-filter>
+                <action android:name="com.cyanogenmod.cmupdater.action.UPDATE_CHECK_FINISHED"/>
             </intent-filter>
         </receiver>
 
