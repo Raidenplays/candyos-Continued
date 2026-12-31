@@ -10,5 +10,7 @@
         <permission name="android.permission.INSTALL_PACKAGES" />
         <permission name="android.permission.CHANGE_CONFIGURATION" />
         <permission name="android.permission.MANAGE_FINGERPRINT" />
+        <permission name="android.permission.READ_LOGS" />
+        <permission name="android.permission.MANAGE_ROLE_HOLDERS" />
     </privapp-permissions>
 </permissions>

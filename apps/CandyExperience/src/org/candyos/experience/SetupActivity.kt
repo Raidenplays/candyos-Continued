@@ -21,6 +21,8 @@ import android.widget.ViewFlipper
 import android.app.KeyguardManager
 import android.hardware.biometrics.BiometricManager
 import com.android.internal.app.LocalePicker
+import org.candyos.experience.setup.LauncherStep
+import org.candyos.experience.setup.WifiStep
 
 class SetupActivity : Activity() {
 
@@ -32,6 +34,8 @@ class SetupActivity : Activity() {
     private lateinit var lockStatus: TextView
     private var appRows: Map<String, android.widget.CheckBox> = emptyMap()
     private var playRows: Map<String, android.widget.CheckBox> = emptyMap()
+    private lateinit var wifiStep: WifiStep
+    private lateinit var launcherStep: LauncherStep
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,9 +80,9 @@ class SetupActivity : Activity() {
             updateChrome()
         }
 
-        requireViewById<Button>(R.id.pick_wifi).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
-        }
+        // The setup's own Holo Wi-Fi list (no jump into Android 17's Wi-Fi page)
+        wifiStep = WifiStep(this, requireViewById(R.id.wifi_rows)) { updateNetworkStatus() }
+        launcherStep = LauncherStep(this, requireViewById(R.id.launcher_rows))
         setUpLockStep()
 
         back.setOnClickListener {
@@ -121,7 +125,13 @@ class SetupActivity : Activity() {
             playRows = PlayConfig.addRows(this, requireViewById(R.id.play_rows))
             updateNetworkStatus()
             updateLockStatus()
+            if (flipper.displayedChild == STEP_NETWORK) wifiStep.start()
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (::wifiStep.isInitialized) wifiStep.stop()
     }
 
     @Deprecated("Deprecated in Java")
@@ -236,8 +246,10 @@ class SetupActivity : Activity() {
         } else {
             next.setText(R.string.next_label)
         }
+        if (step == STEP_NETWORK) wifiStep.start() else wifiStep.stop()
         when (step) {
             STEP_NETWORK -> updateNetworkStatus()
+            STEP_LAUNCHER -> launcherStep.populate()
             STEP_LOCK -> updateLockStatus()
             STEP_APPS -> appRows = AppsConfig.addRows(this, requireViewById(R.id.apps_rows))
             STEP_PLAY -> playRows = PlayConfig.addRows(this, requireViewById(R.id.play_rows))
@@ -259,6 +271,7 @@ class SetupActivity : Activity() {
     }
 
     private fun finishSetup() {
+        launcherStep.apply()
         AppsConfig.applySelections(this, appRows)
         PlayConfig.applySelections(this, playRows)
         Settings.Global.putInt(contentResolver, Settings.Global.DEVICE_PROVISIONED, 1)
@@ -291,8 +304,9 @@ class SetupActivity : Activity() {
         private const val KEY_SETUP_COMPLETE = "setup_complete"
         private const val STEP_NETWORK = 1
         private const val STEP_LOCK = 2
-        private const val STEP_APPS = 3
-        private const val STEP_PLAY = 4
+        private const val STEP_LAUNCHER = 3
+        private const val STEP_APPS = 4
+        private const val STEP_PLAY = 5
         private const val SETTINGS = "com.android.settings"
         private const val ACTION_FINGERPRINT_SETUP = "android.settings.FINGERPRINT_SETUP"
         private const val ACTION_SETUP_LOCK_SCREEN = "com.android.settings.SETUP_LOCK_SCREEN"

@@ -127,16 +127,11 @@
                     android:layout_marginTop="8dip"
                     android:background="@color/setup_divider" />
 
-                <Button
-                    android:id="@+id/pick_wifi"
-                    style="?android:attr/borderlessButtonStyle"
+                <LinearLayout
+                    android:id="@+id/wifi_rows"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="?android:attr/listPreferredItemHeight"
-                    android:gravity="start|center_vertical"
-                    android:textAllCaps="false"
-                    android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:text="@string/setup_network_pick" />
+                    android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
 
@@ -205,6 +200,41 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dip"
                     android:textColor="@color/setup_text_dim" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Launcher: every installed home app, one Holo radio row each -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/SetupTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:tag="setup_header"
+                    android:text="@string/setup_launcher_title" />
+
+                <View style="@style/SetupDivider" />
+
+                <TextView
+                    style="@style/SetupBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/setup_launcher_body" />
+
+                <RadioGroup
+                    android:id="@+id/launcher_rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/setup_item_margin"
+                    android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
 

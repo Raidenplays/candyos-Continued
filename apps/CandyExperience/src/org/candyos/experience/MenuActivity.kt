@@ -22,6 +22,7 @@ class MenuActivity : Activity() {
         Entry("Updates", UpdatesActivity::class.java),
         Entry("Testing", TestingActivity::class.java),
         Entry("Wallpapers", WallpapersActivity::class.java),
+        Entry("Logs", LogsActivity::class.java),
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
