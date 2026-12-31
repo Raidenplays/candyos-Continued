@@ -1,0 +1,463 @@
+From 0101bb6caf9d550f2f70eec44bc37ea2087a4d3a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:25:17 -0400
+Subject: [PATCH] CandyOS: lock screen widget picker; glanceable hub off for
+ good
+
+The CM11 lock screen's + opened Android's general widget picker with no
+widget ID and no caller waiting for the result, so nothing happened.
+LockWidgetPickerActivity is 4.4's KeyguardAppWidgetPickActivity again
+(Holo): lock screen widgets first, then home screen widgets; binds the
+widget on the lock screen's host, runs its setup screen, saves it.
+KeyguardHostView watches the widget list and adds new widgets at once.
+
+The glanceable hub (Android's own lock screen widgets) is off whatever
+the configs, flags or overlays say, and its widget editor is disabled.
+Widgets Android marks for the hub use the keyguard category, so the CM11
+picker lists them.
+---
+ packages/SystemUI/AndroidManifest.xml         |  12 +
+ packages/SystemUI/res/values/candylock.xml    |   8 +-
+ .../candylock/KeyguardActivityLauncher.java   |  34 +--
+ .../systemui/candylock/KeyguardHostView.java  |  45 ++++
+ .../systemui/candylock/LockPatternUtils.java  |   2 +-
+ .../candylock/LockWidgetPickerActivity.java   | 215 ++++++++++++++++++
+ .../repository/CommunalSettingsRepository.kt  |   6 +
+ 7 files changed, 297 insertions(+), 25 deletions(-)
+ create mode 100644 packages/SystemUI/src/com/android/systemui/candylock/LockWidgetPickerActivity.java
+
+diff --git a/packages/SystemUI/AndroidManifest.xml b/packages/SystemUI/AndroidManifest.xml
+index d66557a84..2c84b9d5c 100644
+--- a/packages/SystemUI/AndroidManifest.xml
++++ b/packages/SystemUI/AndroidManifest.xml
+@@ -1134,6 +1134,17 @@
+             android:excludeFromRecents="true"
+             android:visibleToInstantApps="true"/>
+ 
++        <!-- CandyOS: the CM11 lock screen's widget picker (4.4's KeyguardAppWidgetPickActivity) -->
++        <activity android:name="com.android.systemui.candylock.LockWidgetPickerActivity"
++            android:theme="@android:style/Theme.Translucent.NoTitleBar"
++            android:label="@string/candylock_widget_pick_title"
++            android:excludeFromRecents="true"
++            android:noHistory="false"
++            android:showForAllUsers="true"
++            android:exported="false" />
++
++        <!-- CandyOS: the glanceable hub is off (CommunalSettingsRepository), so its widget
++             editor can't be opened at all -->
+         <activity android:name="com.android.systemui.communal.widgets.EditWidgetsActivity"
+             android:theme="@style/Theme.EditWidgetsActivity"
+             android:excludeFromRecents="true"
+@@ -1141,6 +1152,7 @@
+             android:launchMode="singleTop"
+             android:showForAllUsers="true"
+             android:turnScreenOn="true"
++            android:enabled="false"
+             android:exported="false">
+         </activity>
+ 
+diff --git a/packages/SystemUI/res/values/candylock.xml b/packages/SystemUI/res/values/candylock.xml
+index dd9d304c6..a21bfa28a 100644
+--- a/packages/SystemUI/res/values/candylock.xml
++++ b/packages/SystemUI/res/values/candylock.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<resources>
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+     <!-- CM11's LockscreenTargetUtils read config_keyguardPackage; the keyguard lives in SystemUI now. -->
+     <string name="candylock_keyguard_package" translatable="false">com.android.systemui</string>
+ 
+@@ -72,4 +72,10 @@
+         <item>ic_lockscreen_silent_normal</item>
+         <item>ic_lockscreen_soundon_normal</item>
+     </string-array>
++
++    <!-- Lock screen widget picker (4.4's KeyguardAppWidgetPickActivity) -->
++    <string name="candylock_widget_pick_title">Choose widget</string>
++    <string name="candylock_widget_size"><xliff:g id="width" example="2">%1$d</xliff:g> \u00d7 <xliff:g id="height" example="2">%2$d</xliff:g></string>
++    <string name="candylock_widget_none">No widgets are installed.</string>
++    <string name="candylock_widget_failed">This widget could not be added to the lock screen.</string>
+ </resources>
+diff --git a/packages/SystemUI/src/com/android/systemui/candylock/KeyguardActivityLauncher.java b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardActivityLauncher.java
+index 853d1004d..d4bacb82e 100644
+--- a/packages/SystemUI/src/com/android/systemui/candylock/KeyguardActivityLauncher.java
++++ b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardActivityLauncher.java
+@@ -134,29 +134,17 @@ public abstract class KeyguardActivityLauncher {
+     }
+ 
+     public void launchWidgetPicker(int appWidgetId) {
+-        // CandyOS: 4.4's keyguard widget picker action is gone; Settings still answers the
+-        // general one, and the category filter keeps it to lock screen widgets.
+-        Intent pickIntent = new Intent(AppWidgetManager.ACTION_APPWIDGET_PICK);
+-
+-        pickIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+-        pickIntent.putExtra("customSort", false);
+-        // CandyOS: 4.4 listed only widgets marked for the lock screen. Few apps have marked
+-        // any since 5.0, so home screen widgets are offered too (Raiden's call); the stock
+-        // ones that are marked (Clock, Calendar, Messaging...) come first in the list anyway.
+-        pickIntent.putExtra("categoryFilter",
+-                AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
+-                        | AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN);
+-
+-        Bundle options = new Bundle();
+-        options.putInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY,
+-                AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD);
+-        pickIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_OPTIONS, options);
+-        pickIntent.addFlags(
+-                Intent.FLAG_ACTIVITY_NEW_TASK
+-                | Intent.FLAG_ACTIVITY_SINGLE_TOP
+-                | Intent.FLAG_ACTIVITY_CLEAR_TOP
+-                | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+-
++        // CandyOS: 4.4's KeyguardAppWidgetPickActivity is gone from Android 17, and the
++        // general picker needs a widget ID and a caller waiting for the result, so the +
++        // did nothing. LockWidgetPickerActivity is the 4.4 picker again: it binds the widget
++        // on the lock screen's host, runs its setup screen and adds it to the lock screen.
++        // As in 4.4, a secure lock screen asks for the unlock first.
++        Intent pickIntent = new Intent()
++                .setClassName(getContext().getPackageName(),
++                        LockWidgetPickerActivity.class.getName())
++                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
++                        | Intent.FLAG_ACTIVITY_CLEAR_TOP
++                        | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+         launchActivity(pickIntent, false, false, null, null);
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/candylock/KeyguardHostView.java b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardHostView.java
+index b82e1735f..62cd70760 100644
+--- a/packages/SystemUI/src/com/android/systemui/candylock/KeyguardHostView.java
++++ b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardHostView.java
+@@ -530,6 +530,15 @@ public class KeyguardHostView extends KeyguardViewBase {
+     protected void onAttachedToWindow() {
+         super.onAttachedToWindow();
+         mAppWidgetHost.startListening();
++        // CandyOS: pick up widgets added by LockWidgetPickerActivity
++        try {
++            getContext().getContentResolver().registerContentObserver(
++                    android.provider.Settings.Secure.getUriFor(LockPatternUtils.KEY_WIDGETS),
++                    false, mWidgetListObserver);
++        } catch (RuntimeException e) {
++            Log.w(TAG, "can't watch the lock screen widget list", e);
++        }
++        syncWidgetsFromSettings();
+         KeyguardUpdateMonitor.getInstance(getContext()).registerCallback(mUpdateMonitorCallbacks);
+     }
+ 
+@@ -537,6 +546,7 @@ public class KeyguardHostView extends KeyguardViewBase {
+     protected void onDetachedFromWindow() {
+         super.onDetachedFromWindow();
+         mAppWidgetHost.stopListening();
++        getContext().getContentResolver().unregisterContentObserver(mWidgetListObserver);
+         KeyguardUpdateMonitor.getInstance(getContext()).removeCallback(mUpdateMonitorCallbacks);
+     }
+ 
+@@ -1421,6 +1431,41 @@ public class KeyguardHostView extends KeyguardViewBase {
+         mAppWidgetContainer.addWidget(statusWidget, index);
+     }
+ 
++    private final android.database.ContentObserver mWidgetListObserver =
++            new android.database.ContentObserver(new android.os.Handler(
++                    android.os.Looper.getMainLooper())) {
++                @Override
++                public void onChange(boolean selfChange) {
++                    syncWidgetsFromSettings();
++                }
++            };
++
++    /**
++     * CandyOS: adds any saved widget the pager doesn't show yet (4.4 rebuilt the lock
++     * screen after the picker; CandyLock keeps its view) and shows the newest one.
++     */
++    private void syncWidgetsFromSettings() {
++        if (mAppWidgetContainer == null || mSafeModeEnabled || widgetsDisabled()) return;
++        final java.util.Set<Integer> shown = new java.util.HashSet<>();
++        for (int i = 0; i < mAppWidgetContainer.getChildCount(); i++) {
++            KeyguardWidgetFrame frame = mAppWidgetContainer.getWidgetPageAt(i);
++            View content = frame != null ? frame.getContent() : null;
++            if (content instanceof android.appwidget.AppWidgetHostView) {
++                shown.add(((android.appwidget.AppWidgetHostView) content).getAppWidgetId());
++            }
++        }
++        final int[] widgets = mLockPatternUtils.getAppWidgets();
++        if (widgets == null) return;
++        int added = -1;
++        for (int i = widgets.length - 1; i >= 0; i--) {
++            int id = widgets[i];
++            if (id == LockPatternUtils.ID_DEFAULT_STATUS_WIDGET || shown.contains(id)) continue;
++            int index = getInsertPageIndex();
++            if (addWidget(id, index, true)) added = index;
++        }
++        if (added >= 0) mAppWidgetContainer.setCurrentPage(added);
++    }
++
+     private void addWidgetsFromSettings() {
+         if (mSafeModeEnabled || widgetsDisabled()) {
+             return;
+diff --git a/packages/SystemUI/src/com/android/systemui/candylock/LockPatternUtils.java b/packages/SystemUI/src/com/android/systemui/candylock/LockPatternUtils.java
+index 7c3ae6e0c..04dce20ab 100644
+--- a/packages/SystemUI/src/com/android/systemui/candylock/LockPatternUtils.java
++++ b/packages/SystemUI/src/com/android/systemui/candylock/LockPatternUtils.java
+@@ -45,7 +45,7 @@ public class LockPatternUtils {
+     public static final int CREDENTIAL_PIN = 3;
+     public static final int CREDENTIAL_PASSWORD = 4;
+ 
+-    private static final String KEY_WIDGETS = "candylock_widgets";
++    static final String KEY_WIDGETS = "candylock_widgets";
+     private static final String KEY_FALLBACK_WIDGET = "candylock_fallback_widget";
+ 
+     /** The answer to a credential check, delivered on the main thread. */
+diff --git a/packages/SystemUI/src/com/android/systemui/candylock/LockWidgetPickerActivity.java b/packages/SystemUI/src/com/android/systemui/candylock/LockWidgetPickerActivity.java
+new file mode 100644
+index 000000000..64e4a5a61
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/candylock/LockWidgetPickerActivity.java
+@@ -0,0 +1,215 @@
++/*
++ * CandyOS: the lock screen's "add widget" picker.
++ *
++ * Android 4.4 had KeyguardAppWidgetPickActivity in Settings: it allocated a widget ID on
++ * the keyguard's host, bound it, ran the widget's setup screen and saved it to the lock
++ * screen list. Android 17 has none of that (its own lock screen widgets went into the
++ * glanceable hub, which CandyOS turns off), so the CM11 lock screen's + button opened the
++ * general picker with no widget ID and nothing happened. This is that 4.4 picker again,
++ * in Holo: lock screen widgets first, then home screen widgets (few apps mark widgets for
++ * the lock screen since 5.0; the ones Android 17 marks for the hub use the same keyguard
++ * category, so they are all here too).
++ */
++package com.android.systemui.candylock;
++
++import android.app.Activity;
++import android.app.AlertDialog;
++import android.appwidget.AppWidgetHost;
++import android.appwidget.AppWidgetManager;
++import android.appwidget.AppWidgetProviderInfo;
++import android.content.ActivityNotFoundException;
++import android.content.Intent;
++import android.graphics.drawable.Drawable;
++import android.os.Bundle;
++import android.util.Log;
++import android.util.TypedValue;
++import android.view.Gravity;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.BaseAdapter;
++import android.widget.ImageView;
++import android.widget.LinearLayout;
++import android.widget.TextView;
++
++import com.android.systemui.res.R;
++
++import java.text.Collator;
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.List;
++
++public class LockWidgetPickerActivity extends Activity {
++    private static final String TAG = "CandyLockWidgetPicker";
++    private static final int REQUEST_CONFIGURE = 1;
++
++    private AppWidgetHost mHost;
++    private AppWidgetManager mManager;
++    private int mPendingId = AppWidgetManager.INVALID_APPWIDGET_ID;
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        mManager = AppWidgetManager.getInstance(this);
++        mHost = new AppWidgetHost(this, KeyguardHostView.APPWIDGET_HOST_ID);
++        if (savedInstanceState != null) {
++            mPendingId = savedInstanceState.getInt("pending", AppWidgetManager.INVALID_APPWIDGET_ID);
++            if (mPendingId != AppWidgetManager.INVALID_APPWIDGET_ID) return; // setup screen open
++        }
++        showList();
++    }
++
++    @Override
++    protected void onSaveInstanceState(Bundle out) {
++        super.onSaveInstanceState(out);
++        out.putInt("pending", mPendingId);
++    }
++
++    private void showList() {
++        final List<AppWidgetProviderInfo> widgets = loadWidgets();
++        final BaseAdapter adapter = new BaseAdapter() {
++            @Override public int getCount() { return widgets.size(); }
++            @Override public Object getItem(int i) { return widgets.get(i); }
++            @Override public long getItemId(int i) { return i; }
++
++            @Override
++            public View getView(int i, View convert, ViewGroup parent) {
++                Row row = convert != null ? (Row) convert.getTag() : new Row(parent);
++                AppWidgetProviderInfo info = widgets.get(i);
++                row.label.setText(info.loadLabel(getPackageManager()));
++                Drawable icon = null;
++                try {
++                    icon = info.loadIcon(LockWidgetPickerActivity.this,
++                            getResources().getDisplayMetrics().densityDpi);
++                } catch (RuntimeException e) {
++                    Log.w(TAG, "no icon for " + info.provider, e);
++                }
++                row.icon.setImageDrawable(icon);
++                row.size.setText(getString(R.string.candylock_widget_size,
++                        Math.max(1, info.targetCellWidth), Math.max(1, info.targetCellHeight)));
++                return row.view;
++            }
++        };
++        new AlertDialog.Builder(this, AlertDialog.THEME_HOLO_DARK)
++                .setTitle(R.string.candylock_widget_pick_title)
++                .setAdapter(adapter, (d, which) -> pick(widgets.get(which)))
++                .setNegativeButton(android.R.string.cancel, (d, w) -> finish())
++                .setOnCancelListener(d -> finish())
++                .show();
++        if (widgets.isEmpty()) {
++            new AlertDialog.Builder(this, AlertDialog.THEME_HOLO_DARK)
++                    .setMessage(R.string.candylock_widget_none)
++                    .setPositiveButton(android.R.string.ok, (d, w) -> finish())
++                    .show();
++        }
++    }
++
++    private List<AppWidgetProviderInfo> loadWidgets() {
++        List<AppWidgetProviderInfo> lock = new ArrayList<>();
++        List<AppWidgetProviderInfo> home = new ArrayList<>();
++        for (AppWidgetProviderInfo info : mManager.getInstalledProviders(
++                AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
++                        | AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN)) {
++            if ((info.widgetCategory & AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD) != 0) {
++                lock.add(info);
++            } else {
++                home.add(info);
++            }
++        }
++        final Collator collator = Collator.getInstance();
++        Comparator<AppWidgetProviderInfo> byName = (a, b) -> collator.compare(
++                a.loadLabel(getPackageManager()), b.loadLabel(getPackageManager()));
++        lock.sort(byName);
++        home.sort(byName);
++        lock.addAll(home);
++        return lock;
++    }
++
++    private void pick(AppWidgetProviderInfo info) {
++        final int id = mHost.allocateAppWidgetId();
++        Bundle options = new Bundle();
++        options.putInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY,
++                AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD);
++        boolean bound;
++        try {
++            bound = mManager.bindAppWidgetIdIfAllowed(id, info.getProfile(), info.provider, options);
++        } catch (RuntimeException e) {
++            Log.e(TAG, "could not bind " + info.provider, e);
++            bound = false;
++        }
++        if (!bound) {
++            mHost.deleteAppWidgetId(id);
++            new AlertDialog.Builder(this, AlertDialog.THEME_HOLO_DARK)
++                    .setMessage(R.string.candylock_widget_failed)
++                    .setPositiveButton(android.R.string.ok, (d, w) -> finish())
++                    .show();
++            return;
++        }
++        if (info.configure != null
++                && (info.widgetFeatures & AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL) == 0) {
++            mPendingId = id;
++            try {
++                mHost.startAppWidgetConfigureActivityForResult(this, id, 0, REQUEST_CONFIGURE, null);
++                return;
++            } catch (ActivityNotFoundException | SecurityException e) {
++                Log.w(TAG, "setup screen for " + info.provider + " did not open; adding as is", e);
++                mPendingId = AppWidgetManager.INVALID_APPWIDGET_ID;
++            }
++        }
++        commit(id);
++    }
++
++    @Override
++    protected void onActivityResult(int request, int result, Intent data) {
++        if (request != REQUEST_CONFIGURE) return;
++        int id = mPendingId;
++        mPendingId = AppWidgetManager.INVALID_APPWIDGET_ID;
++        if (id == AppWidgetManager.INVALID_APPWIDGET_ID) {
++            finish();
++        } else if (result == RESULT_OK) {
++            commit(id);
++        } else {
++            mHost.deleteAppWidgetId(id);
++            finish();
++        }
++    }
++
++    /** Saves the widget as the first page after "add widget", where 4.4 put it. */
++    private void commit(int id) {
++        new LockPatternUtils(this).addAppWidget(id, 0);
++        setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
++        finish();
++    }
++
++    private final class Row {
++        final View view;
++        final ImageView icon;
++        final TextView label;
++        final TextView size;
++
++        Row(ViewGroup parent) {
++            float dp = getResources().getDisplayMetrics().density;
++            LinearLayout l = new LinearLayout(parent.getContext());
++            l.setOrientation(LinearLayout.HORIZONTAL);
++            l.setGravity(Gravity.CENTER_VERTICAL);
++            l.setMinimumHeight((int) (64 * dp));
++            l.setPadding((int) (16 * dp), (int) (8 * dp), (int) (16 * dp), (int) (8 * dp));
++            icon = new ImageView(parent.getContext());
++            l.addView(icon, new LinearLayout.LayoutParams((int) (40 * dp), (int) (40 * dp)));
++            LinearLayout texts = new LinearLayout(parent.getContext());
++            texts.setOrientation(LinearLayout.VERTICAL);
++            texts.setPadding((int) (16 * dp), 0, 0, 0);
++            label = new TextView(parent.getContext());
++            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
++            label.setTextColor(0xffffffff);
++            size = new TextView(parent.getContext());
++            size.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
++            size.setTextColor(0xffbebebe);
++            texts.addView(label);
++            texts.addView(size);
++            l.addView(texts, new LinearLayout.LayoutParams(0,
++                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
++            l.setTag(this);
++            view = l;
++        }
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/communal/data/repository/CommunalSettingsRepository.kt b/packages/SystemUI/src/com/android/systemui/communal/data/repository/CommunalSettingsRepository.kt
+index d9e2824a3..7dad81d43 100644
+--- a/packages/SystemUI/src/com/android/systemui/communal/data/repository/CommunalSettingsRepository.kt
++++ b/packages/SystemUI/src/com/android/systemui/communal/data/repository/CommunalSettingsRepository.kt
+@@ -101,6 +101,9 @@ interface CommunalSettingsRepository {
+     fun getBackground(): Flow<CommunalBackgroundType>
+ }
+ 
++/** CandyOS: hub off whatever the configs, flags or a device overlay say. */
++private const val CANDYOS_NO_HUB = true
++
+ @SysUISingleton
+ open class CommunalSettingsRepositoryImpl
+ @Inject
+@@ -143,6 +146,8 @@ constructor(
+     }
+ 
+     override fun getFlagEnabled(): Boolean {
++        // CandyOS: the glanceable hub is gone; the CM11 lock screen has the widgets.
++        if (CANDYOS_NO_HUB) return false
+         return if (getV2FlagEnabled()) {
+             true
+         } else {
+@@ -153,6 +158,7 @@ constructor(
+     }
+ 
+     override fun getV2FlagEnabled(): Boolean {
++        if (CANDYOS_NO_HUB) return false
+         return resources.getBoolean(com.android.internal.R.bool.config_glanceableHubEnabled) &&
+             glanceableHubV2()
+     }
+-- 
+2.43.0
+
