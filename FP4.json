@@ -1,0 +1,18 @@
+[
+  {
+    "datetime": 1798684347,
+    "type": "unofficial",
+    "version": "",
+    "files": [
+      {
+        "filename": "lineage-24.0-20261231-UNOFFICIAL-FP4.zip",
+        "sha256": "a4511b6853f04ca0350e6f9fe6f54f2568093d6392bc68553d9ca792d0fdf31a",
+        "size": 1539221155,
+        "url": "https://github.com/Raidenplays/candyos-Continued/releases/download/candyos-fp4-20261231-0232/lineage-24.0-20261231-UNOFFICIAL-FP4.zip",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "payload_metadata.bin:4008:105119,payload.bin:4008:1539214094,payload_properties.txt:1539218160:156,apex_info.pb:1894:1414,care_map.pb:3355:606,metadata:69:666,metadata.pb:803:1043                        "
+      }
+    ]
+  }
+]
