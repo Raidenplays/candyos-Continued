@@ -9,7 +9,8 @@
 //
 // Changes from CM11: reads the CandyOS update feed (lineage.updater.uri) instead of
 // Cyanogen's server, checks SHA-256, installs A/B updates through update_engine instead of
-// rebooting into recovery, no Volley or DashClock, CandyOS name and lollipop icon.
+// rebooting into recovery, no Volley, CandyOS name and lollipop icon; the DashClock
+// extension uses DashClock 1.6's API (apps/DashClock).
 android_app {
     name: "Updater",
     srcs: ["src/**/*.java"],
@@ -20,6 +21,8 @@ android_app {
     platform_apis: true,
     privapp_allowlist: "org.lineageos.updater.xml",
     overrides: ["SystemUpdater"],
+    // CandyOS: the "updates available" DashClock extension (apps/DashClock)
+    static_libs: ["dashclock-api"],
     aaptflags: [
         "--rename-manifest-package",
         "org.lineageos.updater",
