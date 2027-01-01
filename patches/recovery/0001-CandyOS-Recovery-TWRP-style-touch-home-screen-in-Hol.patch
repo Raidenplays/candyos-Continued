@@ -1,0 +1,435 @@
+From b8f246402910be835548639a53aae81d38cf03c6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 15:55:45 -0400
+Subject: [PATCH] CandyOS Recovery: TWRP-style touch home screen in Holo
+
+The home screen is big touch tiles in two columns (Install, Wipe, Mount,
+Reboot, Advanced, Power off), like TWRP's, drawn in Android 4.4's Holo
+colours under a 'CandyOS Recovery' action bar with the battery. A new Reboot
+page (system, recovery, bootloader, fastboot, switch slot, power off), and
+Switch slot marks the other A/B slot to boot next through the boot control
+HAL. The title shows the CandyOS build number. fastbootd keeps its own look.
+Keys still work: volume moves the highlight between tiles, power selects.
+---
+ recovery.cpp                                |  34 +++++-
+ recovery_main.cpp                           |   5 +
+ recovery_ui/device.cpp                      |  30 ++++-
+ recovery_ui/include/recovery_ui/device.h    |   4 +
+ recovery_ui/include/recovery_ui/screen_ui.h |  19 ++++
+ recovery_ui/screen_ui.cpp                   | 116 +++++++++++++++++---
+ 6 files changed, 182 insertions(+), 26 deletions(-)
+
+diff --git a/recovery.cpp b/recovery.cpp
+index 44c7261..4d38729 100644
+--- a/recovery.cpp
++++ b/recovery.cpp
+@@ -33,6 +33,7 @@
+ #include <string>
+ #include <vector>
+ 
++#include <BootControlClient.h>
+ #include <android-base/file.h>
+ #include <android-base/logging.h>
+ #include <android-base/parseint.h>
+@@ -540,6 +541,7 @@ change_menu:
+       case Device::MENU_BASE:
+       case Device::MENU_WIPE:
+       case Device::MENU_ADVANCED:
++      case Device::MENU_REBOOT:
+         goto change_menu;
+ 
+       case Device::REBOOT_FROM_FASTBOOT:    // Can not happen
+@@ -687,6 +689,25 @@ change_menu:
+         break;
+       }
+ 
++      case Device::SWITCH_SLOT: {
++        // CandyOS: boot the other A/B slot next time (TWRP's "Boot slot").
++        const auto boot_control = android::hal::BootControlClient::WaitForService();
++        if (boot_control == nullptr || boot_control->GetNumSlots() < 2) {
++          ui->Print("This phone has only one slot.\n");
++          break;
++        }
++        const int32_t current = boot_control->GetCurrentSlot();
++        const int32_t other = current == 0 ? 1 : 0;
++        const auto result = boot_control->SetActiveBootSlot(other);
++        if (!result.IsOk() || !result.success) {
++          ui->Print("Couldn't switch slots: %s\n", result.errMsg.c_str());
++          break;
++        }
++        ui->Print("Slot %c will boot next (now on slot %c). Reboot to use it.\n",
++                  'a' + other, 'a' + current);
++        break;
++      }
++
+       case Device::KEY_INTERRUPTED:
+         return Device::KEY_INTERRUPTED;
+     }
+@@ -891,15 +912,20 @@ Device::BuiltinAction start_recovery(Device* device, const std::vector<std::stri
+   std::regex_search(ver, ver_date_match, std::regex("-(\\d{8}(_\\d{6})?)-"));
+   std::string ver_date = ver_date_match.str(1);  // Empty if no match.
+ 
++  // CandyOS: "CandyOS build 36 (20270101)", from the build number in the version.
++  std::smatch build_match;
++  std::regex_search(ver, build_match, std::regex("-build(\\d+)"));
++  std::string name = build_match.empty() ? "CandyOS " + android::base::GetProperty(
++                                               "ro.lineage.build.version", "(unknown)")
++                                         : "CandyOS build " + build_match.str(1);
+   std::vector<std::string> title_lines = {
+-    "Version " + android::base::GetProperty("ro.lineage.build.version", "(unknown)") +
+-        " (" + ver_date + ")",
++    name + (ver_date.empty() ? "" : " (" + ver_date + ")"),
+   };
+-  title_lines.push_back("Product name - " + android::base::GetProperty("ro.product.device", ""));
++  title_lines.push_back("Phone: " + android::base::GetProperty("ro.product.device", ""));
+   if (android::base::GetBoolProperty("ro.build.ab_update", false)) {
+     std::string slot = android::base::GetProperty("ro.boot.slot_suffix", "");
+     if (android::base::StartsWith(slot, "_")) slot.erase(0, 1);
+-    title_lines.push_back("Active slot: " + slot);
++    title_lines.push_back("Slot: " + slot);
+   }
+   ui->SetTitle(title_lines);
+ 
+diff --git a/recovery_main.cpp b/recovery_main.cpp
+index 3dc4c40..d5f82f5 100644
+--- a/recovery_main.cpp
++++ b/recovery_main.cpp
+@@ -491,6 +491,11 @@ int main(int argc, char** argv) {
+     device->RemoveMenuItemForAction(Device::ENTER_FASTBOOT);
+   }
+ 
++  // CandyOS: slot switching only means something on an A/B phone.
++  if (android::base::GetProperty("ro.boot.slot_suffix", "").empty()) {
++    device->RemoveMenuItemForAction(Device::SWITCH_SLOT);
++  }
++
+   if (get_build_type() != "eng") {
+     device->RemoveMenuItemForAction(Device::RUN_GRAPHICS_TEST);
+     device->RemoveMenuItemForAction(Device::RUN_LOCALE_TEST);
+diff --git a/recovery_ui/device.cpp b/recovery_ui/device.cpp
+index db357d7..f4b3889 100644
+--- a/recovery_ui/device.cpp
++++ b/recovery_ui/device.cpp
+@@ -29,12 +29,26 @@
+ 
+ typedef std::pair<std::string, Device::BuiltinAction> menu_action_t;
+ 
++// CandyOS Recovery: the home screen is drawn as big touch tiles, TWRP style
++// (see TextMenu::DrawItems). Keys still move between them in this order.
+ static std::vector<std::string> g_main_header{};
+ static std::vector<menu_action_t> g_main_actions{
+-  { "Reboot system now", Device::REBOOT },
+-  { "Apply update", Device::APPLY_UPDATE },
+-  { "Factory reset", Device::MENU_WIPE },
++  { "Install", Device::APPLY_UPDATE },
++  { "Wipe", Device::MENU_WIPE },
++  { "Mount", Device::MOUNT_SYSTEM },
++  { "Reboot", Device::MENU_REBOOT },
+   { "Advanced", Device::MENU_ADVANCED },
++  { "Power off", Device::SHUTDOWN },
++};
++
++static std::vector<std::string> g_reboot_header{ "Reboot" };
++static std::vector<menu_action_t> g_reboot_actions{
++  { "System", Device::REBOOT },
++  { "Recovery", Device::REBOOT_RECOVERY },
++  { "Bootloader", Device::REBOOT_BOOTLOADER },
++  { "Fastboot", Device::ENTER_FASTBOOT },
++  { "Switch slot (A/B)", Device::SWITCH_SLOT },
++  { "Power off", Device::SHUTDOWN },
+ };
+ 
+ static std::vector<std::string> g_advanced_header{ "Advanced options" };
+@@ -51,7 +65,7 @@ static std::vector<menu_action_t> g_advanced_actions{
+   { "Power off", Device::SHUTDOWN },
+ };
+ 
+-static std::vector<std::string> g_wipe_header{ "Factory reset" };
++static std::vector<std::string> g_wipe_header{ "Wipe" };
+ static std::vector<menu_action_t> g_wipe_actions{
+   { "Format data/factory reset", Device::WIPE_DATA },
+   { "Format cache partition", Device::WIPE_CACHE },
+@@ -94,6 +108,9 @@ static void RemoveMenuItemForAction(std::vector<menu_action_t>& menu, Device::Bu
+ void Device::RemoveMenuItemForAction(Device::BuiltinAction action) {
+   ::RemoveMenuItemForAction(g_wipe_actions, action);
+   ::RemoveMenuItemForAction(g_advanced_actions, action);
++  ::RemoveMenuItemForAction(g_reboot_actions, action);
++  ::RemoveMenuItemForAction(g_main_actions, action);
++  PopulateMenuItems();
+ }
+ 
+ const std::vector<std::string>& Device::GetMenuItems() {
+@@ -105,6 +122,8 @@ const std::vector<std::string>& Device::GetMenuHeaders() {
+       return g_wipe_header;
+   if (current_menu_ == &g_advanced_actions)
+       return g_advanced_header;
++  if (current_menu_ == &g_reboot_actions)
++      return g_reboot_header;
+   return g_main_header;
+ }
+ 
+@@ -119,6 +138,9 @@ Device::BuiltinAction Device::InvokeMenuItem(size_t menu_position) {
+       case Device::BuiltinAction::MENU_ADVANCED:
+         current_menu_ = &g_advanced_actions;
+         break;
++      case Device::BuiltinAction::MENU_REBOOT:
++        current_menu_ = &g_reboot_actions;
++        break;
+       default:
+         break;
+     }
+diff --git a/recovery_ui/include/recovery_ui/device.h b/recovery_ui/include/recovery_ui/device.h
+index d33bda2..edea364 100644
+--- a/recovery_ui/include/recovery_ui/device.h
++++ b/recovery_ui/include/recovery_ui/device.h
+@@ -73,9 +73,13 @@ class Device {
+     SHUTDOWN_FROM_FASTBOOT = 21,
+     WIPE_SYSTEM = 100,
+     ENABLE_ADB = 101,
++    // CandyOS: make the other A/B slot the one that boots next.
++    SWITCH_SLOT = 102,
+     MENU_BASE = 200,
+     MENU_WIPE = 202,
+     MENU_ADVANCED = 203,
++    // CandyOS: the Reboot page (system, recovery, bootloader, fastboot, slot, power off).
++    MENU_REBOOT = 204,
+   };
+ 
+   explicit Device(RecoveryUI* ui);
+diff --git a/recovery_ui/include/recovery_ui/screen_ui.h b/recovery_ui/include/recovery_ui/screen_ui.h
+index 32990fb..e096cf7 100644
+--- a/recovery_ui/include/recovery_ui/screen_ui.h
++++ b/recovery_ui/include/recovery_ui/screen_ui.h
+@@ -111,6 +111,12 @@ class Menu {
+   virtual size_t ItemsCount() const = 0;
+   virtual bool IsMain() const = 0;
+   virtual void SetMenuHeight(int height) = 0;
++  // CandyOS: the home-screen tile under a tap; -1 for a tap between tiles, and
++  // kNoTiles when this menu isn't drawn as tiles (the old row hit test applies).
++  static constexpr int kNoTiles = -2;
++  virtual int TileAt(int px __unused, int py __unused) const {
++    return kNoTiles;
++  }
+ 
+  protected:
+   Menu(size_t initial_selection, const DrawInterface& draw_func);
+@@ -172,6 +178,7 @@ class TextMenu : public Menu {
+   // The number of displayable items is only known after we started drawing the menu (to consider logo, header, etc.)
+   // Make it settable after the menu is created
+   void SetMenuHeight(int height) {
++    menu_height_ = height;
+     if (!calibrated_height_) {
+       max_display_items_ = (height + draw_funcs_.MenuItemSpacing()) /
+                            (draw_funcs_.MenuItemHeight() + draw_funcs_.MenuItemSpacing());
+@@ -196,6 +203,18 @@ class TextMenu : public Menu {
+   // The first item to display on the screen.
+   size_t menu_start_;
+ 
++  // CandyOS: the home screen is a grid of touch tiles (TWRP style). The layout is
++  // worked out while drawing and kept here so a tap can be matched to a tile.
++  int menu_height_ = 0;
++  mutable int grid_x_ = 0, grid_y_ = 0, tile_w_ = 0, tile_h_ = 0, grid_gap_ = 0;
++
++ public:
++  static constexpr int kGridColumns = 2;
++  // Returns the tile under (px, py) on the home screen, or -1.
++  int TileAt(int px, int py) const override;
++
++ private:
++
+   // Height in pixels of each character.
+   int char_height_;
+ };
+diff --git a/recovery_ui/screen_ui.cpp b/recovery_ui/screen_ui.cpp
+index 0dcc4c6..80ef065 100644
+--- a/recovery_ui/screen_ui.cpp
++++ b/recovery_ui/screen_ui.cpp
+@@ -183,8 +183,65 @@ int TextMenu::DrawHeader(int x, int y) const {
+   return offset;
+ }
+ 
++int TextMenu::TileAt(int px, int py) const {
++  if (!IsMain() || tile_w_ <= 0) return kNoTiles;
++  int col = (px - grid_x_) / (tile_w_ + grid_gap_);
++  int row = (py - grid_y_) / (tile_h_ + grid_gap_);
++  if (px < grid_x_ || py < grid_y_ || col >= kGridColumns) return -1;
++  // In the gap between tiles.
++  if ((px - grid_x_) % (tile_w_ + grid_gap_) > tile_w_) return -1;
++  if ((py - grid_y_) % (tile_h_ + grid_gap_) > tile_h_) return -1;
++  size_t index = row * kGridColumns + col;
++  return index < text_items_.size() ? static_cast<int>(index) : -1;
++}
++
+ int TextMenu::DrawItems(int x, int y, int screen_width, bool long_press) const {
+   int horizontal_rule_height = 8;
++
++  // CandyOS Recovery: the home screen is big touch tiles in two columns, like
++  // TWRP's. Keys still move the Holo-blue highlight from tile to tile.
++  if (IsMain()) {
++    const int gap = draw_funcs_.MenuItemPadding();
++    const size_t rows = (text_items_.size() + kGridColumns - 1) / kGridColumns;
++    const int left = draw_funcs_.MenuItemPadding() + x;
++    const int width = screen_width - left * 2;
++    const int tile_w = (width - gap * (kGridColumns - 1)) / kGridColumns;
++    const int top = y + horizontal_rule_height + 4;
++    int tile_h = tile_w * 3 / 5;
++    if (menu_height_ > 0 && rows > 0) {
++      tile_h = std::min(tile_h, (menu_height_ - gap * static_cast<int>(rows)) /
++                                    static_cast<int>(rows));
++    }
++    tile_h = std::max(tile_h, char_height_ * 2);
++    grid_x_ = left;
++    grid_y_ = top;
++    tile_w_ = tile_w;
++    tile_h_ = tile_h;
++    grid_gap_ = gap;
++
++    for (size_t i = 0; i < text_items_.size(); ++i) {
++      const int tx = left + static_cast<int>(i % kGridColumns) * (tile_w + gap);
++      const int ty = top + static_cast<int>(i / kGridColumns) * (tile_h + gap);
++      const bool selected = static_cast<int>(i) == selection();
++      draw_funcs_.SetColor(long_press && selected ? UIElement::MENU_SEL_BG_ACTIVE
++                           : selected             ? UIElement::MENU_SEL_BG
++                                                  : UIElement::MENU_BG);
++      draw_funcs_.DrawHighlightBar(tx, ty, tile_w, tile_h);
++      // Holo-blue edge along the bottom of each tile.
++      if (!selected) {
++        draw_funcs_.SetColor(UIElement::SCROLLBAR);
++        draw_funcs_.DrawHighlightBar(tx, ty + tile_h - 6, tile_w, 6);
++      }
++      const std::string& label = text_items_[i];
++      const int text_w = gr_measure(gr_menu_font(), label.c_str());
++      draw_funcs_.SetColor(selected ? UIElement::MENU_SEL_FG : UIElement::MENU);
++      draw_funcs_.DrawTextLine(tx + (tile_w - text_w) / 2,
++                               ty + (tile_h - char_height_) / 2 - gap,
++                               label, true /* bold */);
++    }
++    return horizontal_rule_height + 4 +
++           static_cast<int>(rows) * (tile_h + gap);
++  }
+   int offset = 0;
+   int padding = draw_funcs_.MenuItemPadding();
+   int spacing = draw_funcs_.MenuItemSpacing();
+@@ -587,48 +644,42 @@ void ScreenRecoveryUI::draw_foreground_locked() {
+    fastboot light: #FDD835 */
+ void ScreenRecoveryUI::SetColor(UIElement e) const {
+   switch (e) {
++    // CandyOS Recovery: Holo colours (Android 4.4's blue #33b5e5 on dark grey).
++    // fastbootd keeps its own orange so the two are easy to tell apart.
+     case UIElement::BATTERY_LOW:
+-      if (fastbootd_logo_enabled_)
+-        gr_color(0xfd, 0x35, 0x35, 255);
+-      else
+-        gr_color(0xc7, 0x15, 0x85, 255);
++      gr_color(0xff, 0x44, 0x44, 255);
+       break;
+     case UIElement::INFO:
+-      if (fastbootd_logo_enabled_)
+-        gr_color(0xfd, 0xd8, 0x35, 255);
+-      else
+-        gr_color(0xf8, 0x90, 0xff, 255);
+-      break;
+     case UIElement::HEADER:
+       if (fastbootd_logo_enabled_)
+-        gr_color(0xfd, 0xd8,0x35, 255);
++        gr_color(0xfd, 0xd8, 0x35, 255);
+       else
+-        gr_color(0xf8, 0x90, 0xff, 255);
++        gr_color(0x33, 0xb5, 0xe5, 255);
+       break;
+     case UIElement::MENU:
+-      gr_color(0xd8, 0xd8, 0xd8, 255);
++      gr_color(0xee, 0xee, 0xee, 255);
+       break;
+     case UIElement::MENU_BG:
+       if (fastbootd_logo_enabled_)
+         gr_color(0xe6 * 0.20, 0x51 * 0.20, 0x00 * 0.20, 255);
+       else
+-        gr_color(0x7c * 0.20, 0x4d * 0.20, 0xff * 0.20, 255);
++        gr_color(0x28, 0x28, 0x28, 255);
+       break;
+     case UIElement::MENU_SEL_BG:
+     case UIElement::SCROLLBAR:
+       if (fastbootd_logo_enabled_)
+         gr_color(0xe6, 0x51, 0x00, 255);
+       else
+-        gr_color(0x7c, 0x4d, 0xff, 255);
++        gr_color(0x33, 0xb5, 0xe5, 255);
+       break;
+     case UIElement::MENU_SEL_BG_ACTIVE:
+-      gr_color(0, 156, 100, 255);
++      gr_color(0x00, 0x99, 0xcc, 255);
+       break;
+     case UIElement::MENU_SEL_FG:
+       if (fastbootd_logo_enabled_)
+         gr_color(0, 0, 0, 255);
+       else
+-        gr_color(0xd8, 0xd8, 0xd8, 255);
++        gr_color(0xff, 0xff, 0xff, 255);
+       break;
+     case UIElement::LOG:
+       gr_color(196, 196, 196, 255);
+@@ -832,7 +883,7 @@ void ScreenRecoveryUI::draw_screen_locked() {
+     return;
+   }
+ 
+-  gr_color(0, 0, 0, 255);
++  gr_color(0x12, 0x12, 0x12, 255);
+   gr_clear();
+ 
+   draw_menu_and_text_buffer_locked(GetMenuHelpMessage());
+@@ -849,7 +900,22 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
+     auto logo_width = gr_get_width(logo.get());
+     auto logo_height = gr_get_height(logo.get());
+     auto centered_x = ScreenWidth() / 2 - logo_width / 2;
+-    DrawSurface(logo.get(), 0, 0, logo_width, logo_height, centered_x, y);
++    if (fastbootd_logo_enabled_) {
++      DrawSurface(logo.get(), 0, 0, logo_width, logo_height, centered_x, y);
++    } else {
++      // CandyOS Recovery: a Holo action bar (title centred, back arrow on the
++      // left, battery on the right) in the space the logo used, so touch
++      // targets stay where they were.
++      gr_color(0x22, 0x22, 0x22, 255);
++      gr_fill(0, 0, ScreenWidth(), y + logo_height);
++      SetColor(UIElement::SCROLLBAR);
++      gr_fill(0, y + logo_height - 6, ScreenWidth(), y + logo_height);
++      static const std::string kTitle = "CandyOS Recovery";
++      int title_w = gr_measure(gr_menu_font(), kTitle.c_str());
++      gr_color(0xff, 0xff, 0xff, 255);
++      gr_text(gr_menu_font(), ScreenWidth() / 2 - title_w / 2,
++              y + (logo_height - menu_char_height_) / 2, kTitle.c_str(), true);
++    }
+     y += logo_height;
+ 
+     if (!menu_->IsMain()) {
+@@ -895,6 +961,10 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
+ void ScreenRecoveryUI::draw_battery_capacity_locked() {
+   int x;
+   int y = margin_height_ + gr_get_height(lineage_logo_.get());
++  // CandyOS: in the action bar, vertically centred.
++  if (!fastbootd_logo_enabled_) {
++    y = margin_height_ + (gr_get_height(lineage_logo_.get()) - char_height_) / 2;
++  }
+   int icon_x, icon_y, icon_h, icon_w;
+ 
+   if (is_battery_less) return;
+@@ -1558,6 +1628,16 @@ int ScreenRecoveryUI::SelectMenu(const Point& p) {
+       }
+     }
+ 
++    // CandyOS: a tap on a home-screen tile.
++    int tile = menu_->TileAt(point.x(), point.y());
++    if (tile != Menu::kNoTiles) {
++      if (tile < 0) return Device::kNoAction;
++      int old_sel = menu_->selection();
++      new_sel = menu_->Select(tile);
++      if (new_sel != old_sel) update_screen_locked();
++      return new_sel;
++    }
++
+     const int menu_item_height = MenuItemHeight();
+     const int menu_item_height_with_spacing = menu_item_height + MenuItemSpacing();
+ 
+-- 
+2.43.0
+
