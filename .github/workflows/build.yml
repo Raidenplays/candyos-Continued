@@ -18,6 +18,10 @@ on:
         description: "FP4 only: publish the build as an OTA update (GitHub release + ota/FP4.json)"
         type: boolean
         default: true
+      publish_build:
+        description: "FP4 only: skip building and publish the package of this earlier build number (still in the server's out folder)"
+        type: string
+        default: ""
 
 permissions:
   # write: an FP4 build publishes its OTA (a release and the ota branch).
@@ -35,11 +39,13 @@ jobs:
         with:
           clean: false
       - name: Build
+        if: inputs.publish_build == ''
         run: bash scripts/candyos-server-build.sh /srv/candyos/lineage results "${{ inputs.target }}"
       - name: Publish OTA update
-        if: success() && inputs.target == 'FP4' && inputs.publish
+        if: success() && inputs.target == 'FP4' && (inputs.publish || inputs.publish_build != '')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CANDYOS_PUBLISH_BUILD: ${{ inputs.publish_build }}
         run: |
           bash scripts/candyos-publish-ota.sh /srv/candyos/lineage FP4
           echo "Published as an OTA update: phones on CandyOS see it in Settings > System updates." >> "$GITHUB_STEP_SUMMARY"
