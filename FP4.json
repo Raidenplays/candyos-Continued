@@ -1,5 +1,21 @@
 [
   {
+    "datetime": 1798781163,
+    "type": "unofficial",
+    "version": "24.0",
+    "files": [
+      {
+        "filename": "candyos-24.0-20261231-UNOFFICIAL-FP4.zip",
+        "sha256": "a3d02a4bc01698b9f86519b1f29819a6f15abc5df0c2ca97d236473661ef8841",
+        "size": 1556289983,
+        "url": "https://github.com/Raidenplays/candyos-Continued/releases/download/candyos-fp4-20270101-0526/candyos-24.0-20261231-UNOFFICIAL-FP4.zip",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "payload_metadata.bin:4008:106772,payload.bin:4008:1556282922,payload_properties.txt:1556286988:156,apex_info.pb:1894:1414,care_map.pb:3355:606,metadata:69:666,metadata.pb:803:1043                        "
+      }
+    ]
+  },
+  {
     "datetime": 1798771733,
     "type": "unofficial",
     "version": "24.0",
