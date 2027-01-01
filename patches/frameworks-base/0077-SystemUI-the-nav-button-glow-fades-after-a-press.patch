@@ -1,0 +1,83 @@
+From 0212d539be57160a68aefcefeebc35c4f28fa2ef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 12:58:18 -0400
+Subject: [PATCH] SystemUI: the nav button glow fades after a press
+
+The 4.4 press glow faded out through ObjectAnimator property names
+(glowAlpha/glowScale), looked up by reflection; R8 strips or renames
+setGlowAlpha/setGlowScale in SystemUI, so the fade never ran and the glow
+stayed on the last button pressed. Animate through update listeners and land
+on "off" when the fade ends.
+---
+ .../views/buttons/KeyButtonView.java          | 41 +++++++++++++------
+ 1 file changed, 28 insertions(+), 13 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/KeyButtonView.java b/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/KeyButtonView.java
+index 04ded7029..305f1fe3b 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/KeyButtonView.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/KeyButtonView.java
+@@ -40,8 +40,6 @@ import android.os.SystemClock;
+ import android.util.AttributeSet;
+ import android.util.Log;
+ import android.animation.AnimatorSet;
+-import android.animation.ObjectAnimator;
+-import android.animation.PropertyValuesHolder;
+ import android.util.TypedValue;
+ import android.view.HapticFeedbackConstants;
+ import android.view.InputDevice;
+@@ -252,24 +250,41 @@ public class KeyButtonView extends ImageView implements ButtonInterface {
+                     mGlowAnim.cancel();
+                 }
+                 final AnimatorSet as = mGlowAnim = new AnimatorSet();
++                // CandyOS: animate through listeners, not ObjectAnimator property
++                // names - R8 strips or renames setGlowAlpha/setGlowScale in SystemUI,
++                // so the fade-out never ran and the glow stayed on after a press.
++                final float toAlpha;
++                final float toScale;
+                 if (pressed) {
+                     if (mGlowScale < GLOW_MAX_SCALE_FACTOR) mGlowScale = GLOW_MAX_SCALE_FACTOR;
+                     if (mGlowAlpha < 1f) mGlowAlpha = 1f;
+-                    as.playTogether(
+-                            ObjectAnimator.ofPropertyValuesHolder(this,
+-                                    PropertyValuesHolder.ofFloat("glowAlpha", 1f)),
+-                            ObjectAnimator.ofPropertyValuesHolder(this,
+-                                    PropertyValuesHolder.ofFloat("glowScale",
+-                                            GLOW_MAX_SCALE_FACTOR)));
++                    toAlpha = 1f;
++                    toScale = GLOW_MAX_SCALE_FACTOR;
+                     as.setDuration(50);
+                 } else {
+-                    as.playTogether(
+-                            ObjectAnimator.ofPropertyValuesHolder(this,
+-                                    PropertyValuesHolder.ofFloat("glowAlpha", 0f)),
+-                            ObjectAnimator.ofPropertyValuesHolder(this,
+-                                    PropertyValuesHolder.ofFloat("glowScale", 1f)));
++                    toAlpha = 0f;
++                    toScale = 1f;
+                     as.setDuration(500);
+                 }
++                final android.animation.ValueAnimator alphaAnim =
++                        android.animation.ValueAnimator.ofFloat(mGlowAlpha, toAlpha);
++                alphaAnim.addUpdateListener(va -> setGlowAlpha((float) va.getAnimatedValue()));
++                final android.animation.ValueAnimator scaleAnim =
++                        android.animation.ValueAnimator.ofFloat(mGlowScale, toScale);
++                scaleAnim.addUpdateListener(va -> setGlowScale((float) va.getAnimatedValue()));
++                as.playTogether(alphaAnim, scaleAnim);
++                if (!pressed) {
++                    // land exactly on "off" even if the animation is cut short
++                    as.addListener(new android.animation.AnimatorListenerAdapter() {
++                        @Override
++                        public void onAnimationEnd(android.animation.Animator animation) {
++                            if (!isPressed()) {
++                                setGlowAlpha(0f);
++                                setGlowScale(1f);
++                            }
++                        }
++                    });
++                }
+                 as.start();
+             }
+         }
+-- 
+2.43.0
+
