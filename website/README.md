@@ -23,7 +23,7 @@ docker compose up -d --build
 ```
 
 It listens on port 8080. Point the domain at it through your reverse proxy or
-tunnel, with HTTPS (the phone app only sends over HTTPS). Reports are stored in
+tunnel (candyos.net), with HTTPS (the phone app only sends over HTTPS). Reports are stored in
 `website/server/data/reports.db`; back that folder up.
 
 ## Changing the domain

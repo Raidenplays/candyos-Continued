@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Bug Reporter</string>
     <!-- Where reports go: the CandyOS website's inbox. Change here when the domain changes. -->
-    <string name="report_url" translatable="false">https://candyos.raidenbrundin.com/api/report</string>
+    <string name="report_url" translatable="false">https://candyos.net/api/report</string>
 
     <string name="intro">Tell the CandyOS developers what went wrong. Your phone model, CandyOS build and recent crash logs are added for you. Passwords, tokens, email addresses and phone numbers are removed from the logs, and you see everything before it\'s sent.</string>
     <string name="title_hint">Short summary (for example: Launcher crashes when I tap Themes)</string>
