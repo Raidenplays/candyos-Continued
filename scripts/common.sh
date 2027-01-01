@@ -92,6 +92,8 @@ CANDYOS_VENDORED=(
     "Email             packages/apps/Email"
     # Candy Extras (optional modules): a fresh slot.
     "CandyExtras       packages/apps/CandyExtras"
+    # CandyOS Bug Reporter (reports to the CandyOS website): a fresh slot.
+    "CandyBugReport    packages/apps/CandyBugReport"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock
     # project to remove - repo leaves untracked dirs alone, and
     # candyos-sync.sh refreshes them from apps/ on every sync.

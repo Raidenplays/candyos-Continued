@@ -1,0 +1,13 @@
+// CandyOS: Bug Reporter. Collects the phone model, CandyOS build and recent crash logs,
+// scrubs secrets out of the logs, shows the user exactly what will be sent, and sends the
+// report to the CandyOS website's inbox. Platform-signed and privileged for READ_LOGS.
+android_app {
+    name: "CandyBugReport",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    platform_apis: true,
+    privapp_allowlist: "privapp-permissions_org.candyos.bugreport.xml",
+}
