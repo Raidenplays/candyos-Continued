@@ -317,7 +317,7 @@ public class MultiPickContactActivity extends ListActivity implements
         //register receiver.
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED);
-        registerReceiver(mBroadcastReceiver, filter);
+        registerReceiver(mBroadcastReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
     }
 
     @Override
