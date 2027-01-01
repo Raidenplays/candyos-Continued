@@ -54,7 +54,8 @@ public class TorchSwitch extends BroadcastReceiver {
                 context.stopService(i);
             } else {
                 i.putExtra("bright", bright);
-                context.startService(i);
+                // Android 8+: a broadcast receiver starts a foreground service
+                context.startForegroundService(i);
             }
         }
     }

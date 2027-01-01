@@ -74,7 +74,15 @@ public class TorchService extends Service {
             mHandler.sendEmptyMessage(MSG_UPDATE_FLASH);
         }
 
-        startForeground(getString(R.string.app_name).hashCode(), getNotification());
+        try {
+            startForeground(getString(R.string.app_name).hashCode(), getNotification(),
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA);
+        } catch (SecurityException e) {
+            // camera permission revoked in Settings: no torch
+            Log.w(MSG_TAG, "Can't run the torch without the camera permission", e);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         updateState(true);
 
         return START_STICKY;
@@ -91,10 +99,14 @@ public class TorchService extends Service {
 
     private Notification getNotification() {
         PendingIntent contentIntent = PendingIntent.getActivity(this,
-                0, new Intent(this, MainActivity.class), 0);
+                0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent turnOffIntent = PendingIntent.getBroadcast(this, 0,
-                new Intent(TorchSwitch.TOGGLE_FLASHLIGHT), 0);
-        Notification notification = new Notification.Builder(this)
+                new Intent(TorchSwitch.TOGGLE_FLASHLIGHT).setClass(this, TorchSwitch.class),
+                PendingIntent.FLAG_IMMUTABLE);
+        android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
+        nm.createNotificationChannel(new android.app.NotificationChannel(CHANNEL,
+                getString(R.string.app_name), android.app.NotificationManager.IMPORTANCE_LOW));
+        Notification notification = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.notification_icon)
                 .setContentTitle(getString(R.string.not_torch_title))
                 .setContentIntent(contentIntent)
@@ -125,5 +137,9 @@ public class TorchService extends Service {
         Intent intent = new Intent(TorchSwitch.TORCH_STATE_CHANGED);
         intent.putExtra("state", on ? 1 : 0);
         sendStickyBroadcast(intent);
+        // Android 8+: the widget's manifest receiver only gets explicit broadcasts
+        sendBroadcast(new Intent(intent).setClass(this, TorchWidgetProvider.class));
     }
+
+    private static final String CHANNEL = "torch";
 }
