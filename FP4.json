@@ -1,19 +1,19 @@
 [
   {
-    "datetime": 1798807287,
+    "datetime": 1798825143,
     "type": "official",
     "version": "24.0",
     "files": [
       {
-        "filename": "candyos-33-20270101-FP4.zip",
-        "sha256": "ae6b70bdd1feb9f64832f7710758d7a5bafefaaf259266e1488658d7ea55ccd8",
-        "size": 1556312982,
-        "url": "https://github.com/Raidenplays/candyos-Continued/releases/download/candyos-fp4-20270101-1241/candyos-33-20270101-FP4.zip",
+        "filename": "candyos-36-20270101-FP4.zip",
+        "sha256": "1aee8a1404ee7f5d07c1ee0e9ca2b6884d8dd3728a04c47470f3c681c3d76c7f",
+        "size": 1542086349,
+        "url": "https://github.com/Raidenplays/candyos-Continued/releases/download/candyos-fp4-20270101-1739/candyos-36-20270101-FP4.zip",
         "os_sdk_level": 37,
         "os_patch_level": "2026-12-01",
-        "ota_property_files": "payload_metadata.bin:4008:106771,payload.bin:4008:1556305921,payload_properties.txt:1556309987:156,apex_info.pb:1894:1414,care_map.pb:3355:606,metadata:69:666,metadata.pb:803:1043                        "
+        "ota_property_files": "payload_metadata.bin:4008:105345,payload.bin:4008:1542079288,payload_properties.txt:1542083354:156,apex_info.pb:1894:1414,care_map.pb:3355:606,metadata:69:666,metadata.pb:803:1043                        "
       }
     ],
-    "commit": "2593380d910a223c0453494eaafa0d309e939d45"
+    "commit": "2ec0d9be36942a29bfe347f1afd50497ecf7d620"
   }
 ]
