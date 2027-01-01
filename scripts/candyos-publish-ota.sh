@@ -4,8 +4,10 @@
 #
 # Usage: candyos-publish-ota.sh <lineage-tree> [device]   (device defaults to FP4)
 #
-# Run on the build server after candyos-server-build.sh succeeds, with the gh
-# CLI signed in to an account that can push to the repo. It:
+# Run on the build server after candyos-server-build.sh succeeds: the "Build
+# CandyOS" workflow does it after every FP4 build (GH_TOKEN is the workflow's
+# token), or by hand with the gh CLI signed in to an account that can push to
+# the repo. It:
 #   1. uploads the flashable zip to a GitHub Release (candyos-<device>-<date>),
 #   2. adds the build to <device>.json on the repo's "ota" branch (newest
 #      first, the last five kept), which every CandyOS build's Updater reads
@@ -49,8 +51,13 @@ echo "candyos: publishing $file as $tag"
 gh release view "$tag" --repo "$REPO" >/dev/null 2>&1 ||
     gh release create "$tag" --repo "$REPO" --prerelease \
         --title "CandyOS $device $(date -u -d "@$datetime" +%Y-%m-%d)" \
-        --notes "CandyOS build for $device. Install it through Settings > System updates on a phone already running CandyOS, or flash it as described in the FP4 install guide."
+        --notes "CandyOS build for $device. On a phone already running CandyOS: Settings > System updates. First install: flash dtbo.img and recovery.img from this page, then sideload the zip in CandyOS Recovery (docs/install-webusb.md)."
 gh release upload "$tag" "$zip" --repo "$REPO" --clobber
+# The images a first install flashes before sideloading the zip (the FP4
+# guide: dtbo, then CandyOS Recovery), so a fresh phone needs only this page.
+for img in dtbo.img recovery.img; do
+    [ -f "$out/$img" ] && gh release upload "$tag" "$out/$img" --repo "$REPO" --clobber
+done
 
 entry="$(python3 "$here/candyos-ota-entry.py" "$zip" "$prop" "$url")"
 
@@ -77,6 +84,7 @@ EOF
 git add -A
 git -c user.name="CandyOS build" -c user.email="candyos@users.noreply.github.com" \
     commit -q -m "OTA: $device $tag"
-# Push with the gh login's credentials.
-git push -q "https://x-access-token:$(gh auth token)@github.com/$REPO.git" HEAD:ota
+# Push with the workflow's token (GH_TOKEN), or else the gh login's.
+token="${GH_TOKEN:-$(gh auth token)}"
+git push -q "https://x-access-token:$token@github.com/$REPO.git" HEAD:ota
 echo "candyos: $device phones will now be offered $file"

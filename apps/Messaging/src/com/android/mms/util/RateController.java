@@ -125,7 +125,7 @@ public class RateController {
         sMutexLock = true;
 
         mContext.registerReceiver(mBroadcastReceiver,
-                new IntentFilter(RATE_LIMIT_CONFIRMED_ACTION));
+                new IntentFilter(RATE_LIMIT_CONFIRMED_ACTION), Context.RECEIVER_NOT_EXPORTED);
 
         mAnswer = NO_ANSWER;
         try {

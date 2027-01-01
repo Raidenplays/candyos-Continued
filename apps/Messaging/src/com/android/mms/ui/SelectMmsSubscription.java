@@ -159,7 +159,7 @@ public class SelectMmsSubscription extends Service {
             Intent notificationIntent = new Intent(mContext,
                     com.android.mms.ui.SelectMmsSubscription.class);
             notificationIntent.putExtras(src);
-            PendingIntent contentIntent = PendingIntent.getService(mContext, 0,
+            PendingIntent contentIntent = com.android.mms.util.ServiceStarter.getService(mContext, 0,
                     notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT);
             notification = new Notification.Builder(mContext,
                     com.android.mms.transaction.NotificationCompat2.CHANNEL_MESSAGES)
@@ -191,7 +191,7 @@ public class SelectMmsSubscription extends Service {
 
             notificationIntent.putExtras(tempBundle); //copy all extras
 
-            PendingIntent contentIntent = PendingIntent.getService(mContext, 0,
+            PendingIntent contentIntent = com.android.mms.util.ServiceStarter.getService(mContext, 0,
                     notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 
             notification = new Notification.Builder(mContext,
@@ -347,7 +347,7 @@ public class SelectMmsSubscription extends Service {
         Intent service = new Intent(ACTION_ALARM,
                 null, mContext, SelectMmsSubscription.class);
 
-        PendingIntent operation = PendingIntent.getService(
+        PendingIntent operation = com.android.mms.util.ServiceStarter.getService(
                 mContext, 0, service, PendingIntent.FLAG_ONE_SHOT);
 
         AlarmManager am = (AlarmManager) mContext.getSystemService(
@@ -441,6 +441,7 @@ public class SelectMmsSubscription extends Service {
 
 
     public int onStartCommand(Intent intent, int flags, int startId) {
+        com.android.mms.util.ServiceStarter.onStartCommand(this, intent);
 
         if (ACTION_ALARM.equals(intent.getAction())) {
             Log.d(TAG, "Intent=" + intent);

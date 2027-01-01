@@ -2353,9 +2353,10 @@ public class ComposeMessageActivity extends Activity
         initFocus();
 
         // Register a BroadcastReceiver to listen on HTTP I/O process.
-        registerReceiver(mHttpProgressReceiver, mHttpProgressFilter);
+        registerReceiver(mHttpProgressReceiver, mHttpProgressFilter, RECEIVER_NOT_EXPORTED);
 
-        registerReceiver(mDelayedSendProgressReceiver, DELAYED_SEND_COUNTDOWN_FILTER);
+        registerReceiver(mDelayedSendProgressReceiver, DELAYED_SEND_COUNTDOWN_FILTER,
+                RECEIVER_NOT_EXPORTED);
 
         // figure out whether we need to show the keyboard or not.
         // if there is draft to be loaded for 'mConversation', we'll show the keyboard;

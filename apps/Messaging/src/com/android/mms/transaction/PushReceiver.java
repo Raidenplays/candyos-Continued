@@ -240,7 +240,7 @@ public class PushReceiver extends BroadcastReceiver {
                 Intent notificationIntent = new Intent(mContext,
                         com.android.mms.ui.SelectMmsSubscription.class);
                 notificationIntent.putExtras(intent);
-                PendingIntent contentIntent = PendingIntent.getService(mContext, 0,
+                PendingIntent contentIntent = com.android.mms.util.ServiceStarter.getService(mContext, 0,
                         notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 
                 notification = new Notification.Builder(mContext,

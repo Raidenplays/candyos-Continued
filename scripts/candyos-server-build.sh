@@ -59,6 +59,52 @@ else
     rm -f "$tree/.repo/local_manifests/fp4.xml"
 fi
 
+# Signing keys. An FP4 build is signed with CandyOS's own release keys, so
+# phones accept its OTA updates (the Updater only installs updates signed
+# like the installed build). The keys live on the build server only, in
+# CANDYOS_KEYS_DIR (default ~/.android-certs of the user the runner runs
+# as), never in git. For the build they are copied into
+# vendor/lineage-priv/keys, which LineageOS 21+ reads (keys.mk + BUILD.bazel),
+# and removed again when the build ends. Emulator builds use test keys.
+keys_src="${CANDYOS_KEYS_DIR:-$HOME/.android-certs}"
+keys_dst="$tree/vendor/lineage-priv/keys"
+remove_build_keys() { rm -rf "$tree/vendor/lineage-priv"; }
+remove_build_keys
+if [ "$target" = FP4 ]; then
+    if [ "${CANDYOS_TEST_KEYS:-0}" = 1 ]; then
+        echo "candyos: WARNING: CANDYOS_TEST_KEYS=1, building FP4 with public test keys;" \
+            "OTA updates to this build will need a wipe once release keys are used"
+    else
+        missing=""
+        for k in releasekey platform shared media networkstack sdk_sandbox bluetooth nfc; do
+            for ext in pk8 x509.pem; do
+                [ -r "$keys_src/$k.$ext" ] || missing="$missing $k.$ext"
+            done
+        done
+        [ -z "$missing" ] || die "release keys missing in $keys_src:$missing
+  Generate them once on this server (see docs/ota.md, 'Release keys'), or set
+  CANDYOS_KEYS_DIR in the runner's .env to where they are."
+        mkdir -p "$keys_dst"
+        chmod 700 "$tree/vendor/lineage-priv" "$keys_dst"
+        cp "$keys_src"/*.pk8 "$keys_src"/*.x509.pem "$keys_dst"/
+        chmod 600 "$keys_dst"/*
+        echo "PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/lineage-priv/keys/releasekey" \
+            > "$keys_dst/keys.mk"
+        cat > "$keys_dst/BUILD.bazel" <<'BAZEL'
+filegroup(
+    name = "android_certificate_directory",
+    srcs = glob([
+        "*.pk8",
+        "*.pem",
+    ]),
+    visibility = ["//visibility:public"],
+)
+BAZEL
+        trap remove_build_keys EXIT
+        echo "candyos: signing with the release keys in $keys_src"
+    fi
+fi
+
 # A cancelled run can die in the middle of "repo sync" or a patch replay and
 # leave git's lock files behind (run #9: libdmabufheap.git/shallow.lock), and
 # every later sync then refuses to touch that project. Only one build runs at
@@ -156,6 +202,16 @@ if [ "$target" = FP4 ]; then
     # on retrofitted dynamic-partition devices).
     zip="$(ls -t "$out"/lineage-*.zip 2>/dev/null | head -1)"
     [ -n "$zip" ] || die "build passed but no lineage-*.zip in $out"
+    # The OTA certificate inside the zip must be the release key's, or phones
+    # running this build would refuse every later update.
+    if [ -d "$keys_dst" ]; then
+        want="$(openssl x509 -noout -fingerprint -sha256 -in "$keys_dst/releasekey.x509.pem")"
+        got="$(unzip -p "$zip" META-INF/com/android/otacert | openssl x509 -noout -fingerprint -sha256)"
+        [ "$want" = "$got" ] || die "$(basename "$zip") is not signed with the release key
+  expected $want
+  found    $got"
+        echo "candyos: $(basename "$zip") is signed with the release key ($want)"
+    fi
     cp "$zip" "$results/"
     for img in boot.img recovery.img super_empty.img dtbo.img vbmeta.img; do
         [ -f "$out/$img" ] && cp "$out/$img" "$results/"

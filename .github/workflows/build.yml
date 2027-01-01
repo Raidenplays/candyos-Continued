@@ -14,9 +14,14 @@ on:
           - emulator
           - FP4
         default: emulator
+      publish:
+        description: "FP4 only: publish the build as an OTA update (GitHub release + ota/FP4.json)"
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  # write: an FP4 build publishes its OTA (a release and the ota branch).
+  contents: write
 
 concurrency: candyos-build
 
@@ -31,6 +36,13 @@ jobs:
           clean: false
       - name: Build
         run: bash scripts/candyos-server-build.sh /srv/candyos/lineage results "${{ inputs.target }}"
+      - name: Publish OTA update
+        if: success() && inputs.target == 'FP4' && inputs.publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bash scripts/candyos-publish-ota.sh /srv/candyos/lineage FP4
+          echo "Published as an OTA update: phones on CandyOS see it in Settings > System updates." >> "$GITHUB_STEP_SUMMARY"
       - name: Show errors
         if: failure()
         run: |

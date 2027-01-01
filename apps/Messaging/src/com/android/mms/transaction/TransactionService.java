@@ -387,6 +387,7 @@ public class TransactionService extends Service implements Observer {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        com.android.mms.util.ServiceStarter.onStartCommand(this, intent);
         if (intent != null) {
             Log.d(TAG, "onStartCommand(): E");
             incRefCount();

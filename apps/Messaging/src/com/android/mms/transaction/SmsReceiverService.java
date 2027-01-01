@@ -158,6 +158,7 @@ public class SmsReceiverService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        com.android.mms.util.ServiceStarter.onStartCommand(this, intent);
         // Temporarily removed for this duplicate message track down.
 
         mResultCode = intent != null ? intent.getIntExtra("result", 0) : 0;
@@ -819,7 +820,8 @@ public class SmsReceiverService extends Service {
             Log.v(TAG, "registerForServiceStateChanges");
         }
 
-        context.registerReceiver(SmsReceiver.getInstance(), intentFilter);
+        context.registerReceiver(SmsReceiver.getInstance(), intentFilter,
+                Context.RECEIVER_EXPORTED);
     }
 
     private void unRegisterForServiceStateChanges() {
