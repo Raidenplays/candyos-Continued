@@ -72,7 +72,8 @@ public class SettingsPreferences extends PreferenceActivity {
         // Register the broadcast receiver
         IntentFilter filter = new IntentFilter();
         filter.addAction(FileManagerSettings.INTENT_THEME_CHANGED);
-        registerReceiver(this.mNotificationReceiver, filter);
+        registerReceiver(this.mNotificationReceiver, filter,
+                android.content.Context.RECEIVER_NOT_EXPORTED);
 
         // Set the theme before setContentView
         Theme theme = ThemeManager.getCurrentTheme(this);

@@ -92,7 +92,8 @@ public class StoragePreferenceFragment extends TitlePreferenceFragment {
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(FileManagerSettings.INTENT_MOUNT_STATUS_CHANGED);
-        getActivity().registerReceiver(mMountStatusReceiver, filter);
+        getActivity().registerReceiver(mMountStatusReceiver, filter,
+                android.content.Context.RECEIVER_EXPORTED);
     }
 
     @Override

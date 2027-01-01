@@ -23,7 +23,10 @@
 
   <!-- CandyOS: target 25, the lowest Android 17 installs; with it the app keeps the legacy
        (full) storage view, and files leave it as content:// links (util/FileUris). -->
-  <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="25" />
+  <!-- CandyOS: target 34 (Android 14), the newest before Android 15's forced
+       edge-to-edge. All-files access (MANAGE_EXTERNAL_STORAGE) replaces the old
+       storage permissions, which stop working for targets above 29. -->
+  <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="34" />
 
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
@@ -35,6 +38,10 @@
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
   <uses-permission android:name="com.cyanogenmod.filemanager.permissions.READ_THEME"/>
+  <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+  <!-- turns on its own "All files access" once, on first run (platform-signed) -->
+  <uses-permission android:name="android.permission.MANAGE_APP_OPS_MODES"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
   <application
     android:requestLegacyExternalStorage="true"

@@ -448,7 +448,8 @@ public class NavigationActivity extends Activity
         filter.addAction(Intent.ACTION_TIME_CHANGED);
         filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
         filter.addAction(FileManagerSettings.INTENT_MOUNT_STATUS_CHANGED);
-        registerReceiver(this.mNotificationReceiver, filter);
+        registerReceiver(this.mNotificationReceiver, filter,
+                android.content.Context.RECEIVER_NOT_EXPORTED);
 
         // Set the theme before setContentView
         Theme theme = ThemeManager.getCurrentTheme(this);
