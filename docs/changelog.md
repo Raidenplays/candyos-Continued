@@ -3,6 +3,10 @@
 What's new in each build, as the Updater shows it. A build without a section
 here gets the list of changes since the last one.
 
+## Build 33
+
+- The Updater marks the newest build: it's listed first, in bold blue, tagged Newest, and says when you're up to date. Builds are named "CandyOS build N" with their date.
+
 ## Build 32
 
 - The navigation bar is back. Android 17 was letting the launcher draw it; SystemUI draws it again, like on KitKat.
