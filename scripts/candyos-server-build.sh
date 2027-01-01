@@ -109,6 +109,12 @@ fi
 python3 "$CANDYOS_ROOT/scripts/candyos-check-privapp.py" "$tree" "$CANDYOS_ROOT/apps" ||
     die "a privileged app needs a privapp-permissions entry (see above)"
 
+# Built-in apps don't ask for permissions, as on CM11: pre-grant each one the
+# runtime permissions it asks for (installed into the SetupWizard slot).
+python3 "$CANDYOS_ROOT/scripts/candyos-gen-default-perms.py" "$tree" "$CANDYOS_ROOT/apps" \
+    "$tree/packages/apps/SetupWizard/default-permissions-candyos-apps.xml" ||
+    die "could not generate the built-in apps' default permissions"
+
 echo "candyos: building $target with -j$jobs"
 rm -f "$tree/out/error.log"
 status=0

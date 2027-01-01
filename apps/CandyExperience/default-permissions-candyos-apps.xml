@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder: the build server replaces this with the generated list
+     (scripts/candyos-gen-default-perms.py): every built-in CandyOS app gets
+     the runtime permissions it asks for, revocable in Settings. -->
+<exceptions>
+</exceptions>
