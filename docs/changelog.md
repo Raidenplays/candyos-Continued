@@ -15,5 +15,6 @@ here gets the list of changes since the last one.
 - Performance settings (processor, I/O scheduler, memory) in Settings when developer options are on.
 - Lock screen widgets no longer crash while the phone starts.
 - The status bar ticker shows each notification once. A download no longer covers the clock and battery.
+- The Updater no longer crashes when a download reaches 100%.
 - The update progress notification counts up quietly instead of alerting at every percent.
 - Changelogs like this one, the build number in About phone, and the Updater offers only the newest build.
