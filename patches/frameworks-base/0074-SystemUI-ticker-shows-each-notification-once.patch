@@ -1,0 +1,67 @@
+From 5ed2f30cf2bacff744f51887d322c8afa8a2c98f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 04:39:20 -0400
+Subject: [PATCH] SystemUI: ticker shows each notification once
+
+Updates to a notification already ticked (download progress, ongoing or
+alert-once notifications, or unchanged text) no longer tick again, as on 4.4.
+Before, a download re-ticked at every percent and the ticker hid the clock
+and battery the whole time.
+---
+ .../systemui/statusbar/phone/Ticker.java      | 26 +++++++++++++++++++
+ 1 file changed, 26 insertions(+)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/Ticker.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/Ticker.java
+index bfba5cf1f..26fe1756a 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/Ticker.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/Ticker.java
+@@ -66,6 +66,10 @@ public class Ticker {
+     private final Handler mHandler = new Handler(Looper.getMainLooper());
+ 
+     private final ArrayDeque<Entry> mQueue = new ArrayDeque<>();
++
++    // CandyOS: what each notification last showed, so updates don't tick again
++
++    private final java.util.HashMap<String, String> mTicked = new java.util.HashMap<>();
+     private boolean mTicking;
+     // KitKat UI Project (P3 polish): key of the notification currently ticking,
+     // so a removal can halt it (see remove()).
+@@ -139,6 +143,27 @@ public class Ticker {
+                 && (text == null || text.length() == 0)) {
+             return;
+         }
++        // CandyOS: tick a notification once. Updates to one already shown (a
++        // download's percent, a music player's track time) don't tick again,
++        // as on 4.4 - otherwise the ticker covers the clock and battery for
++        // the whole download. Only a real change of text on a notification
++        // that doesn't ask to alert once ticks again.
++        String key = sbn.getKey();
++        String shown = String.valueOf(title) + "\u0000" + String.valueOf(text);
++        if (key != null && mTicked.containsKey(key)) {
++            boolean quiet = (n.flags & Notification.FLAG_ONLY_ALERT_ONCE) != 0
++                    || (n.flags & Notification.FLAG_ONGOING_EVENT) != 0
++                    || n.extras.containsKey(Notification.EXTRA_PROGRESS_MAX)
++                    && n.extras.getInt(Notification.EXTRA_PROGRESS_MAX) > 0
++                    || n.extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE);
++            if (quiet || shown.equals(mTicked.get(key))) {
++                mTicked.put(key, shown);
++                return;
++            }
++        }
++        if (key != null) {
++            mTicked.put(key, shown);
++        }
+         Drawable icon = null;
+         try {
+             if (n.getSmallIcon() != null) {
+@@ -161,6 +186,7 @@ public class Ticker {
+     public void remove(StatusBarNotification sbn) {
+         String key = sbn.getKey();
+         if (key != null) {
++            mTicked.remove(key);
+             mQueue.removeIf(entry -> key.equals(entry.key));
+             if (key.equals(mCurrentKey)) {
+                 mQueue.clear();
+-- 
+2.43.0
+

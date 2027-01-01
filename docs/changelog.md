@@ -1,0 +1,19 @@
+# CandyOS changelog
+
+What's new in each build, as the Updater shows it. A build without a section
+here gets the list of changes since the last one.
+
+## Build 32
+
+- The navigation bar is back. Android 17 was letting the launcher draw it; SystemUI draws it again, like on KitKat.
+- Trebuchet no longer crashes when it first opens.
+- Built-in apps already have their permissions, as on CM11. No more permission popups in Phone, Messaging, Contacts and the rest.
+- Apps are rebuilt for Android 14 instead of Android 7 to 10: Phone, Messaging, Browser, Calendar, Clock, cLock, Torch, DSP Manager, File Manager and Trebuchet. The "built for an older version of Android" warning is gone for built-in apps.
+- Contacts, Gallery and Music get the same fixes, and keep their file access.
+- Lock screen ring: the camera is back by default, and you can add the camera or assistant to any spot.
+- Privacy Guard (Settings > Privacy), as on CM11.
+- Performance settings (processor, I/O scheduler, memory) in Settings when developer options are on.
+- Lock screen widgets no longer crash while the phone starts.
+- The status bar ticker shows each notification once. A download no longer covers the clock and battery.
+- The update progress notification counts up quietly instead of alerting at every percent.
+- Changelogs like this one, the build number in About phone, and the Updater offers only the newest build.
