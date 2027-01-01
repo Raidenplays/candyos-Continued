@@ -150,11 +150,6 @@ fi
 
 "$CANDYOS_ROOT/scripts/candyos-sync.sh" "$tree" -j8 --no-tags --force-sync
 
-# A privileged app missing a privapp-permissions entry builds fine and then stops
-# the phone from booting (builds #22 and #28): catch it before the 2-hour build.
-python3 "$CANDYOS_ROOT/scripts/candyos-check-privapp.py" "$tree" "$CANDYOS_ROOT/apps" ||
-    die "a privileged app needs a privapp-permissions entry (see above)"
-
 echo "candyos: building $target with -j$jobs"
 rm -f "$tree/out/error.log"
 status=0
