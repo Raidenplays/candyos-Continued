@@ -1,6 +1,6 @@
 name: Build CandyOS
 
-# Full CandyOS build: the emulator image (default) or the FP4 flashable zip. GitHub's own runners are far too small for Android, so
+# Full CandyOS build: the emulator image (default) or a phone's flashable zip (FP4: Fairphone 4, rav: moto g8). GitHub's own runners are far too small for Android, so
 # this runs on a server prepared with scripts/candyos-server-setup.sh.
 # Manual start only: never add a pull_request trigger here, it would let a
 # stranger's PR run code on that server.
@@ -13,18 +13,19 @@ on:
         options:
           - emulator
           - FP4
+          - rav
         default: emulator
       publish:
-        description: "FP4 only: publish the build as an OTA update (GitHub release + ota/FP4.json)"
+        description: "Phones only: publish the build as an OTA update (GitHub release + ota/<device>.json)"
         type: boolean
         default: true
       publish_build:
-        description: "FP4 only: skip building and publish the package of this earlier build number (still in the server's out folder)"
+        description: "Phones only: skip building and publish the package of this earlier build number (still in the server's out folder)"
         type: string
         default: ""
 
 permissions:
-  # write: an FP4 build publishes its OTA (a release and the ota branch).
+  # write: a phone build publishes its OTA (a release and the ota branch).
   contents: write
 
 concurrency: candyos-build
@@ -42,12 +43,12 @@ jobs:
         if: inputs.publish_build == ''
         run: bash scripts/candyos-server-build.sh /srv/candyos/lineage results "${{ inputs.target }}"
       - name: Publish OTA update
-        if: success() && inputs.target == 'FP4' && (inputs.publish || inputs.publish_build != '')
+        if: success() && inputs.target != 'emulator' && (inputs.publish || inputs.publish_build != '')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CANDYOS_PUBLISH_BUILD: ${{ inputs.publish_build }}
         run: |
-          bash scripts/candyos-publish-ota.sh /srv/candyos/lineage FP4
+          bash scripts/candyos-publish-ota.sh /srv/candyos/lineage "${{ inputs.target }}"
           echo "Published as an OTA update: phones on CandyOS see it in Settings > System updates." >> "$GITHUB_STEP_SUMMARY"
       - name: Show errors
         if: failure()
@@ -63,7 +64,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-errors
-          path: results/
+          # the logs only (results/ can hold a 1.5 GB package)
+          path: results/*.txt
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
