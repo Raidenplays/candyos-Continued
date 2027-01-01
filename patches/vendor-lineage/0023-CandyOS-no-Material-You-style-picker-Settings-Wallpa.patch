@@ -1,0 +1,67 @@
+From 5b5d04da8afad4cca92f6d70fe866f66a11a4138 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 13:18:31 -0400
+Subject: [PATCH] CandyOS: no Material You style picker; Settings > Wallpaper
+ opens Trebuchet's
+
+ThemePicker is left out of the build: Android's "Wallpaper & style" colour
+picker doesn't belong on a KitKat/CM11 system. Themes come from CM11's Theme
+Chooser; Settings > Wallpaper opens Trebuchet's 4.4 wallpaper picker, as on CM11.
+---
+ config/common_mobile.mk                               |  4 +++-
+ .../frameworks/base/core/res/res/values/config.xml    |  3 ++-
+ .../packages/apps/Settings/res/values/config.xml      | 11 ++++++-----
+ 3 files changed, 11 insertions(+), 7 deletions(-)
+
+diff --git a/config/common_mobile.mk b/config/common_mobile.mk
+index 83ad397..c17ca0e 100644
+--- a/config/common_mobile.mk
++++ b/config/common_mobile.mk
+@@ -84,5 +84,7 @@ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+ # Themes
+ PRODUCT_PACKAGES += \
+     LineageBlackTheme \
+-    ThemePicker \
+     ThemesStub
++# CandyOS: no ThemePicker - Android's Material You "Wallpaper & style" colours don't
++# belong on a KitKat/CM11 system; themes come from CM11's Theme Chooser and the
++# wallpaper from Trebuchet's picker, as on CM11
+diff --git a/overlay/common/frameworks/base/core/res/res/values/config.xml b/overlay/common/frameworks/base/core/res/res/values/config.xml
+index fa6e73f..3e0d6b2 100644
+--- a/overlay/common/frameworks/base/core/res/res/values/config.xml
++++ b/overlay/common/frameworks/base/core/res/res/values/config.xml
+@@ -120,7 +120,8 @@
+     <!-- Wallpaper cropper package. Used as the default cropper if the active launcher doesn't
+          handle wallpaper cropping.
+     -->
+-    <string name="config_wallpaperCropperPackage" translatable="false">com.android.wallpaper</string>
++    <!-- CandyOS: Trebuchet crops wallpapers, as the 4.4 launcher did (no ThemePicker) -->
++    <string name="config_wallpaperCropperPackage" translatable="false">com.cyanogenmod.trebuchet</string>
+ 
+     <!-- Control the behavior when the user long presses the power button.
+             0 - Nothing
+diff --git a/overlay/common/packages/apps/Settings/res/values/config.xml b/overlay/common/packages/apps/Settings/res/values/config.xml
+index 9c5d884..5cf1f5f 100644
+--- a/overlay/common/packages/apps/Settings/res/values/config.xml
++++ b/overlay/common/packages/apps/Settings/res/values/config.xml
+@@ -31,11 +31,12 @@
+     <bool name="config_show_wallpaper_attribution">false</bool>
+ 
+     <!-- Package name and fully-qualified class name for the wallpaper picker activity. -->
+-    <string name="config_wallpaper_picker_package" translatable="false">com.android.wallpaper</string>
+-    <!-- Fully-qualified class name for the styles & wallpaper picker activity. -->
+-    <string name="config_styles_and_wallpaper_picker_class" translatable="false">com.android.customization.picker.CustomizationPickerActivity</string>
+-    <!-- Action name for the styles & wallpaper picker activity. -->
+-    <string name="config_styles_and_wallpaper_picker_action" translatable="false">android.intent.action.SET_WALLPAPER</string>
++    <!-- CandyOS: Settings > Wallpaper opens Trebuchet's 4.4 wallpaper picker, as on CM11
++         (no ThemePicker, so no "Wallpaper & style" colour picker). -->
++    <string name="config_wallpaper_picker_package" translatable="false">com.cyanogenmod.trebuchet</string>
++    <string name="config_wallpaper_picker_class" translatable="false">com.android.launcher3.LauncherWallpaperPickerActivity</string>
++    <string name="config_styles_and_wallpaper_picker_class" translatable="false"></string>
++    <string name="config_styles_and_wallpaper_picker_action" translatable="false"></string>
+ 
+     <!-- Whether to show the "glanceable hub" settings on mobile. -->
+     <bool name="config_show_glanceable_hub_toggle_setting_mobile">false</bool>
+-- 
+2.43.0
+

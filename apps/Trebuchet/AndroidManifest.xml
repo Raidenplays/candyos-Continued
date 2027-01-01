@@ -99,13 +99,32 @@
             </intent-filter>
         </activity>
 
+        <!-- CandyOS: Settings > Wallpaper opens this picker, as on CM11 -->
         <activity
             android:name="com.android.launcher3.LauncherWallpaperPickerActivity"
             android:theme="@style/Theme.WallpaperCropper"
             android:label="@string/pick_wallpaper"
             android:icon="@mipmap/ic_launcher_wallpaper"
             android:finishOnCloseSystemDialogs="true"
+            android:exported="true"
             android:process=":wallpaper_chooser">
+        </activity>
+
+        <!-- CandyOS: 4.4's system wallpaper cropper ("Set as wallpaper" from other apps),
+             served by the launcher as on 4.4 -->
+        <activity
+            android:name="com.android.launcher3.WallpaperCropActivity"
+            android:theme="@style/Theme.WallpaperCropper"
+            android:label="@string/crop_wallpaper"
+            android:icon="@mipmap/ic_launcher_wallpaper"
+            android:finishOnCloseSystemDialogs="true"
+            android:exported="true"
+            android:process=":wallpaper_chooser">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.CROP_AND_SET_WALLPAPER" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
         </activity>
 
         <activity

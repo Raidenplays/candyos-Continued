@@ -5,6 +5,7 @@ here gets the list of changes since the last one.
 
 ## Build 34
 
+- Android's Material You colour picker is gone, as it doesn't belong on KitKat. Settings > Wallpaper and the launcher's Wallpapers button open the KitKat wallpaper picker, and "Set as wallpaper" from other apps crops in the launcher like 4.4. The Themes row only appears when CM11's Theme Chooser is installed.
 - Trebuchet no longer crashes when you tap an app or move an icon or widget, so apps open again from the home screen. It also leaves room for the status and navigation bars.
 - Candy Extras switches work instead of closing the app.
 - The Messaging widget no longer crashes.
