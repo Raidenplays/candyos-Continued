@@ -1,0 +1,27 @@
+From a7b90e7e42126c1e32f5288fc5a8b51b5a5cde0f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 13:44:22 -0400
+Subject: [PATCH] CandyOS: ship the Bug Reporter
+
+---
+ config/common.mk | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index 32d92f1..a3187fe 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -100,6 +100,10 @@ PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+     CandyExtras
+ 
++# CandyOS: Bug Reporter (apps/CandyBugReport), sends bug reports to the CandyOS website.
++PRODUCT_PACKAGES += \
++    CandyBugReport
++
+ # This is Lineage!
+ PRODUCT_COPY_FILES += \
+     vendor/lineage/config/permissions/org.lineageos.android.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.android.xml
+-- 
+2.43.0
+

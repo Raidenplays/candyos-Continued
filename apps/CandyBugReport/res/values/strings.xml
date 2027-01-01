@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bug Reporter</string>
+    <!-- Where reports go: the CandyOS website's inbox. Change here when the domain changes. -->
+    <string name="report_url" translatable="false">https://candyos.raidenbrundin.com/api/report</string>
+
+    <string name="intro">Tell the CandyOS developers what went wrong. Your phone model, CandyOS build and recent crash logs are added for you. Passwords, tokens, email addresses and phone numbers are removed from the logs, and you see everything before it\'s sent.</string>
+    <string name="title_hint">Short summary (for example: Launcher crashes when I tap Themes)</string>
+    <string name="description_label">What happened?</string>
+    <string name="description_hint">Describe the problem</string>
+    <string name="steps_label">How can we make it happen?</string>
+    <string name="steps_hint">1. Open…\n2. Tap…\n3. …</string>
+    <string name="contact_label">Contact (optional)</string>
+    <string name="contact_hint">Discord name or email, if you\'d like a reply</string>
+    <string name="include_logs">Include crash logs (recommended)</string>
+    <string name="add_screenshot">Add screenshot</string>
+    <string name="screenshot_added">Screenshot added</string>
+    <string name="remove_screenshot">Remove screenshot</string>
+    <string name="review">Review and send</string>
+    <string name="review_title">This is what will be sent</string>
+    <string name="send">Send</string>
+    <string name="cancel">Cancel</string>
+    <string name="sending">Sending…</string>
+    <string name="sent">Report #%1$d sent. Thanks for helping make CandyOS better.</string>
+    <string name="need_description">Please describe what happened.</string>
+    <string name="send_failed">Couldn\'t send the report (%1$s). Check your connection and try again.</string>
+    <string name="screenshot_too_big">That image is over 4 MB. Pick a smaller one.</string>
+    <string name="phone_section">Your phone</string>
+</resources>

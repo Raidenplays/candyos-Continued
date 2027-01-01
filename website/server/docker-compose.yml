@@ -1,0 +1,15 @@
+# CandyOS website + bug-report inbox. On the homelab:
+#   1. put the admin password in a .env file next to this one:
+#        CANDYOS_ADMIN_PASSWORD=<pick a long password>
+#   2. docker compose up -d --build
+#   3. point your domain (or your reverse proxy / tunnel) at port 8080
+services:
+  candyos-site:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - CANDYOS_ADMIN_PASSWORD=${CANDYOS_ADMIN_PASSWORD}
+    volumes:
+      - ./data:/data
