@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: notification channel names (Android 8+) -->
+<resources>
+    <string name="candyos_channel_alarm_firing">Ringing alarms</string>
+    <string name="candyos_channel_alarm_status">Upcoming and snoozed alarms</string>
+    <string name="candyos_channel_timer_times_up">Finished timers</string>
+    <string name="candyos_channel_running">Running timers and stopwatch</string>
+</resources>

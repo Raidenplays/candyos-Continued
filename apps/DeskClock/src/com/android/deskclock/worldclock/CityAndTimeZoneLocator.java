@@ -1,0 +1,220 @@
+/*
+ * Copyright (C) 2012 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.deskclock.worldclock;
+
+import android.content.Context;
+import android.location.Address;
+import android.location.Geocoder;
+import android.location.Location;
+import android.location.LocationManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.os.AsyncTask;
+import android.util.Log;
+import android.util.Xml;
+
+import org.xmlpull.v1.XmlPullParser;
+import org.xmlpull.v1.XmlPullParserException;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
+
+public class CityAndTimeZoneLocator {
+
+    private static final String TAG = "CityAndTimeZoneLocator";
+
+    // Google Maps TimeZone Api: Allowed 2500 calls per day
+    private static final String TIMEZONE_SERVICE_URI =
+            "https://maps.googleapis.com/maps/api/timezone/xml?location=%s,%s&timestamp=%s&sensor=%s";
+
+    private static final String TIMEZONE_ROOT = "TimeZoneResponse";
+    private static final String TIMEZONE_STATUS_FLD = "status";
+    private static final String TIMEZONE_RAW_OFFSET_FLD = "raw_offset";
+    private static final String TIMEZONE_TZ_ID_FLD = "time_zone_id";
+
+    private static final String TIMEZONE_VALID_STATUS = "OK";
+
+    public static class TZ {
+        public final String name;
+        public final int offset;
+        private TZ (String name, int offset) {
+            this.name = name;
+            this.offset = offset;
+        }
+    }
+
+    public interface OnCityAndTimeZoneLocatedCallback {
+        /**
+         * When location success
+         *
+         * @param city The name of the city
+         * @param timezone The timezone reference or null if no network available
+         */
+        public void onCityAndTimeZoneLocated(String city, TZ timezone);
+
+        /**
+         * When the location of the city or the timezone didn't return data
+         */
+        public void onNoCityAndTimeZoneLocateResults();
+
+        /**
+         * When the location of the city or the timezone failed
+         */
+        public void onCityAndTimeZoneLocateError();
+    }
+
+    private final AsyncTask<Void, Void, Void> mResolveTask = new AsyncTask<Void, Void, Void>() {
+
+        private boolean mHasNetworkAvailable = false;
+        private String mCity = null;
+        private TZ mTZ = null;
+
+        @Override
+        protected Void doInBackground(Void... params) {
+            // Resolve city
+            mCity = resolveCity();
+            if (mCity == null) {
+                return null;
+            }
+
+            // Resolve timezone (CandyOS: from the phone, see resolveTimeZone)
+            mHasNetworkAvailable = true;
+            mTZ = resolveTimeZone();
+
+            return null;
+        }
+
+        @Override
+        protected void onPostExecute(Void result) {
+            if (isCancelled()) {
+                return;
+            }
+            if (mCity == null || (mHasNetworkAvailable && mTZ == null)) {
+                if (mCallback != null) {
+                    mCallback.onCityAndTimeZoneLocateError();
+                }
+                return;
+            }
+            mCallback.onCityAndTimeZoneLocated(mCity, mTZ);
+        }
+    };
+
+    private final Context mContext;
+    private ConnectivityManager mConnMgr;
+    private final Location mLocation;
+    private final OnCityAndTimeZoneLocatedCallback mCallback;
+
+    public CityAndTimeZoneLocator(Context context, Location location,
+            ConnectivityManager connMgr, OnCityAndTimeZoneLocatedCallback callback) {
+        mContext = context;
+        mLocation = location;
+        mConnMgr = connMgr;
+        mCallback = callback;
+    }
+
+    /**
+     * This method resolve the city and its timezone and returns the information by
+     * the <code>OnCityAndTimeZoneLocatedCallback</code> callback.
+     */
+    public void resolve() {
+        mResolveTask.execute();
+    }
+
+    public void cancel() {
+        if (mResolveTask.getStatus() == AsyncTask.Status.RUNNING) {
+            mResolveTask.cancel(true);
+        }
+    }
+
+    private String resolveCity() {
+        try {
+            Geocoder geocoder = new Geocoder(mContext, Locale.getDefault());
+            List<Address> addresses =
+                    geocoder.getFromLocation(mLocation.getLatitude(), mLocation.getLongitude(), 1);
+            if (addresses.size() > 0) {
+                return addresses.get(0).getLocality();
+            } else {
+                Log.w(TAG, "No city data");
+            }
+        } catch (IOException | RuntimeException e) {
+            Log.e(TAG, "Failed to retrieve city", e);
+        }
+        // CandyOS: Android's geocoder needs Google services, which CandyOS
+        // makes optional. Fall back to the city in the phone's time zone name
+        // (America/Halifax -> Halifax).
+        final String id = TimeZone.getDefault().getID();
+        final int slash = id.lastIndexOf('/');
+        if (slash >= 0 && slash < id.length() - 1) {
+            return id.substring(slash + 1).replace('_', ' ');
+        }
+        return null;
+    }
+
+    /**
+     * CandyOS: CM11 asked Google's time zone web API, which now refuses
+     * requests without a paid key. The located city is where the phone is,
+     * so the phone's own time zone is the answer, and works offline.
+     */
+    private TZ resolveTimeZone() {
+        final TimeZone tz = TimeZone.getDefault();
+        return new TZ(tz.getID(), tz.getRawOffset() / 1000);
+    }
+
+    private TZ parseTimeZoneResponse(BufferedReader br) {
+        try {
+            boolean status = false;
+            String tzId = null;
+            int rawOffset = 0;
+
+            XmlPullParser parser = Xml.newPullParser();
+            parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
+            parser.setInput(br);
+            parser.nextTag();
+            parser.require(XmlPullParser.START_TAG, null, TIMEZONE_ROOT);
+
+            while (parser.next() != XmlPullParser.END_TAG) {
+                if (parser.getEventType() != XmlPullParser.START_TAG) {
+                    continue;
+                }
+                String name = parser.getName();
+                if (name.compareTo(TIMEZONE_STATUS_FLD) == 0) {
+                    status = parser.nextText().compareTo(TIMEZONE_VALID_STATUS) == 0;
+                } else if (status && name.compareTo(TIMEZONE_RAW_OFFSET_FLD) == 0 ) {
+                    rawOffset = (int)Double.parseDouble(parser.nextText());
+                } else if (status && name.compareTo(TIMEZONE_TZ_ID_FLD) == 0 ) {
+                    tzId = parser.nextText();
+                } else {
+                    parser.nextText();
+                }
+            }
+
+            // Have a valid response?
+            if (status) {
+                return new TZ(tzId, rawOffset);
+            }
+        } catch (IOException e) {
+            Log.e(TAG, "Failed to parse timezone response", e);
+        } catch (XmlPullParserException e) {
+            Log.e(TAG, "Failed to parse timezone response", e);
+        }
+        return null;
+    }
+}
