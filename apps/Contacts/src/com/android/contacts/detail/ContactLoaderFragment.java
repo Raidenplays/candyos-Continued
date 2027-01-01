@@ -231,7 +231,7 @@ public class ContactLoaderFragment extends Fragment implements FragmentKeyListen
     @Override
     public void onResume() {
         super.onResume();
-        getActivity().registerReceiver(mResponseReceiver, mResponseFilter);
+        getActivity().registerReceiver(mResponseReceiver, mResponseFilter, android.content.Context.RECEIVER_EXPORTED);
     }
 
     public void loadUri(Uri lookupUri) {

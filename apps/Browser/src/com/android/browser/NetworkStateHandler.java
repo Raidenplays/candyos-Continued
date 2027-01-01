@@ -88,7 +88,7 @@ public class NetworkStateHandler {
 
     void onResume() {
         mActivity.registerReceiver(mNetworkStateIntentReceiver,
-                mNetworkStateChangedFilter);
+                mNetworkStateChangedFilter, android.content.Context.RECEIVER_EXPORTED);
         BrowserSettings.getInstance().updateConnectionType();
     }
 

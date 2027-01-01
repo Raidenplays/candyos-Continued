@@ -83,7 +83,7 @@ public class BookmarkThumbnailWidgetProvider extends AppWidgetProvider {
         PendingIntent launchBrowser = PendingIntent.getActivity(context, 0,
                 new Intent(BrowserActivity.ACTION_SHOW_BROWSER, null, context,
                     BrowserActivity.class),
-                PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         for (int appWidgetId : appWidgetIds) {
             Intent updateIntent = new Intent(context, BookmarkThumbnailWidgetService.class);
             updateIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
@@ -95,8 +95,9 @@ public class BookmarkThumbnailWidgetProvider extends AppWidgetProvider {
             appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.bookmarks_list);
             Intent ic = new Intent(context, BookmarkWidgetProxy.class);
             views.setPendingIntentTemplate(R.id.bookmarks_list,
+                    // a collection click template is filled in per row: must be mutable
                     PendingIntent.getBroadcast(context, 0, ic,
-                    PendingIntent.FLAG_UPDATE_CURRENT));
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
             appWidgetManager.updateAppWidget(appWidgetId, views);
         }
     }

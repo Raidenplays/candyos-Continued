@@ -405,7 +405,7 @@ public class WebStorageSizeManager {
             intent.putExtra(PreferenceActivity.EXTRA_SHOW_FRAGMENT,
                     WebsiteSettingsFragment.class.getName());
             PendingIntent contentIntent =
-                PendingIntent.getActivity(mContext, 0, intent, 0);
+                PendingIntent.getActivity(mContext, 0, intent, PendingIntent.FLAG_IMMUTABLE);
             // CandyOS: setLatestEventInfo() is gone and notifications need a channel.
             NotificationManager channels =
                     (NotificationManager) mContext.getSystemService(Context.NOTIFICATION_SERVICE);

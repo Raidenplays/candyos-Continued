@@ -341,7 +341,7 @@ public class PeopleActivity extends ContactsActivity
         }
         final IntentFilter exportCompleteFilter = new IntentFilter(SimContactsConstants
             .INTENT_EXPORT_COMPLETE);
-        registerReceiver(mExportToSimCompleteListener, exportCompleteFilter);
+        registerReceiver(mExportToSimCompleteListener, exportCompleteFilter, android.content.Context.RECEIVER_EXPORTED);
         mIsReceiverRegistered = true;
         }
 

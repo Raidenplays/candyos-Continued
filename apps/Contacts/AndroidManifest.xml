@@ -24,6 +24,7 @@
     <!-- CandyOS: CALL_PHONE to call from a contact, notifications for import and export.
          CALL_PRIVILEGED, MODIFY_PHONE_STATE, REBOOT and the other platform-only permissions
          4.4 held are gone, as is the social stream permission. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
@@ -72,7 +73,7 @@
             android:uiOptions="splitActionBarWhenNarrow"
             android:clearTaskOnLaunch="true"
             android:launchMode="singleTop"
-        >
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -157,7 +158,8 @@
             android:launchMode="singleTop"
             android:clearTaskOnLaunch="true"
             android:uiOptions="splitActionBarWhenNarrow"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.INSERT_OR_EDIT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -211,7 +213,7 @@
         <activity android:name=".activities.JoinContactActivity"
             android:theme="@style/JoinContactActivityTheme"
             android:clearTaskOnLaunch="true"
-        >
+            android:exported="true">
             <intent-filter>
                 <action android:name="com.android.contacts.action.JOIN_CONTACT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -244,7 +246,8 @@
 
         <activity
             android:name=".activities.ShowOrCreateActivity"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="true">
 
             <intent-filter>
                 <action android:name="com.android.contacts.action.SHOW_OR_CREATE_CONTACT" />
@@ -274,7 +277,8 @@
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:taskAffinity=""
-            android:windowSoftInputMode="stateUnchanged">
+            android:windowSoftInputMode="stateUnchanged"
+            android:exported="true">
 
             <intent-filter>
                 <action android:name="com.android.contacts.action.QUICK_CONTACT" />
@@ -291,7 +295,8 @@
         <activity-alias android:name="ContactShortcut"
             android:targetActivity=".activities.ContactSelectionActivity"
             android:label="@string/shortcutContact"
-            android:icon="@mipmap/ic_launcher_shortcut_contact">
+            android:icon="@mipmap/ic_launcher_shortcut_contact"
+            android:exported="true">
 
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
@@ -304,7 +309,8 @@
             android:targetActivity=".activities.ContactSelectionActivity"
             android:label="@string/shortcutDialContact"
             android:icon="@mipmap/ic_launcher_shortcut_directdial"
-            android:enabled="@*android:bool/config_voice_capable">
+            android:enabled="@*android:bool/config_voice_capable"
+            android:exported="true">
 
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
@@ -318,7 +324,8 @@
             android:targetActivity=".activities.ContactSelectionActivity"
             android:label="@string/shortcutMessageContact"
             android:icon="@mipmap/ic_launcher_shortcut_directmessage"
-            android:enabled="@*android:bool/config_voice_capable">
+            android:enabled="@*android:bool/config_voice_capable"
+            android:exported="true">
 
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
@@ -331,7 +338,8 @@
         <activity android:name=".activities.ContactDetailActivity"
             android:label="@string/viewContactTitle"
             android:theme="@style/DetailActivityTheme"
-            android:parentActivityName=".activities.PeopleActivity">
+            android:parentActivityName=".activities.PeopleActivity"
+            android:exported="true">
 
             <intent-filter android:label="@string/viewContactDesription">
                 <action android:name="android.intent.action.VIEW" />
@@ -362,7 +370,8 @@
             android:name=".activities.ContactEditorActivity"
             android:theme="@style/EditorActivityTheme"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
 
             <intent-filter android:label="@string/editContactDescription">
                 <action android:name="android.intent.action.EDIT" />
@@ -380,7 +389,8 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".common.test.FragmentTestActivity">
+        <activity android:name=".common.test.FragmentTestActivity"
+            android:exported="true">
             <intent-filter>
                 <category android:name="android.intent.category.TEST" />
             </intent-filter>
@@ -400,7 +410,8 @@
         <!-- Attaches a photo to a contact. Started from external applications -->
         <activity android:name=".activities.AttachPhotoActivity"
             android:label="@string/attach_photo_dialog_title"
-            android:taskAffinity="">
+            android:taskAffinity=""
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.ATTACH_DATA" />
                 <data android:mimeType="image/*" />
@@ -423,7 +434,8 @@
         <!-- vCard related -->
         <activity android:name=".common.vcard.ImportVCardActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:theme="@style/BackgroundOnlyTheme">
+            android:theme="@style/BackgroundOnlyTheme"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <data android:mimeType="text/directory" />
@@ -435,7 +447,8 @@
 
         <activity android:name=".common.vcard.NfcImportVCardActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:theme="@style/BackgroundOnlyTheme">
+            android:theme="@style/BackgroundOnlyTheme"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
                 <data android:mimeType="text/vcard" />
@@ -455,7 +468,8 @@
 
         <activity android:name=".group.local.MemberListActivity"
             android:screenOrientation="portrait"
-            android:theme="@android:style/Theme.Holo.Light">
+            android:theme="@android:style/Theme.Holo.Light"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.EDIT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -469,7 +483,8 @@
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:screenOrientation="nosensor"
             android:theme="@style/ContactPickerTheme"
-            android:configChanges="orientation|keyboardHidden|layoutDirection">
+            android:configChanges="orientation|keyboardHidden|layoutDirection"
+            android:exported="true">
             <intent-filter>
                 <action android:name="com.android.contacts.action.MULTI_PICK" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -505,7 +520,8 @@
             android:exported="false" />
 
         <!-- Pinned header list demo -->
-        <activity android:name=".widget.PinnedHeaderListDemoActivity">
+        <activity android:name=".widget.PinnedHeaderListDemoActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -520,7 +536,7 @@
         <activity
             android:name="com.android.contacts.NonPhoneActivity"
             android:theme="@style/NonPhoneActivityTheme"
-            >
+            android:exported="true">
             <intent-filter android:priority="-1">
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.DEFAULT"/>
