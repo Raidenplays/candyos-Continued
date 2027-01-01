@@ -590,7 +590,7 @@ public class Launcher extends Activity
         Selection.setSelection(mDefaultKeySsb, 0);
 
         IntentFilter filter = new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
-        registerReceiver(mCloseSystemDialogsReceiver, filter);
+        registerReceiver(mCloseSystemDialogsReceiver, filter, RECEIVER_EXPORTED);
 
         updateGlobalIcons();
 
@@ -613,7 +613,7 @@ public class Launcher extends Activity
         IntentFilter protectedAppsFilter = new IntentFilter(
                 "cyanogenmod.intent.action.PROTECTED_COMPONENT_UPDATE");
         registerReceiver(protectedAppsChangedReceiver, protectedAppsFilter,
-                "cyanogenmod.permission.PROTECTED_APP", null);
+                "cyanogenmod.permission.PROTECTED_APP", null, RECEIVER_EXPORTED);
 
         try {
             sAnimatorDurationScale = Settings.Global.getFloat(getContentResolver(),
@@ -2069,7 +2069,7 @@ public class Launcher extends Activity
             filter.addAction(DebugIntents.DELETE_DATABASE);
             filter.addAction(DebugIntents.MIGRATE_DATABASE);
         }
-        registerReceiver(mReceiver, filter);
+        registerReceiver(mReceiver, filter, RECEIVER_EXPORTED);
         FirstFrameAnimatorHelper.initializeDrawListener(getWindow().getDecorView());
         mAttached = true;
         mVisible = true;
