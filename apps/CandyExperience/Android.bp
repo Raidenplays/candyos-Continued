@@ -35,6 +35,7 @@ android_app {
     required: [
         "privapp_whitelist_org.candyos.experience",
         "default-permissions-org.candyos.experience",
+        "default-permissions-candyos-apps",
     ],
 }
 
@@ -61,4 +62,16 @@ prebuilt_etc {
     // soong names the output after the module - keep the extension.
     filename: "default-permissions-org.candyos.experience.xml",
     src: "default-permissions-org.candyos.experience.xml",
+}
+// Every built-in CandyOS app gets the runtime permissions it asks for, as on
+// CyanogenMod 11 (Android 4.4 had no runtime permission prompts). The build
+// server generates the list after the sync (scripts/candyos-gen-default-perms.py);
+// the package manager applies it on first boot and after every update, and each
+// grant stays revocable in Settings.
+prebuilt_etc {
+    name: "default-permissions-candyos-apps",
+    system_ext_specific: true,
+    relative_install_path: "default-permissions",
+    filename: "default-permissions-candyos-apps.xml",
+    src: "default-permissions-candyos-apps.xml",
 }
