@@ -608,7 +608,7 @@ public class MusicPlaybackService extends Service {
             }
         };
         registerReceiver(mBecomingNoisyReceiver,
-                new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+                new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), android.content.Context.RECEIVER_EXPORTED);
 
         // Initialize the preferences
         mPreferences = getSharedPreferences("Service", 0);
@@ -632,7 +632,7 @@ public class MusicPlaybackService extends Service {
         filter.addAction(REPEAT_ACTION);
         filter.addAction(SHUFFLE_ACTION);
         // Attach the broadcast listener
-        registerReceiver(mIntentReceiver, filter);
+        registerReceiver(mIntentReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
 
         // Initialize the wake lock
         final PowerManager powerManager = (PowerManager)getSystemService(Context.POWER_SERVICE);
@@ -645,7 +645,7 @@ public class MusicPlaybackService extends Service {
 
         mAlarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
         mShutdownIntent = PendingIntent.getService(this, 0, shutdownIntent,
-                CandyCompat.IMMUTABLE);
+                CandyCompat.IMMUTABLE | PendingIntent.FLAG_IMMUTABLE);
 
         // Listen for the idle state
         scheduleDelayedShutdown();
@@ -699,12 +699,12 @@ public class MusicPlaybackService extends Service {
         final Intent mediaButtonIntent = new Intent(Intent.ACTION_MEDIA_BUTTON);
         mediaButtonIntent.setComponent(mMediaButtonReceiverComponent);
         mSession.setMediaButtonReceiver(PendingIntent.getBroadcast(getApplicationContext(), 0,
-                mediaButtonIntent, PendingIntent.FLAG_UPDATE_CURRENT | CandyCompat.IMMUTABLE));
+                mediaButtonIntent, PendingIntent.FLAG_UPDATE_CURRENT | CandyCompat.IMMUTABLE | PendingIntent.FLAG_IMMUTABLE));
         mSession.setSessionActivity(PendingIntent.getActivity(this, 0,
                 new Intent("com.andrew.apollo.AUDIO_PLAYER")
                         .setPackage(getPackageName())
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                PendingIntent.FLAG_UPDATE_CURRENT | CandyCompat.IMMUTABLE));
+                PendingIntent.FLAG_UPDATE_CURRENT | CandyCompat.IMMUTABLE | PendingIntent.FLAG_IMMUTABLE));
         mSession.setActive(true);
     }
 
@@ -928,7 +928,7 @@ public class MusicPlaybackService extends Service {
             filter.addAction(Intent.ACTION_MEDIA_EJECT);
             filter.addAction(Intent.ACTION_MEDIA_MOUNTED);
             filter.addDataScheme("file");
-            registerReceiver(mUnmountReceiver, filter);
+            registerReceiver(mUnmountReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
         }
     }
 

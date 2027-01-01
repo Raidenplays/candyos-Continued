@@ -111,7 +111,7 @@ public class AnalogClock extends View {
             filter.addAction(Intent.ACTION_TIME_CHANGED);
             filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
 
-            getContext().registerReceiver(mIntentReceiver, filter, null, mHandler);
+            getContext().registerReceiver(mIntentReceiver, filter, null, mHandler, android.content.Context.RECEIVER_EXPORTED);
         }
 
         // NOTE: It's safe to do these after registering the receiver since the receiver always runs

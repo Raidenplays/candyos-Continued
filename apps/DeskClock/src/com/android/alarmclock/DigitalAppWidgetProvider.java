@@ -163,7 +163,7 @@ public class DigitalAppWidgetProvider extends AppWidgetProvider {
                 newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY, -1)
                 != AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD) {
             widget.setOnClickPendingIntent(R.id.digital_appwidget,
-                    PendingIntent.getActivity(context, 0, new Intent(context, DeskClock.class), 0));
+                    PendingIntent.getActivity(context, 0, new Intent(context, DeskClock.class), PendingIntent.FLAG_IMMUTABLE));
         }
 
         // Setup alarm text clock's format and font sizes
@@ -188,7 +188,8 @@ public class DigitalAppWidgetProvider extends AppWidgetProvider {
         //TODO: Should this be in the options guard above?
         widget.setPendingIntentTemplate(R.id.digital_appwidget_listview,
                 PendingIntent.
-                        getActivity(context, 0, new Intent(context, CitiesActivity.class), 0));
+                        getActivity(context, 0, new Intent(context, CitiesActivity.class),
+                                PendingIntent.FLAG_MUTABLE)); // template: filled in per row
 
         // Refresh the widget
         appWidgetManager.notifyAppWidgetViewDataChanged(
@@ -263,7 +264,7 @@ public class DigitalAppWidgetProvider extends AppWidgetProvider {
     private PendingIntent getOnQuarterHourPendingIntent(Context context) {
         if (mPendingIntent == null) {
             mPendingIntent = PendingIntent.getBroadcast(context, 0,
-                new Intent(ACTION_ON_QUARTER_HOUR), PendingIntent.FLAG_CANCEL_CURRENT);
+                new Intent(ACTION_ON_QUARTER_HOUR), PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         }
         return mPendingIntent;
     }

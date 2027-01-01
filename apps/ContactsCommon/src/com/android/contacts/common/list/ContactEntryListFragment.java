@@ -263,7 +263,7 @@ public abstract class ContactEntryListFragment<T extends ContactEntryListAdapter
         filter.addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED);
         // CandyOS: TelephonyIntents.ACTION_SIM_STATE_CHANGED, hidden; same action string.
         filter.addAction("android.intent.action.SIM_STATE_CHANGED");
-        mContext.registerReceiver(mSIMStateReceiver, filter);
+        mContext.registerReceiver(mSIMStateReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
     }
 
     public void restoreSavedState(Bundle savedState) {

@@ -5,6 +5,7 @@
     <original-package android:name="com.android.alarmclock" />
     <original-package android:name="com.android.deskclock" />
 
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
@@ -24,11 +25,17 @@
     <uses-permission android:name="lineageos.permission.MODIFY_PROFILES" />
     <!-- CandyOS: Android 9+ foreground services, full-screen alarms, notifications -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14: ringing alarms and timers play sound from a mediaPlayback service -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Android 13+: an alarm clock holds exact alarms without asking -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Android 13+: random-song and music alarms read the music library -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- KitKat UI P16 modernization: target 29 (pre-30 on purpose, same
          reasoning as Launcher3-Modern/Music). -->
-    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="29"/>
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
 
     <application android:theme="@style/KitKatDeskClockTheme"
         android:label="@string/app_label"
@@ -67,7 +74,7 @@
                 android:icon="@mipmap/ic_launcher_alarmclock"
                 android:launchMode="singleTask"
                 android:enabled="@bool/config_dockAppEnabled"
-                >
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -88,7 +95,7 @@
                 android:theme="@style/SettingsTheme"
                 android:taskAffinity=""
                 android:excludeFromRecents="true"
-                >
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
             </intent-filter>
@@ -99,7 +106,7 @@
                 android:theme="@style/CitiesTheme"
                 android:taskAffinity=""
                 android:excludeFromRecents="true"
-                >
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
             </intent-filter>
@@ -124,13 +131,15 @@
         </receiver>
 
         <service android:name=".alarms.AlarmService"
-                 android:exported="false">
+                 android:exported="false"
+                 android:foregroundServiceType="mediaPlayback">
         </service>
 
         <activity android:name="HandleApiCalls"
                 android:theme="@android:style/Theme.NoDisplay"
                 android:excludeFromRecents="true"
-                android:permission="com.android.alarm.permission.SET_ALARM">
+                android:permission="com.android.alarm.permission.SET_ALARM"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.SET_ALARM" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -151,7 +160,8 @@
         </activity-alias>
 
 
-        <receiver android:name="AlarmInitReceiver">
+        <receiver android:name="AlarmInitReceiver"
+            android:exported="true">
             <intent-filter android:priority="1000">
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
@@ -161,7 +171,8 @@
         </receiver>
 
         <receiver android:name="com.android.alarmclock.AnalogAppWidgetProvider" android:label="@string/analog_gadget"
-           android:icon="@mipmap/ic_launcher_alarmclock">
+           android:icon="@mipmap/ic_launcher_alarmclock"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -170,7 +181,8 @@
         </receiver>
 
         <receiver android:name="com.android.alarmclock.DigitalAppWidgetProvider" android:label="@string/digital_gadget"
-           android:icon="@mipmap/ic_launcher_alarmclock">
+           android:icon="@mipmap/ic_launcher_alarmclock"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.android.deskclock.ON_QUARTER_HOUR" />
@@ -231,6 +243,7 @@
 
         <service android:name="TimerRingService"
                 android:exported="false"
+                android:foregroundServiceType="mediaPlayback"
                 android:description="@string/timer_ring_service_desc">
             <intent-filter>
                 <action android:name="com.android.deskclock.TIMER_ALERT" />

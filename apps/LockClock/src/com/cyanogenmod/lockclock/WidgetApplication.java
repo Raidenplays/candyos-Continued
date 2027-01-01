@@ -69,7 +69,7 @@ public class WidgetApplication extends Application {
         // Start the new receiver
         if (D) Log.d(TAG, "Registering clock tick receiver");
         mTickReceiver = new TickReceiver();
-        registerReceiver(mTickReceiver, new IntentFilter(Intent.ACTION_TIME_TICK));
+        registerReceiver(mTickReceiver, new IntentFilter(Intent.ACTION_TIME_TICK), android.content.Context.RECEIVER_EXPORTED);
     }
 
     public void stopTickReceiver() {
@@ -96,6 +96,6 @@ public class WidgetApplication extends Application {
     private static PendingIntent getClockRefreshIntent(Context context) {
         Intent i = new Intent(context, ClockWidgetService.class);
         i.setAction(ClockWidgetService.ACTION_REFRESH);
-        return PendingIntent.getService(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT);
+        return PendingIntent.getService(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 }

@@ -282,7 +282,7 @@ public abstract class BaseActivity extends FragmentActivity implements ServiceCo
         filter.addAction(MusicPlaybackService.META_CHANGED);
         // Update a list, probably the playlist fragment's
         filter.addAction(MusicPlaybackService.REFRESH);
-        registerReceiver(mPlaybackStatus, filter);
+        registerReceiver(mPlaybackStatus, filter, android.content.Context.RECEIVER_EXPORTED);
         MusicUtils.notifyForegroundStateChanged(this, true);
     }
 

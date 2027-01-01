@@ -220,7 +220,7 @@ public class TimerReceiver extends BroadcastReceiver {
         }
         AlarmManager mngr = (AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
         PendingIntent p = PendingIntent.getBroadcast(context,
-                0, intent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT);
+                0, intent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (t != null) {
             if (Utils.isKitKatOrLater()) {
                 // CandyOS: fires on time in Doze too
@@ -305,7 +305,7 @@ public class TimerReceiver extends BroadcastReceiver {
         activityIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         activityIntent.putExtra(DeskClock.SELECT_TAB_INTENT_EXTRA, DeskClock.TIMER_TAB_INDEX);
         PendingIntent pendingActivityIntent = PendingIntent.getActivity(context, 0, activityIntent,
-                PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         showCollapsedNotification(context, title, text, Notification.PRIORITY_HIGH,
                 pendingActivityIntent, IN_USE_NOTIFICATION_ID, false);
 
@@ -315,7 +315,7 @@ public class TimerReceiver extends BroadcastReceiver {
         Intent nextBroadcast = new Intent();
         nextBroadcast.setAction(Timers.NOTIF_IN_USE_SHOW);
         PendingIntent pendingNextBroadcast =
-                PendingIntent.getBroadcast(context, 0, nextBroadcast, 0);
+                PendingIntent.getBroadcast(context, 0, nextBroadcast, PendingIntent.FLAG_IMMUTABLE);
         AlarmManager alarmManager =
                 (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (Utils.isKitKatOrLater()) {
@@ -418,19 +418,19 @@ public class TimerReceiver extends BroadcastReceiver {
         PendingIntent contentIntent = PendingIntent.getActivity(context, timerObj.mTimerId,
                 new Intent(context, TimerAlertFullScreen.class).putExtra(
                         Timers.TIMER_INTENT_EXTRA, timerObj.mTimerId),
-                PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // Add one minute action button
         PendingIntent addOneMinuteAction = PendingIntent.getBroadcast(context, timerObj.mTimerId,
                 new Intent(Timers.NOTIF_TIMES_UP_PLUS_ONE)
                         .putExtra(Timers.TIMER_INTENT_EXTRA, timerObj.mTimerId),
-                PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // Add stop/done action button
         PendingIntent stopAction = PendingIntent.getBroadcast(context, timerObj.mTimerId,
                 new Intent(Timers.NOTIF_TIMES_UP_STOP)
                         .putExtra(Timers.TIMER_INTENT_EXTRA, timerObj.mTimerId),
-                PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // Notification creation
         Notification notification = CandyNotifications.builder(context,

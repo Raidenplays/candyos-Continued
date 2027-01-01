@@ -23,6 +23,8 @@ android_app {
     // Target 29 on purpose, like the Music port: legacy external storage.
     sdk_version: "current",
     min_sdk_version: "29",
+    // CandyOS: stays at 29, the last target where legacy storage still works: moving up
+    // means deleting and editing photos/songs through MediaStore permission prompts.
     target_sdk_version: "29",
 
     srcs: [

@@ -152,7 +152,7 @@ public class StopwatchService extends Service {
         // add category to distinguish between stopwatch intents and timer intents
         intent.addCategory("stopwatch");
         PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent,
-                PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // Set up remoteviews for the notification.
         RemoteViews remoteViewsCollapsed = new RemoteViews(getPackageName(),
@@ -177,7 +177,7 @@ public class StopwatchService extends Service {
             Intent leftButtonIntent = new Intent(context, StopwatchService.class);
             leftButtonIntent.setAction(Stopwatches.LAP_STOPWATCH);
             remoteViewsExpanded.setOnClickPendingIntent(R.id.swn_left_button,
-                    PendingIntent.getService(context, 0, leftButtonIntent, 0));
+                    PendingIntent.getService(context, 0, leftButtonIntent, PendingIntent.FLAG_IMMUTABLE));
             remoteViewsExpanded.
                     setTextViewCompoundDrawablesRelative(R.id.swn_left_button,
                             R.drawable.ic_notify_lap, 0, 0, 0);
@@ -188,7 +188,7 @@ public class StopwatchService extends Service {
             Intent rightButtonIntent = new Intent(context, StopwatchService.class);
             rightButtonIntent.setAction(Stopwatches.STOP_STOPWATCH);
             remoteViewsExpanded.setOnClickPendingIntent(R.id.swn_right_button,
-                    PendingIntent.getService(context, 0, rightButtonIntent, 0));
+                    PendingIntent.getService(context, 0, rightButtonIntent, PendingIntent.FLAG_IMMUTABLE));
             remoteViewsExpanded.
                     setTextViewCompoundDrawablesRelative(R.id.swn_right_button,
                             R.drawable.ic_notify_stop, 0, 0, 0);
@@ -212,7 +212,7 @@ public class StopwatchService extends Service {
             Intent leftButtonIntent = new Intent(context, StopwatchService.class);
             leftButtonIntent.setAction(Stopwatches.RESET_AND_LAUNCH_STOPWATCH);
             remoteViewsExpanded.setOnClickPendingIntent(R.id.swn_left_button,
-                    PendingIntent.getService(context, 0, leftButtonIntent, 0));
+                    PendingIntent.getService(context, 0, leftButtonIntent, PendingIntent.FLAG_IMMUTABLE));
             remoteViewsExpanded.
                     setTextViewCompoundDrawablesRelative(R.id.swn_left_button,
                             R.drawable.ic_notify_reset, 0, 0, 0);
@@ -223,7 +223,7 @@ public class StopwatchService extends Service {
             Intent rightButtonIntent = new Intent(context, StopwatchService.class);
             rightButtonIntent.setAction(Stopwatches.START_STOPWATCH);
             remoteViewsExpanded.setOnClickPendingIntent(R.id.swn_right_button,
-                    PendingIntent.getService(context, 0, rightButtonIntent, 0));
+                    PendingIntent.getService(context, 0, rightButtonIntent, PendingIntent.FLAG_IMMUTABLE));
             remoteViewsExpanded.
                     setTextViewCompoundDrawablesRelative(R.id.swn_right_button,
                             R.drawable.ic_notify_start, 0, 0, 0);
@@ -245,7 +245,7 @@ public class StopwatchService extends Service {
                 .setAutoCancel(!clockRunning)
                 .setContent(remoteViewsCollapsed)
                 .setOngoing(clockRunning)
-                .setDeleteIntent(PendingIntent.getService(context, 0, dismissIntent, 0))
+                .setDeleteIntent(PendingIntent.getService(context, 0, dismissIntent, PendingIntent.FLAG_IMMUTABLE))
                 .setSmallIcon(R.drawable.ic_tab_stopwatch_activated)
                 .setPriority(Notification.PRIORITY_MAX).build();
         notification.bigContentView = remoteViewsExpanded;

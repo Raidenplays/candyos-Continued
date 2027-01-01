@@ -82,7 +82,7 @@ public class SpeakerHooker extends MovieHooker {
         intentFilter.addAction(BluetoothDevice.ACTION_ACL_CONNECTED);
         intentFilter.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
         intentFilter.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
-        getContext().registerReceiver(mHeadSetReceiver, intentFilter);
+        getContext().registerReceiver(mHeadSetReceiver, intentFilter, android.content.Context.RECEIVER_EXPORTED);
     }
 
     @Override

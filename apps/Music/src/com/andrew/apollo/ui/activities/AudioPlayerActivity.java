@@ -435,7 +435,7 @@ public class AudioPlayerActivity extends FragmentActivity implements ServiceConn
         filter.addAction(MusicPlaybackService.META_CHANGED);
         // Update a list, probably the playlist fragment's
         filter.addAction(MusicPlaybackService.REFRESH);
-        registerReceiver(mPlaybackStatus, filter);
+        registerReceiver(mPlaybackStatus, filter, android.content.Context.RECEIVER_EXPORTED);
         // Refresh the current time
         final long next = refreshCurrentTime();
         queueNextRefresh(next);

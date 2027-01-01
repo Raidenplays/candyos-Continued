@@ -235,7 +235,7 @@ public class AgendaFragment extends Fragment implements CalendarController.Event
 //        filter.addAction(Intent.ACTION_TIME_CHANGED);
 //        filter.addAction(Intent.ACTION_DATE_CHANGED);
 //        filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
-//        registerReceiver(mIntentReceiver, filter);
+//        registerReceiver(mIntentReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
 //
 //        mContentResolver.registerContentObserver(Events.CONTENT_URI, true, mObserver);
     }

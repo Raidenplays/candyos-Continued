@@ -333,16 +333,16 @@ class AccountTypeManagerImpl extends AccountTypeManager
         filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
         filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
         filter.addDataScheme("package");
-        mContext.registerReceiver(mBroadcastReceiver, filter);
+        mContext.registerReceiver(mBroadcastReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
         IntentFilter sdFilter = new IntentFilter();
         sdFilter.addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_AVAILABLE);
         sdFilter.addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_UNAVAILABLE);
-        mContext.registerReceiver(mBroadcastReceiver, sdFilter);
+        mContext.registerReceiver(mBroadcastReceiver, sdFilter, android.content.Context.RECEIVER_EXPORTED);
 
         // Request updates when locale is changed so that the order of each field will
         // be able to be changed on the locale change.
         filter = new IntentFilter(Intent.ACTION_LOCALE_CHANGED);
-        mContext.registerReceiver(mBroadcastReceiver, filter);
+        mContext.registerReceiver(mBroadcastReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
 
         mAccountManager.addOnAccountsUpdatedListener(this, mListenerHandler, false);
 

@@ -110,7 +110,7 @@ public class ScreensaverActivity extends Activity {
         filter.addAction(Intent.ACTION_USER_PRESENT);
         filter.addAction(Intent.ACTION_TIME_CHANGED);
         filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
-        registerReceiver(mIntentReceiver, filter);
+        registerReceiver(mIntentReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
         getContentResolver().registerContentObserver(
                 Settings.System.getUriFor(Settings.System.NEXT_ALARM_FORMATTED),
                 false,
@@ -121,7 +121,7 @@ public class ScreensaverActivity extends Activity {
     public void onResume() {
         super.onResume();
         Intent chargingIntent =
-                registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED), android.content.Context.RECEIVER_EXPORTED);
         int plugged = chargingIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1);
         mPluggedIn = plugged == BatteryManager.BATTERY_PLUGGED_AC
                 || plugged == BatteryManager.BATTERY_PLUGGED_USB

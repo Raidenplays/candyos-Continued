@@ -141,7 +141,7 @@ public class NetworkConnectivityListener {
 
             IntentFilter filter = new IntentFilter();
             filter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
-            context.registerReceiver(mReceiver, filter);
+            context.registerReceiver(mReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
             mListening = true;
         }
     }

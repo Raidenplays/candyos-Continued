@@ -81,7 +81,7 @@ public final class CandyCompat {
             final int requestCode, final Intent intent) {
         intent.putExtra(EXTRA_START_FOREGROUND, true);
         return PendingIntent.getForegroundService(context, requestCode, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE);
+                PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE | PendingIntent.FLAG_IMMUTABLE);
     }
 
     /** The permission that lets the app read the music library. */
