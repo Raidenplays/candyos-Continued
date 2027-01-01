@@ -103,8 +103,21 @@ public class FetchChangeLogTask extends AsyncTask<UpdateInfo, Void, Void>
             // Change log is empty
             Toast.makeText(mContext, R.string.no_changelog_alert, Toast.LENGTH_SHORT).show();
         } else {
-            // Load the url
-            mChangeLogView.loadUrl(Uri.fromFile(changeLog).toString());
+            // CandyOS: the file holds HTML, but a file:// URL without an .html name is
+            // shown as plain text; load it as HTML, in Holo dark's colours
+            StringBuilder html = new StringBuilder("<html><body style=\"color:#e0e0e0;"
+                    + "background:transparent;font-family:sans-serif;font-size:14px\">");
+            try (java.io.BufferedReader r = new java.io.BufferedReader(
+                    new java.io.FileReader(changeLog))) {
+                String l;
+                while ((l = r.readLine()) != null) html.append(l);
+            } catch (IOException e) {
+                Log.e(TAG, "Could not read the change log", e);
+            }
+            html.append("</body></html>");
+            mChangeLogView.setBackgroundColor(0);
+            mChangeLogView.loadDataWithBaseURL(null, html.toString(), "text/html", "utf-8",
+                    null);
         }
     }
 
@@ -144,6 +157,25 @@ public class FetchChangeLogTask extends AsyncTask<UpdateInfo, Void, Void>
                     continue;
                 }
 
+                // CandyOS: the release notes are Markdown ("## Heading", "- item")
+                if (line.startsWith("#")) {
+                    if (hasData) {
+                        writer.append("<br />");
+                    }
+                    writer.append("<b><u>");
+                    writer.append(android.text.TextUtils.htmlEncode(
+                            line.replaceFirst("^#+\\s*", "")));
+                    writer.append("</u></b><br />");
+                    hasData = true;
+                    continue;
+                }
+                if (line.startsWith("- ") || line.startsWith("* ")) {
+                    writer.append("&#8226;&nbsp;");
+                    writer.append(android.text.TextUtils.htmlEncode(line.substring(2)));
+                    writer.append("<br />");
+                    hasData = true;
+                    continue;
+                }
                 if (line.startsWith("=")) {
                     categoryMatch = !categoryMatch;
                 } else if (categoryMatch) {
