@@ -6,6 +6,8 @@ here gets the list of changes since the last one.
 ## Build 33
 
 - The Updater marks the newest build: it's listed first, in bold blue, tagged Newest, and says when you're up to date. Builds are named "CandyOS build N" with their date.
+- KitKat's Roboto (2013) is the system font again, including the status bar clock.
+- With heads-up on, important notifications pop up as heads-up instead of ticking; the rest still tick, as on CM11.
 
 ## Build 32
 
