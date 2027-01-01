@@ -1,5 +1,5 @@
 /* CandyOS site - the classic early-2010s ROM site layout, in CandyOS's own look */
-:root { --cyan:#33b5e5; --cyan-d:#1a8fba; --ink:#333; --dim:#777; --line:#e4e4e4;
+:root { --cyan:#33b5e5; --cyan-d:#1a8fba; --pink-d:#c2246e; --mint:#3ec9a7; --ink:#333; --dim:#777; --line:#e4e4e4;
         --band:#f4f4f4; --green:#5cb85c; --pink:#e83e8c; --gold:#f5b82e; }
 * { box-sizing:border-box; }
 body { margin:0; color:var(--ink); background:#fff;
@@ -114,7 +114,7 @@ pre { white-space:pre-wrap; word-break:break-word; background:#fff; padding:12px
   .getbar:hover { text-decoration:none; }
   .chev { width:14px; height:14px; border-right:4px solid var(--cyan); border-bottom:4px solid var(--cyan);
           transform:rotate(45deg); margin:-6px 8px 0 14px; padding-right:2px; }
-  .getbar .chev { border-right-color:var(--cyan); }
+  .getbar .chev { border-right-color:var(--pink); border-bottom-color:var(--pink); }
   .home .hero { display:none; }
   .two, .col, .cols, .portal { grid-template-columns:1fr; }
   .side { text-align:left; font-size:36px; border-bottom:1px solid var(--cyan); padding-bottom:6px; }
@@ -126,3 +126,42 @@ pre { white-space:pre-wrap; word-break:break-word; background:#fff; padding:12px
   .date { display:block; width:auto; }
   .more { background:var(--cyan); color:#fff; border:0; font-size:18px; padding:12px 14px; }
 }
+
+/* ---- candy colour ---------------------------------------------------------------- */
+.word .c { color:var(--pink); }
+/* candy stripe under the header */
+.top { border-bottom:0; }
+.top:after { content:""; display:block; height:5px;
+  background:repeating-linear-gradient(-45deg,var(--pink) 0 14px,#fff 14px 20px,var(--gold) 20px 34px,#fff 34px 40px); }
+/* banner: candy-pink to berry, with the swirl's pink/gold rays */
+.hero { background:radial-gradient(ellipse at 30% 0%, #f25fa0 0%, #d63384 45%, #9c2a8a 100%); }
+.hero:before { opacity:.16;
+  background:repeating-conic-gradient(from 0deg at 50% 120%, #fff 0 6deg, transparent 6deg 18deg); }
+.go { background:var(--gold); color:#3a2a00; box-shadow:0 2px 0 #c48d12; font-weight:600; }
+.go:hover { background:#ffc845; }
+/* headings and accents */
+.side { color:var(--pink); }
+.entries li:before { color:var(--gold); }
+.more:hover { border-color:var(--pink); color:var(--pink-d); }
+.thin { color:var(--pink); border-bottom:2px solid transparent;
+  border-image:linear-gradient(90deg,var(--pink),var(--gold),var(--cyan)) 1; }
+.post { border-top:3px solid var(--pink); }
+.post:nth-child(3n+2) { border-top-color:var(--gold); }
+.post:nth-child(3n+3) { border-top-color:var(--cyan); }
+/* footer headings cycle pink / gold / cyan */
+.cols > div:nth-child(1) h4 { color:var(--pink-d); border-bottom-color:var(--pink); }
+.cols > div:nth-child(2) h4 { color:#b07a00; border-bottom-color:var(--gold); }
+/* downloads */
+.filters li a.on { background:var(--pink); }
+.grid { border-top:4px solid transparent;
+  border-image:linear-gradient(90deg,var(--pink),var(--gold),var(--cyan)) 1; }
+.grid th { background:#fdf2f7; }
+.tab.on { color:var(--pink-d); border-bottom-color:var(--pink); }
+@media (max-width:720px) {
+  .getbar { border-bottom:4px solid var(--pink); }
+  .chev { border-right-color:var(--pink); border-bottom-color:var(--pink); }
+  .more { background:var(--pink); }
+  .side { border-bottom-color:var(--pink); }
+  .logo { background:var(--pink); }
+}
+.logo { background:linear-gradient(135deg,var(--pink),var(--gold)); }
