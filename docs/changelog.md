@@ -5,6 +5,9 @@ here gets the list of changes since the last one.
 
 ## Build 34
 
+- Trebuchet no longer crashes when you tap an app or move an icon or widget, so apps open again from the home screen. It also leaves room for the status and navigation bars.
+- Candy Extras switches work instead of closing the app.
+- The Messaging widget no longer crashes.
 - Recents works like 4.4 and CM11: the newest app is at the bottom by the recents button, labels sit on the left with full-colour icons on each thumbnail, you can swipe apps away or long-press for App info, and there's a Clear all button. It fades in over the screen instead of opening like an app, doesn't run under the navigation bar, and the recents button closes it again.
 - The navigation buttons' KitKat glow fades after you let go, instead of staying lit on the last button pressed.
 
