@@ -69,6 +69,9 @@ def db():
         device TEXT, model TEXT, build TEXT, android TEXT, patch TEXT,
         title TEXT, description TEXT, steps TEXT, contact TEXT,
         info TEXT, logs TEXT, screenshot BLOB)""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS downloads (
+        file TEXT PRIMARY KEY, device TEXT NOT NULL, build INTEGER,
+        count INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL)""")
     return conn
 
 
@@ -266,6 +269,55 @@ def feed(device: str):
     return build
 
 
+_counts_at = 0
+
+
+def _zip_device(name):
+    """candyos-36-20270101-FP4.zip -> ("FP4", 36)"""
+    m = re.fullmatch(r"candyos-(\d+)-\d{8}-(\w+)\.zip", name)
+    return (m.group(2), int(m.group(1))) if m else (None, None)
+
+
+def refresh_downloads():
+    """Download counts from GitHub (cached 10 min), kept in the database.
+
+    GitHub counts every fetch of a release file: downloads from this site and the
+    phones' OTA updates (the Updater downloads the same file). Old releases are
+    deleted to save space, so each build's last count is kept here and survives that.
+    """
+    global _counts_at
+    if time.time() - _counts_at < 600:
+        return
+    _counts_at = time.time()
+    try:
+        req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases?per_page=100",
+                                     headers={"Accept": "application/vnd.github+json",
+                                              "User-Agent": "candyos.net"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            releases = json.load(resp)
+    except (OSError, ValueError):
+        return
+    with db() as conn:
+        for rel in releases:
+            for a in rel.get("assets", []):
+                dev, num = _zip_device(a.get("name", ""))
+                if not dev:
+                    continue
+                conn.execute("""INSERT INTO downloads (file, device, build, count, seen)
+                    VALUES (?, ?, ?, ?, ?) ON CONFLICT(file) DO UPDATE SET
+                    count = max(count, excluded.count), seen = excluded.seen""",
+                             (a["name"], dev, num, int(a.get("download_count", 0)), int(time.time())))
+
+
+def download_stats(device):
+    """(downloads per file, all-time total) for one phone."""
+    refresh_downloads()
+    with db() as conn:
+        rows = conn.execute("SELECT file, build, count FROM downloads WHERE device = ? "
+                            "ORDER BY build DESC", (device,)).fetchall()
+    return rows, sum(r["count"] for r in rows)
+
+
 def _changelog_md():
     try:
         with urllib.request.urlopen("https://raw.githubusercontent.com/" + REPO +
@@ -349,9 +401,15 @@ def downloads(dev: str = ""):
         b = feed(code)
         if not b:
             rows.append(f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}'
-                        f'</span></td><td colspan="4" class="sub">No build yet - coming soon</td></tr>')
+                        f'</span></td><td colspan="5" class="sub">No build yet - coming soon</td></tr>')
             continue
         rec = d["recovery"]
+        stats, total = download_stats(code)
+        mine = next((r["count"] for r in stats if r["file"] == b["file"]), 0)
+        older = "".join(f'<li>Build {r["build"]}: {r["count"]:,}</li>' for r in stats)
+        dl = (f'<span class="dl"><b>{mine:,}</b> downloads</span>'
+              f'<details class="dlall"><summary>{total:,} across all builds</summary>'
+              f'<ul>{older}</ul></details>' if stats else '<span class="dl sub">no downloads yet</span>')
         when = time.strftime("%Y-%m-%d<br>%H:%M:%S", time.gmtime(b["date"]))
         sha = (f'<span class="sha">sha256: {html.escape(b["sha256"])}</span>'
                if b.get("sha256") else "")
@@ -363,7 +421,7 @@ def downloads(dev: str = ""):
             f' ({b["size"] / 1e6:.1f} MB)<br>{sha}</td>'
             f'<td><a href="{html.escape(_asset(b, rec))}"><b>Download:</b> {rec}</a><br>'
             f'<a class="sub" href="{guide}">install guide</a></td>'
-            f'<td class="sub">{when}</td></tr>')
+            f'<td>{dl}</td><td class="sub">{when}</td></tr>')
     body = f'''<div class="portal">
 <aside class="filters">
   <h4>Type</h4><ul><li><a class="on" href="/get{"/" + dev if dev else ""}">official</a></li></ul>
@@ -373,7 +431,7 @@ def downloads(dev: str = ""):
   <p class="warn"><b>Installing for the first time wipes the phone.</b> Back up first and
   follow the install guide. Already on CandyOS? Updates arrive in Settings &gt; System updates.</p>
   <table class="grid"><tr><th>Device</th><th>Type</th><th>CandyOS Build</th>
-  <th>CandyOS Recovery</th><th>Date Added</th></tr>{"".join(rows)}</table>
+  <th>CandyOS Recovery</th><th>Downloads</th><th>Date Added</th></tr>{"".join(rows)}</table>
 </section></div>'''
     return page("Downloads", body, portal=True)
 
