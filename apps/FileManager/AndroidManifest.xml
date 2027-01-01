@@ -173,6 +173,7 @@
 
     <activity
       android:name=".activities.EditorActivity"
+      android:exported="true"
       android:label="@string/editor"
       android:configChanges="orientation|keyboardHidden|screenSize"
       android:icon="@drawable/ic_launcher_editor">
