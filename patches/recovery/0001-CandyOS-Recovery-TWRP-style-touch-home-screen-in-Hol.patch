@@ -1,4 +1,4 @@
-From b8f246402910be835548639a53aae81d38cf03c6 Mon Sep 17 00:00:00 2001
+From fdfc343f483aa3881bd0d35c3898f6b8eb006796 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 15:55:45 -0400
 Subject: [PATCH] CandyOS Recovery: TWRP-style touch home screen in Holo
@@ -11,13 +11,13 @@ Switch slot marks the other A/B slot to boot next through the boot control
 HAL. The title shows the CandyOS build number. fastbootd keeps its own look.
 Keys still work: volume moves the highlight between tiles, power selects.
 ---
- recovery.cpp                                |  34 +++++-
+ recovery.cpp                                |  34 ++++-
  recovery_main.cpp                           |   5 +
  recovery_ui/device.cpp                      |  30 ++++-
  recovery_ui/include/recovery_ui/device.h    |   4 +
- recovery_ui/include/recovery_ui/screen_ui.h |  19 ++++
- recovery_ui/screen_ui.cpp                   | 116 +++++++++++++++++---
- 6 files changed, 182 insertions(+), 26 deletions(-)
+ recovery_ui/include/recovery_ui/screen_ui.h |  21 ++++
+ recovery_ui/screen_ui.cpp                   | 131 ++++++++++++++++----
+ 6 files changed, 196 insertions(+), 29 deletions(-)
 
 diff --git a/recovery.cpp b/recovery.cpp
 index 44c7261..4d38729 100644
@@ -197,7 +197,7 @@ index d33bda2..edea364 100644
  
    explicit Device(RecoveryUI* ui);
 diff --git a/recovery_ui/include/recovery_ui/screen_ui.h b/recovery_ui/include/recovery_ui/screen_ui.h
-index 32990fb..e096cf7 100644
+index 32990fb..50e874a 100644
 --- a/recovery_ui/include/recovery_ui/screen_ui.h
 +++ b/recovery_ui/include/recovery_ui/screen_ui.h
 @@ -111,6 +111,12 @@ class Menu {
@@ -240,8 +240,17 @@ index 32990fb..e096cf7 100644
    // Height in pixels of each character.
    int char_height_;
  };
+@@ -396,6 +415,8 @@ class ScreenRecoveryUI : public RecoveryUI, public DrawInterface {
+ 
+   // Sets the menu highlight to the given index, wrapping if necessary. Returns the actual item
+   // selected.
++  // CandyOS: height of the top bar (the Holo action bar, or fastbootd's logo).
++  int HeaderHeight() const;
+   virtual int SelectMenu(int sel);
+   virtual int SelectMenu(const Point& point);
+   virtual int ScrollMenu(int updown);
 diff --git a/recovery_ui/screen_ui.cpp b/recovery_ui/screen_ui.cpp
-index 0dcc4c6..80ef065 100644
+index 0dcc4c6..4e6c2ee 100644
 --- a/recovery_ui/screen_ui.cpp
 +++ b/recovery_ui/screen_ui.cpp
 @@ -183,8 +183,65 @@ int TextMenu::DrawHeader(int x, int y) const {
@@ -369,7 +378,23 @@ index 0dcc4c6..80ef065 100644
        break;
      case UIElement::LOG:
        gr_color(196, 196, 196, 255);
-@@ -832,7 +883,7 @@ void ScreenRecoveryUI::draw_screen_locked() {
+@@ -825,6 +876,15 @@ std::vector<std::string> ScreenRecoveryUI::GetMenuHelpMessage() const {
+ 
+ // Redraws everything on the screen. Does not flip pages. Should only be called with updateMutex
+ // locked.
++// CandyOS: the height of the top bar. fastbootd keeps its logo; the recovery
++// gets a Holo action bar sized to the title and the back arrow.
++int ScreenRecoveryUI::HeaderHeight() const {
++  auto& logo = fastbootd_logo_enabled_ ? fastbootd_logo_ : lineage_logo_;
++  if (fastbootd_logo_enabled_) return gr_get_height(logo.get());
++  int icon_h = back_icon_ ? gr_get_height(back_icon_.get()) : 0;
++  return std::max(menu_char_height_ * 3, icon_h + menu_char_height_);
++}
++
+ void ScreenRecoveryUI::draw_screen_locked() {
+   if (!show_text) {
+     draw_background_locked();
+@@ -832,7 +892,7 @@ void ScreenRecoveryUI::draw_screen_locked() {
      return;
    }
  
@@ -378,9 +403,12 @@ index 0dcc4c6..80ef065 100644
    gr_clear();
  
    draw_menu_and_text_buffer_locked(GetMenuHelpMessage());
-@@ -849,7 +900,22 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
+@@ -847,9 +907,24 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
+   if (menu_) {
+     auto& logo = fastbootd_logo_enabled_ ? fastbootd_logo_ : lineage_logo_;
      auto logo_width = gr_get_width(logo.get());
-     auto logo_height = gr_get_height(logo.get());
+-    auto logo_height = gr_get_height(logo.get());
++    auto logo_height = HeaderHeight();
      auto centered_x = ScreenWidth() / 2 - logo_width / 2;
 -    DrawSurface(logo.get(), 0, 0, logo_width, logo_height, centered_x, y);
 +    if (fastbootd_logo_enabled_) {
@@ -402,18 +430,33 @@ index 0dcc4c6..80ef065 100644
      y += logo_height;
  
      if (!menu_->IsMain()) {
-@@ -895,6 +961,10 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
+@@ -895,6 +970,10 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
  void ScreenRecoveryUI::draw_battery_capacity_locked() {
    int x;
    int y = margin_height_ + gr_get_height(lineage_logo_.get());
 +  // CandyOS: in the action bar, vertically centred.
 +  if (!fastbootd_logo_enabled_) {
-+    y = margin_height_ + (gr_get_height(lineage_logo_.get()) - char_height_) / 2;
++    y = margin_height_ + (HeaderHeight() - char_height_) / 2;
 +  }
    int icon_x, icon_y, icon_h, icon_w;
  
    if (is_battery_less) return;
-@@ -1558,6 +1628,16 @@ int ScreenRecoveryUI::SelectMenu(const Point& p) {
+@@ -1545,12 +1624,12 @@ int ScreenRecoveryUI::SelectMenu(const Point& p) {
+     if (!menu_->IsMain()) {
+       // Back arrow hitbox
+       const static int logo_width = gr_get_width(lineage_logo_.get());
+-      const static int logo_height = gr_get_height(lineage_logo_.get());
++      const int logo_height = HeaderHeight();
+       const static int icon_w = gr_get_width(back_icon_.get());
+       const static int icon_h = gr_get_height(back_icon_.get());
+       const static int centered_x = ScreenWidth() / 2 - logo_width / 2;
+       const static int icon_x = centered_x / 2 - icon_w / 2;
+-      const static int icon_y = margin_height_ + logo_height / 2 - icon_h / 2;
++      const int icon_y = margin_height_ + logo_height / 2 - icon_h / 2;
+ 
+       if (point.x() >= icon_x && point.x() <= icon_x + icon_w &&
+           point.y() >= icon_y && point.y() <= icon_y + icon_h) {
+@@ -1558,6 +1637,16 @@ int ScreenRecoveryUI::SelectMenu(const Point& p) {
        }
      }
  
