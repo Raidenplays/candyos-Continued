@@ -180,6 +180,8 @@ status=0
             export CANDYOS_BUILD_ID="build$GITHUB_RUN_NUMBER"
         fi
         breakfast FP4 || exit 1
+        # Old packages would be mistaken for this build's: clear them first.
+        rm -f out/target/product/FP4/lineage-*.zip
         m -k -j"$jobs" bacon
     else
         lunch lineage_sdk_phone_x86_64-aosp_current-userdebug || exit 1
@@ -206,7 +208,12 @@ if [ "$target" = FP4 ]; then
     # Newest flashable package, plus whichever install images this
     # device produces (A/B: boot carries recovery; super_empty only
     # on retrofitted dynamic-partition devices).
-    zip="$(ls -t "$out"/lineage-*.zip 2>/dev/null | head -1)"
+    # This build's package: by its build number when it has one.
+    if [ -n "${GITHUB_RUN_NUMBER:-}" ]; then
+        zip="$(ls "$out"/lineage-*-build"$GITHUB_RUN_NUMBER"-*.zip 2>/dev/null | head -1)"
+    else
+        zip="$(ls -t "$out"/lineage-*.zip 2>/dev/null | head -1)"
+    fi
     [ -n "$zip" ] || die "build passed but no lineage-*.zip in $out"
     # The OTA certificate inside the zip must be the release key's, or phones
     # running this build would refuse every later update.

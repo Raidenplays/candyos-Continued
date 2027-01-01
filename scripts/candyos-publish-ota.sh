@@ -24,7 +24,9 @@ REPO="${CANDYOS_REPO:-Raidenplays/candyos-Continued}"
 KEEP=1
 KEEP_RELEASES=2
 # The build number (GitHub's run number) names the zip and the release, so versions go up.
-num="${GITHUB_RUN_NUMBER:-}"
+# The build number; CANDYOS_PUBLISH_BUILD publishes an earlier build's package
+# (a publish-only run has a run number of its own).
+num="${CANDYOS_PUBLISH_BUILD:-${GITHUB_RUN_NUMBER:-}}"
 here="$(cd "$(dirname "$0")" && pwd)"
 
 die() { echo "candyos-publish-ota: $*" >&2; exit 1; }
@@ -34,8 +36,16 @@ tree="${1:-}"; device="${2:-FP4}"
 out="$tree/out/target/product/$device"
 prop="$out/system/build.prop"
 [ -f "$prop" ] || die "no $prop - build $device first"
-zip="$(ls -t "$out"/lineage-*-"$device".zip 2>/dev/null | head -1)"
+# The package of build $num (lineage-<version>-OFFICIAL-build<num>-<device>.zip);
+# never just the newest file, which picked an old package once.
+if [ -n "$num" ]; then
+    zip="$(ls "$out"/lineage-*-build"$num"-"$device".zip 2>/dev/null | head -1)"
+    [ -n "$zip" ] || die "no package for build $num in $out"
+else
+    zip="$(ls -t "$out"/lineage-*-"$device".zip 2>/dev/null | head -1)"
+fi
 [ -n "$zip" ] || die "no flashable zip in $out"
+echo "candyos: publishing $(basename "$zip")"
 # CandyOS branding: the build system names the zip lineage-<version>-<device>.zip;
 # publish it as candyos-<version>-<device>.zip (a hard link, same bytes).
 named="$(mktemp -d)"
@@ -114,9 +124,10 @@ echo "candyos: $device phones will now be offered $file"
 # Stop hosting old builds: keep this release and the one before it (a known-good build to
 # sideload by hand if ever needed), delete the older ones with their tags.
 prefix="candyos-$(echo "$device" | tr '[:upper:]' '[:lower:]')-"
-gh release list --repo "$REPO" --limit 100 --json tagName,createdAt \
-    --jq "[.[] | select(.tagName | startswith(\"$prefix\"))] | sort_by(.createdAt) | reverse
-          | .[$KEEP_RELEASES:] | .[].tagName" 2>/dev/null |
+# Newest first by the tag's own time (candyos-fp4-YYYYMMDD-HHMM); a release's
+# createdAt is its commit's date, which once deleted the newest release.
+gh api "repos/$REPO/releases?per_page=100" --jq ".[].tag_name" 2>/dev/null |
+    grep "^$prefix[0-9]\{8\}-[0-9]\{4\}\$" | sort -r | tail -n +$((KEEP_RELEASES + 1)) |
 while read -r old; do
     [ -n "$old" ] || continue
     echo "candyos: removing old release $old"
