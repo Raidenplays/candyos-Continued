@@ -1,0 +1,73 @@
+From e8da78c93858e9b4a5c2ccfa84356626d750c9b8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 13:26:12 -0400
+Subject: [PATCH] SystemUI: CM11's Search and Menu nav keys no longer
+ crash-loop SystemUI
+
+The custom Search and always-shown Menu keys loaded their icons with
+loadAsync, which hands KeyButtonView a plain drawable; setImageDrawable casts
+every image to KeyButtonDrawable, so adding Search crashed SystemUI - and on
+every restart, as the layout is redrawn each time, which looked like a boot
+loop. The keys get KeyButtonDrawables now, and KeyButtonView ignores a plain
+drawable instead of crashing.
+---
+ .../views/NavigationBarInflaterView.java            | 13 +++++++++----
+ .../navigationbar/views/buttons/KeyButtonView.java  |  6 ++++++
+ 2 files changed, 15 insertions(+), 4 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarInflaterView.java b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarInflaterView.java
+index 3631d5639..47e87f3d8 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarInflaterView.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarInflaterView.java
+@@ -45,6 +45,7 @@ import com.android.systemui.Dependency;
+ import com.android.systemui.LauncherProxyService;
+ import com.android.systemui.navigationbar.NavigationModeController;
+ import com.android.systemui.navigationbar.views.buttons.ButtonDispatcher;
++import com.android.systemui.navigationbar.views.buttons.KeyButtonDrawable;
+ import com.android.systemui.navigationbar.views.buttons.KeyButtonView;
+ import com.android.systemui.navigationbar.views.buttons.ReverseLinearLayout;
+ import com.android.systemui.navigationbar.views.buttons.ReverseLinearLayout.ReverseRelativeLayout;
+@@ -462,15 +463,19 @@ public class NavigationBarInflaterView extends FrameLayout {
+             if (SEARCH.equals(button)) {
+                 key.setCode(KeyEvent.KEYCODE_SEARCH);
+                 key.setContentDescription(mContext.getString(R.string.candyos_navbar_search));
+-                key.loadAsync(Icon.createWithResource(mContext, land
+-                        ? R.drawable.ic_sysbar_search_land : R.drawable.ic_sysbar_search));
++                // CandyOS: a KeyButtonDrawable, not loadAsync's plain drawable - the key
++                // casts its image to KeyButtonDrawable, so Search crash-looped SystemUI
++                key.setImageDrawable(KeyButtonDrawable.create(mContext, mContext, land
++                        ? R.drawable.ic_sysbar_search_land : R.drawable.ic_sysbar_search,
++                        false /* hasShadow */, null /* ovalBackgroundColor */));
+             } else {
+                 key.setCode(KeyEvent.KEYCODE_MENU);
+                 key.setContentDescription(mContext.getString(R.string.accessibility_menu));
+                 final boolean big = MENU_BIG.equals(button);
+-                key.loadAsync(Icon.createWithResource(mContext, big
++                key.setImageDrawable(KeyButtonDrawable.create(mContext, mContext, big
+                         ? (land ? R.drawable.ic_sysbar_menu_big_land : R.drawable.ic_sysbar_menu_big)
+-                        : (land ? R.drawable.ic_sysbar_menu_land : R.drawable.ic_sysbar_menu)));
++                        : (land ? R.drawable.ic_sysbar_menu_land : R.drawable.ic_sysbar_menu),
++                        false /* hasShadow */, null /* ovalBackgroundColor */));
+             }
+         } else if (button.startsWith(KEY)) {
+             String uri = extractImage(button);
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/KeyButtonView.java b/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/KeyButtonView.java
+index 305f1fe3b..35c93cb86 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/KeyButtonView.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/KeyButtonView.java
+@@ -497,6 +497,12 @@ public class KeyButtonView extends ImageView implements ButtonInterface {
+         if (drawable == null) {
+             return;
+         }
++        // CandyOS: a plain drawable (custom nav bar keys load one) must not crash SystemUI -
++        // that loops forever, since the same layout is redrawn on every restart
++        if (!(drawable instanceof KeyButtonDrawable)) {
++            mHasOvalBg = false;
++            return;
++        }
+         KeyButtonDrawable keyButtonDrawable = (KeyButtonDrawable) drawable;
+         keyButtonDrawable.setDarkIntensity(mDarkIntensity);
+         mHasOvalBg = keyButtonDrawable.hasOvalBg();
+-- 
+2.43.0
+
