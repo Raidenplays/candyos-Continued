@@ -22,7 +22,8 @@ android_app {
 
     sdk_version: "current",
     min_sdk_version: "29",
-    target_sdk_version: "29",
+    // CandyOS: 34 (Android 14), the newest before Android 15's forced edge-to-edge
+    target_sdk_version: "34",
 
     srcs: [
         "src/**/*.java",

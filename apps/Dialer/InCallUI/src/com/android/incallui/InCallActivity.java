@@ -201,7 +201,7 @@ public class InCallActivity extends Activity {
         updateSystemBarTranslucency();
         if (mCoverWindowCoords != null) {
             registerReceiver(mLidStateChangeReceiver, new IntentFilter(
-                    ACTION_LID_STATE_CHANGED));
+                    ACTION_LID_STATE_CHANGED), RECEIVER_EXPORTED);
         }
 
         final Call call = CallList.getInstance().getIncomingCall();
