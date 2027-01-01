@@ -3,7 +3,7 @@
 What's new in each build, as the Updater shows it. A build without a section
 here gets the list of changes since the last one.
 
-## Build 34
+## Build 36
 
 - New Bug Reporter app: describe a problem and it sends the report to the CandyOS developers with your phone model, build and crash logs. Passwords, tokens, emails and phone numbers are removed first, and you see everything before it's sent.
 - Adding CM11's Search or always-on Menu key to the navigation bar no longer crashes the phone over and over.
