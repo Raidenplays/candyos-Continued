@@ -31,10 +31,10 @@ from fastapi.staticfiles import StaticFiles
 REPO = "Raidenplays/candyos-Continued"
 FEED_URL = "https://raw.githubusercontent.com/" + REPO + "/ota/{device}.json"
 DEVICES = {
-    "FP4": {"name": "Fairphone 4", "guide": "install-webusb.md"},
-    "rav": {"name": "Motorola moto g8", "guide": "install-rav.md"},
-    "bluejay": {"name": "Google Pixel 6a", "guide": "install-bluejay.md"},
-    "aston": {"name": "OnePlus 12R", "guide": "install-aston.md"},
+    "FP4": {"name": "Fairphone 4", "maker": "Fairphone", "guide": "install-webusb.md"},
+    "bluejay": {"name": "Pixel 6a", "maker": "Google", "guide": "install-bluejay.md"},
+    "rav": {"name": "moto g8", "maker": "Motorola", "guide": "install-rav.md"},
+    "aston": {"name": "OnePlus 12R", "maker": "OnePlus", "guide": "install-aston.md"},
 }
 
 DATA = Path(os.environ.get("CANDYOS_DATA", "/data"))
@@ -259,45 +259,102 @@ def feed(device: str):
     return build
 
 
+def _changelog_md():
+    try:
+        with urllib.request.urlopen("https://raw.githubusercontent.com/" + REPO +
+                                    "/fp4-test/docs/changelog.md", timeout=10) as resp:
+            return resp.read().decode()
+    except OSError:
+        return ""
+
+
+def _posts(md, limit=None):
+    """The changelog's "## Build N" sections as news posts."""
+    posts, cur = [], None
+    for line in md.splitlines():
+        if line.startswith("## "):
+            cur = {"title": line[3:].strip(), "items": []}
+            posts.append(cur)
+        elif line.startswith("- ") and cur is not None:
+            cur["items"].append(line[2:].strip())
+    return posts[:limit] if limit else posts
+
+
+def _post_html(p):
+    items = "".join(f"<li>{html.escape(i)}</li>" for i in p["items"])
+    return (f'<article class="post"><h2>CandyOS {html.escape(p["title"])}</h2>'
+            f'<p class="byline">Release notes</p><ul>{items}</ul></article>')
+
+
+def _label(b):
+    num = re.match(r"candyos-(\d+)-", b["file"])
+    return f'Build {num.group(1)}' if num else b["file"]
+
+
 @app.get("/", response_class=HTMLResponse)
 def home():
-    cards = []
+    side = []
     for dev, d in DEVICES.items():
         b = feed(dev)
-        if b:
-            when = time.strftime("%B %d, %Y", time.gmtime(b["date"]))
-            num = re.match(r"candyos-(\d+)-", b["file"])
-            label = f'Build {num.group(1)}' if num else b["file"]
-            dl = (f'<a class="button" href="{html.escape(b["url"])}">Download {label}</a>'
-                  f'<span class="meta">{when} · {b["size"] / 1e9:.2f} GB</span>')
-        else:
-            dl = '<span class="meta">No build published yet.</span>'
-        guide = f'https://github.com/{REPO}/blob/fp4-test/docs/{d["guide"]}'
-        cards.append(f'<div class="card"><h2>{d["name"]}</h2><p class="code">{dev}</p>'
-                     f'{dl}<p><a href="{guide}">Install guide</a></p></div>')
-    return page("CandyOS", (SITE / "home.html").read_text().replace("{{devices}}",
-                                                                    "".join(cards)))
+        state = (f'<span class="ok">{_label(b)}</span>' if b
+                 else '<span class="soon">coming soon</span>')
+        side.append(f'<li><a href="/get/{dev}">{d["maker"]} {d["name"]}</a> {state}</li>')
+    posts = "".join(_post_html(p) for p in _posts(_changelog_md(), 3)) or \
+        '<article class="post"><p>News is on its way.</p></article>'
+    body = (SITE / "home.html").read_text().replace("{{devices}}", "".join(side)) \
+        .replace("{{posts}}", posts)
+    return page("CandyOS", body)
+
+
+@app.get("/get", response_class=HTMLResponse)
+def downloads():
+    rows = []
+    for maker in sorted({d["maker"] for d in DEVICES.values()}):
+        rows.append(f'<tr class="maker"><td colspan="3">{maker}</td></tr>')
+        for dev, d in DEVICES.items():
+            if d["maker"] != maker:
+                continue
+            b = feed(dev)
+            latest = (f'{_label(b)} &middot; {time.strftime("%Y-%m-%d", time.gmtime(b["date"]))}'
+                      if b else "coming soon")
+            rows.append(f'<tr><td><a href="/get/{dev}">{d["name"]}</a></td>'
+                        f'<td class="code">{dev}</td><td>{latest}</td></tr>')
+    return page("Downloads", '<h1>Downloads</h1><p class="lead">Pick your phone. '
+                '<b>Installing for the first time wipes the phone</b>, so back up first and '
+                'follow its install guide. Already on CandyOS? Updates arrive in Settings &gt; '
+                'System updates.</p><table class="grid"><tr><th>Device</th><th>Codename</th>'
+                f'<th>Latest</th></tr>{"".join(rows)}</table>')
+
+
+@app.get("/get/{dev}", response_class=HTMLResponse)
+def device(dev: str):
+    d = DEVICES.get(dev)
+    if not d:
+        raise HTTPException(404)
+    b = feed(dev)
+    guide = f'https://github.com/{REPO}/blob/fp4-test/docs/{d["guide"]}'
+    if b:
+        when = time.strftime("%Y-%m-%d", time.gmtime(b["date"]))
+        table = (f'<table class="grid"><tr><th>Type</th><th>File</th><th>Size</th>'
+                 f'<th>Date</th></tr><tr><td><span class="ok">official</span></td>'
+                 f'<td><a href="{html.escape(b["url"])}">{html.escape(b["file"])}</a></td>'
+                 f'<td>{b["size"] / 1e6:.0f} MB</td><td>{when}</td></tr></table>'
+                 f'<p class="meta">Install images (recovery, boot, dtbo) are on the '
+                 f'<a href="https://github.com/{REPO}/releases">release page</a>.</p>')
+    else:
+        table = '<p>No build has been published for this phone yet. Check back soon.</p>'
+    return page(f'{d["maker"]} {d["name"]}',
+                f'<p class="crumb"><a href="/get">Downloads</a> &rsaquo; {d["maker"]}</p>'
+                f'<h1>{d["maker"]} {d["name"]} <span class="code">({dev})</span></h1>'
+                f'{table}<h2>Installing</h2><p>Follow the <a href="{guide}">install guide '
+                f'for the {d["name"]}</a>. Do not continue after something fails.</p>')
 
 
 @app.get("/changelog", response_class=HTMLResponse)
 def changelog():
-    try:
-        with urllib.request.urlopen("https://raw.githubusercontent.com/" + REPO +
-                                    "/fp4-test/docs/changelog.md", timeout=10) as resp:
-            md = resp.read().decode()
-    except OSError:
-        md = "The changelog couldn't be loaded right now."
-    out = []
-    for line in md.splitlines():
-        if line.startswith("## "):
-            out.append(f"<h2>{html.escape(line[3:])}</h2>")
-        elif line.startswith("- "):
-            out.append(f"<li>{html.escape(line[2:])}</li>")
-        elif line.startswith("# "):
-            continue
-        elif line.strip():
-            out.append(f"<p>{html.escape(line)}</p>")
-    return page("Changelog", "<h1>Changelog</h1>" + "\n".join(out))
+    posts = "".join(_post_html(p) for p in _posts(_changelog_md()))
+    return page("Changelog", "<h1>Changelog</h1>" +
+                (posts or "<p>The changelog couldn't be loaded right now.</p>"))
 
 
 @app.get("/report", response_class=HTMLResponse)
