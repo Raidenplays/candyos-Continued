@@ -185,17 +185,18 @@ public class HeadsetService extends Service {
         IntentFilter audioFilter = new IntentFilter();
         audioFilter.addAction(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION);
         audioFilter.addAction(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION);
-        registerReceiver(mAudioSessionReceiver, audioFilter);
+        // music apps announce their audio sessions to everyone: exported
+        registerReceiver(mAudioSessionReceiver, audioFilter, RECEIVER_EXPORTED);
 
         final IntentFilter intentFilter = new IntentFilter(Intent.ACTION_HEADSET_PLUG);
         intentFilter.addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED);
         intentFilter.addAction(ACTION_ANALOG_AUDIO_DOCK_PLUG);
         intentFilter.addAction(ACTION_DIGITAL_AUDIO_DOCK_PLUG);
         intentFilter.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
-        registerReceiver(mRoutingReceiver, intentFilter);
+        registerReceiver(mRoutingReceiver, intentFilter, RECEIVER_EXPORTED);
 
         registerReceiver(mPreferenceUpdateReceiver,
-                new IntentFilter(DSPManager.ACTION_UPDATE_PREFERENCES));
+                new IntentFilter(DSPManager.ACTION_UPDATE_PREFERENCES), RECEIVER_NOT_EXPORTED);
     }
 
     @Override

@@ -3,16 +3,19 @@
 	package="com.bel.android.dspmanager" android:versionCode="2"
 	android:versionName="2.0">
 
-    <!-- CandyOS: target 25, the lowest Android 17 installs -->
-    <uses-sdk android:minSdkVersion="14" android:targetSdkVersion="25"/>
+    <!-- CandyOS: target 34 (Android 14), the newest before Android 15's forced
+         edge-to-edge, which would draw the Holo screens under the system bars -->
+    <uses-sdk android:minSdkVersion="14" android:targetSdkVersion="34"/>
 
 	<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"></uses-permission>
 	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"></uses-permission>
-	<uses-permission android:name="android.permission.BLUETOOTH"></uses-permission>
+	<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"></uses-permission>
+	<!-- Android 12+: needed to hear Bluetooth headphones connect -->
+	<uses-permission android:name="android.permission.BLUETOOTH_CONNECT"></uses-permission>
 
 	<application android:icon="@drawable/icon" android:label="@string/app_name" android:persistent="true">
 		<activity android:label="@string/app_name" android:name=".activity.DSPManager" android:theme="@style/AppTheme"
-		    android:configChanges="orientation">
+		    android:configChanges="orientation" android:exported="true">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />
 				<category android:name="android.intent.category.LAUNCHER" />
@@ -27,7 +30,7 @@
 			android:name=".service.HeadsetService">
 		</service>
 
-		<receiver android:name=".receiver.BootCompletedReceiver">
+		<receiver android:name=".receiver.BootCompletedReceiver" android:exported="true">
 			<intent-filter>
 				<action android:name="android.intent.action.BOOT_COMPLETED" />
 				<category android:name="android.intent.category.DEFAULT" />
