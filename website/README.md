@@ -3,7 +3,7 @@
 The CandyOS site and the bug-report inbox, in one small Docker container
 (`server/`): FastAPI, SQLite, no other services.
 
-- `/` - what CandyOS is, and downloads for each phone. The newest build is read
+- `/` - what CandyOS is, and downloads for each phone (Fairphone 4, moto g8, Pixel 6a, OnePlus 12R). The newest build is read
   live from the OTA feeds (`ota/<device>.json`), so it's always the build phones
   are offered.
 - `/changelog` - `docs/changelog.md`.

@@ -19,19 +19,20 @@
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 
-[ -n "${1:-}" ] || die "usage: $0 <lineage-tree> [results-dir] [FP4|rav|emulator]"
+[ -n "${1:-}" ] || die "usage: $0 <lineage-tree> [results-dir] [FP4|rav|bluejay|aston|emulator]"
 mkdir -p "$1" "${2:-$CANDYOS_ROOT/results}"
 tree="$(cd "$1" && pwd)"
 results="$(cd "${2:-$CANDYOS_ROOT/results}" && pwd)"
 target="${3:-FP4}"
-# A phone target is a LineageOS device codename (FP4: Fairphone 4, rav: moto g8);
+# A phone target is a LineageOS device codename (FP4: Fairphone 4, rav: moto g8,
+# bluejay: Pixel 6a, aston: OnePlus 12R);
 # each has manifest/<codename lowercase>.xml with its device, kernel and vendor trees.
 phone=0; [ "$target" != emulator ] && phone=1
 device="$target"
 device_manifest="$(echo "$device" | tr '[:upper:]' '[:lower:]').xml"
 case "$target" in
-    FP4|rav|emulator) ;;
-    *) die "unknown target '$target' (expected FP4, rav or emulator)" ;;
+    FP4|rav|bluejay|aston|emulator) ;;
+    *) die "unknown target '$target' (expected FP4, rav, bluejay, aston or emulator)" ;;
 esac
 rm -f "${results:?}"/*
 
@@ -233,7 +234,8 @@ if [ "$phone" = 1 ]; then
         echo "candyos: $(basename "$zip") is signed with the release key ($want)"
     fi
     cp "$zip" "$results/"
-    for img in boot.img recovery.img super_empty.img dtbo.img vbmeta.img; do
+    for img in boot.img init_boot.img vendor_boot.img vendor_kernel_boot.img recovery.img \
+            super_empty.img dtbo.img vbmeta.img; do
         [ -f "$out/$img" ] && cp "$out/$img" "$results/"
     done
     (cd "$results" && sha256sum -- * > sha256sums.txt)

@@ -1,6 +1,7 @@
 name: Build CandyOS
 
-# Full CandyOS build: the emulator image (default) or a phone's flashable zip (FP4: Fairphone 4, rav: moto g8). GitHub's own runners are far too small for Android, so
+# Full CandyOS build: the emulator image (default) or a phone's flashable zip (FP4: Fairphone 4,
+# rav: moto g8, bluejay: Pixel 6a, aston: OnePlus 12R). GitHub's own runners are far too small for Android, so
 # this runs on a server prepared with scripts/candyos-server-setup.sh.
 # Manual start only: never add a pull_request trigger here, it would let a
 # stranger's PR run code on that server.
@@ -14,6 +15,8 @@ on:
           - emulator
           - FP4
           - rav
+          - bluejay
+          - aston
         default: emulator
       publish:
         description: "Phones only: publish the build as an OTA update (GitHub release + ota/<device>.json)"

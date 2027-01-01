@@ -33,6 +33,8 @@ FEED_URL = "https://raw.githubusercontent.com/" + REPO + "/ota/{device}.json"
 DEVICES = {
     "FP4": {"name": "Fairphone 4", "guide": "install-webusb.md"},
     "rav": {"name": "Motorola moto g8", "guide": "install-rav.md"},
+    "bluejay": {"name": "Google Pixel 6a", "guide": "install-bluejay.md"},
+    "aston": {"name": "OnePlus 12R", "guide": "install-aston.md"},
 }
 
 DATA = Path(os.environ.get("CANDYOS_DATA", "/data"))

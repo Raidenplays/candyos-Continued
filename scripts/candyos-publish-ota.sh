@@ -85,7 +85,9 @@ gh release view "$tag" --repo "$REPO" >/dev/null 2>&1 ||
 gh release upload "$tag" "$zip" --repo "$REPO" --clobber
 # The images a first install flashes before sideloading the zip (the FP4
 # guide: dtbo, then CandyOS Recovery), so a fresh phone needs only this page.
-for img in dtbo.img recovery.img; do
+# Every image a first install can need: the FP4 and moto g8 flash dtbo and recovery,
+# the Pixel 6a and OnePlus 12R boot, dtbo and vendor_boot (their install guides list which).
+for img in dtbo.img recovery.img boot.img vendor_boot.img init_boot.img vendor_kernel_boot.img; do
     [ -f "$out/$img" ] && gh release upload "$tag" "$out/$img" --repo "$REPO" --clobber
 done
 
