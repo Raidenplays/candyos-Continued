@@ -1,4 +1,4 @@
-From fdfc343f483aa3881bd0d35c3898f6b8eb006796 Mon Sep 17 00:00:00 2001
+From 23a30cde0312cfd51d673f9a42718126cf8c193a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 15:55:45 -0400
 Subject: [PATCH] CandyOS Recovery: TWRP-style touch home screen in Holo
@@ -16,8 +16,8 @@ Keys still work: volume moves the highlight between tiles, power selects.
  recovery_ui/device.cpp                      |  30 ++++-
  recovery_ui/include/recovery_ui/device.h    |   4 +
  recovery_ui/include/recovery_ui/screen_ui.h |  21 ++++
- recovery_ui/screen_ui.cpp                   | 131 ++++++++++++++++----
- 6 files changed, 196 insertions(+), 29 deletions(-)
+ recovery_ui/screen_ui.cpp                   | 132 ++++++++++++++++----
+ 6 files changed, 197 insertions(+), 29 deletions(-)
 
 diff --git a/recovery.cpp b/recovery.cpp
 index 44c7261..4d38729 100644
@@ -250,10 +250,10 @@ index 32990fb..50e874a 100644
    virtual int SelectMenu(const Point& point);
    virtual int ScrollMenu(int updown);
 diff --git a/recovery_ui/screen_ui.cpp b/recovery_ui/screen_ui.cpp
-index 0dcc4c6..4e6c2ee 100644
+index 0dcc4c6..d4d8111 100644
 --- a/recovery_ui/screen_ui.cpp
 +++ b/recovery_ui/screen_ui.cpp
-@@ -183,8 +183,65 @@ int TextMenu::DrawHeader(int x, int y) const {
+@@ -183,8 +183,66 @@ int TextMenu::DrawHeader(int x, int y) const {
    return offset;
  }
  
@@ -281,7 +281,8 @@ index 0dcc4c6..4e6c2ee 100644
 +    const int width = screen_width - left * 2;
 +    const int tile_w = (width - gap * (kGridColumns - 1)) / kGridColumns;
 +    const int top = y + horizontal_rule_height + 4;
-+    int tile_h = tile_w * 3 / 5;
++    // Fill the screen below the title, like TWRP, up to square tiles.
++    int tile_h = tile_w;
 +    if (menu_height_ > 0 && rows > 0) {
 +      tile_h = std::min(tile_h, (menu_height_ - gap * static_cast<int>(rows)) /
 +                                    static_cast<int>(rows));
@@ -319,7 +320,7 @@ index 0dcc4c6..4e6c2ee 100644
    int offset = 0;
    int padding = draw_funcs_.MenuItemPadding();
    int spacing = draw_funcs_.MenuItemSpacing();
-@@ -587,48 +644,42 @@ void ScreenRecoveryUI::draw_foreground_locked() {
+@@ -587,48 +645,42 @@ void ScreenRecoveryUI::draw_foreground_locked() {
     fastboot light: #FDD835 */
  void ScreenRecoveryUI::SetColor(UIElement e) const {
    switch (e) {
@@ -378,7 +379,7 @@ index 0dcc4c6..4e6c2ee 100644
        break;
      case UIElement::LOG:
        gr_color(196, 196, 196, 255);
-@@ -825,6 +876,15 @@ std::vector<std::string> ScreenRecoveryUI::GetMenuHelpMessage() const {
+@@ -825,6 +877,15 @@ std::vector<std::string> ScreenRecoveryUI::GetMenuHelpMessage() const {
  
  // Redraws everything on the screen. Does not flip pages. Should only be called with updateMutex
  // locked.
@@ -394,7 +395,7 @@ index 0dcc4c6..4e6c2ee 100644
  void ScreenRecoveryUI::draw_screen_locked() {
    if (!show_text) {
      draw_background_locked();
-@@ -832,7 +892,7 @@ void ScreenRecoveryUI::draw_screen_locked() {
+@@ -832,7 +893,7 @@ void ScreenRecoveryUI::draw_screen_locked() {
      return;
    }
  
@@ -403,7 +404,7 @@ index 0dcc4c6..4e6c2ee 100644
    gr_clear();
  
    draw_menu_and_text_buffer_locked(GetMenuHelpMessage());
-@@ -847,9 +907,24 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
+@@ -847,9 +908,24 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
    if (menu_) {
      auto& logo = fastbootd_logo_enabled_ ? fastbootd_logo_ : lineage_logo_;
      auto logo_width = gr_get_width(logo.get());
@@ -430,7 +431,7 @@ index 0dcc4c6..4e6c2ee 100644
      y += logo_height;
  
      if (!menu_->IsMain()) {
-@@ -895,6 +970,10 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
+@@ -895,6 +971,10 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
  void ScreenRecoveryUI::draw_battery_capacity_locked() {
    int x;
    int y = margin_height_ + gr_get_height(lineage_logo_.get());
@@ -441,7 +442,7 @@ index 0dcc4c6..4e6c2ee 100644
    int icon_x, icon_y, icon_h, icon_w;
  
    if (is_battery_less) return;
-@@ -1545,12 +1624,12 @@ int ScreenRecoveryUI::SelectMenu(const Point& p) {
+@@ -1545,12 +1625,12 @@ int ScreenRecoveryUI::SelectMenu(const Point& p) {
      if (!menu_->IsMain()) {
        // Back arrow hitbox
        const static int logo_width = gr_get_width(lineage_logo_.get());
@@ -456,7 +457,7 @@ index 0dcc4c6..4e6c2ee 100644
  
        if (point.x() >= icon_x && point.x() <= icon_x + icon_w &&
            point.y() >= icon_y && point.y() <= icon_y + icon_h) {
-@@ -1558,6 +1637,16 @@ int ScreenRecoveryUI::SelectMenu(const Point& p) {
+@@ -1558,6 +1638,16 @@ int ScreenRecoveryUI::SelectMenu(const Point& p) {
        }
      }
  
