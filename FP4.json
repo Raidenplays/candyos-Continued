@@ -14,6 +14,6 @@
         "ota_property_files": "payload_metadata.bin:4008:106771,payload.bin:4008:1556305921,payload_properties.txt:1556309987:156,apex_info.pb:1894:1414,care_map.pb:3355:606,metadata:69:666,metadata.pb:803:1043                        "
       }
     ],
-    "commit": "ba33b60cc7fc941012b7c75f5fb4a97d4ed95c70"
+    "commit": "2593380d910a223c0453494eaafa0d309e939d45"
   }
 ]
