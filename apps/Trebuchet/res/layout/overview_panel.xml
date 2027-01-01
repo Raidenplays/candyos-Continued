@@ -16,7 +16,7 @@
 -->
 
 <com.android.launcher3.SlidingUpPanelLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:slidingpanel="http://schemas.android.com/apk/res/com.android.launcher3"
+    xmlns:slidingpanel="http://schemas.android.com/apk/res-auto"
     android:id="@+id/sliding_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
