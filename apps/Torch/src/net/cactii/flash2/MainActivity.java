@@ -141,6 +141,8 @@ public class MainActivity extends Activity {
                 Intent intent = new Intent(TorchSwitch.TOGGLE_FLASHLIGHT);
                 intent.putExtra("bright", mBright);
                 intent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                // Android 8+: manifest receivers only get explicit broadcasts
+                intent.setClass(MainActivity.this, TorchSwitch.class);
                 sendBroadcast(intent);
             }
         });
@@ -162,7 +164,8 @@ public class MainActivity extends Activity {
     @Override
     public void onResume() {
         updateWidget();
-        registerReceiver(mStateReceiver, new IntentFilter(TorchSwitch.TORCH_STATE_CHANGED));
+        registerReceiver(mStateReceiver, new IntentFilter(TorchSwitch.TORCH_STATE_CHANGED),
+                RECEIVER_NOT_EXPORTED);
         super.onResume();
     }
 
