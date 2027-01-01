@@ -62,6 +62,7 @@ public class DownloadCompleteIntentService extends IntentService {
 
             if (partialFileFullPath == null) {
                 displayErrorResult(updateIntent, R.string.unable_to_download_file);
+                return;
             }
 
             String completedFileFullPath = partialFileFullPath.replace(".partial", "");
