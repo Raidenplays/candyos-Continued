@@ -621,7 +621,8 @@ public class StatusBarNotifier implements InCallPresenter.InCallStateListener {
         // and clicks the notification's expanded view.  It's also used to
         // launch the InCallActivity immediately when when there's an incoming
         // call (see the "fullScreenIntent" field below).
-        PendingIntent inCallPendingIntent = PendingIntent.getActivity(mContext, 0, intent, 0);
+        PendingIntent inCallPendingIntent = PendingIntent.getActivity(mContext, 0, intent,
+                PendingIntent.FLAG_IMMUTABLE);
 
         return inCallPendingIntent;
     }
@@ -633,6 +634,6 @@ public class StatusBarNotifier implements InCallPresenter.InCallStateListener {
     private static PendingIntent createHangUpOngoingCallPendingIntent(Context context) {
         final Intent intent = new Intent(InCallApp.ACTION_HANG_UP_ONGOING_CALL, null,
                 context, NotificationBroadcastReceiver.class);
-        return PendingIntent.getBroadcast(context, 0, intent, 0);
+        return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
     }
 }

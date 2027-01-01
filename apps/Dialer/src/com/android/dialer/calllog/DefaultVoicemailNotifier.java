@@ -185,13 +185,15 @@ public class DefaultVoicemailNotifier implements VoicemailNotifier {
             playIntent.putExtra(CallDetailActivity.EXTRA_FROM_NOTIFICATION, true);
             notificationBuilder.addAction(R.drawable.ic_play_holo_dark,
                     resources.getString(R.string.notification_action_voicemail_play),
-                    PendingIntent.getActivity(mContext, 0, playIntent, 0));
+                    PendingIntent.getActivity(mContext, 0, playIntent,
+                            PendingIntent.FLAG_IMMUTABLE));
         } else {
             // Open the call log.
             contentIntent = new Intent(Intent.ACTION_VIEW, Calls.CONTENT_URI);
         }
         notificationBuilder.setContentIntent(
-                PendingIntent.getActivity(mContext, 0, contentIntent, 0));
+                PendingIntent.getActivity(mContext, 0, contentIntent,
+                        PendingIntent.FLAG_IMMUTABLE));
 
         // The text to show in the ticker, describing the new event.
         if (callToNotify != null) {
@@ -206,7 +208,7 @@ public class DefaultVoicemailNotifier implements VoicemailNotifier {
     private PendingIntent createMarkNewVoicemailsAsOldIntent() {
         Intent intent = new Intent(mContext, CallLogNotificationsService.class);
         intent.setAction(CallLogNotificationsService.ACTION_MARK_NEW_VOICEMAILS_AS_OLD);
-        return PendingIntent.getService(mContext, 0, intent, 0);
+        return PendingIntent.getService(mContext, 0, intent, PendingIntent.FLAG_IMMUTABLE);
     }
 
     @Override
