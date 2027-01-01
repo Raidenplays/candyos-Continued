@@ -167,13 +167,13 @@ public final class MmsTransport {
                 app.unregisterReceiver(this);
                 result.done.countDown();
             }
-        }, new IntentFilter(action), null, resultHandler());
+        }, new IntentFilter(action), null, resultHandler(), Context.RECEIVER_NOT_EXPORTED);
         Intent intent = new Intent(action).setPackage(app.getPackageName());
         int flags = PendingIntent.FLAG_ONE_SHOT;
         if (Build.VERSION.SDK_INT >= 31) {
             flags |= FLAG_MUTABLE;
         }
-        return PendingIntent.getBroadcast(app, id, intent, flags);
+        return PendingIntent.getBroadcast(app, id, intent, flags | PendingIntent.FLAG_MUTABLE);
     }
 
     /** Results arrive on their own thread: the transaction thread is waiting for them. */

@@ -24,6 +24,12 @@
 
     <!-- CandyOS: services started from the background run in the foreground -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14: sending and fetching messages runs as a dataSync foreground service -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
@@ -81,16 +87,19 @@
             android:grantUriPermissions="true" />
 
         <service android:name=".transaction.TransactionService"
-                 android:exported="false" />
+                 android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <service android:name=".transaction.SmsReceiverService"
-                 android:exported="false" />
+                 android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <activity android:name=".ui.ConversationList"
                   android:label="@string/app_label"
                   android:configChanges="orientation|screenSize|keyboardHidden"
                   android:theme="@style/MmsHoloTheme"
-                  android:launchMode="singleTop">
+                  android:launchMode="singleTop"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -114,7 +123,8 @@
                   android:windowSoftInputMode="stateHidden|adjustResize"
                   android:theme="@style/MmsHoloTheme"
                   android:parentActivityName=".ui.ConversationList"
-                  android:launchMode="singleTop" >
+                  android:launchMode="singleTop"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -234,19 +244,22 @@
                   android:label="@string/menu_conversation_options" />
 
         <receiver android:name=".transaction.PushReceiver"
-            android:permission="android.permission.BROADCAST_WAP_PUSH">
+            android:permission="android.permission.BROADCAST_WAP_PUSH"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.provider.Telephony.WAP_PUSH_DELIVER" />
                 <data android:mimeType="application/vnd.wap.mms-message" />
             </intent-filter>
         </receiver>
      <receiver android:name=".transaction.MmsPushOutboxMessages"
-            android:permission="android.permission.MMS_SEND_OUTBOX_MSG">
+            android:permission="android.permission.MMS_SEND_OUTBOX_MSG"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MMS_SEND_OUTBOX_MSG" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".transaction.MmsSystemEventReceiver">
+        <receiver android:name=".transaction.MmsSystemEventReceiver"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.CONTENT_CHANGED" />
             </intent-filter>
@@ -262,7 +275,8 @@
                   android:theme="@style/MmsHoloTheme"
                   android:launchMode="singleTop"
                   android:configChanges="orientation|screenSize|keyboardHidden"
-                  android:label="@string/sim_manage_messages_title">
+                  android:label="@string/sim_manage_messages_title"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
             </intent-filter>
@@ -270,12 +284,14 @@
 
         <!-- CandyOS: not exported; only the app starts it. -->
         <service android:name=".ui.SelectMmsSubscription"
-            android:exported="false">
+            android:exported="false"
+            android:foregroundServiceType="dataSync">
         </service>
 
         <!-- Require sender permissions to prevent SMS spoofing -->
         <receiver android:name=".transaction.PrivilegedSmsReceiver"
-            android:permission="android.permission.BROADCAST_SMS">
+            android:permission="android.permission.BROADCAST_SMS"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.provider.Telephony.SMS_DELIVER" />
             </intent-filter>
@@ -291,7 +307,8 @@
 
         <!-- Catch-all receiver for broadcasts that don't have associated security -->
         <receiver android:name=".transaction.SmsReceiver"
-             android:permission="android.permission.SEND_SMS">
+             android:permission="android.permission.SEND_SMS"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="com.android.mms.action.REMOVE_BLACKLIST" />
@@ -309,28 +326,33 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".transaction.MessageStatusReceiver">
+        <receiver android:name=".transaction.MessageStatusReceiver"
+            android:exported="true">
             <intent-filter>
                 <action android:name="com.android.mms.transaction.MessageStatusReceiver.MESSAGE_STATUS_RECEIVED" />
             </intent-filter>
         </receiver>
 
-        <service android:name=".transaction.MessageStatusService"/>
+        <service android:name=".transaction.MessageStatusService"
+            android:foregroundServiceType="dataSync" />
 
-        <receiver android:name=".transaction.SimFullReceiver">
+        <receiver android:name=".transaction.SimFullReceiver"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.provider.Telephony.SIM_FULL" />
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".transaction.SmsRejectedReceiver">
+        <receiver android:name=".transaction.SmsRejectedReceiver"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.provider.Telephony.SMS_REJECTED" />
             </intent-filter>
         </receiver>
 
         <activity android:name=".ui.ConfirmRateLimitActivity"
-                  android:theme="@android:style/Theme.Dialog">
+                  android:theme="@android:style/Theme.Dialog"
+            android:exported="true">
             <intent-filter>
                 <action android:name="com.android.mms.RATE_LIMIT_SURPASSED" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -340,7 +362,8 @@
         <activity android:name=".ui.SearchActivity"
             android:theme="@style/MmsHoloTheme"
             android:label="@string/search"
-            android:configChanges="orientation|screenSize|keyboardHidden" >
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -367,7 +390,8 @@
 
         <service android:name=".ui.NoConfirmationSendService"
                  android:permission="android.permission.SEND_RESPOND_VIA_MESSAGE"
-                 android:exported="true" >
+                 android:exported="true"
+            android:foregroundServiceType="dataSync">
             <intent-filter>
                 <action android:name="android.intent.action.RESPOND_VIA_MESSAGE" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -381,20 +405,23 @@
                   android:authorities="mms_temp_file"
                   android:multiprocess="true" />
 
-        <activity android:name=".ui.MiniPreferenceActivity" >
+        <activity android:name=".ui.MiniPreferenceActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="com.android.mms.intent.action.MESSAGING_APP_NOTIFICATIONS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <receiver android:name=".ui.SmsStorageMonitor" >
+        <receiver android:name=".ui.SmsStorageMonitor"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.DEVICE_STORAGE_FULL" />
                 <action android:name="android.intent.action.DEVICE_STORAGE_NOT_FULL" />
             </intent-filter>
         </receiver>
         <!-- Widget -->
-        <receiver android:name=".widget.MmsWidgetProvider"  android:label="@string/app_label">
+        <receiver android:name=".widget.MmsWidgetProvider"  android:label="@string/app_label"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

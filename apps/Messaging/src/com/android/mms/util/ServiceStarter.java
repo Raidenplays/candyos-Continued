@@ -96,7 +96,9 @@ public final class ServiceStarter {
                 .setContentText(service.getString(R.string.candyos_working_text))
                 .build();
         try {
-            service.startForeground(ID_WORKING, n);
+            // Android 14: a foreground service declares its type (sending and fetching messages)
+            service.startForeground(ID_WORKING, n,
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         } catch (RuntimeException e) {
             Log.w(TAG, "startForeground refused", e);
         }

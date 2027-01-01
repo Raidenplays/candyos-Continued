@@ -198,7 +198,8 @@ public class MessagingNotification {
         intentFilter.addAction(NOTIFICATION_DELETED_ACTION);
 
         // TODO: should we unregister when the app gets killed?
-        context.registerReceiver(sNotificationDeletedReceiver, intentFilter);
+        context.registerReceiver(sNotificationDeletedReceiver, intentFilter,
+                Context.RECEIVER_NOT_EXPORTED);
         sPduPersister = PduPersister.getPduPersister(context);
 
         // initialize the notification deleted action
@@ -940,7 +941,7 @@ public class MessagingNotification {
 
             mainActivityIntent.setType("vnd.android-dir/mms-sms");
             pendingIntent = PendingIntent.getActivity(context, 0,
-                    mainActivityIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+                    mainActivityIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             if (!privacyMode) {
                 title = context.getString(R.string.message_count_notification, messageCount);
             } else {
@@ -983,7 +984,7 @@ public class MessagingNotification {
 
             pendingIntent = PendingIntent.getActivity(context, 0,
                     mostRecentNotification.mClickIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT);
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         }
         // Always have to set the small icon or the notification is ignored
         noti.setSmallIcon(R.drawable.stat_notify_sms);
@@ -1024,7 +1025,7 @@ public class MessagingNotification {
 
         // set up delete intent
         noti.setDeleteIntent(PendingIntent.getBroadcast(context, 0,
-                sNotificationOnDeleteIntent, 0));
+                sNotificationOnDeleteIntent, PendingIntent.FLAG_IMMUTABLE));
 
         // See if QuickMessage pop-up support is enabled in preferences
         boolean qmPopupEnabled = MessagingPreferenceActivity.getQuickMessageEnabled(context);
@@ -1056,7 +1057,7 @@ public class MessagingNotification {
                     // Create the Quick reply pending intent and add it to the notification
                     CharSequence qmText = context.getText(R.string.qm_quick_reply);
                     PendingIntent qmPendingIntent = PendingIntent.getActivity(context, 0, qmIntent,
-                            PendingIntent.FLAG_UPDATE_CURRENT);
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                     noti.addAction(R.drawable.ic_reply, qmText, qmPendingIntent);
                 }
 
@@ -1066,7 +1067,7 @@ public class MessagingNotification {
                 mrIntent.setClass(context, QmMarkRead.class);
                 mrIntent.putExtra(QmMarkRead.SMS_THREAD_ID, mostRecentNotification.mThreadId);
                 PendingIntent mrPendingIntent = PendingIntent.getBroadcast(context, 0, mrIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT);
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                 noti.addAction(R.drawable.ic_mark_read_holo_dark, markReadText, mrPendingIntent);
 
                 // Add the Call action
@@ -1074,7 +1075,7 @@ public class MessagingNotification {
                 Intent callIntent = new Intent(Intent.ACTION_CALL);
                 callIntent.setData(mostRecentNotification.mSender.getPhoneUri(true));
                 PendingIntent callPendingIntent = PendingIntent.getActivity(context, 0, callIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT);
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                 noti.addAction(R.drawable.ic_menu_call_holo_dark, callText, callPendingIntent);
 
             }
@@ -1329,7 +1330,8 @@ public class MessagingNotification {
         notification.tickerText = title;
 
         notification = NotificationCompat2.setLatestEventInfo(notification, context, title, description,
-                taskStackBuilder.getPendingIntent(0,  PendingIntent.FLAG_UPDATE_CURRENT));
+                taskStackBuilder.getPendingIntent(0,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         if (noisy) {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);

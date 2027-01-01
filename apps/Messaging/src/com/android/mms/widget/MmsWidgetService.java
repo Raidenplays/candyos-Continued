@@ -304,7 +304,7 @@ public class MmsWidgetService extends RemoteViewsService {
             PendingIntent pendingIntent =
                     PendingIntent.getActivity(mContext, 0, new Intent(mContext,
                             ConversationList.class),
-                            PendingIntent.FLAG_UPDATE_CURRENT);
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             view.setOnClickPendingIntent(R.id.widget_loading, pendingIntent);
             return view;
         }

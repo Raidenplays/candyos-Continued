@@ -820,7 +820,8 @@ public class SmsReceiverService extends Service {
             Log.v(TAG, "registerForServiceStateChanges");
         }
 
-        context.registerReceiver(SmsReceiver.getInstance(), intentFilter);
+        context.registerReceiver(SmsReceiver.getInstance(), intentFilter,
+                Context.RECEIVER_EXPORTED);
     }
 
     private void unRegisterForServiceStateChanges() {

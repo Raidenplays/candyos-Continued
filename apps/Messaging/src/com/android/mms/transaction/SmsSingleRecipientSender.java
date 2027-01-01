@@ -94,8 +94,7 @@ public class SmsSingleRecipientSender extends SmsMessageSender {
                                 MessageStatusReceiver.MESSAGE_STATUS_RECEIVED_ACTION,
                                 mUri,
                                 mContext,
-                                MessageStatusReceiver.class),
-                                0));
+                                MessageStatusReceiver.class), PendingIntent.FLAG_MUTABLE));
             } else {
                 deliveryIntents.add(null);
             }
@@ -115,7 +114,7 @@ public class SmsSingleRecipientSender extends SmsMessageSender {
             if (LogTag.DEBUG_SEND) {
                 Log.v(TAG, "sendMessage sendIntent: " + intent);
             }
-            sentIntents.add(PendingIntent.getBroadcast(mContext, requestCode, intent, 0));
+            sentIntents.add(PendingIntent.getBroadcast(mContext, requestCode, intent, PendingIntent.FLAG_MUTABLE));
         }
         try {
             if (MSimTelephonyManager.getDefault().isMultiSimEnabled()) {
