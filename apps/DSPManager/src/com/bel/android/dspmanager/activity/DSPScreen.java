@@ -67,7 +67,8 @@ public final class DSPScreen extends PreferenceFragment {
                 }
             }
 
-            getActivity().sendBroadcast(new Intent(DSPManager.ACTION_UPDATE_PREFERENCES));
+            getActivity().sendBroadcast(new Intent(DSPManager.ACTION_UPDATE_PREFERENCES)
+                    .setPackage(getActivity().getPackageName()));
         }
     };
 
