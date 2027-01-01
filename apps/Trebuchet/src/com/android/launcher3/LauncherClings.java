@@ -118,7 +118,10 @@ class LauncherClings {
 
     private boolean skipCustomClingIfNoAccounts() {
         Cling cling = (Cling) mLauncher.findViewById(R.id.workspace_cling);
-        boolean customCling = cling.getDrawIdentifier().equals("workspace_custom");
+        // CandyOS: the cling's draw identifier attribute can come back null on Android 17
+        // (first launch crashed here on the FP4, build #29)
+        boolean customCling = cling != null
+                && "workspace_custom".equals(cling.getDrawIdentifier());
         if (customCling) {
             AccountManager am = AccountManager.get(mLauncher);
             if (am == null) return false;
