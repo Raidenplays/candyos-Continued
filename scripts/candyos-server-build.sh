@@ -19,14 +19,19 @@
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 
-[ -n "${1:-}" ] || die "usage: $0 <lineage-tree> [results-dir] [FP4|emulator]"
+[ -n "${1:-}" ] || die "usage: $0 <lineage-tree> [results-dir] [FP4|rav|emulator]"
 mkdir -p "$1" "${2:-$CANDYOS_ROOT/results}"
 tree="$(cd "$1" && pwd)"
 results="$(cd "${2:-$CANDYOS_ROOT/results}" && pwd)"
 target="${3:-FP4}"
+# A phone target is a LineageOS device codename (FP4: Fairphone 4, rav: moto g8);
+# each has manifest/<codename lowercase>.xml with its device, kernel and vendor trees.
+phone=0; [ "$target" != emulator ] && phone=1
+device="$target"
+device_manifest="$(echo "$device" | tr '[:upper:]' '[:lower:]').xml"
 case "$target" in
-    FP4|emulator) ;;
-    *) die "unknown target '$target' (expected FP4 or emulator)" ;;
+    FP4|rav|emulator) ;;
+    *) die "unknown target '$target' (expected FP4, rav or emulator)" ;;
 esac
 rm -f "${results:?}"/*
 
@@ -52,11 +57,13 @@ fi
 # FP4 device/kernel/vendor trees come from manifest/fp4.xml, installed
 # before the sync so one sync pulls them. An emulator build does not
 # need them, so the manifest comes back out.
-if [ "$target" = FP4 ]; then
-    cp "$CANDYOS_ROOT/manifest/fp4.xml" "$tree/.repo/local_manifests/fp4.xml"
-    echo "candyos: installed manifest/fp4.xml -> $tree/.repo/local_manifests/fp4.xml"
-else
-    rm -f "$tree/.repo/local_manifests/fp4.xml"
+# Only this build's device manifest is installed; the others come back out.
+for m in "$CANDYOS_ROOT"/manifest/*.xml; do
+    rm -f "$tree/.repo/local_manifests/$(basename "$m")"
+done
+if [ "$phone" = 1 ]; then
+    cp "$CANDYOS_ROOT/manifest/$device_manifest" "$tree/.repo/local_manifests/$device_manifest"
+    echo "candyos: installed manifest/$device_manifest -> $tree/.repo/local_manifests/$device_manifest"
 fi
 
 # Signing keys. An FP4 build is signed with CandyOS's own release keys, so
@@ -70,7 +77,7 @@ keys_src="${CANDYOS_KEYS_DIR:-$HOME/.android-certs}"
 keys_dst="$tree/vendor/lineage-priv/keys"
 remove_build_keys() { rm -rf "$tree/vendor/lineage-priv"; }
 remove_build_keys
-if [ "$target" = FP4 ]; then
+if [ "$phone" = 1 ]; then
     if [ "${CANDYOS_TEST_KEYS:-0}" = 1 ]; then
         echo "candyos: WARNING: CANDYOS_TEST_KEYS=1, building FP4 with public test keys;" \
             "OTA updates to this build will need a wipe once release keys are used"
@@ -168,7 +175,7 @@ status=0
     set +eu
     cd "$tree" || exit 1
     source build/envsetup.sh >/dev/null
-    if [ "$target" = FP4 ]; then
+    if [ "$phone" = 1 ]; then
         # breakfast fetches anything still missing and lunches the
         # device; bacon is the flashable OTA package. Plain m with
         # our job count, not mka/brunch, so a 32 GB server is not
@@ -179,9 +186,9 @@ status=0
             export RELEASE_TYPE=OFFICIAL
             export CANDYOS_BUILD_ID="build$GITHUB_RUN_NUMBER"
         fi
-        breakfast FP4 || exit 1
+        breakfast "$device" || exit 1
         # Old packages would be mistaken for this build's: clear them first.
-        rm -f out/target/product/FP4/lineage-*.zip
+        rm -f out/target/product/"$device"/lineage-*.zip
         m -k -j"$jobs" bacon
     else
         lunch lineage_sdk_phone_x86_64-aosp_current-userdebug || exit 1
@@ -203,8 +210,8 @@ if [ "$status" -ne 0 ]; then
 fi
 rm -f "$results/build.log"
 
-if [ "$target" = FP4 ]; then
-    out="$tree/out/target/product/FP4"
+if [ "$phone" = 1 ]; then
+    out="$tree/out/target/product/$device"
     # Newest flashable package, plus whichever install images this
     # device produces (A/B: boot carries recovery; super_empty only
     # on retrofitted dynamic-partition devices).

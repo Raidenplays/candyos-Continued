@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Motorola moto g8 (rav) device trees for a CandyOS device build.
+
+  Installed into .repo/local_manifests/rav.xml by
+  scripts/candyos-server-build.sh when the target is rav, before the sync,
+  so one sync pulls everything the build needs. LineageOS 24 supports the
+  moto g8 officially; these are its trees and their lineage.dependencies:
+
+    * device/motorola/rav             LineageOS device tree
+    * device/motorola/sm6125-common   its common tree
+    * hardware/motorola               the common tree's dependency
+    * kernel/motorola/sm6125          the common tree's kernel
+    * vendor/motorola/rav,
+      vendor/motorola/sm6125-common   proprietary blobs from TheMuppets
+
+  All shallow (clone-depth 1), matching the server tree.
+-->
+<manifest>
+  <remote name="candyos-github"
+          fetch="https://github.com/" />
+
+  <project path="device/motorola/rav"
+           name="LineageOS/android_device_motorola_rav"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="device/motorola/sm6125-common"
+           name="LineageOS/android_device_motorola_sm6125-common"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="hardware/motorola"
+           name="LineageOS/android_hardware_motorola"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="kernel/motorola/sm6125"
+           name="LineageOS/android_kernel_motorola_sm6125"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="vendor/motorola/rav"
+           name="TheMuppets/proprietary_vendor_motorola_rav"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="vendor/motorola/sm6125-common"
+           name="TheMuppets/proprietary_vendor_motorola_sm6125-common"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+</manifest>
