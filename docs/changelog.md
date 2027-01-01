@@ -5,6 +5,7 @@ here gets the list of changes since the last one.
 
 ## Build 34
 
+- Recents works like 4.4 and CM11: the newest app is at the bottom by the recents button, labels sit on the left with full-colour icons on each thumbnail, you can swipe apps away or long-press for App info, and there's a Clear all button. It fades in over the screen instead of opening like an app, doesn't run under the navigation bar, and the recents button closes it again.
 - The navigation buttons' KitKat glow fades after you let go, instead of staying lit on the last button pressed.
 
 ## Build 33
