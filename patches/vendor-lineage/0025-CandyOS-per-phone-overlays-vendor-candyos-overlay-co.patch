@@ -1,0 +1,28 @@
+From 2848cf9c574442f9a296cc6afabca66c7936eb54 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 14:25:37 -0400
+Subject: [PATCH] CandyOS: per-phone overlays
+ (vendor/candyos/overlay-<codename>)
+
+---
+ config/common.mk | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index a3187fe..6e1de41 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -323,6 +323,10 @@ PRODUCT_PACKAGE_OVERLAYS += vendor/crowdin/overlay
+ # vendor/candyos/README.md in the CandyOS repo.
+ PRODUCT_PACKAGE_OVERLAYS += vendor/candyos/overlay
+ 
++# CandyOS: settings for one phone only, in vendor/candyos/overlay-<codename>
++# (e.g. overlay-rav for the moto g8). Nothing is added for phones without one.
++PRODUCT_PACKAGE_OVERLAYS += $(wildcard vendor/candyos/overlay-$(patsubst lineage_%,%,$(TARGET_PRODUCT)))
++
+ PRODUCT_EXTRA_RECOVERY_KEYS += \
+     vendor/lineage/build/target/product/security/lineage
+ 
+-- 
+2.43.0
+

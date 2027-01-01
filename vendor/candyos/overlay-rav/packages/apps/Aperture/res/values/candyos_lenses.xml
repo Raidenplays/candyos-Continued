@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CandyOS Camera on the moto g8 (rav). LineageOS's rav tree tells its own camera app
+  to ignore camera 2, but under resource names and a path CandyOS's camera doesn't have.
+-->
+<resources>
+    <integer-array name="config_ignoredCameraIds">
+        <item>2</item>
+    </integer-array>
+</resources>

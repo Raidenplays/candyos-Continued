@@ -20,12 +20,22 @@ same way it does for the Fairphone 4.
    fastboot flash recovery_b recovery.img
    ```
    Then choose Recovery mode on the phone.
-5. **Format data.** In CandyOS Recovery: Factory reset, then Format data / factory reset.
-6. **Sideload CandyOS.** Apply update, then Apply from ADB, then on the computer:
+5. **Make both slots' firmware match.** The moto g8 keeps two copies (slots) of its
+   firmware, and the one not in use can be empty or very old; booting from it can
+   **hard-brick the phone**. Open LineageOS's own moto g8 install guide
+   (wiki.lineageos.org, device "rav") and do its step "Ensuring all firmware partitions
+   are consistent" with the `copy-partitions` zip linked there: Apply update, then Apply from ADB, then on the computer:
+   ```
+   adb -d sideload copy-partitions-<date>-signed.zip
+   ```
+   Then Advanced, Reboot to recovery. Do this on stock firmware only, before the
+   first CandyOS install; updates don't need it.
+6. **Format data.** In CandyOS Recovery: Factory reset, then Format data / factory reset.
+7. **Sideload CandyOS.** Apply update, then Apply from ADB, then on the computer:
    ```
    adb sideload candyos-<build>-<date>-rav.zip
    ```
-7. **Reboot system now.**
+8. **Reboot system now.**
 
 After that, updates arrive in Settings > System updates, like on the Fairphone.
 
