@@ -31,10 +31,14 @@ from fastapi.staticfiles import StaticFiles
 REPO = "Raidenplays/candyos-Continued"
 FEED_URL = "https://raw.githubusercontent.com/" + REPO + "/ota/{device}.json"
 DEVICES = {
-    "FP4": {"name": "Fairphone 4", "maker": "Fairphone", "guide": "install-webusb.md"},
-    "bluejay": {"name": "Pixel 6a", "maker": "Google", "guide": "install-bluejay.md"},
-    "rav": {"name": "moto g8", "maker": "Motorola", "guide": "install-rav.md"},
-    "aston": {"name": "OnePlus 12R", "maker": "OnePlus", "guide": "install-aston.md"},
+    "FP4": {"name": "Fairphone 4", "maker": "Fairphone", "guide": "install-webusb.md",
+            "recovery": "recovery.img"},
+    "bluejay": {"name": "Pixel 6a", "maker": "Google", "guide": "install-bluejay.md",
+                "recovery": "vendor_boot.img"},
+    "rav": {"name": "moto g8", "maker": "Motorola", "guide": "install-rav.md",
+            "recovery": "recovery.img"},
+    "aston": {"name": "OnePlus 12R", "maker": "OnePlus", "guide": "install-aston.md",
+              "recovery": "recovery.img"},
 }
 
 DATA = Path(os.environ.get("CANDYOS_DATA", "/data"))
@@ -166,9 +170,12 @@ def admin(creds: HTTPBasicCredentials = Depends(security)):
         raise HTTPException(401, headers={"WWW-Authenticate": "Basic"})
 
 
-def page(title: str, body: str) -> HTMLResponse:
+def page(title: str, body: str, home: bool = False, portal: bool = False) -> HTMLResponse:
     tpl = (SITE / "page.html").read_text()
-    return HTMLResponse(tpl.replace("{{title}}", html.escape(title)).replace("{{body}}", body))
+    cls = "home" if home else ("portal-page" if portal else "inner")
+    sub = "downloads" if portal else ""
+    return HTMLResponse(tpl.replace("{{title}}", html.escape(title)).replace("{{body}}", body)
+                        .replace("{{class}}", cls).replace("{{sub}}", sub))
 
 
 @app.get("/admin", dependencies=[Depends(admin)])
@@ -186,8 +193,8 @@ def inbox(status: str = "new"):
         f'{html.escape(x["title"] or x["description"][:80])}'
         f'<span class="when">{time.strftime("%b %d %H:%M", time.localtime(x["received"]))}'
         f' · {html.escape(x["build"] or "")}</span></a>' for x in rows)
-    return page("Bug reports", f'<h1>Bug reports</h1><p>{tabs}</p>'
-                               f'{items or "<p>Nothing here.</p>"}')
+    return page("Bug reports", f'<div class="content"><h1 class="thin">Bug reports</h1>'
+                               f'<p>{tabs}</p>{items or "<p>Nothing here.</p>"}</div>')
 
 
 @app.get("/admin/report/{rid}", dependencies=[Depends(admin)])
@@ -206,13 +213,13 @@ def show(rid: int):
             if x["screenshot"] else "")
     buttons = "".join(f'<form method="post" action="/admin/report/{rid}/status/{s}">'
                       f'<button>Mark {s}</button></form>' for s in ("seen", "fixed", "closed"))
-    return page(f"Report #{rid}", f'''<p><a href="/admin">&larr; Inbox</a></p>
+    return page(f"Report #{rid}", f'''<div class="content"><p><a href="/admin">&larr; Inbox</a></p>
 <h1>#{rid} {e(x["title"])}</h1><p class="when">status: {e(x["status"])}</p>
 <div class="actions">{buttons}</div>
 <h2>What happened</h2><pre class="text">{e(x["description"])}</pre>
 <h2>Steps</h2><pre class="text">{e(x["steps"])}</pre>
 <h2>Phone</h2><table>{facts}</table>{shot}
-<h2>Logs</h2><pre class="logs">{e(x["logs"])}</pre>''')
+<h2>Logs</h2><pre class="logs">{e(x["logs"])}</pre></div>''')
 
 
 @app.get("/admin/report/{rid}/screenshot", dependencies=[Depends(admin)])
@@ -251,7 +258,7 @@ def feed(device: str):
         if entries:
             e = max(entries, key=lambda x: x.get("datetime", 0))
             f = e["files"][0]
-            build = {"file": f["filename"], "url": f["url"],
+            build = {"file": f["filename"], "url": f["url"], "sha256": f.get("sha256", ""),
                      "size": f["size"], "date": e.get("datetime", 0)}
     except (OSError, ValueError, KeyError, IndexError):
         pass
@@ -280,9 +287,9 @@ def _posts(md, limit=None):
     return posts[:limit] if limit else posts
 
 
-def _post_html(p):
+def _post_html(p, n):
     items = "".join(f"<li>{html.escape(i)}</li>" for i in p["items"])
-    return (f'<article class="post"><h2>CandyOS {html.escape(p["title"])}</h2>'
+    return (f'<article class="post" id="b{n}"><h2>CandyOS {html.escape(p["title"])}</h2>'
             f'<p class="byline">Release notes</p><ul>{items}</ul></article>')
 
 
@@ -293,70 +300,85 @@ def _label(b):
 
 @app.get("/", response_class=HTMLResponse)
 def home():
-    side = []
-    for dev, d in DEVICES.items():
-        b = feed(dev)
-        state = (f'<span class="ok">{_label(b)}</span>' if b
-                 else '<span class="soon">coming soon</span>')
-        side.append(f'<li><a href="/get/{dev}">{d["maker"]} {d["name"]}</a> {state}</li>')
-    posts = "".join(_post_html(p) for p in _posts(_changelog_md(), 3)) or \
-        '<article class="post"><p>News is on its way.</p></article>'
-    body = (SITE / "home.html").read_text().replace("{{devices}}", "".join(side)) \
-        .replace("{{posts}}", posts)
-    return page("CandyOS", body)
+    posts = _posts(_changelog_md(), 5)
+    entries = "".join(
+        f'<li><span class="date">{html.escape(p["title"].replace("Build ", "#"))}</span>'
+        f'<a href="/blog#b{i}">CandyOS {html.escape(p["title"])}</a></li>'
+        for i, p in enumerate(posts)) or "<li>News is on its way.</li>"
+    return page("CandyOS", (SITE / "home.html").read_text().replace("{{entries}}", entries),
+                home=True)
+
+
+@app.get("/blog", response_class=HTMLResponse)
+def blog():
+    posts = "".join(_post_html(p, i) for i, p in enumerate(_posts(_changelog_md())))
+    return page("Blog", '<div class="content"><h1 class="thin">From the blog</h1>' +
+                (posts or "<p>The blog couldn't be loaded right now.</p>") + "</div>")
+
+
+@app.get("/changelog")
+def changelog():
+    return HTMLResponse(status_code=301, headers={"Location": "/blog"})
+
+
+def _full(d):
+    """ "Google Pixel 6a", but "OnePlus 12R" / "Fairphone 4" (the name already says it)."""
+    return d["name"] if d["name"].startswith(d["maker"]) else f'{d["maker"]} {d["name"]}'
+
+
+def _asset(b, name):
+    return b["url"].rsplit("/", 1)[0] + "/" + name
 
 
 @app.get("/get", response_class=HTMLResponse)
-def downloads():
-    rows = []
-    for maker in sorted({d["maker"] for d in DEVICES.values()}):
-        rows.append(f'<tr class="maker"><td colspan="3">{maker}</td></tr>')
-        for dev, d in DEVICES.items():
-            if d["maker"] != maker:
-                continue
-            b = feed(dev)
-            latest = (f'{_label(b)} &middot; {time.strftime("%Y-%m-%d", time.gmtime(b["date"]))}'
-                      if b else "coming soon")
-            rows.append(f'<tr><td><a href="/get/{dev}">{d["name"]}</a></td>'
-                        f'<td class="code">{dev}</td><td>{latest}</td></tr>')
-    return page("Downloads", '<h1>Downloads</h1><p class="lead">Pick your phone. '
-                '<b>Installing for the first time wipes the phone</b>, so back up first and '
-                'follow its install guide. Already on CandyOS? Updates arrive in Settings &gt; '
-                'System updates.</p><table class="grid"><tr><th>Device</th><th>Codename</th>'
-                f'<th>Latest</th></tr>{"".join(rows)}</table>')
-
-
 @app.get("/get/{dev}", response_class=HTMLResponse)
-def device(dev: str):
-    d = DEVICES.get(dev)
-    if not d:
+def downloads(dev: str = ""):
+    if dev and dev not in DEVICES:
         raise HTTPException(404)
-    b = feed(dev)
-    guide = f'https://github.com/{REPO}/blob/fp4-test/docs/{d["guide"]}'
-    if b:
-        when = time.strftime("%Y-%m-%d", time.gmtime(b["date"]))
-        table = (f'<table class="grid"><tr><th>Type</th><th>File</th><th>Size</th>'
-                 f'<th>Date</th></tr><tr><td><span class="ok">official</span></td>'
-                 f'<td><a href="{html.escape(b["url"])}">{html.escape(b["file"])}</a></td>'
-                 f'<td>{b["size"] / 1e6:.0f} MB</td><td>{when}</td></tr></table>'
-                 f'<p class="meta">Install images (recovery, boot, dtbo) are on the '
-                 f'<a href="https://github.com/{REPO}/releases">release page</a>.</p>')
-    else:
-        table = '<p>No build has been published for this phone yet. Check back soon.</p>'
-    return page(f'{d["maker"]} {d["name"]}',
-                f'<p class="crumb"><a href="/get">Downloads</a> &rsaquo; {d["maker"]}</p>'
-                f'<h1>{d["maker"]} {d["name"]} <span class="code">({dev})</span></h1>'
-                f'{table}<h2>Installing</h2><p>Follow the <a href="{guide}">install guide '
-                f'for the {d["name"]}</a>. Do not continue after something fails.</p>')
-
-
-@app.get("/changelog", response_class=HTMLResponse)
-def changelog():
-    posts = "".join(_post_html(p) for p in _posts(_changelog_md()))
-    return page("Changelog", "<h1>Changelog</h1>" +
-                (posts or "<p>The changelog couldn't be loaded right now.</p>"))
+    side = [f'<li><a class="{"on" if not dev else ""}" href="/get">all</a></li>']
+    for maker in sorted({d["maker"] for d in DEVICES.values()}):
+        side.append(f'<li class="maker">{maker}</li>')
+        for code, d in DEVICES.items():
+            if d["maker"] == maker:
+                side.append(f'<li><a class="{"on" if code == dev else ""}" '
+                            f'href="/get/{code}">{d["name"]}</a></li>')
+    rows = []
+    for code, d in DEVICES.items():
+        if dev and code != dev:
+            continue
+        b = feed(code)
+        if not b:
+            rows.append(f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}'
+                        f'</span></td><td colspan="4" class="sub">No build yet - coming soon</td></tr>')
+            continue
+        rec = d["recovery"]
+        when = time.strftime("%Y-%m-%d<br>%H:%M:%S", time.gmtime(b["date"]))
+        sha = (f'<span class="sha">sha256: {html.escape(b["sha256"])}</span>'
+               if b.get("sha256") else "")
+        guide = f'https://github.com/{REPO}/blob/fp4-test/docs/{d["guide"]}'
+        rows.append(
+            f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}</span></td>'
+            f'<td>official</td>'
+            f'<td><a href="{html.escape(b["url"])}"><b>Download:</b> {html.escape(b["file"])}</a>'
+            f' ({b["size"] / 1e6:.1f} MB)<br>{sha}</td>'
+            f'<td><a href="{html.escape(_asset(b, rec))}"><b>Download:</b> {rec}</a><br>'
+            f'<a class="sub" href="{guide}">install guide</a></td>'
+            f'<td class="sub">{when}</td></tr>')
+    body = f'''<div class="portal">
+<aside class="filters">
+  <h4>Type</h4><ul><li><a class="on" href="/get{"/" + dev if dev else ""}">official</a></li></ul>
+  <h4>Devices</h4><ul>{"".join(side)}</ul>
+</aside>
+<section class="builds">
+  <p class="warn"><b>Installing for the first time wipes the phone.</b> Back up first and
+  follow the install guide. Already on CandyOS? Updates arrive in Settings &gt; System updates.</p>
+  <table class="grid"><tr><th>Device</th><th>Type</th><th>CandyOS Build</th>
+  <th>CandyOS Recovery</th><th>Date Added</th></tr>{"".join(rows)}</table>
+</section></div>'''
+    return page("Downloads", body, portal=True)
 
 
 @app.get("/report", response_class=HTMLResponse)
 def report_help():
-    return page("Report a bug", (SITE / "report.html").read_text())
+    return page("Report a bug", '<div class="content">' + (SITE / "report.html").read_text() +
+                "</div>")
