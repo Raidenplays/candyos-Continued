@@ -542,7 +542,11 @@ public class ClockWidgetService extends IntentService {
 
         final Intent eventClickIntent = new Intent(Intent.ACTION_VIEW);
         // a collection click template is filled in per row: must be mutable
-        final PendingIntent eventClickPendingIntent = PendingIntent.getActivity(this, 0, eventClickIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
+        final PendingIntent eventClickPendingIntent = PendingIntent.getActivity(this, 0, eventClickIntent,
+                // CandyOS: the row fills in the event's URI for whichever calendar app
+                // opens it, so the template stays implicit; Android 14 requires saying so
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE
+                        | PendingIntent.FLAG_ALLOW_UNSAFE_IMPLICIT_INTENT);
         calendarViews.setPendingIntentTemplate(R.id.calendar_list, eventClickPendingIntent);
     }
 

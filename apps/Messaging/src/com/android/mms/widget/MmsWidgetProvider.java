@@ -110,6 +110,9 @@ public class MmsWidgetProvider extends AppWidgetProvider {
         taskStackBuilder.addParentStack(ComposeMessageActivity.class);
         Intent msgIntent = new Intent(Intent.ACTION_VIEW);
         msgIntent.setType("vnd.android-dir/mms-sms");
+        // CandyOS: a mutable PendingIntent must hold explicit intents when targeting
+        // Android 14 (the widget crashed on every update otherwise)
+        msgIntent.setPackage(context.getPackageName());
         taskStackBuilder.addNextIntent(msgIntent);
         remoteViews.setPendingIntentTemplate(R.id.conversation_list,
                 // a collection click template is filled in per row: must be mutable
