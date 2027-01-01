@@ -202,7 +202,7 @@ public class ClockWidgetService extends IntentService {
         // Register an onClickListener on Clock, starting DeskClock
         Intent i = WidgetUtils.getDefaultClockIntent(this);
         if (i != null) {
-            PendingIntent pi = PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_UPDATE_CURRENT);
+            PendingIntent pi = PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             clockViews.setOnClickPendingIntent(R.id.clock_panel, pi);
         }
     }
@@ -506,7 +506,7 @@ public class ClockWidgetService extends IntentService {
         if (pi == null) {
             Intent i = new Intent(this, ClockWidgetProvider.class);
             i.setAction(Constants.ACTION_SHOW_FORECAST);
-            pi = PendingIntent.getBroadcast(this, 0, i, PendingIntent.FLAG_UPDATE_CURRENT);
+            pi = PendingIntent.getBroadcast(this, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         }
         weatherViews.setOnClickPendingIntent(R.id.weather_panel, pi);
     }
@@ -537,18 +537,19 @@ public class ClockWidgetService extends IntentService {
 
         // Register an onClickListener on Calendar starting the Calendar app
         final Intent calendarClickIntent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR);
-        final PendingIntent calendarClickPendingIntent = PendingIntent.getActivity(this, 0, calendarClickIntent,PendingIntent.FLAG_UPDATE_CURRENT);
+        final PendingIntent calendarClickPendingIntent = PendingIntent.getActivity(this, 0, calendarClickIntent,PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         calendarViews.setOnClickPendingIntent(R.id.calendar_icon, calendarClickPendingIntent);
 
         final Intent eventClickIntent = new Intent(Intent.ACTION_VIEW);
-        final PendingIntent eventClickPendingIntent = PendingIntent.getActivity(this, 0, eventClickIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+        // a collection click template is filled in per row: must be mutable
+        final PendingIntent eventClickPendingIntent = PendingIntent.getActivity(this, 0, eventClickIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
         calendarViews.setPendingIntentTemplate(R.id.calendar_list, eventClickPendingIntent);
     }
 
     public static PendingIntent getRefreshIntent(Context context) {
         Intent i = new Intent(context, ClockWidgetService.class);
         i.setAction(ClockWidgetService.ACTION_REFRESH_CALENDAR);
-        return PendingIntent.getService(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT);
+        return PendingIntent.getService(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     public static void cancelUpdates(Context context) {

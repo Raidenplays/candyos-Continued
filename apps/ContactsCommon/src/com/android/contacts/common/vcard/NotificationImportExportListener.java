@@ -217,7 +217,7 @@ public class NotificationImportExportListener implements VCardImportExportListen
                 .setSmallIcon(type == VCardService.TYPE_IMPORT
                         ? android.R.drawable.stat_sys_download
                         : android.R.drawable.stat_sys_upload)
-                .setContentIntent(PendingIntent.getActivity(context, 0, intent, 0));
+                .setContentIntent(PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE));
         if (totalCount > 0) {
             builder.setContentText(context.getString(R.string.percentage,
                     String.valueOf(currentCount * 100 / totalCount)));
@@ -238,7 +238,7 @@ public class NotificationImportExportListener implements VCardImportExportListen
                 .setSmallIcon(android.R.drawable.stat_notify_error)
                 .setContentTitle(description)
                 .setContentText(description)
-                .setContentIntent(PendingIntent.getActivity(context, 0, new Intent(), 0))
+                .setContentIntent(PendingIntent.getActivity(context, 0, new Intent(), PendingIntent.FLAG_IMMUTABLE))
                 .getNotification();
     }
 
@@ -259,7 +259,7 @@ public class NotificationImportExportListener implements VCardImportExportListen
                 .setContentTitle(title)
                 .setContentText(description)
                 .setContentIntent(PendingIntent.getActivity(context, 0,
-                        (intent != null ? intent : new Intent()), 0))
+                        (intent != null ? intent : new Intent()), PendingIntent.FLAG_IMMUTABLE))
                 .getNotification();
     }
 
@@ -276,7 +276,7 @@ public class NotificationImportExportListener implements VCardImportExportListen
                 .setSmallIcon(android.R.drawable.stat_notify_error)
                 .setContentTitle(context.getString(R.string.vcard_import_failed))
                 .setContentText(reason)
-                .setContentIntent(PendingIntent.getActivity(context, 0, new Intent(), 0))
+                .setContentIntent(PendingIntent.getActivity(context, 0, new Intent(), PendingIntent.FLAG_IMMUTABLE))
                 .getNotification();
     }
 

@@ -233,7 +233,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         Intent stateChangeIntent = createStateChangeIntent(context, ALARM_MANAGER_TAG, instance,
                 newState);
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, instance.hashCode(),
-                stateChangeIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+                stateChangeIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // CandyOS: the ring itself is an alarm clock (fires on time in Doze,
         // and the system shows it as the next alarm); the earlier state
@@ -260,12 +260,12 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Create a PendingIntent that will match any one set for this instance
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, instance.hashCode(),
                 createStateChangeIntent(context, ALARM_MANAGER_TAG, instance, null),
-                PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         PendingIntent pendingPowerOffIntent = PendingIntent.getBroadcast(context,
                 instance.hashCode(),
                 createStateChangeIntent(context, ALARM_MANAGER_TAG, instance, null),
-                PendingIntent.FLAG_ONE_SHOT);
+                PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
 
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
 
@@ -793,7 +793,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         Intent cancelSnooze = createStateChangeIntent(context, ALARM_MANAGER_TAG, newInstance,
                 AlarmInstance.DISMISSED_STATE);
         PendingIntent broadcast = PendingIntent.getBroadcast(context, instance.hashCode(),
-                cancelSnooze, 0);
+                cancelSnooze, PendingIntent.FLAG_IMMUTABLE);
         String label = newInstance.getLabelOrDefault(context);
         label = context.getString(R.string.alarm_notify_snooze_label, label);
         NotificationManager nm = (NotificationManager) context

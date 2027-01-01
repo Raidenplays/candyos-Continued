@@ -79,7 +79,7 @@ public final class AlarmNotifications {
         Intent hideIntent = AlarmStateManager.createStateChangeIntent(context, "DELETE_TAG",
                 instance, AlarmInstance.HIDE_NOTIFICATION_STATE);
         notification.setDeleteIntent(PendingIntent.getBroadcast(context, instance.hashCode(),
-                hideIntent, PendingIntent.FLAG_UPDATE_CURRENT));
+                hideIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // Setup up dismiss action
         Intent dismissIntent = AlarmStateManager.createStateChangeIntent(context, "DISMISS_TAG",
@@ -87,7 +87,7 @@ public final class AlarmNotifications {
         notification.addAction(android.R.drawable.ic_menu_close_clear_cancel,
                 resources.getString(R.string.alarm_alert_dismiss_now_text),
                 PendingIntent.getBroadcast(context, instance.hashCode(),
-                        dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT));
+                        dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // Setup content action if instance is owned by alarm
         long alarmId = instance.mAlarmId == null ? Alarm.INVALID_ID : instance.mAlarmId;
@@ -96,7 +96,7 @@ public final class AlarmNotifications {
         viewAlarmIntent.putExtra(AlarmClockFragment.SCROLL_TO_ALARM_INTENT_EXTRA, alarmId);
         viewAlarmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         notification.setContentIntent(PendingIntent.getActivity(context, instance.hashCode(),
-                viewAlarmIntent, PendingIntent.FLAG_UPDATE_CURRENT));
+                viewAlarmIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         nm.cancel(instance.hashCode());
         nm.notify(instance.hashCode(), notification.build());
@@ -122,7 +122,7 @@ public final class AlarmNotifications {
         notification.addAction(android.R.drawable.ic_menu_close_clear_cancel,
                 resources.getString(R.string.alarm_alert_dismiss_now_text),
                 PendingIntent.getBroadcast(context, instance.hashCode(),
-                        dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT));
+                        dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // Setup content action if instance is owned by alarm
         long alarmId = instance.mAlarmId == null ? Alarm.INVALID_ID : instance.mAlarmId;
@@ -131,7 +131,7 @@ public final class AlarmNotifications {
         viewAlarmIntent.putExtra(AlarmClockFragment.SCROLL_TO_ALARM_INTENT_EXTRA, alarmId);
         viewAlarmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         notification.setContentIntent(PendingIntent.getActivity(context, instance.hashCode(),
-                viewAlarmIntent, PendingIntent.FLAG_UPDATE_CURRENT));
+                viewAlarmIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         nm.cancel(instance.hashCode());
         nm.notify(instance.hashCode(), notification.build());
@@ -158,7 +158,7 @@ public final class AlarmNotifications {
         notification.addAction(android.R.drawable.ic_menu_close_clear_cancel,
                 resources.getString(R.string.alarm_alert_dismiss_text),
                 PendingIntent.getBroadcast(context, instance.hashCode(),
-                        dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT));
+                        dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // Setup content action if instance is owned by alarm
         long alarmId = instance.mAlarmId == null ? Alarm.INVALID_ID : instance.mAlarmId;
@@ -167,7 +167,7 @@ public final class AlarmNotifications {
         viewAlarmIntent.putExtra(AlarmClockFragment.SCROLL_TO_ALARM_INTENT_EXTRA, alarmId);
         viewAlarmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         notification.setContentIntent(PendingIntent.getActivity(context, instance.hashCode(),
-                viewAlarmIntent, PendingIntent.FLAG_UPDATE_CURRENT));
+                viewAlarmIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         nm.cancel(instance.hashCode());
         nm.notify(instance.hashCode(), notification.build());
     }
@@ -191,14 +191,14 @@ public final class AlarmNotifications {
         Intent dismissIntent = AlarmStateManager.createStateChangeIntent(context, "DISMISS_TAG",
                 instance, AlarmInstance.DISMISSED_STATE);
         notification.setDeleteIntent(PendingIntent.getBroadcast(context, instance.hashCode(),
-                dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT));
+                dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // Setup content intent
         Intent showAndDismiss = AlarmInstance.createIntent(context, AlarmStateManager.class,
                 instance.mId);
         showAndDismiss.setAction(AlarmStateManager.SHOW_AND_DISMISS_ALARM_ACTION);
         notification.setContentIntent(PendingIntent.getBroadcast(context, instance.hashCode(),
-                showAndDismiss, PendingIntent.FLAG_UPDATE_CURRENT));
+                showAndDismiss, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         nm.cancel(instance.hashCode());
         nm.notify(instance.hashCode(), notification.build());
@@ -232,7 +232,7 @@ public final class AlarmNotifications {
                 instance, AlarmInstance.SNOOZE_STATE);
         PendingIntent snoozePendingIntent = PendingIntent.getBroadcast(context, instance.hashCode(),
                 snoozeIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         notification.addAction(R.drawable.stat_notify_alarm,
                 resources.getString(R.string.alarm_alert_snooze_text), snoozePendingIntent);
 
@@ -240,7 +240,7 @@ public final class AlarmNotifications {
         Intent dismissIntent = AlarmStateManager.createStateChangeIntent(context, "DISMISS_TAG",
                 instance, AlarmInstance.DISMISSED_STATE);
         PendingIntent dismissPendingIntent = PendingIntent.getBroadcast(context,
-                instance.hashCode(), dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+                instance.hashCode(), dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         notification.addAction(android.R.drawable.ic_menu_close_clear_cancel,
                 resources.getString(R.string.alarm_alert_dismiss_text),
                 dismissPendingIntent);
@@ -249,7 +249,7 @@ public final class AlarmNotifications {
         Intent contentIntent = AlarmInstance.createIntent(context, AlarmActivity.class,
                 instance.mId);
         notification.setContentIntent(PendingIntent.getActivity(context,
-                instance.hashCode(), contentIntent, PendingIntent.FLAG_UPDATE_CURRENT));
+                instance.hashCode(), contentIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // Setup fullscreen intent
         Intent fullScreenIntent = AlarmInstance.createIntent(context, AlarmActivity.class,
@@ -259,7 +259,7 @@ public final class AlarmNotifications {
         fullScreenIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK |
                 Intent.FLAG_ACTIVITY_NO_USER_ACTION);
         notification.setFullScreenIntent(PendingIntent.getActivity(context,
-                instance.hashCode(), fullScreenIntent, PendingIntent.FLAG_UPDATE_CURRENT), true);
+                instance.hashCode(), fullScreenIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE), true);
         notification.setPriority(Notification.PRIORITY_MAX);
         notification.setCategory(Notification.CATEGORY_ALARM);
         notification.setVisibility(Notification.VISIBILITY_PUBLIC);

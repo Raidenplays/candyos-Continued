@@ -284,7 +284,7 @@ public class AddCityDialog implements OnClickListener,
         IntentFilter filter = new IntentFilter();
         filter.addAction(LocationManager.PROVIDERS_CHANGED_ACTION);
         filter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
-        context.registerReceiver(mReceiver, filter);
+        context.registerReceiver(mReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
         mReceiverRegistered = true;
     }
 

@@ -165,7 +165,7 @@ public class NotificationHelper {
     private PendingIntent getPendingIntent() {
         return PendingIntent.getActivity(mService, 0, new Intent("com.andrew.apollo.AUDIO_PLAYER")
                 .setPackage(mService.getPackageName())
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), CandyCompat.IMMUTABLE);
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), CandyCompat.IMMUTABLE | PendingIntent.FLAG_IMMUTABLE);
     }
 
     /**
@@ -232,25 +232,25 @@ public class NotificationHelper {
                 // Play and pause
                 action = new Intent(MusicPlaybackService.TOGGLEPAUSE_ACTION);
                 action.setComponent(serviceName);
-                pendingIntent = PendingIntent.getService(mService, 1, action, CandyCompat.IMMUTABLE);
+                pendingIntent = PendingIntent.getService(mService, 1, action, CandyCompat.IMMUTABLE | PendingIntent.FLAG_IMMUTABLE);
                 return pendingIntent;
             case 2:
                 // Skip tracks
                 action = new Intent(MusicPlaybackService.NEXT_ACTION);
                 action.setComponent(serviceName);
-                pendingIntent = PendingIntent.getService(mService, 2, action, CandyCompat.IMMUTABLE);
+                pendingIntent = PendingIntent.getService(mService, 2, action, CandyCompat.IMMUTABLE | PendingIntent.FLAG_IMMUTABLE);
                 return pendingIntent;
             case 3:
                 // Previous tracks
                 action = new Intent(MusicPlaybackService.PREVIOUS_ACTION);
                 action.setComponent(serviceName);
-                pendingIntent = PendingIntent.getService(mService, 3, action, CandyCompat.IMMUTABLE);
+                pendingIntent = PendingIntent.getService(mService, 3, action, CandyCompat.IMMUTABLE | PendingIntent.FLAG_IMMUTABLE);
                 return pendingIntent;
             case 4:
                 // Stop and collapse the notification
                 action = new Intent(MusicPlaybackService.STOP_ACTION);
                 action.setComponent(serviceName);
-                pendingIntent = PendingIntent.getService(mService, 4, action, CandyCompat.IMMUTABLE);
+                pendingIntent = PendingIntent.getService(mService, 4, action, CandyCompat.IMMUTABLE | PendingIntent.FLAG_IMMUTABLE);
                 return pendingIntent;
             default:
                 break;

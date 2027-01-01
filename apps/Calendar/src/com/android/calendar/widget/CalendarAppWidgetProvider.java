@@ -152,7 +152,7 @@ public class CalendarAppWidgetProvider extends AppWidgetProvider {
             launchCalendarIntent
                     .setData(Uri.parse("content://com.android.calendar/time/" + millis));
             final PendingIntent launchCalendarPendingIntent = PendingIntent.getActivity(
-                    context, 0 /* no requestCode */, launchCalendarIntent, 0 /* no flags */);
+                    context, 0 /* no requestCode */, launchCalendarIntent, 0 /* no flags */ | PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.header, launchCalendarPendingIntent);
 
             // Each list item will call setOnClickExtra() to let the list know
@@ -177,7 +177,7 @@ public class CalendarAppWidgetProvider extends AppWidgetProvider {
         Intent intent = new Intent(Utils.getWidgetScheduledUpdateAction(context));
         intent.setDataAndType(CalendarContract.CONTENT_URI, Utils.APPWIDGET_DATA_TYPE);
         return PendingIntent.getBroadcast(context, 0 /* no requestCode */, intent,
-                0 /* no flags */);
+                0 /* no flags */ | PendingIntent.FLAG_IMMUTABLE);
     }
 
     /**
@@ -190,8 +190,9 @@ public class CalendarAppWidgetProvider extends AppWidgetProvider {
         launchIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK |
                 Intent.FLAG_ACTIVITY_TASK_ON_HOME);
             launchIntent.setClass(context, AllInOneActivity.class);
+            // a collection click template is filled in per row: must be mutable
             return PendingIntent.getActivity(context, 0 /* no requestCode */, launchIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT);
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
     }
 
     /**
@@ -235,6 +236,6 @@ public class CalendarAppWidgetProvider extends AppWidgetProvider {
 //        builder.appendPath("events");
 //        newEventIntent.setData(builder.build());
 //        return PendingIntent.getActivity(context, 0, newEventIntent,
-//                PendingIntent.FLAG_UPDATE_CURRENT);
+//                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 //    }
 }

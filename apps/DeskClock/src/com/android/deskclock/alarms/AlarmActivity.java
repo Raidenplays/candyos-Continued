@@ -301,7 +301,7 @@ public class AlarmActivity extends Activity {
         IntentFilter filter = new IntentFilter(AlarmService.ALARM_DONE_ACTION);
         filter.addAction(ALARM_SNOOZE_ACTION);
         filter.addAction(ALARM_DISMISS_ACTION);
-        registerReceiver(mReceiver, filter);
+        registerReceiver(mReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
 
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         mFlipAction = Integer.parseInt(prefs.getString(

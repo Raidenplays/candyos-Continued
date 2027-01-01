@@ -15,6 +15,8 @@ android_app {
     ],
     sdk_version: "current",
     min_sdk_version: "29",
+    // CandyOS: stays at 29, the last target where legacy storage still works: moving up
+    // means deleting and editing photos/songs through MediaStore permission prompts.
     target_sdk_version: "29",
     srcs: [
         "src/**/*.java",

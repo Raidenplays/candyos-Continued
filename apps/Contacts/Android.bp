@@ -22,8 +22,9 @@ android_app {
     // Target 29 on purpose: vCard import and export use file paths.
     sdk_version: "current",
     min_sdk_version: "29",
-    // CandyOS: 34 (Android 14), the newest before Android 15's forced edge-to-edge
-    target_sdk_version: "34",
+    // CandyOS: stays at 29, the last target where legacy storage works: vCard import finds
+    // files other apps saved in Downloads that way (ContactsCommon vcard/StoragePermission).
+    target_sdk_version: "29",
 
     srcs: ["src/**/*.java"],
     resource_dirs: ["res"],

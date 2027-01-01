@@ -42,7 +42,7 @@ public class AnalogAppWidgetProvider extends BroadcastReceiver {
 
             views.setOnClickPendingIntent(R.id.analog_appwidget,
                     PendingIntent.getActivity(context, 0,
-                        new Intent(context, DeskClock.class), 0));
+                        new Intent(context, DeskClock.class), PendingIntent.FLAG_IMMUTABLE));
 
             int[] appWidgetIds = intent.getIntArrayExtra(
                     AppWidgetManager.EXTRA_APPWIDGET_IDS);

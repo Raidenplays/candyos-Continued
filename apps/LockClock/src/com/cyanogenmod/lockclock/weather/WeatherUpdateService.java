@@ -329,7 +329,7 @@ public class WeatherUpdateService extends Service {
             intent.setAction(ACTION_CANCEL_LOCATION_UPDATE);
 
             mTimeoutIntent = PendingIntent.getService(mContext, 0, intent,
-                    PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_CANCEL_CURRENT);
+                    PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
             AlarmManager am = (AlarmManager) mContext.getSystemService(ALARM_SERVICE);
             long elapseTime = SystemClock.elapsedRealtime() + LOCATION_REQUEST_TIMEOUT;
@@ -402,7 +402,7 @@ public class WeatherUpdateService extends Service {
         if (force) {
             i.setAction(ACTION_FORCE_UPDATE);
         }
-        return PendingIntent.getService(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT);
+        return PendingIntent.getService(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     public static void cancelUpdates(Context context) {

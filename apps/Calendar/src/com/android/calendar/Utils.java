@@ -1715,7 +1715,7 @@ public class Utils {
         filter.addAction(Intent.ACTION_LOCALE_CHANGED);
 
         CalendarBroadcastReceiver r = new CalendarBroadcastReceiver(callback);
-        c.registerReceiver(r, filter);
+        c.registerReceiver(r, filter, android.content.Context.RECEIVER_EXPORTED);
         return r;
     }
 

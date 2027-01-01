@@ -219,7 +219,7 @@ public class ClockFragment extends DeskClockFragment implements OnSharedPreferen
         filter.addAction(Intent.ACTION_TIME_CHANGED);
         filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
         filter.addAction(Intent.ACTION_LOCALE_CHANGED);
-        activity.registerReceiver(mIntentReceiver, filter);
+        activity.registerReceiver(mIntentReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
 
         // Resume can invoked after changing the cities list or a change in locale
         if (mAdapter != null) {

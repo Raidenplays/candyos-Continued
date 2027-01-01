@@ -95,7 +95,8 @@ public class PhotoAppWidgetProvider extends AppWidgetProvider {
 
         Intent clickIntent = new Intent(context, WidgetClickHandler.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(
-                context, 0, clickIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+                context, 0, clickIntent, PendingIntent.FLAG_UPDATE_CURRENT
+                | PendingIntent.FLAG_MUTABLE); // template: filled in per photo
         views.setPendingIntentTemplate(R.id.appwidget_stack_view, pendingIntent);
 
         return views;

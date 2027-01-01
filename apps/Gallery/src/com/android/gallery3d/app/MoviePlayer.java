@@ -288,7 +288,7 @@ public class MoviePlayer implements
         filter.addAction(Intent.ACTION_SCREEN_OFF);
         filter.addAction(Intent.ACTION_USER_PRESENT);
         filter.addAction(Intent.ACTION_SHUTDOWN);
-        mContext.registerReceiver(mReceiver, filter);
+        mContext.registerReceiver(mReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
 
         if (savedInstance != null) { // this is a resumed activity
             mVideoPosition = savedInstance.getInt(KEY_VIDEO_POSITION, 0);
@@ -888,7 +888,7 @@ public class MoviePlayer implements
 
         public void register() {
             mContext.registerReceiver(this,
-                    new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+                    new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), android.content.Context.RECEIVER_EXPORTED);
         }
 
         public void unregister() {
