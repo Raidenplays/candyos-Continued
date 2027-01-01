@@ -156,11 +156,23 @@ public final class ABUpdateInstaller {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    private int mLastPercent = -1;
+    private int mLastTextRes;
+
     private void progress(int textRes, int percent) {
+        // CandyOS: update the one notification only when the number changes,
+        // and quietly (no new alert or ticker for each percent)
+        if (percent == mLastPercent && textRes == mLastTextRes) {
+            return;
+        }
+        mLastPercent = percent;
+        mLastTextRes = textRes;
         final Notification n = new Notification.Builder(mContext)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
                 .setSmallIcon(android.R.drawable.stat_sys_download)
                 .setContentTitle(mContext.getString(R.string.ab_installing_title))
-                .setContentText(mContext.getString(textRes))
+                .setContentText(mContext.getString(textRes) + " " + percent + "%")
                 .setProgress(100, percent, percent == 0)
                 .setOngoing(true)
                 .setContentIntent(openApp())
