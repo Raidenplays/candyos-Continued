@@ -171,7 +171,7 @@ public class CustomHomeLauncher extends Launcher {
         filter.addAction(Intent.ACTION_PACKAGE_REPLACED);
         filter.addAction(Intent.ACTION_PACKAGE_RESTARTED);
         filter.addDataScheme("package");
-        registerReceiver(mPackageReceiver, filter);
+        registerReceiver(mPackageReceiver, filter, RECEIVER_EXPORTED);
     }
 
     @Override
