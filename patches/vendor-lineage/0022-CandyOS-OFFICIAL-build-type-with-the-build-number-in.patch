@@ -1,0 +1,38 @@
+From 9898a4ca5f9abbbb10a80b028747120482ef0dd0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 04:40:47 -0400
+Subject: [PATCH] CandyOS: OFFICIAL build type, with the build number in the
+ version
+
+---
+ config/version.mk | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/config/version.mk b/config/version.mk
+index bc3fc56..8c4598a 100644
+--- a/config/version.mk
++++ b/config/version.mk
+@@ -18,11 +18,19 @@ ifndef LINEAGE_BUILDTYPE
+ endif
+ 
+ # Filter out random types, so it'll reset to UNOFFICIAL
+-ifeq ($(filter RELEASE NIGHTLY SNAPSHOT EXPERIMENTAL,$(LINEAGE_BUILDTYPE)),)
++# CandyOS: our own server builds are OFFICIAL
++ifeq ($(filter RELEASE NIGHTLY SNAPSHOT EXPERIMENTAL OFFICIAL,$(LINEAGE_BUILDTYPE)),)
+     LINEAGE_BUILDTYPE := UNOFFICIAL
+     LINEAGE_EXTRAVERSION :=
+ endif
+ 
++# CandyOS: official builds carry their build number: 24.0-<date>-OFFICIAL-build32-FP4
++ifeq ($(LINEAGE_BUILDTYPE), OFFICIAL)
++    ifneq ($(CANDYOS_BUILD_ID),)
++        LINEAGE_EXTRAVERSION := -$(CANDYOS_BUILD_ID)
++    endif
++endif
++
+ ifeq ($(LINEAGE_BUILDTYPE), UNOFFICIAL)
+     ifneq ($(TARGET_UNOFFICIAL_BUILD_ID),)
+         LINEAGE_EXTRAVERSION := -$(TARGET_UNOFFICIAL_BUILD_ID)
+-- 
+2.43.0
+

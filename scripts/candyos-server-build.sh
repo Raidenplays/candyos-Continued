@@ -173,10 +173,12 @@ status=0
         # device; bacon is the flashable OTA package. Plain m with
         # our job count, not mka/brunch, so a 32 GB server is not
         # handed one job per core.
-        # The build number (GitHub's run number) goes into the version, so
-        # About phone shows it: 24-<date>-UNOFFICIAL-build<N>-FP4.
-        [ -n "${GITHUB_RUN_NUMBER:-}" ] &&
-            export TARGET_UNOFFICIAL_BUILD_ID="build$GITHUB_RUN_NUMBER"
+        # Builds from this server are official CandyOS builds, numbered by
+        # GitHub's run number; About phone shows 24.0-<date>-OFFICIAL-build<N>-FP4.
+        if [ -n "${GITHUB_RUN_NUMBER:-}" ]; then
+            export RELEASE_TYPE=OFFICIAL
+            export CANDYOS_BUILD_ID="build$GITHUB_RUN_NUMBER"
+        fi
         breakfast FP4 || exit 1
         m -k -j"$jobs" bacon
     else
