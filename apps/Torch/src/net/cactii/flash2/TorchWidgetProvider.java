@@ -70,7 +70,7 @@ public class TorchWidgetProvider extends AppWidgetProvider {
         launchIntent.addCategory(Intent.CATEGORY_ALTERNATIVE);
         launchIntent.setData(Uri.parse("custom:" + appWidgetId + "/" + 0));
         return PendingIntent.getBroadcast(context,
-                0 /* no requestCode */, launchIntent, 0 /* no flags */);
+                0 /* no requestCode */, launchIntent, PendingIntent.FLAG_IMMUTABLE);
     }
 
     public void onReceive(Context context, Intent intent) {
@@ -86,6 +86,7 @@ public class TorchWidgetProvider extends AppWidgetProvider {
                 pendingIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
                 pendingIntent.putExtra("bright",
                         mPrefs.getBoolean("widget_bright_" + widgetId, false));
+                pendingIntent.setClass(context, TorchSwitch.class);
                 context.sendBroadcast(pendingIntent);
             }
             try {
@@ -111,8 +112,8 @@ public class TorchWidgetProvider extends AppWidgetProvider {
     void updateState(Context context, int appWidgetId) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        Intent stateIntent = context.registerReceiver(null,
-                new IntentFilter(TorchSwitch.TORCH_STATE_CHANGED));
+        Intent stateIntent = context.getApplicationContext().registerReceiver(null,
+                new IntentFilter(TorchSwitch.TORCH_STATE_CHANGED), Context.RECEIVER_NOT_EXPORTED);
         boolean on = stateIntent != null && stateIntent.getIntExtra("state", 0) != 0;
 
         views.setOnClickPendingIntent(R.id.btn, getLaunchPendingIntent(context, appWidgetId));

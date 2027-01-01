@@ -83,7 +83,7 @@ public class WidgetOptionsActivity extends PreferenceActivity {
         launchIntent.setData(Uri.parse("custom:" + mAppWidgetId + "/0"));
 
         PendingIntent pi = PendingIntent.getBroadcast(context,
-                0 /* no requestCode */, launchIntent, 0 /* no flags */);
+                0 /* no requestCode */, launchIntent, PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.btn, pi);
 
         if (mPreferences.getBoolean("widget_bright_" + mAppWidgetId, false)) {
