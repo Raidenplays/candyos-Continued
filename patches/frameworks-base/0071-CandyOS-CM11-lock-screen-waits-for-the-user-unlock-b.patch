@@ -1,0 +1,159 @@
+From f0b200ec43b8ce26847d2863d057b4ce3163f449 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 22:29:42 -0400
+Subject: [PATCH] CandyOS: CM11 lock screen waits for the user unlock before
+ loading widgets
+
+After a reboot, until the PIN/pattern is entered, AppWidgetService throws
+"User 0 must be unlocked for widgets to be available". CM11's lock screen
+called startListening() and getAppWidgetIds() right away, so System UI
+crashed on every boot with a screen lock set (seen in the FP4's dropbox).
+Widgets now load on ACTION_USER_UNLOCKED, and every widget-host call at boot
+is guarded.
+---
+ .../systemui/candylock/KeyguardHostView.java  | 89 +++++++++++++++++--
+ 1 file changed, 83 insertions(+), 6 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candylock/KeyguardHostView.java b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardHostView.java
+index 62cd70760..a429a0d4e 100644
+--- a/packages/SystemUI/src/com/android/systemui/candylock/KeyguardHostView.java
++++ b/packages/SystemUI/src/com/android/systemui/candylock/KeyguardHostView.java
+@@ -397,14 +397,14 @@ public class KeyguardHostView extends KeyguardViewBase {
+         setBackButtonEnabled(false);
+ 
+         if (KeyguardUpdateMonitor.getInstance(getContext()).hasBootCompleted()) {
+-            updateAndAddWidgets();
++            updateAndAddWidgetsSafely();
+         } else {
+             // We can't add widgets until after boot completes because AppWidgetHost may try
+             // to contact the providers.  Do it later.
+             mPostBootCompletedRunnable = new Runnable() {
+                 @Override
+                 public void run() {
+-                    updateAndAddWidgets();
++                    updateAndAddWidgetsSafely();
+                 }
+             };
+         }
+@@ -432,6 +432,63 @@ public class KeyguardHostView extends KeyguardViewBase {
+         }
+     };
+ 
++    /**
++     * CandyOS: until the user enters their PIN/pattern after a reboot, Android keeps widget
++     * data locked and AppWidgetService throws "User 0 must be unlocked for widgets to be
++     * available". CM11 (4.4) had no file-based encryption, so it never hit this; here it
++     * crashed System UI during boot and the phone rebooted in a loop (builds #22 and #28).
++     * Widgets wait for ACTION_USER_UNLOCKED instead.
++     */
++    private boolean widgetStorageUnlocked() {
++        try {
++            UserManager um = getContext().getSystemService(UserManager.class);
++            return um == null || um.isUserUnlocked(
++                    UserHandle.of(android.app.ActivityManager.getCurrentUser()));
++        } catch (RuntimeException e) {
++            return false;
++        }
++    }
++
++    private boolean mListening;
++
++    private void startListeningSafely() {
++        if (mListening || !widgetStorageUnlocked()) return;
++        try {
++            mAppWidgetHost.startListening();
++            mListening = true;
++        } catch (RuntimeException e) {
++            Log.w(TAG, "CandyOS: widgets not available yet", e);
++        }
++    }
++
++    private boolean mWidgetsAdded;
++
++    private void updateAndAddWidgetsSafely() {
++        if (mWidgetsAdded || !widgetStorageUnlocked()) return;
++        try {
++            updateAndAddWidgets();
++            mWidgetsAdded = true;
++        } catch (RuntimeException e) {
++            Log.w(TAG, "CandyOS: could not load lock screen widgets", e);
++        }
++    }
++
++    private final android.content.BroadcastReceiver mUserUnlockedReceiver =
++            new android.content.BroadcastReceiver() {
++                @Override
++                public void onReceive(Context context, Intent intent) {
++                    post(() -> {
++                        startListeningSafely();
++                        updateAndAddWidgetsSafely();
++                        try {
++                            syncWidgetsFromSettings();
++                        } catch (RuntimeException e) {
++                            Log.w(TAG, "CandyOS: widget sync failed", e);
++                        }
++                    });
++                }
++            };
++
+     private void updateAndAddWidgets() {
+         cleanupAppWidgetIds();
+         addDefaultWidgets();
+@@ -529,7 +586,13 @@ public class KeyguardHostView extends KeyguardViewBase {
+     @Override
+     protected void onAttachedToWindow() {
+         super.onAttachedToWindow();
+-        mAppWidgetHost.startListening();
++        startListeningSafely();
++        try {
++            getContext().registerReceiverAsUser(mUserUnlockedReceiver, UserHandle.ALL,
++                    new android.content.IntentFilter(Intent.ACTION_USER_UNLOCKED), null, null);
++        } catch (RuntimeException e) {
++            Log.w(TAG, "can't watch for the user unlock", e);
++        }
+         // CandyOS: pick up widgets added by LockWidgetPickerActivity
+         try {
+             getContext().getContentResolver().registerContentObserver(
+@@ -538,14 +601,23 @@ public class KeyguardHostView extends KeyguardViewBase {
+         } catch (RuntimeException e) {
+             Log.w(TAG, "can't watch the lock screen widget list", e);
+         }
+-        syncWidgetsFromSettings();
++        if (widgetStorageUnlocked()) syncWidgetsFromSettings();
+         KeyguardUpdateMonitor.getInstance(getContext()).registerCallback(mUpdateMonitorCallbacks);
+     }
+ 
+     @Override
+     protected void onDetachedFromWindow() {
+         super.onDetachedFromWindow();
+-        mAppWidgetHost.stopListening();
++        try {
++            mAppWidgetHost.stopListening();
++        } catch (RuntimeException e) {
++            Log.w(TAG, "stopListening failed", e);
++        }
++        try {
++            getContext().unregisterReceiver(mUserUnlockedReceiver);
++        } catch (IllegalArgumentException e) {
++            // never registered
++        }
+         getContext().getContentResolver().unregisterContentObserver(mWidgetListObserver);
+         KeyguardUpdateMonitor.getInstance(getContext()).removeCallback(mUpdateMonitorCallbacks);
+     }
+@@ -1436,7 +1508,12 @@ public class KeyguardHostView extends KeyguardViewBase {
+                     android.os.Looper.getMainLooper())) {
+                 @Override
+                 public void onChange(boolean selfChange) {
+-                    syncWidgetsFromSettings();
++                    if (!widgetStorageUnlocked()) return;
++                    try {
++                        syncWidgetsFromSettings();
++                    } catch (RuntimeException e) {
++                        Log.w(TAG, "CandyOS: widget sync failed", e);
++                    }
+                 }
+             };
+ 
+-- 
+2.43.0
+
