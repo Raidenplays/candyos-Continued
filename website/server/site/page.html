@@ -7,14 +7,24 @@
 <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
-<header class="bar">
-  <a class="brand" href="/"><span class="swirl"></span>CandyOS</a>
-  <nav><a href="/">Downloads</a><a href="/changelog">Changelog</a><a href="/report">Report a bug</a>
-  <a href="https://github.com/Raidenplays/candyos-Continued">Source</a></nav>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="swirl"></span><span>candy<b>os</b></span></a>
+    <nav>
+      <a href="/">News</a>
+      <a href="/get">Downloads</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/report">Report a bug</a>
+      <a href="https://github.com/Raidenplays/candyos-Continued">Code</a>
+    </nav>
+  </div>
 </header>
-<main>
+<main class="wrap">
 {{body}}
 </main>
-<footer>CandyOS is built on LineageOS. Not affiliated with Google, LineageOS or Cyanogen.</footer>
+<footer>
+  <div class="wrap">CandyOS is a community Android distribution built on LineageOS.
+  Not affiliated with Google, LineageOS or Cyanogen. Android is a trademark of Google LLC.</div>
+</footer>
 </body>
 </html>
