@@ -8,9 +8,6 @@ here gets the list of changes since the last one.
 - The Updater marks the newest build: it's listed first, in bold blue, tagged Newest, and says when you're up to date. Builds are named "CandyOS build N" with their date.
 - KitKat's Roboto (2013) is the system font again, including the status bar clock.
 - With heads-up on, important notifications pop up as heads-up instead of ticking; the rest still tick, as on CM11.
-
-## Build 32
-
 - The navigation bar is back. Android 17 was letting the launcher draw it; SystemUI draws it again, like on KitKat.
 - Trebuchet no longer crashes when it first opens.
 - Built-in apps already have their permissions, as on CM11. No more permission popups in Phone, Messaging, Contacts and the rest.

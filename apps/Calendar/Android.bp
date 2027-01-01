@@ -23,7 +23,8 @@ android_app {
     name: "Etar",
     product_specific: true,
     min_sdk_version: "21",
-    sdk_version: "29",
+    // CandyOS: "current", for the Android 12+ flags the target-34 code uses
+    sdk_version: "current",
     srcs: [
         "src/**/*.java",
         "src/com/android/lunar/ILunarService.aidl",
