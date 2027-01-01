@@ -1,0 +1,790 @@
+From 08e867a9cfbdd4e7f975133f67dee0bbbb6d7515 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 13:03:13 -0400
+Subject: [PATCH] SystemUI: 4.4 / CM11 recents
+
+- newest app at the bottom by the recents button, opened scrolled there
+- 4.4 portrait layout: label at the left edge, the full-colour icon
+  straddling the thumbnail's left edge, thumbnails right of centre stacked
+  closely, showing the top of each app; wallpaper under a dark scrim
+- swipe an entry sideways to remove it; long-press for Remove from list /
+  App info; removing the last app closes recents
+- CM11's clear-all button in the bottom corner
+- keeps clear of the status and navigation bars (edge to edge on Android 17)
+- fades in over the current screen instead of the app-launch animation, and
+  the recents button closes it again
+---
+ .../res/anim/kitkat_recents_enter.xml         |   6 +
+ .../SystemUI/res/anim/kitkat_recents_exit.xml |   6 +
+ .../SystemUI/res/anim/kitkat_recents_stay.xml |   5 +
+ .../res/drawable/kitkat_recents_clear_all.xml |   8 +
+ packages/SystemUI/res/values/strings.xml      |   4 +
+ packages/SystemUI/res/values/styles.xml       |   8 +-
+ .../recents/KitKatRecentsActivity.java        | 501 +++++++++++++-----
+ .../systemui/recents/KitKatRecentsImpl.java   |  13 +-
+ 8 files changed, 428 insertions(+), 123 deletions(-)
+ create mode 100644 packages/SystemUI/res/anim/kitkat_recents_enter.xml
+ create mode 100644 packages/SystemUI/res/anim/kitkat_recents_exit.xml
+ create mode 100644 packages/SystemUI/res/anim/kitkat_recents_stay.xml
+ create mode 100644 packages/SystemUI/res/drawable/kitkat_recents_clear_all.xml
+
+diff --git a/packages/SystemUI/res/anim/kitkat_recents_enter.xml b/packages/SystemUI/res/anim/kitkat_recents_enter.xml
+new file mode 100644
+index 000000000..1ce84411d
+--- /dev/null
++++ b/packages/SystemUI/res/anim/kitkat_recents_enter.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: 4.4 recents fades in over the current screen -->
++<alpha xmlns:android="http://schemas.android.com/apk/res/android"
++    android:fromAlpha="0.0" android:toAlpha="1.0"
++    android:duration="150"
++    android:interpolator="@android:interpolator/decelerate_quad" />
+diff --git a/packages/SystemUI/res/anim/kitkat_recents_exit.xml b/packages/SystemUI/res/anim/kitkat_recents_exit.xml
+new file mode 100644
+index 000000000..338e3df80
+--- /dev/null
++++ b/packages/SystemUI/res/anim/kitkat_recents_exit.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: 4.4 recents fades out when closed without switching apps -->
++<alpha xmlns:android="http://schemas.android.com/apk/res/android"
++    android:fromAlpha="1.0" android:toAlpha="0.0"
++    android:duration="150"
++    android:interpolator="@android:interpolator/accelerate_quad" />
+diff --git a/packages/SystemUI/res/anim/kitkat_recents_stay.xml b/packages/SystemUI/res/anim/kitkat_recents_stay.xml
+new file mode 100644
+index 000000000..7b6a9847f
+--- /dev/null
++++ b/packages/SystemUI/res/anim/kitkat_recents_stay.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: the app under recents stays put while recents fades in -->
++<alpha xmlns:android="http://schemas.android.com/apk/res/android"
++    android:fromAlpha="1.0" android:toAlpha="1.0"
++    android:duration="150" />
+diff --git a/packages/SystemUI/res/drawable/kitkat_recents_clear_all.xml b/packages/SystemUI/res/drawable/kitkat_recents_clear_all.xml
+new file mode 100644
+index 000000000..29148b30e
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/kitkat_recents_clear_all.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: CM11's recents clear-all - stacked cards being swept away -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="28dp" android:height="28dp"
++    android:viewportWidth="24" android:viewportHeight="24">
++    <path android:fillColor="#FFFFFFFF"
++        android:pathData="M5,13h14v-2H5V13zM3,17h14v-2H3V17zM7,7v2h14V7H7z" />
++</vector>
+diff --git a/packages/SystemUI/res/values/strings.xml b/packages/SystemUI/res/values/strings.xml
+index ea0d330ca..f49173b8f 100644
+--- a/packages/SystemUI/res/values/strings.xml
++++ b/packages/SystemUI/res/values/strings.xml
+@@ -1487,6 +1487,10 @@
+     <string name="quick_settings_brightness_auto">Auto</string>
+     <!-- KitKat UI Project: recents panel -->
+     <string name="kitkat_recents_empty" translatable="false">No recent apps</string>
++    <!-- CandyOS: 4.4 / CM11 recents -->
++    <string name="kitkat_recents_clear_all" translatable="false">Clear all</string>
++    <string name="kitkat_recents_remove" translatable="false">Remove from list</string>
++    <string name="kitkat_recents_app_info" translatable="false">App info</string>
+     <!-- KitKat UI Project: QS header user avatar -->
+     <string name="shade_header_user_avatar_description">User avatar</string>
+ 
+diff --git a/packages/SystemUI/res/values/styles.xml b/packages/SystemUI/res/values/styles.xml
+index 24dc9cfbd..6a84eba61 100644
+--- a/packages/SystemUI/res/values/styles.xml
++++ b/packages/SystemUI/res/values/styles.xml
+@@ -666,8 +666,12 @@
+ 
+     <!-- KitKat UI Project: 4.4-style recents panel - full screen, flat dark
+          (Theme.DeviceDefault is Holo-dark since the phase 1 rebase). -->
+-    <style name="KitKatRecentsTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+-        <item name="android:windowBackground">#ee161616</item>
++    <!-- CandyOS: 4.4 recents - Holo, over the wallpaper (the activity draws the scrim) -->
++    <style name="KitKatRecentsTheme" parent="@android:style/Theme.Holo.NoActionBar">
++        <item name="android:windowBackground">@android:color/transparent</item>
++        <item name="android:windowShowWallpaper">true</item>
++        <item name="android:statusBarColor">@android:color/transparent</item>
++        <item name="android:navigationBarColor">@android:color/transparent</item>
+     </style>
+ 
+     <style name="Theme.SystemUI.Dialog.GlobalActionsLite" parent="Theme.SystemUI.Dialog">
+diff --git a/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsActivity.java b/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsActivity.java
+index a5fc9d6fa..efc17770f 100644
+--- a/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsActivity.java
++++ b/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsActivity.java
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2026 The KitKat UI Project
++ * Copyright (C) 2027 CandyOS
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -16,6 +17,8 @@
+ 
+ package com.android.systemui.recents;
+ 
++import android.animation.Animator;
++import android.animation.AnimatorListenerAdapter;
+ import android.app.Activity;
+ import android.app.ActivityManager;
+ import android.content.BroadcastReceiver;
+@@ -25,18 +28,28 @@ import android.content.IntentFilter;
+ import android.content.pm.ActivityInfo;
+ import android.content.pm.PackageManager;
+ import android.graphics.Bitmap;
+-import android.graphics.Color;
++import android.graphics.Insets;
++import android.graphics.Matrix;
+ import android.graphics.drawable.ColorDrawable;
+ import android.graphics.drawable.Drawable;
+ import android.graphics.drawable.GradientDrawable;
++import android.net.Uri;
+ import android.os.Bundle;
++import android.provider.Settings;
++import android.text.TextUtils;
+ import android.util.TypedValue;
+ import android.view.Gravity;
++import android.view.MotionEvent;
++import android.view.VelocityTracker;
+ import android.view.View;
++import android.view.ViewConfiguration;
+ import android.view.ViewGroup;
++import android.view.WindowInsets;
+ import android.widget.FrameLayout;
++import android.widget.ImageButton;
+ import android.widget.ImageView;
+ import android.widget.LinearLayout;
++import android.widget.PopupMenu;
+ import android.widget.ScrollView;
+ import android.widget.TextView;
+ 
+@@ -45,29 +58,43 @@ import com.android.systemui.shared.recents.model.ThumbnailData;
+ import com.android.systemui.shared.system.ActivityManagerWrapper;
+ 
+ import java.util.ArrayList;
++import java.util.Collections;
+ 
+ /**
+- * KitKat UI Project: the 4.4-style recents panel.
++ * The 4.4 / CM11 recents panel.
+  *
+- * A vertically scrolling list of recent task cards (snapshot with a title bar
+- * of app icon + label), tapping a card resumes the task, the X button
+- * dismisses it, and an empty list shows the centered "No recent apps" state.
+- * The task list is provided by {@link KitKatRecentsImpl} (shell
+- * RecentTasks); snapshots, launching and removal go through
+- * {@link ActivityManagerWrapper}, so modern task/snapshot behavior is kept.
++ * As on KitKat: the newest app sits at the bottom, next to the recents button, and the list
++ * opens scrolled there; each entry is the app's full-colour icon and label beside a framed
++ * thumbnail of its top; swipe an entry sideways to remove it, long-press for "Remove from
++ * list" and "App info", tap to switch. CM11's clear-all button sits at the bottom corner.
++ * The wallpaper shows through a dark scrim, and the list keeps clear of the status and
++ * navigation bars (Android 17 draws every window edge to edge).
++ *
++ * The task list comes from {@link KitKatRecentsImpl} (shell RecentTasks, newest first);
++ * thumbnails, launching and removal go through {@link ActivityManagerWrapper}.
+  */
+ public class KitKatRecentsActivity extends Activity {
+ 
+     public static final String EXTRA_RECENT_TASKS = "kitkat_recents_tasks";
+     public static final String ACTION_FINISH = "com.android.systemui.recents.action.FINISH";
+ 
+-    private static final int CARD_BG = 0xff252525;
+-    private static final int CARD_CORNER_RADIUS_DP = 2;
+-    private static final int CARD_SNAPSHOT_RATIO_NUMERATOR = 9;
+-    private static final int CARD_SNAPSHOT_RATIO_DENOMINATOR = 16;
++    // 4.4's thumbnail frame and label colours
++    private static final int FRAME_COLOR = 0xff1d1d1d;
++    private static final int FRAME_STROKE = 0xff3a3a3a;
++    private static final int LABEL_COLOR = 0xffffffff;
++    private static final int EMPTY_COLOR = 0xffb3b3b3;
++
++    private static volatile boolean sShowing;
++
++    /** Whether recents is on screen (the recents button then closes it). */
++    public static boolean isShowing() {
++        return sShowing;
++    }
+ 
+-    private LinearLayout mCardsContainer;
++    private ScrollView mScroller;
++    private LinearLayout mList;
+     private TextView mEmptyView;
++    private ImageButton mClearAll;
+     private final ArrayList<ActivityManager.RecentTaskInfo> mTasks = new ArrayList<>();
+     private final BroadcastReceiver mFinishReceiver = new BroadcastReceiver() {
+         @Override
+@@ -79,23 +106,38 @@ public class KitKatRecentsActivity extends Activity {
+     @Override
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
++        // fade out when closed without switching apps (back, home, recents button)
++        overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, R.anim.kitkat_recents_exit);
+         buildUi();
+         ArrayList<ActivityManager.RecentTaskInfo> tasks =
+                 getIntent().getParcelableArrayListExtra(EXTRA_RECENT_TASKS);
+         mTasks.clear();
+         if (tasks != null) {
+             for (ActivityManager.RecentTaskInfo task : tasks) {
+-                if (isRecentsTask(task)) {
+-                    continue;
++                if (!isRecentsTask(task)) {
++                    mTasks.add(task);
+                 }
+-                mTasks.add(task);
+             }
+         }
+-        refreshCards();
++        // Newest first from the system; 4.4 lists oldest at the top, newest at the bottom.
++        Collections.reverse(mTasks);
++        refreshList();
+         registerReceiver(mFinishReceiver,
+                 new IntentFilter(ACTION_FINISH), Context.RECEIVER_NOT_EXPORTED);
+     }
+ 
++    @Override
++    protected void onResume() {
++        super.onResume();
++        sShowing = true;
++    }
++
++    @Override
++    protected void onPause() {
++        sShowing = false;
++        super.onPause();
++    }
++
+     @Override
+     protected void onDestroy() {
+         unregisterReceiver(mFinishReceiver);
+@@ -109,132 +151,222 @@ public class KitKatRecentsActivity extends Activity {
+         if (task.baseIntent.hasCategory(Intent.CATEGORY_HOME)) {
+             return true;
+         }
+-        if (task.baseIntent.getComponent() != null
++        return task.baseIntent.getComponent() != null
+                 && "com.android.systemui".equals(task.baseIntent.getComponent().getPackageName())
+-                && getClass().getName().equals(
+-                        task.baseIntent.getComponent().getClassName())) {
+-            return true;
+-        }
+-        return false;
++                && getClass().getName().equals(task.baseIntent.getComponent().getClassName());
+     }
+ 
+     private void buildUi() {
+         FrameLayout root = new FrameLayout(this);
+-        root.setBackgroundColor(0xee161616);
+-
+-        ScrollView scroller = new ScrollView(this);
+-        scroller.setFillViewport(true);
+-        int padding = dp(16);
+-        scroller.setPadding(padding, padding, padding, padding);
+-
+-        mCardsContainer = new LinearLayout(this);
+-        mCardsContainer.setOrientation(LinearLayout.VERTICAL);
+-        scroller.addView(mCardsContainer,
+-                new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+-                        ViewGroup.LayoutParams.WRAP_CONTENT));
+-        root.addView(scroller, new FrameLayout.LayoutParams(
++        // 4.4: the wallpaper under a scrim that darkens towards the bottom
++        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
++                new int[] {0x99000000, 0xe6000000}));
++
++        mScroller = new ScrollView(this);
++        mScroller.setFillViewport(true);
++        mScroller.setVerticalScrollBarEnabled(false);
++        mScroller.setClipToPadding(false);
++
++        mList = new LinearLayout(this);
++        mList.setOrientation(LinearLayout.VERTICAL);
++        // a short list sits at the bottom, by the recents button
++        mList.setGravity(Gravity.BOTTOM);
++        mScroller.addView(mList, new ViewGroup.LayoutParams(
++                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
++        root.addView(mScroller, new FrameLayout.LayoutParams(
+                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+ 
+         mEmptyView = new TextView(this);
+         mEmptyView.setText(R.string.kitkat_recents_empty);
+-        mEmptyView.setTextColor(0xffb3b3b3);
++        mEmptyView.setTextColor(EMPTY_COLOR);
+         mEmptyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+         mEmptyView.setGravity(Gravity.CENTER);
+         root.addView(mEmptyView, new FrameLayout.LayoutParams(
+                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+ 
++        // CM11's clear-all button, bottom corner
++        mClearAll = new ImageButton(this);
++        mClearAll.setImageResource(R.drawable.kitkat_recents_clear_all);
++        mClearAll.setContentDescription(getString(R.string.kitkat_recents_clear_all));
++        GradientDrawable clearBg = new GradientDrawable();
++        clearBg.setShape(GradientDrawable.OVAL);
++        clearBg.setColor(0xcc2b2b2b);
++        clearBg.setStroke(dp(1), FRAME_STROKE);
++        mClearAll.setBackground(clearBg);
++        mClearAll.setScaleType(ImageView.ScaleType.CENTER);
++        mClearAll.setOnClickListener(v -> clearAll());
++        final FrameLayout.LayoutParams clearLp = new FrameLayout.LayoutParams(dp(56), dp(56),
++                Gravity.BOTTOM | Gravity.END);
++        root.addView(mClearAll, clearLp);
++
++        // Keep the list and button clear of the status and navigation bars.
++        root.setOnApplyWindowInsetsListener((v, insets) -> {
++            Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
++                    | WindowInsets.Type.displayCutout());
++            mScroller.setPadding(bars.left, bars.top + dp(8), bars.right, bars.bottom + dp(8));
++            clearLp.rightMargin = bars.right + dp(16);
++            clearLp.bottomMargin = bars.bottom + dp(16);
++            mClearAll.setLayoutParams(clearLp);
++            return WindowInsets.CONSUMED;
++        });
++
+         setContentView(root);
+     }
+ 
+-    private void refreshCards() {
+-        mCardsContainer.removeAllViews();
++    private void refreshList() {
++        mList.removeAllViews();
+         boolean empty = mTasks.isEmpty();
+         mEmptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
+-        mCardsContainer.setVisibility(empty ? View.GONE : View.VISIBLE);
+-        for (int i = 0; i < mTasks.size(); i++) {
+-            mCardsContainer.addView(createCard(mTasks.get(i)));
++        mScroller.setVisibility(empty ? View.GONE : View.VISIBLE);
++        mClearAll.setVisibility(empty ? View.GONE : View.VISIBLE);
++        for (ActivityManager.RecentTaskInfo task : mTasks) {
++            mList.addView(createEntry(task));
+         }
++        // open at the newest (bottom) entry
++        mScroller.post(() -> mScroller.fullScroll(View.FOCUS_DOWN));
+     }
+ 
+-    private View createCard(final ActivityManager.RecentTaskInfo task) {
+-        int cardWidth = getResources().getDisplayMetrics().widthPixels - 2 * dp(16);
+-        int cardHeight = cardWidth * CARD_SNAPSHOT_RATIO_NUMERATOR
+-                / CARD_SNAPSHOT_RATIO_DENOMINATOR;
+-
+-        FrameLayout card = new FrameLayout(this);
+-        GradientDrawable bg = new GradientDrawable();
+-        bg.setColor(CARD_BG);
+-        bg.setCornerRadius(dp(CARD_CORNER_RADIUS_DP));
+-        card.setBackground(bg);
+-        LinearLayout.LayoutParams cardLp =
+-                new LinearLayout.LayoutParams(cardWidth, cardHeight);
+-        cardLp.bottomMargin = dp(12);
+-
+-        ImageView snapshot = new ImageView(this);
+-        snapshot.setScaleType(ImageView.ScaleType.CENTER_CROP);
+-        ThumbnailData thumbnail = ActivityManagerWrapper.getInstance()
++    private View createEntry(final ActivityManager.RecentTaskInfo task) {
++        // 4.4 portrait geometry: the thumbnail right of centre, the app icon straddling its
++        // left edge, the label at the screen's left edge level with the icon; entries stack
++        // closely with only a few dp between thumbnails.
++        final int screenW = getResources().getDisplayMetrics().widthPixels;
++        final int thumbW = screenW * 48 / 100;
++        final int thumbH = thumbW * 78 / 100;
++        final int thumbRight = screenW * 8 / 100;
++        final int thumbLeft = screenW - thumbRight - thumbW;
++        final int iconSize = dp(48);
++        final int iconTop = dp(14);
++        final int gap = dp(3);
++
++        SwipeEntry entry = new SwipeEntry(this);
++
++        // the thumbnail in 4.4's frame, showing the top of the app
++        FrameLayout frame = new FrameLayout(this);
++        GradientDrawable frameBg = new GradientDrawable();
++        frameBg.setColor(FRAME_COLOR);
++        frameBg.setStroke(dp(1), FRAME_STROKE);
++        frame.setBackground(frameBg);
++        int pad = dp(2);
++        frame.setPadding(pad, pad, pad, pad);
++        ImageView thumb = new ImageView(this);
++        ThumbnailData data = ActivityManagerWrapper.getInstance()
+                 .getTaskThumbnail(task.taskId, true /* isLowResolution */);
+-        Bitmap bitmap = thumbnail != null ? thumbnail.getThumbnail() : null;
+-        if (bitmap != null) {
+-            snapshot.setImageBitmap(bitmap);
++        Bitmap bitmap = data != null ? data.getThumbnail() : null;
++        if (bitmap != null && bitmap.getWidth() > 0) {
++            thumb.setScaleType(ImageView.ScaleType.MATRIX);
++            float scale = (float) (thumbW - 2 * pad) / bitmap.getWidth();
++            Matrix m = new Matrix();
++            m.setScale(scale, scale);
++            thumb.setImageMatrix(m);
++            thumb.setImageBitmap(bitmap);
+         } else {
+             int color = task.taskDescription != null
+                     ? task.taskDescription.getBackgroundColor() : 0;
+-            snapshot.setImageDrawable(new ColorDrawable(color != 0 ? color : CARD_BG));
++            thumb.setImageDrawable(new ColorDrawable(color != 0 ? color : FRAME_COLOR));
+         }
+-        card.addView(snapshot, new FrameLayout.LayoutParams(
++        frame.addView(thumb, new FrameLayout.LayoutParams(
+                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
++        FrameLayout.LayoutParams frameLp = new FrameLayout.LayoutParams(thumbW, thumbH,
++                Gravity.TOP | Gravity.START);
++        frameLp.leftMargin = thumbLeft;
++        frameLp.topMargin = gap;
++        entry.addView(frame, frameLp);
++
++        // the full-colour icon, straddling the thumbnail's left edge
++        ImageView icon = new ImageView(this);
++        Drawable d = loadTaskIcon(task);
++        if (d != null) icon.setImageDrawable(d);
++        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(iconSize, iconSize,
++                Gravity.TOP | Gravity.START);
++        iconLp.leftMargin = thumbLeft - iconSize / 2;
++        iconLp.topMargin = gap + iconTop;
++        entry.addView(icon, iconLp);
++
++        // the label at the left edge, level with the icon
++        TextView label = new TextView(this);
++        label.setText(loadTaskLabel(task));
++        label.setTextColor(LABEL_COLOR);
++        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
++        label.setShadowLayer(2f, 0f, 1f, 0xff000000);
++        label.setSingleLine(true);
++        label.setEllipsize(TextUtils.TruncateAt.END);
++        label.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
++        FrameLayout.LayoutParams labelLp = new FrameLayout.LayoutParams(
++                Math.max(0, thumbLeft - iconSize / 2 - dp(16) - dp(8)), iconSize,
++                Gravity.TOP | Gravity.START);
++        labelLp.leftMargin = dp(16);
++        labelLp.topMargin = gap + iconTop;
++        entry.addView(label, labelLp);
++
++        entry.setOnClickListener(v -> launchTask(task));
++        entry.setOnLongClickListener(v -> {
++            showMenu(frame, task, entry);
++            return true;
++        });
++        entry.setOnSwipedListener(() -> removeEntry(task, entry));
++        entry.setLayoutParams(new LinearLayout.LayoutParams(
++                ViewGroup.LayoutParams.MATCH_PARENT, thumbH + 2 * gap));
++        return entry;
++    }
+ 
+-        card.addView(createTitleBar(task), new FrameLayout.LayoutParams(
+-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+-                Gravity.BOTTOM));
+-
+-        card.setOnClickListener(v -> launchTask(task));
+-
+-        // KitKat's X button floats at the top-right of each card.
+-        TextView dismiss = new TextView(this);
+-        dismiss.setText("✕");
+-        dismiss.setTextColor(0xffb3b3b3);
+-        dismiss.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+-        dismiss.setGravity(Gravity.CENTER);
+-        dismiss.setOnClickListener(v -> dismissTask(task));
+-        FrameLayout.LayoutParams dismissLp = new FrameLayout.LayoutParams(dp(40), dp(40),
+-                Gravity.TOP | Gravity.END);
+-        card.addView(dismiss, dismissLp);
+-
+-        card.setLayoutParams(cardLp);
+-        return card;
++    private void showMenu(View anchor, ActivityManager.RecentTaskInfo task, SwipeEntry entry) {
++        PopupMenu menu = new PopupMenu(this, anchor, Gravity.CENTER);
++        menu.getMenu().add(0, 1, 0, R.string.kitkat_recents_remove);
++        menu.getMenu().add(0, 2, 1, R.string.kitkat_recents_app_info);
++        menu.setOnMenuItemClickListener(item -> {
++            if (item.getItemId() == 1) {
++                entry.swipeAway(1);
++            } else if (task.baseIntent != null && task.baseIntent.getComponent() != null) {
++                Intent info = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
++                        Uri.fromParts("package",
++                                task.baseIntent.getComponent().getPackageName(), null));
++                info.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++                startActivity(info);
++                finish();
++            }
++            return true;
++        });
++        menu.show();
+     }
+ 
+-    private View createTitleBar(final ActivityManager.RecentTaskInfo task) {
+-        LinearLayout bar = new LinearLayout(this);
+-        bar.setOrientation(LinearLayout.HORIZONTAL);
+-        bar.setGravity(Gravity.CENTER_VERTICAL);
+-        bar.setPadding(dp(12), dp(8), dp(12), dp(8));
+-        GradientDrawable bg = new GradientDrawable();
+-        bg.setColor(0xdd000000);
+-        bg.setCornerRadius(dp(CARD_CORNER_RADIUS_DP));
+-        bar.setBackground(bg);
+-
+-        Drawable icon = loadTaskIcon(task);
+-        if (icon != null) {
+-            ImageView iconView = new ImageView(this);
+-            iconView.setImageDrawable(icon);
+-            iconView.setColorFilter(0xffffffff);
+-            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(24), dp(24));
+-            iconLp.rightMargin = dp(8);
+-            bar.addView(iconView, iconLp);
++    private void removeEntry(ActivityManager.RecentTaskInfo task, View entry) {
++        ActivityManagerWrapper.getInstance().removeTask(task.taskId);
++        mTasks.remove(task);
++        mList.removeView(entry);
++        if (mTasks.isEmpty()) {
++            // as on 4.4: removing the last app closes recents
++            finish();
+         }
++    }
+ 
+-        TextView label = new TextView(this);
+-        label.setText(loadTaskLabel(task));
+-        label.setTextColor(0xffffffff);
+-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+-        label.setSingleLine(true);
+-        bar.addView(label, new LinearLayout.LayoutParams(0,
+-                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+-
+-        return bar;
++    /** CM11: clear all - every entry slides away, the tasks are removed, recents closes. */
++    private void clearAll() {
++        mClearAll.setEnabled(false);
++        final ArrayList<ActivityManager.RecentTaskInfo> all = new ArrayList<>(mTasks);
++        for (ActivityManager.RecentTaskInfo task : all) {
++            ActivityManagerWrapper.getInstance().removeTask(task.taskId);
++        }
++        mTasks.clear();
++        int n = mList.getChildCount();
++        if (n == 0) {
++            finish();
++            return;
++        }
++        for (int i = 0; i < n; i++) {
++            View child = mList.getChildAt(i);
++            // bottom (newest) first, like CM11
++            long delay = (long) (n - 1 - i) * 40;
++            child.animate().translationX(child.getWidth()).alpha(0f)
++                    .setStartDelay(delay).setDuration(200)
++                    .setListener(i == 0 ? new AnimatorListenerAdapter() {
++                        @Override
++                        public void onAnimationEnd(Animator animation) {
++                            finish();
++                        }
++                    } : null)
++                    .start();
++        }
+     }
+ 
+     private CharSequence loadTaskLabel(ActivityManager.RecentTaskInfo task) {
+@@ -249,16 +381,16 @@ public class KitKatRecentsActivity extends Activity {
+                 return label;
+             }
+         } catch (PackageManager.NameNotFoundException | NullPointerException e) {
+-            // fall through to default
++            // fall through
+         }
+-        return getPackageManager().getApplicationLabel(getApplicationInfo());
++        return "";
+     }
+ 
+     private Drawable loadTaskIcon(ActivityManager.RecentTaskInfo task) {
+         try {
+             return getPackageManager().getActivityIcon(task.baseIntent.getComponent());
+         } catch (PackageManager.NameNotFoundException | NullPointerException e) {
+-            return null;
++            return getPackageManager().getDefaultActivityIcon();
+         }
+     }
+ 
+@@ -268,13 +400,142 @@ public class KitKatRecentsActivity extends Activity {
+         finish();
+     }
+ 
+-    private void dismissTask(ActivityManager.RecentTaskInfo task) {
+-        ActivityManagerWrapper.getInstance().removeTask(task.taskId);
+-        mTasks.remove(task);
+-        refreshCards();
+-    }
+-
+     private int dp(int value) {
+         return (int) (value * getResources().getDisplayMetrics().density);
+     }
+-}
+\ No newline at end of file
++
++    /**
++     * A recents entry that can be swiped sideways to remove it (4.4's SwipeHelper, simplified):
++     * a mostly-horizontal drag takes the touch from the ScrollView, the entry follows the finger
++     * and fades; past 40% of its width or a fast fling it slides out, otherwise it springs back.
++     */
++    private static final class SwipeEntry extends FrameLayout {
++        private final int mTouchSlop;
++        private final float mMinFling;
++        private float mDownX;
++        private float mDownY;
++        private boolean mSwiping;
++        private VelocityTracker mVelocity;
++        private Runnable mOnSwiped;
++
++        SwipeEntry(Context context) {
++            super(context);
++            ViewConfiguration vc = ViewConfiguration.get(context);
++            mTouchSlop = vc.getScaledTouchSlop();
++            mMinFling = vc.getScaledMinimumFlingVelocity() * 6f;
++        }
++
++        void setOnSwipedListener(Runnable r) {
++            mOnSwiped = r;
++        }
++
++        @Override
++        public boolean onInterceptTouchEvent(MotionEvent ev) {
++            switch (ev.getActionMasked()) {
++                case MotionEvent.ACTION_DOWN:
++                    mDownX = ev.getRawX();
++                    mDownY = ev.getRawY();
++                    mSwiping = false;
++                    startTracking(ev);
++                    break;
++                case MotionEvent.ACTION_MOVE:
++                    track(ev);
++                    float dx = ev.getRawX() - mDownX;
++                    float dy = ev.getRawY() - mDownY;
++                    if (Math.abs(dx) > mTouchSlop && Math.abs(dx) > Math.abs(dy) * 1.5f) {
++                        mSwiping = true;
++                        getParent().requestDisallowInterceptTouchEvent(true);
++                        cancelLongPress();
++                        return true;
++                    }
++                    break;
++                default:
++                    break;
++            }
++            return false;
++        }
++
++        @Override
++        public boolean onTouchEvent(MotionEvent ev) {
++            if (!mSwiping) {
++                // let a plain tap or long-press through, and start swiping from here too
++                if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
++                    mDownX = ev.getRawX();
++                    mDownY = ev.getRawY();
++                    startTracking(ev);
++                } else if (ev.getActionMasked() == MotionEvent.ACTION_MOVE) {
++                    track(ev);
++                    float dx = ev.getRawX() - mDownX;
++                    float dy = ev.getRawY() - mDownY;
++                    if (Math.abs(dx) > mTouchSlop && Math.abs(dx) > Math.abs(dy) * 1.5f) {
++                        mSwiping = true;
++                        getParent().requestDisallowInterceptTouchEvent(true);
++                        cancelLongPress();
++                        setPressed(false);
++                    }
++                }
++                if (!mSwiping) {
++                    return super.onTouchEvent(ev) || true;
++                }
++            }
++            switch (ev.getActionMasked()) {
++                case MotionEvent.ACTION_MOVE: {
++                    track(ev);
++                    float dx = ev.getRawX() - mDownX;
++                    setTranslationX(dx);
++                    setAlpha(Math.max(0f, 1f - Math.abs(dx) / (getWidth() * 0.8f)));
++                    return true;
++                }
++                case MotionEvent.ACTION_UP:
++                case MotionEvent.ACTION_CANCEL: {
++                    track(ev);
++                    float vx = 0f;
++                    if (mVelocity != null) {
++                        mVelocity.computeCurrentVelocity(1000);
++                        vx = mVelocity.getXVelocity();
++                        mVelocity.recycle();
++                        mVelocity = null;
++                    }
++                    float dx = getTranslationX();
++                    boolean far = Math.abs(dx) > getWidth() * 0.4f;
++                    boolean fling = Math.abs(vx) > mMinFling && Math.signum(vx) == Math.signum(dx);
++                    if (ev.getActionMasked() == MotionEvent.ACTION_UP && (far || fling)) {
++                        swipeAway(dx == 0 ? 1 : (int) Math.signum(dx));
++                    } else {
++                        animate().translationX(0f).alpha(1f).setDuration(150).setListener(null)
++                                .start();
++                    }
++                    mSwiping = false;
++                    return true;
++                }
++                default:
++                    return true;
++            }
++        }
++
++        void swipeAway(int direction) {
++            animate().translationX(direction * getWidth()).alpha(0f).setDuration(150)
++                    .setListener(new AnimatorListenerAdapter() {
++                        @Override
++                        public void onAnimationEnd(Animator animation) {
++                            if (mOnSwiped != null) mOnSwiped.run();
++                        }
++                    }).start();
++        }
++
++        private void startTracking(MotionEvent ev) {
++            if (mVelocity != null) mVelocity.recycle();
++            mVelocity = VelocityTracker.obtain();
++            track(ev);
++        }
++
++        private void track(MotionEvent ev) {
++            if (mVelocity == null) return;
++            // raw coordinates: the entry itself moves while tracking
++            MotionEvent raw = MotionEvent.obtain(ev);
++            raw.setLocation(ev.getRawX(), ev.getRawY());
++            mVelocity.addMovement(raw);
++            raw.recycle();
++        }
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsImpl.java b/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsImpl.java
+index b39c764c0..8bc1aa20b 100644
+--- a/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsImpl.java
+@@ -21,6 +21,8 @@ import android.content.Context;
+ import android.content.Intent;
+ import android.os.UserHandle;
+ 
++import com.android.systemui.res.R;
++
+ import com.android.systemui.dagger.SysUISingleton;
+ import com.android.systemui.dagger.qualifiers.Main;
+ import com.android.systemui.plugins.ActivityStarter;
+@@ -76,6 +78,11 @@ public class KitKatRecentsImpl implements RecentsImplementation {
+ 
+     @Override
+     public void toggleRecentApps() {
++        // CandyOS: the recents button closes an open recents, as on 4.4
++        if (KitKatRecentsActivity.isShowing()) {
++            hideRecentApps(false, false);
++            return;
++        }
+         showRecents();
+     }
+ 
+@@ -121,6 +128,10 @@ public class KitKatRecentsImpl implements RecentsImplementation {
+                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                 .putParcelableArrayListExtra(
+                         KitKatRecentsActivity.EXTRA_RECENT_TASKS, tasks);
+-        mActivityStarter.postStartActivityDismissingKeyguard(intent, 0 /* delay */);
++        // CandyOS: recents fades in over the current screen, as on 4.4, rather than
++        // opening with the app-launch animation
++        android.os.Bundle opts = android.app.ActivityOptions.makeCustomAnimation(mContext,
++                R.anim.kitkat_recents_enter, R.anim.kitkat_recents_stay).toBundle();
++        mContext.startActivityAsUser(intent, opts, UserHandle.CURRENT);
+     }
+ }
+\ No newline at end of file
+-- 
+2.43.0
+
