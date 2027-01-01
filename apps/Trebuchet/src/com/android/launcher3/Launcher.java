@@ -1346,9 +1346,15 @@ public class Launcher extends Activity
         try {
             startActivity(chooser);
         } catch (ActivityNotFoundException e) {
-            Intent settings = new Intent().setClassName(OverviewSettingsPanel.ANDROID_SETTINGS,
-                    OverviewSettingsPanel.THEME_SETTINGS);
-            startActivity(settings);
+            // CandyOS: CM11's Settings > Themes page doesn't exist on Android 17. Without
+            // the Theme Chooser, Themes opens this launcher's own wallpaper picker.
+            try {
+                startActivity(new Intent().setClassName(getPackageName(),
+                        "com.android.launcher3.LauncherWallpaperPickerActivity")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (ActivityNotFoundException e2) {
+                Log.w(TAG, "No theme or wallpaper picker", e2);
+            }
         }
 
         if (mWorkspace.isInOverviewMode()) {

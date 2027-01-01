@@ -1036,7 +1036,9 @@ public class Conversation {
         String text = null;
         try (Cursor m = context.getContentResolver().query(Mms.CONTENT_URI,
                 new String[] { Mms._ID }, Mms.THREAD_ID + "=" + threadId, null,
-                Mms.DATE + " DESC LIMIT 1")) {
+                // no LIMIT in the sort order: strict providers reject it; only the
+                // first (newest) row is read
+                Mms.DATE + " DESC")) {
             if (m != null && m.moveToFirst()) {
                 try (Cursor p = context.getContentResolver().query(
                         Uri.parse("content://mms/" + m.getLong(0) + "/part"),

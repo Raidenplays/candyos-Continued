@@ -675,11 +675,23 @@ public class WallpaperPickerActivity extends WallpaperCropActivity {
     }
 
     protected Bitmap getThumbnailOfLastPhoto() {
-        Cursor cursor = MediaStore.Images.Media.query(getContentResolver(),
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                new String[] { MediaStore.Images.ImageColumns._ID,
-                    MediaStore.Images.ImageColumns.DATE_TAKEN},
-                null, null, MediaStore.Images.ImageColumns.DATE_TAKEN + " DESC LIMIT 1");
+        // CandyOS: Android 11+ rejects "LIMIT" inside the sort order ("Invalid token
+        // LIMIT", which crashed the picker on open); ask for one row with query args.
+        final android.os.Bundle args = new android.os.Bundle();
+        args.putStringArray(android.content.ContentResolver.QUERY_ARG_SORT_COLUMNS,
+                new String[] { MediaStore.Images.ImageColumns.DATE_TAKEN });
+        args.putInt(android.content.ContentResolver.QUERY_ARG_SORT_DIRECTION,
+                android.content.ContentResolver.QUERY_SORT_DIRECTION_DESCENDING);
+        args.putInt(android.content.ContentResolver.QUERY_ARG_LIMIT, 1);
+        Cursor cursor = null;
+        try {
+            cursor = getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    new String[] { MediaStore.Images.ImageColumns._ID,
+                        MediaStore.Images.ImageColumns.DATE_TAKEN}, args, null);
+        } catch (RuntimeException e) {
+            // No photo access (or no media provider): the picker just shows no photo tile.
+            Log.w(TAG, "Couldn't read the latest photo", e);
+        }
         Bitmap thumb = null;
         if (cursor != null) {
             if (cursor.moveToFirst()) {
