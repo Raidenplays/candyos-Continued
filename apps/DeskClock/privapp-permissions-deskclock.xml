@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CandyOS: CyanogenMod 11's clock switches the system profile when an
-     alarm that names one rings. -->
+<!-- CandyOS: permissions CyanogenMod 11's clock needs as a privileged app.
+     Every signature|privileged permission it asks for must be listed here:
+     LineageOS sets ro.control_privapp_permissions=enforce, and a missing entry
+     stops the system from booting (FP4 builds #22 and #28 bootlooped because
+     SCHEDULE_EXACT_ALARM was missing). -->
 <permissions>
     <privapp-permissions package="com.android.deskclock">
+        <!-- alarms that name a profile switch the system profile -->
         <permission name="lineageos.permission.MODIFY_PROFILES"/>
+        <!-- alarms ring at their exact time -->
+        <permission name="android.permission.SCHEDULE_EXACT_ALARM"/>
     </privapp-permissions>
 </permissions>
