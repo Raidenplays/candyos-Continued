@@ -166,11 +166,33 @@ public final class FileManagerApplication extends Application {
     /**
      * {@inheritDoc}
      */
+    /**
+     * CandyOS: on Android 11+ a file manager needs "All files access". As the built-in file
+     * manager (platform-signed) it turns that on for itself the first time it runs, like
+     * CM11's file manager simply had storage access. Only once: if the user turns it off in
+     * Settings afterwards, that choice stands.
+     */
+    private void grantAllFilesAccessOnce() {
+        android.content.SharedPreferences sp = getSharedPreferences("candyos", MODE_PRIVATE);
+        if (sp.getBoolean("all_files_granted", false)) return;
+        try {
+            if (!android.os.Environment.isExternalStorageManager()) {
+                getSystemService(android.app.AppOpsManager.class).setUidMode(
+                        android.app.AppOpsManager.OPSTR_MANAGE_EXTERNAL_STORAGE,
+                        android.os.Process.myUid(), android.app.AppOpsManager.MODE_ALLOWED);
+            }
+            sp.edit().putBoolean("all_files_granted", true).apply();
+        } catch (Throwable t) {
+            Log.w(TAG, "Couldn't turn on all files access", t); //$NON-NLS-1$
+        }
+    }
+
     @Override
     public void onCreate() {
         // CandyOS: files normally leave as content:// links (util/FileUris); this keeps any
         // remaining file:// hand-off from crashing the app as Android 7.0+ would.
         android.os.StrictMode.setVmPolicy(new android.os.StrictMode.VmPolicy.Builder().build());
+        grantAllFilesAccessOnce();
         if (DEBUG) {
             Log.d(TAG, "FileManagerApplication.onCreate"); //$NON-NLS-1$
         }
@@ -216,14 +238,16 @@ public final class FileManagerApplication extends Application {
         // Register the notify broadcast receiver
         IntentFilter filter = new IntentFilter();
         filter.addAction(FileManagerSettings.INTENT_SETTING_CHANGED);
-        registerReceiver(this.mNotificationReceiver, filter);
+        registerReceiver(this.mNotificationReceiver, filter,
+                android.content.Context.RECEIVER_NOT_EXPORTED);
 
         // Register the uninstall broadcast receiver
         IntentFilter unfilter = new IntentFilter();
         unfilter.addAction(Intent.ACTION_PACKAGE_REMOVED);
         unfilter.addAction(Intent.ACTION_PACKAGE_FULLY_REMOVED);
         unfilter.addDataScheme("package"); //$NON-NLS-1$
-        registerReceiver(this.mUninstallReceiver, unfilter);
+        registerReceiver(this.mUninstallReceiver, unfilter,
+                android.content.Context.RECEIVER_EXPORTED);
     }
 
     /**
