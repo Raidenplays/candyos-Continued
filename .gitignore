@@ -13,3 +13,5 @@ webview.apk/results/
 # stand-alone test builds of the vendored apps
 apps/*/standalone/build/
 apps/*/standalone/.gradle/
+
+__pycache__/

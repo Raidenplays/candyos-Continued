@@ -59,7 +59,9 @@ fi
 # before the sync so one sync pulls them. An emulator build does not
 # need them, so the manifest comes back out.
 # Only this build's device manifest is installed; the others come back out.
+# candyos.xml, CandyOS's own manifest, is not a device manifest and always stays.
 for m in "$CANDYOS_ROOT"/manifest/*.xml; do
+    [ "$(basename "$m")" != candyos.xml ] || continue
     rm -f "$tree/.repo/local_manifests/$(basename "$m")"
 done
 if [ "$phone" = 1 ]; then
@@ -80,7 +82,7 @@ remove_build_keys() { rm -rf "$tree/vendor/lineage-priv"; }
 remove_build_keys
 if [ "$phone" = 1 ]; then
     if [ "${CANDYOS_TEST_KEYS:-0}" = 1 ]; then
-        echo "candyos: WARNING: CANDYOS_TEST_KEYS=1, building FP4 with public test keys;" \
+        echo "candyos: WARNING: CANDYOS_TEST_KEYS=1, building $device with public test keys;" \
             "OTA updates to this build will need a wipe once release keys are used"
     else
         missing=""
