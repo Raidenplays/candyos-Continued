@@ -19,7 +19,12 @@
 set -euo pipefail
 
 REPO="${CANDYOS_REPO:-Raidenplays/candyos-Continued}"
-KEEP=5
+# Only the newest build is offered; an A/B phone keeps the previous one on its other slot
+# and falls back to it by itself. GitHub keeps this release and the one before it.
+KEEP=1
+KEEP_RELEASES=2
+# The build number (GitHub's run number) names the zip and the release, so versions go up.
+num="${GITHUB_RUN_NUMBER:-}"
 here="$(cd "$(dirname "$0")" && pwd)"
 
 die() { echo "candyos-publish-ota: $*" >&2; exit 1; }
@@ -34,8 +39,12 @@ zip="$(ls -t "$out"/lineage-*-"$device".zip 2>/dev/null | head -1)"
 # CandyOS branding: the build system names the zip lineage-<version>-<device>.zip;
 # publish it as candyos-<version>-<device>.zip (a hard link, same bytes).
 named="$(mktemp -d)"
-ln "$zip" "$named/candyos-$(basename "$zip" | sed 's/^lineage-//')" 2>/dev/null ||
-    cp "$zip" "$named/candyos-$(basename "$zip" | sed 's/^lineage-//')"
+if [ -n "$num" ]; then
+    pubname="candyos-$num-$(date -u +%Y%m%d)-$device.zip"
+else
+    pubname="candyos-$(basename "$zip" | sed 's/^lineage-//')"
+fi
+ln "$zip" "$named/$pubname" 2>/dev/null || cp "$zip" "$named/$pubname"
 zip="$(ls "$named"/candyos-*.zip)"
 command -v gh >/dev/null || die "the gh CLI is needed (and signed in)"
 
@@ -48,10 +57,21 @@ file="$(basename "$zip")"
 url="https://github.com/$REPO/releases/download/$tag/$file"
 
 echo "candyos: publishing $file as $tag"
+# Changelog: the written section for this build in docs/changelog.md, else the commits
+# since the build the feed offered until now (its "commit").
+prev_commit="$(gh api "repos/$REPO/contents/$device.json?ref=ota" --jq .content 2>/dev/null |
+    base64 -d 2>/dev/null | python3 -c 'import json,sys
+try:
+    d=json.load(sys.stdin); d=d.get("response",d) if isinstance(d,dict) else d
+    print(d[0].get("commit","") if d else "")
+except Exception: print("")' || true)"
+notes="$(mktemp)"
+python3 "$here/candyos-changelog.py" "${num:-?}" "$device" "$prev_commit" "${GITHUB_SHA:-}" \
+    > "$notes" || echo "CandyOS build for $device." > "$notes"
+title="CandyOS $device $(date -u -d "@$datetime" +%Y-%m-%d)"
+[ -n "$num" ] && title="CandyOS $device build $num ($(date -u -d "@$datetime" +%Y-%m-%d))"
 gh release view "$tag" --repo "$REPO" >/dev/null 2>&1 ||
-    gh release create "$tag" --repo "$REPO" --prerelease \
-        --title "CandyOS $device $(date -u -d "@$datetime" +%Y-%m-%d)" \
-        --notes "CandyOS build for $device. On a phone already running CandyOS: Settings > System updates. First install: flash dtbo.img and recovery.img from this page, then sideload the zip in CandyOS Recovery (docs/install-webusb.md)."
+    gh release create "$tag" --repo "$REPO" --prerelease --title "$title" --notes-file "$notes"
 gh release upload "$tag" "$zip" --repo "$REPO" --clobber
 # The images a first install flashes before sideloading the zip (the FP4
 # guide: dtbo, then CandyOS Recovery), so a fresh phone needs only this page.
@@ -77,6 +97,8 @@ python3 - "$list" "$KEEP" <<EOF
 import json, sys
 path, keep = sys.argv[1], int(sys.argv[2])
 entry = json.loads('''$entry''')
+if "${GITHUB_SHA:-}":
+    entry["commit"] = "${GITHUB_SHA:-}"
 builds = [b for b in json.load(open(path)) if b.get("datetime") != entry["datetime"]]
 builds.insert(0, entry)
 json.dump(builds[:keep], open(path, "w"), indent=2)
@@ -88,3 +110,15 @@ git -c user.name="CandyOS build" -c user.email="candyos@users.noreply.github.com
 token="${GH_TOKEN:-$(gh auth token)}"
 git push -q "https://x-access-token:$token@github.com/$REPO.git" HEAD:ota
 echo "candyos: $device phones will now be offered $file"
+
+# Stop hosting old builds: keep this release and the one before it (a known-good build to
+# sideload by hand if ever needed), delete the older ones with their tags.
+prefix="candyos-$(echo "$device" | tr '[:upper:]' '[:lower:]')-"
+gh release list --repo "$REPO" --limit 100 --json tagName,createdAt \
+    --jq "[.[] | select(.tagName | startswith(\"$prefix\"))] | sort_by(.createdAt) | reverse
+          | .[$KEEP_RELEASES:] | .[].tagName" 2>/dev/null |
+while read -r old; do
+    [ -n "$old" ] || continue
+    echo "candyos: removing old release $old"
+    gh release delete "$old" --repo "$REPO" --yes --cleanup-tag || true
+done
