@@ -574,8 +574,9 @@ public class UpdatesSettings extends PreferenceActivity implements
         Collections.sort(updates, new Comparator<UpdateInfo>() {
             @Override
             public int compare(UpdateInfo lhs, UpdateInfo rhs) {
-                // sort in descending 'UI name' order (newest first)
-                return -lhs.getName().compareTo(rhs.getName());
+                // CandyOS: newest build first, by build time (names like
+                // "Build 9" and "Build 10" don't sort by name)
+                return Long.compare(rhs.getDate(), lhs.getDate());
             }
         });
 
@@ -662,6 +663,8 @@ public class UpdatesSettings extends PreferenceActivity implements
             }
 
             UpdatePreference up = new UpdatePreference(this, ui, style);
+            // CandyOS: the first (newest) build is marked Newest; the rest Older
+            up.setNewest(mUpdatesList.getPreferenceCount() == 0);
             up.setOnActionListener(this);
             up.setKey(ui.getFileName());
 
