@@ -37,6 +37,29 @@ public class UpdatePreference extends Preference implements OnClickListener, OnL
     public static final int STYLE_DOWNLOADED = 3;
     public static final int STYLE_INSTALLED = 4;
 
+    // CandyOS: whether this is the newest build in the list
+    private boolean mNewest;
+
+    public void setNewest(boolean newest) {
+        mNewest = newest;
+    }
+
+    /** "Newest · New", "Older · Downloaded", ... and the newest row's title in Holo blue. */
+    private void applyNewest() {
+        if (mSummaryText == null || mTitleText == null) return;
+        CharSequence state = mSummaryText.getText();
+        int tag = mNewest ? R.string.candy_newest_build : R.string.candy_older_build;
+        if (mNewest && mStyle == STYLE_INSTALLED) {
+            mSummaryText.setText(R.string.candy_up_to_date);
+        } else {
+            mSummaryText.setText(getContext().getString(tag) + " \u00b7 " + state);
+        }
+        mSummaryText.setVisibility(View.VISIBLE);
+        mTitleText.setTextColor(mNewest ? 0xff33b5e5 : 0xffbebebe);
+        mTitleText.setTypeface(null, mNewest ? android.graphics.Typeface.BOLD
+                : android.graphics.Typeface.NORMAL);
+    }
+
     public interface OnActionListener {
         void onStartDownload(UpdatePreference pref);
         void onStopDownload(UpdatePreference pref);
@@ -232,7 +255,7 @@ public class UpdatePreference extends Preference implements OnClickListener, OnL
             }
 
             // Set the title text
-            mTitleText.setText(mUpdateInfo.getName());
+            mTitleText.setText(displayName(mUpdateInfo));
             mTitleText.setVisibility(View.VISIBLE);
 
             // Show the proper style view
@@ -279,5 +302,26 @@ public class UpdatePreference extends Preference implements OnClickListener, OnL
                 mProgressBar.setVisibility(View.GONE);
                 break;
         }
+        if (mStyle != STYLE_DOWNLOADING) {
+            applyNewest();
+        }
+    }
+
+    /** CandyOS: "candyos-32-20270101" becomes "CandyOS build 32 (Jan 1, 2027)". */
+    static String displayName(UpdateInfo info) {
+        String name = info.getName();
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^candyos-(\\d+)-(\\d{8})").matcher(name);
+        if (!m.find()) return name;
+        String when = m.group(2);
+        try {
+            java.text.SimpleDateFormat in = new java.text.SimpleDateFormat("yyyyMMdd",
+                    java.util.Locale.US);
+            in.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            when = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM)
+                    .format(in.parse(m.group(2)));
+        } catch (java.text.ParseException ignored) {
+        }
+        return "CandyOS build " + m.group(1) + " (" + when + ")";
     }
 }

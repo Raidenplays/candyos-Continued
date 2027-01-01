@@ -29,6 +29,10 @@
     <string name="new_update_summary">New</string>
     <string name="downloaded_update_summary">Downloaded</string>
     <string name="installed_update_summary">Installed</string>
+    <!-- CandyOS: marks in the list of builds -->
+    <string name="candy_newest_build">Newest</string>
+    <string name="candy_older_build">Older</string>
+    <string name="candy_up_to_date">Newest \u00b7 Installed, you\'re up to date</string>
 
     <string name="update_check_title">Check for updates</string>
     <string name="check_manual">Manual</string>
