@@ -1,0 +1,33 @@
+From 5f03d1ef2a7dba0550feac2825a50acdbb66e766 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 00:53:28 -0400
+Subject: [PATCH] CandyOS: no "built for an older version of Android" warning
+ for built-in apps
+
+CM11's Trebuchet, File Manager, Email, DSP Manager, Torch, Camera and Updater
+ship in the system with their old target SDK on purpose. The warning still
+shows for apps the user installs.
+---
+ services/core/java/com/android/server/wm/AppWarnings.java | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/services/core/java/com/android/server/wm/AppWarnings.java b/services/core/java/com/android/server/wm/AppWarnings.java
+index 995e3a9fe..5f0b11271 100644
+--- a/services/core/java/com/android/server/wm/AppWarnings.java
++++ b/services/core/java/com/android/server/wm/AppWarnings.java
+@@ -215,8 +215,11 @@ class AppWarnings {
+         // The warning dialog can be disabled for debugging or testing purposes
+         final boolean disableDeprecatedTargetSdkDialog = SystemProperties.getBoolean(
+                 "debug.wm.disable_deprecated_target_sdk_dialog", false);
++        // CandyOS: the CyanogenMod 11 apps built into the system keep their KitKat-era
++        // target SDK on purpose; the warning is for apps the user installs.
++        final boolean builtIn = r.info.applicationInfo.isSystemApp();
+         if (r.info.applicationInfo.targetSdkVersion < Build.VERSION.MIN_SUPPORTED_TARGET_SDK_INT
+-                && !disableDeprecatedTargetSdkDialog) {
++                && !disableDeprecatedTargetSdkDialog && !builtIn) {
+             mUiHandler.showDeprecatedTargetDialog(r);
+         }
+     }
+-- 
+2.43.0
+
