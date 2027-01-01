@@ -1,50 +1,19 @@
 [
   {
-    "datetime": 1798781163,
-    "type": "unofficial",
+    "datetime": 1798807287,
+    "type": "official",
     "version": "24.0",
     "files": [
       {
-        "filename": "candyos-24.0-20261231-UNOFFICIAL-FP4.zip",
-        "sha256": "a3d02a4bc01698b9f86519b1f29819a6f15abc5df0c2ca97d236473661ef8841",
-        "size": 1556289983,
-        "url": "https://github.com/Raidenplays/candyos-Continued/releases/download/candyos-fp4-20270101-0526/candyos-24.0-20261231-UNOFFICIAL-FP4.zip",
+        "filename": "candyos-33-20270101-FP4.zip",
+        "sha256": "ae6b70bdd1feb9f64832f7710758d7a5bafefaaf259266e1488658d7ea55ccd8",
+        "size": 1556312982,
+        "url": "https://github.com/Raidenplays/candyos-Continued/releases/download/candyos-fp4-20270101-1241/candyos-33-20270101-FP4.zip",
         "os_sdk_level": 37,
         "os_patch_level": "2026-12-01",
-        "ota_property_files": "payload_metadata.bin:4008:106772,payload.bin:4008:1556282922,payload_properties.txt:1556286988:156,apex_info.pb:1894:1414,care_map.pb:3355:606,metadata:69:666,metadata.pb:803:1043                        "
+        "ota_property_files": "payload_metadata.bin:4008:106771,payload.bin:4008:1556305921,payload_properties.txt:1556309987:156,apex_info.pb:1894:1414,care_map.pb:3355:606,metadata:69:666,metadata.pb:803:1043                        "
       }
-    ]
-  },
-  {
-    "datetime": 1798771733,
-    "type": "unofficial",
-    "version": "24.0",
-    "files": [
-      {
-        "filename": "candyos-24.0-20261231-UNOFFICIAL-FP4.zip",
-        "sha256": "f2aa3a63c0506b3907cf637913476ee3a98707ff3749a217a538d33eae65fff2",
-        "size": 1556082493,
-        "url": "https://github.com/Raidenplays/candyos-Continued/releases/download/candyos-fp4-20270101-0248/candyos-24.0-20261231-UNOFFICIAL-FP4.zip",
-        "os_sdk_level": 37,
-        "os_patch_level": "2026-12-01",
-        "ota_property_files": "payload_metadata.bin:4008:106715,payload.bin:4008:1556075432,payload_properties.txt:1556079498:156,apex_info.pb:1894:1414,care_map.pb:3355:606,metadata:69:666,metadata.pb:803:1043                        "
-      }
-    ]
-  },
-  {
-    "datetime": 1798684347,
-    "type": "unofficial",
-    "version": "",
-    "files": [
-      {
-        "filename": "lineage-24.0-20261231-UNOFFICIAL-FP4.zip",
-        "sha256": "a4511b6853f04ca0350e6f9fe6f54f2568093d6392bc68553d9ca792d0fdf31a",
-        "size": 1539221155,
-        "url": "https://github.com/Raidenplays/candyos-Continued/releases/download/candyos-fp4-20261231-0232/lineage-24.0-20261231-UNOFFICIAL-FP4.zip",
-        "os_sdk_level": 37,
-        "os_patch_level": "2026-12-01",
-        "ota_property_files": "payload_metadata.bin:4008:105119,payload.bin:4008:1539214094,payload_properties.txt:1539218160:156,apex_info.pb:1894:1414,care_map.pb:3355:606,metadata:69:666,metadata.pb:803:1043                        "
-      }
-    ]
+    ],
+    "commit": "ba33b60cc7fc941012b7c75f5fb4a97d4ed95c70"
   }
 ]
