@@ -600,7 +600,8 @@ public class EditorActivity extends Activity implements TextWatcher {
         IntentFilter filter = new IntentFilter();
         filter.addAction(FileManagerSettings.INTENT_THEME_CHANGED);
         filter.addAction(FileManagerSettings.INTENT_SETTING_CHANGED);
-        registerReceiver(this.mNotificationReceiver, filter);
+        registerReceiver(this.mNotificationReceiver, filter,
+                android.content.Context.RECEIVER_NOT_EXPORTED);
 
         // Generate a random separator
         this.mHexLineSeparator = UUID.randomUUID().toString() + UUID.randomUUID().toString();
