@@ -23,6 +23,8 @@ CANDYOS_PATCHED=(
     # KitKat setup screens: the setup (GLIF) libraries every setup screen uses
     "setupcompat        external/setupcompat"
     "setupdesign        external/setupdesign"
+    # CandyOS Recovery: TWRP-style touch recovery in Holo, on Lineage Recovery
+    "recovery           bootable/recovery"
 )
 
 # Patched projects LineageOS takes straight from AOSP rather than forking:
