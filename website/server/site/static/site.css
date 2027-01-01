@@ -165,3 +165,11 @@ pre { white-space:pre-wrap; word-break:break-word; background:#fff; padding:12px
   .logo { background:var(--pink); }
 }
 .logo { background:linear-gradient(135deg,var(--pink),var(--gold)); }
+
+/* downloads column: this build's count, and every build's behind a toggle */
+.grid .dl { white-space:nowrap; }
+.grid .dl b { color:var(--pink-d); font-size:15px; }
+.dlall { margin-top:3px; font-size:12px; color:#888; }
+.dlall summary { cursor:pointer; white-space:nowrap; }
+.dlall ul { margin:4px 0 0; padding-left:16px; }
+@media (max-width:760px) { .grid .dl { white-space:normal; } }
