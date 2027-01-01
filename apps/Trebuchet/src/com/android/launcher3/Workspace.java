@@ -2742,7 +2742,9 @@ public class Workspace extends SmoothPagedView
                         tv.getLayout().getLineTop(0);
             }
             destCanvas.translate(-v.getScrollX() + padding / 2, -v.getScrollY() + padding / 2);
-            destCanvas.clipRect(clipRect, Op.REPLACE);
+            // CandyOS: Op.REPLACE throws on Android 9+; the bitmap canvas is unclipped, so
+        // intersecting gives the same clip
+        destCanvas.clipRect(clipRect);
             v.draw(destCanvas);
 
             // Restore text visibility of FolderIcon if necessary

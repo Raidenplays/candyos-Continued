@@ -104,6 +104,18 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         return mDragController.dispatchKeyEvent(event) || super.dispatchKeyEvent(event);
     }
 
+    // CandyOS: newer Android delivers the status and navigation bar sizes through
+    // onApplyWindowInsets; the legacy fitSystemWindows(Rect) below isn't called for the
+    // portrait layout, so the workspace, hotseat and overview panel ran under the bars.
+    @Override
+    public android.view.WindowInsets onApplyWindowInsets(android.view.WindowInsets insets) {
+        android.graphics.Insets bars = insets.getInsets(
+                android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout());
+        fitSystemWindows(new Rect(bars.left, bars.top, bars.right, bars.bottom));
+        return android.view.WindowInsets.CONSUMED;
+    }
+
     @Override
     protected boolean fitSystemWindows(Rect insets) {
         final int n = getChildCount();
