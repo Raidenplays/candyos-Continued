@@ -14,6 +14,7 @@ import android.app.IntentService;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
+import android.net.Uri;
 
 import com.cyanogenmod.updater.R;
 import com.cyanogenmod.updater.UpdateApplication;
@@ -113,7 +114,12 @@ public class DownloadCompleteIntentService extends IntentService {
         Cursor c = mDm.query(query);
         try {
             if (c.moveToFirst()) {
-                return c.getString(c.getColumnIndex(DownloadManager.COLUMN_LOCAL_FILENAME));
+                // CandyOS: COLUMN_LOCAL_FILENAME throws a SecurityException for apps
+                // targeting Android 7+, which crashed the Updater right after every
+                // download reached 100%. The download goes to a file:// path we chose,
+                // so read that back from COLUMN_LOCAL_URI.
+                String uri = c.getString(c.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI));
+                return uri == null ? null : Uri.parse(uri).getPath();
             }
         } finally {
             c.close();
