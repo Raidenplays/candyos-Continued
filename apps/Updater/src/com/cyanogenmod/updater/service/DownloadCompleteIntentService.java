@@ -83,6 +83,10 @@ public class DownloadCompleteIntentService extends IntentService {
                     displayErrorResult(updateIntent, R.string.unable_to_download_file);
                     return;
                 }
+                // update_engine opens the zip itself and can't read a file private to this
+                // app ("Permission denied", build 37), so make it readable, as LineageOS's
+                // Updater does. The folder itself stays protected (system:cache 0770).
+                installFile.setReadable(true, false);
                 updateFile = installFile;
                 completedFileFullPath = installFile.getAbsolutePath();
                 // We passed. Bring the main app to the foreground and trigger download completed

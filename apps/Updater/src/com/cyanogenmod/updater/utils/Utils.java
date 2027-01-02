@@ -125,6 +125,8 @@ public class Utils {
         if (!update.isFile()) {
             throw new IOException("No downloaded update " + update);
         }
+        // Also for zips downloaded before the fix above: update_engine must be able to read it.
+        update.setReadable(true, false);
         ABUpdateInstaller.get(context).install(update);
     }
 
