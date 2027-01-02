@@ -14,5 +14,6 @@
         <permission name="android.permission.MANAGE_ROLE_HOLDERS" />
         <!-- Setup's "This phone belongs to..." page: the user's name and picture -->
         <permission name="android.permission.MANAGE_USERS" />
+        <permission name="android.permission.ACCESS_THEME_MANAGER" />
     </privapp-permissions>
 </permissions>

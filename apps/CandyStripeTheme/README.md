@@ -13,6 +13,13 @@ frameworks/base's own Holo images; the theme is CC0 (see LICENSE).
 Build the APK: `scripts/candyos-build-theme-apk.sh apps/CandyStripeTheme` (Android SDK
 build tools). It's downloaded from candyos.net/themes, not built into the ROM.
 
+## Icons
+
+CandyOS's own stock app icons, recoloured in candy colours (blues to candy pink, greens
+to mint, yellows and oranges to gold, reds to raspberry, purples to plum), in
+`assets/icons/` (CyanogenMod 11's icon-pack layout). Regenerate with
+`scripts/candyos-gen-theme-candystripe-icons.py`.
+
 ## Boot animation and the ROM
 
 Its boot animation is Candy Glow (`assets/bootanimation/bootanimation.zip`, drawn by

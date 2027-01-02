@@ -187,6 +187,10 @@
         <item>excellent signal</item>
     </string-array>
     <string name="setup_launcher_title">Home screen</string>
+    <string name="setup_theme_title">Look</string>
+    <string name="setup_theme_body">Choose how CandyOS looks. You can change it later in Themes.</string>
+    <string name="setup_theme_candy">CandyOS\n<small>Candy pink and gold, with its own icons, wallpaper and boot animation</small></string>
+    <string name="setup_theme_android">Android 4.4\n<small>KitKat\'s classic Holo blue</small></string>
     <string name="setup_launcher_body">Choose the home screen app you want. You can change it later in Settings &gt; Home.</string>
 
     <!-- Setup: About you (4.4's "This phone belongs to...") -->
