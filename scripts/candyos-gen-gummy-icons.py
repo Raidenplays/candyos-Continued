@@ -676,6 +676,59 @@ def system_panel(i):     # the "Android panel" tile: a 2x2 grid of candy tiles
         i.rrect(x, y, x + 7, y + 7, 2.2, col)
 
 
+def headphones(i, mic=False):
+    i.arc(12, 13, 7.5, 180, 360, 2.6)
+    i.rrect(3.5, 12.5, 8, 20, 2.2, "mint")
+    i.rrect(16, 12.5, 20.5, 20, 2.2, "mint")
+    if mic:
+        i.line([(18, 19.5), (18, 21.5), (13, 21.5)], 1.6)
+        i.circle(12.2, 21.5, 1.3, "gold")
+
+
+def dnd(i):
+    i.circle(12, 12, 8.5, "pink")
+    i.cut(lambda c: c.rrect(7, 10.6, 17, 13.4, 1.4))
+
+
+def data_saver(i):
+    i.circle(12, 12, 8, fill=False, w=2.6)
+    i.line([(12, 8), (12, 16)], 2.2, "mint")
+    i.line([(8, 12), (16, 12)], 2.2, "mint")
+
+
+def statusbar_icons():
+    """Status bar icons (Android 17's names): the same gummy drawings, for the bar."""
+    sysui = {
+        "stat_sys_alarm": (alarm, {}),
+        "stat_sys_alarm_dim": (alarm, {"off": True}),
+        "stat_sys_data_bluetooth_connected": (lambda i: bluetooth(i, dots=True), {}),
+        "stat_sys_data_saver": (data_saver, {}),
+        "stat_sys_dnd": (dnd, {}),
+        "stat_sys_headset": (headphones, {}),
+        "stat_sys_headset_mic": (lambda i: headphones(i, mic=True), {}),
+        "stat_sys_hotspot": (hotspot, {}),
+        "stat_sys_ringer_silent": (lambda i: (speaker(i, waves=0), slash_pink(i)), {}),
+        "stat_sys_ringer_vibrate": (vibrate, {}),
+        "stat_sys_rotate_portrait": (rotate, {}),
+        "stat_sys_rotate_landscape": (rotate, {}),
+        "stat_sys_vpn_ic": (key, {}),
+    }
+    # Wi-Fi: both of Android 17's icon sets (the flag-gated 4-step one too); gold when
+    # connected without internet
+    for lv in range(5):
+        sysui[f"ic_no_internet_wifi_signal_{lv}"] = (lambda i, lv=lv: wifi(i, lv, "gold"), {})
+    for k, lv in enumerate((0, 1, 2, 4)):
+        sysui[f"ic_wifi_{k}"] = (lambda i, lv=lv: wifi(i, lv), {})
+        sysui[f"ic_wifi_{k}_error"] = (lambda i, lv=lv: wifi(i, lv, "gold"), {})
+    android = {f"ic_wifi_signal_{lv}": (lambda i, lv=lv: wifi(i, lv), {}) for lv in range(5)}
+    return sysui, android
+
+
+def slash_pink(i):
+    i.cut(lambda c: c.line([(3, 3), (21, 21)], 3.8))
+    i.line([(4.5, 4.5), (19.5, 19.5)], 2.6, "pink")
+
+
 def padlock_small(i):
     i.cut(lambda c: c.rrect(12, 11, 22, 22, 2))
     i.rrect(13.5, 15.5, 20.5, 21, 1.5)
@@ -726,8 +779,12 @@ def draw(fn, px, off=False):
 
 def main():
     n = 0
+    sb_sysui, sb_android = statusbar_icons()
     targets = [("com.android.systemui", qs_icons(), [("xxhdpi", 96)]),
-               ("com.android.settings", settings_icons(), [("xhdpi", 64), ("xxhdpi", 96)])]
+               ("com.android.settings", settings_icons(), [("xhdpi", 64), ("xxhdpi", 96)]),
+               # status bar icons are about 20dp: 60 px at xxhdpi
+               ("com.android.systemui", sb_sysui, [("xxhdpi", 60)]),
+               ("android", sb_android, [("xxhdpi", 60)])]
     for pkg, icons, dens in targets:
         for d, px in dens:
             out = os.path.join(OV, pkg, "res", "drawable-" + d)

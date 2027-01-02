@@ -1,0 +1,180 @@
+From db70dd5094d9a3072c5b5029a4f9ab00134e8b62 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 16:17:19 -0400
+Subject: [PATCH] CandyOS: full-colour status bar icons from themes
+
+Android 17 paints every status bar icon one colour. A system icon (or the Wi-Fi icon)
+whose picture has real colour in it - a theme's, like Candy Stripe's gummy icons -
+is now shown in its own colours (CandyColorIcons); one-colour stock icons and
+notification icons are painted as before.
+---
+ .../systemui/candyshade/CandyColorIcons.java  | 83 +++++++++++++++++++
+ .../systemui/statusbar/StatusBarIconView.java | 16 +++-
+ .../pipeline/wifi/ui/binder/WifiViewBinder.kt | 12 ++-
+ 3 files changed, 109 insertions(+), 2 deletions(-)
+ create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/CandyColorIcons.java
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/CandyColorIcons.java b/packages/SystemUI/src/com/android/systemui/candyshade/CandyColorIcons.java
+new file mode 100644
+index 000000000..0c1363fe0
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/CandyColorIcons.java
+@@ -0,0 +1,83 @@
++/*
++ * Copyright (C) 2027 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.systemui.candyshade;
++
++import android.graphics.Bitmap;
++import android.graphics.Color;
++import android.graphics.drawable.BitmapDrawable;
++import android.graphics.drawable.Drawable;
++import android.graphics.drawable.DrawableWrapper;
++
++import java.util.WeakHashMap;
++
++/**
++ * CandyOS: full-colour status bar icons. Android 17 paints every status bar icon one
++ * colour (white, or dark over light apps). A theme can give icons colours of their own
++ * (Candy Stripe's gummy icons: white with gold, mint and pink accents and a shine), and
++ * painting those one colour would flatten them, so a status bar icon whose picture has
++ * real colour in it is shown as it is. Stock icons are one-colour shapes and are painted
++ * as before.
++ */
++public final class CandyColorIcons {
++
++    private static final WeakHashMap<Bitmap, Boolean> sCache = new WeakHashMap<>();
++
++    private CandyColorIcons() {}
++
++    /** True when the drawable is a picture with colours of its own (not a one-colour shape). */
++    public static boolean isColourful(Drawable d) {
++        for (int depth = 0; d != null && depth < 4; depth++) {
++            final Drawable current = d.getCurrent();
++            if (current instanceof DrawableWrapper) {
++                d = ((DrawableWrapper) current).getDrawable();
++                continue;
++            }
++            if (!(current instanceof BitmapDrawable)) return false;
++            return isColourful(((BitmapDrawable) current).getBitmap());
++        }
++        return false;
++    }
++
++    private static boolean isColourful(Bitmap b) {
++        if (b == null || b.isRecycled()) return false;
++        synchronized (sCache) {
++            final Boolean known = sCache.get(b);
++            if (known != null) return known;
++        }
++        boolean colour = false;
++        try {
++            Bitmap src = b.getConfig() == Bitmap.Config.HARDWARE
++                    ? b.copy(Bitmap.Config.ARGB_8888, false) : b;
++            final Bitmap small = Bitmap.createScaledBitmap(src, 16, 16, true);
++            final int[] px = new int[16 * 16];
++            small.getPixels(px, 0, 16, 0, 0, 16, 16);
++            int coloured = 0;
++            for (int p : px) {
++                if (Color.alpha(p) < 128) continue;
++                final int r = Color.red(p), g = Color.green(p), bl = Color.blue(p);
++                final int max = Math.max(r, Math.max(g, bl)), min = Math.min(r, Math.min(g, bl));
++                if (max - min > 60) coloured++;
++            }
++            colour = coloured >= 3;
++        } catch (RuntimeException e) {
++            colour = false;
++        }
++        synchronized (sCache) {
++            sCache.put(b, colour);
++        }
++        return colour;
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java b/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java
+index f5d07817b..a38a38a29 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java
+@@ -559,6 +559,10 @@ public class StatusBarIconView extends AnimatedImageView implements StatusIconDi
+         }
+         setImageDrawable(drawable);
+         mLayoutDirectionForLoadedDrawable = getLayoutDirection();
++        if (keepsOwnColours()) {
++            setImageTintList(null);     // CandyOS: a themed full-colour icon (CandyColorIcons)
++            setColorFilter(null);
++        }
+         return true;
+     }
+ 
+@@ -785,7 +789,17 @@ public class StatusBarIconView extends AnimatedImageView implements StatusIconDi
+         updateIconColor();
+     }
+ 
++    /** CandyOS: a system icon a theme drew in colour is shown in its own colours. */
++    private boolean keepsOwnColours() {
++        return !isNotification()
++                && com.android.systemui.candyshade.CandyColorIcons.isColourful(getDrawable());
++    }
++
+     private void updateIconColor() {
++        if (keepsOwnColours()) {
++            setColorFilter(null);
++            return;
++        }
+         if (mShowsConversation) {
+             setColorFilter(null);
+             return;
+@@ -1079,7 +1093,7 @@ public class StatusBarIconView extends AnimatedImageView implements StatusIconDi
+     public void onDarkChanged(ArrayList<Rect> areas, float darkIntensity, int tint) {
+         int areaTint = getTint(areas, this, tint);
+         ColorStateList color = ColorStateList.valueOf(areaTint);
+-        setImageTintList(color);
++        setImageTintList(keepsOwnColours() ? null : color);
+         setDecorColor(areaTint);
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/binder/WifiViewBinder.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/binder/WifiViewBinder.kt
+index a7eecf9a6..82c023c8e 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/binder/WifiViewBinder.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/binder/WifiViewBinder.kt
+@@ -97,6 +97,14 @@ object WifiViewBinder {
+                         view.isVisible = wifiIcon is WifiIcon.Visible
+                         if (wifiIcon is WifiIcon.Visible) {
+                             IconViewBinder.bind(wifiIcon.icon, iconView)
++                            // CandyOS: a themed full-colour Wi-Fi icon keeps its colours
++                            if (com.android.systemui.candyshade.CandyColorIcons.isColourful(
++                                    iconView.drawable)) {
++                                iconView.imageTintList = null
++                            } else {
++                                iconView.imageTintList =
++                                    ColorStateList.valueOf(iconTint.value)
++                            }
+                         }
+                     }
+                 }
+@@ -104,7 +112,9 @@ object WifiViewBinder {
+                 launch {
+                     iconTint.collect { tint ->
+                         val tintList = ColorStateList.valueOf(tint)
+-                        iconView.imageTintList = tintList
++                        iconView.imageTintList =
++                            if (com.android.systemui.candyshade.CandyColorIcons.isColourful(
++                                    iconView.drawable)) null else tintList
+                         activityInView.imageTintList = tintList
+                         activityOutView.imageTintList = tintList
+                         dotView.setDecorColor(tint)
+-- 
+2.43.0
+
