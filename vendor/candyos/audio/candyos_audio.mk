@@ -8,7 +8,7 @@
 
 KK_SOUNDS := frameworks/base/data/sounds
 CM_SOUNDS := vendor/candyos/audio/cm
-# CandyOS's own ringtones in CM11's style (scripts/candyos-gen-ringtones.py, CC0).
+# CandyOS's own ringtones, notifications and alarms in CM11's style (scripts/candyos-gen-ringtones.py, CC0).
 CANDY_SOUNDS := vendor/candyos/audio/candy
 
 PRODUCT_COPY_FILES += \
@@ -173,8 +173,28 @@ PRODUCT_COPY_FILES += \
     $(CM_SOUNDS)/notifications/Stone.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Stone.ogg \
     $(CM_SOUNDS)/alarms/CyanAlarm.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/CyanAlarm.ogg \
     $(CM_SOUNDS)/alarms/NuclearLaunch.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/NuclearLaunch.ogg \
+    $(CANDY_SOUNDS)/ringtones/Bubblegum.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Bubblegum.ogg \
+    $(CANDY_SOUNDS)/ringtones/Butterscotch.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Butterscotch.ogg \
+    $(CANDY_SOUNDS)/ringtones/Caramel.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Caramel.ogg \
     $(CANDY_SOUNDS)/ringtones/Gumdrop.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Gumdrop.ogg \
     $(CANDY_SOUNDS)/ringtones/Jawbreaker.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Jawbreaker.ogg \
+    $(CANDY_SOUNDS)/ringtones/Licorice.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Licorice.ogg \
     $(CANDY_SOUNDS)/ringtones/Lollipop.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Lollipop.ogg \
+    $(CANDY_SOUNDS)/ringtones/Marshmallow.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Marshmallow.ogg \
+    $(CANDY_SOUNDS)/ringtones/Peppermint.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Peppermint.ogg \
+    $(CANDY_SOUNDS)/ringtones/RockCandy.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/RockCandy.ogg \
     $(CANDY_SOUNDS)/ringtones/Sherbet.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Sherbet.ogg \
-    $(CANDY_SOUNDS)/ringtones/Taffy.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Taffy.ogg
+    $(CANDY_SOUNDS)/ringtones/Taffy.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Taffy.ogg \
+    $(CANDY_SOUNDS)/ringtones/Toffee.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Toffee.ogg \
+    $(CANDY_SOUNDS)/notifications/Bonbon.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Bonbon.ogg \
+    $(CANDY_SOUNDS)/notifications/Crunch.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Crunch.ogg \
+    $(CANDY_SOUNDS)/notifications/Drop.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Drop.ogg \
+    $(CANDY_SOUNDS)/notifications/Fizz.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Fizz.ogg \
+    $(CANDY_SOUNDS)/notifications/Mint.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Mint.ogg \
+    $(CANDY_SOUNDS)/notifications/Praline.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Praline.ogg \
+    $(CANDY_SOUNDS)/notifications/Sprinkle.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Sprinkle.ogg \
+    $(CANDY_SOUNDS)/notifications/Truffle.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Truffle.ogg \
+    $(CANDY_SOUNDS)/alarms/Candyfloss.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/Candyfloss.ogg \
+    $(CANDY_SOUNDS)/alarms/Fudge.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/Fudge.ogg \
+    $(CANDY_SOUNDS)/alarms/Honeycomb.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/Honeycomb.ogg \
+    $(CANDY_SOUNDS)/alarms/SugarRush.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/SugarRush.ogg
