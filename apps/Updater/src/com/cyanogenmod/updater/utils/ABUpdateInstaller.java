@@ -184,16 +184,27 @@ public final class ABUpdateInstaller {
         final PendingIntent reboot = PendingIntent.getBroadcast(mContext, 0,
                 new Intent(ACTION_REBOOT).setPackage(mContext.getPackageName()),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        // Tapping the notification brings the restart popup back.
+        final Intent prompt = new Intent(mContext, com.cyanogenmod.updater.RebootPromptActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         final Notification n = new Notification.Builder(mContext)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentTitle(mContext.getString(R.string.ab_installed_title))
                 .setContentText(mContext.getString(R.string.ab_installed_text))
-                .setContentIntent(openApp())
+                .setContentIntent(PendingIntent.getActivity(mContext, 1, prompt,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                 .addAction(0, mContext.getString(R.string.ab_reboot_now), reboot)
                 .setOngoing(true)
                 .build();
         notificationManager().notify(NOTIFICATION_ID, n);
         mContext.sendBroadcast(new Intent(ACTION_INSTALLED).setPackage(mContext.getPackageName()));
+        // Ask straight away: restart now or later (START_ACTIVITIES_FROM_BACKGROUND lets the
+        // Updater open this over whatever is on screen).
+        try {
+            mContext.startActivity(prompt);
+        } catch (RuntimeException e) {
+            android.util.Log.w("ABUpdateInstaller", "Couldn't show the restart prompt", e);
+        }
     }
 
     private void failed() {

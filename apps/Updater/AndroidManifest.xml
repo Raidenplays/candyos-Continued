@@ -66,6 +66,17 @@
             </intent-filter>
         </activity>
 
+        <!-- CandyOS: "Update installed: restart now / later", over whatever is on screen -->
+        <activity
+            android:name="com.cyanogenmod.updater.RebootPromptActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.cyanogenmod.updater.reboot"
+            android:showOnLockScreen="true"
+            android:exported="false" />
+
         <service android:name="com.cyanogenmod.updater.service.UpdateCheckService" />
         <service android:name="com.cyanogenmod.updater.service.DownloadService" />
         <service android:name="com.cyanogenmod.updater.service.DownloadCompleteIntentService" />
