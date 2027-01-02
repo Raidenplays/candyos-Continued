@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: the app store that comes with CandyOS (Aurora Store).
+     app-link: Play Store links (play.google.com, market.android.com) open in it by default,
+     as Google's Android does for the Play Store; still changeable in Settings > Apps.
+     allow-in-power-save-except-idle: downloads and installs keep going in the background. -->
+<config>
+    <app-link package="com.aurora.store" />
+    <allow-in-power-save-except-idle package="com.aurora.store" />
+</config>
