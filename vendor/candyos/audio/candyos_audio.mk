@@ -8,6 +8,8 @@
 
 KK_SOUNDS := frameworks/base/data/sounds
 CM_SOUNDS := vendor/candyos/audio/cm
+# CandyOS's own ringtones in CM11's style (scripts/candyos-gen-ringtones.py, CC0).
+CANDY_SOUNDS := vendor/candyos/audio/candy
 
 PRODUCT_COPY_FILES += \
     $(KK_SOUNDS)/ringtones/ogg/Acheron.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Acheron.ogg \
@@ -170,4 +172,9 @@ PRODUCT_COPY_FILES += \
     $(CM_SOUNDS)/notifications/Rang.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Rang.ogg \
     $(CM_SOUNDS)/notifications/Stone.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Stone.ogg \
     $(CM_SOUNDS)/alarms/CyanAlarm.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/CyanAlarm.ogg \
-    $(CM_SOUNDS)/alarms/NuclearLaunch.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/NuclearLaunch.ogg
+    $(CM_SOUNDS)/alarms/NuclearLaunch.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/NuclearLaunch.ogg \
+    $(CANDY_SOUNDS)/ringtones/Gumdrop.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Gumdrop.ogg \
+    $(CANDY_SOUNDS)/ringtones/Jawbreaker.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Jawbreaker.ogg \
+    $(CANDY_SOUNDS)/ringtones/Lollipop.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Lollipop.ogg \
+    $(CANDY_SOUNDS)/ringtones/Sherbet.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Sherbet.ogg \
+    $(CANDY_SOUNDS)/ringtones/Taffy.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Taffy.ogg
