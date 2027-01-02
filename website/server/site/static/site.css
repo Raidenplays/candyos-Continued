@@ -231,3 +231,7 @@ body.busy .ibtn { pointer-events:none; opacity:.6; }
 .btype { display:inline-block; padding:1px 7px; font-size:11px; font-weight:bold; text-transform:uppercase; letter-spacing:.4px; border-radius:2px; color:#fff; background:#8a8a8a; }
 .btype.stable { background:#4a9d3f; }
 .btype.nightly { background:#2a7fb8; }
+
+/* themes: "Built into CandyOS" in place of a download button */
+.builtin { display:inline-block; padding:7px 14px; border-radius:3px; background:#f3e6ee;
+           color:var(--pink-d); font-weight:bold; font-size:14px; margin-right:10px; }

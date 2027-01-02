@@ -19,8 +19,8 @@ Its boot animation is Candy Glow (`assets/bootanimation/bootanimation.zip`, draw
 `scripts/candyos-gen-bootanimation-glow.py`): the candy spins in, a pink glow blooms and
 "candyos" fades up, then the spiral swirl turns under the old logo's shine.
 
-Candy Stripe is built into CandyOS as `prebuilt/CandyStripe.apk`, the same signed APK
-candyos.net hosts. After changing anything here, rebuild it with
+Candy Stripe is built into CandyOS as `prebuilt/CandyStripe.apk`, signed with the CandyOS
+theme key. After changing anything here, rebuild it with
 `scripts/candyos-build-theme-apk.sh apps/CandyStripeTheme <theme key> apps/CandyStripeTheme/prebuilt/CandyStripe.apk`
-(bump `versionCode` first) and copy it to `website/server/site/static/themes/`.
+(bump `versionCode` first).
 
