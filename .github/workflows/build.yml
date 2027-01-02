@@ -3,9 +3,24 @@ name: Build CandyOS
 # Full CandyOS build: the emulator image (default) or a phone's flashable zip (FP4: Fairphone 4,
 # rav: moto g8, bluejay: Pixel 6a, aston: OnePlus 12R). GitHub's own runners are far too small for Android, so
 # this runs on a server prepared with scripts/candyos-server-setup.sh.
-# Manual start only: never add a pull_request trigger here, it would let a
-# stranger's PR run code on that server.
+# Manual start, or called by the nightly workflow (nightly.yml): never add a
+# pull_request trigger here, it would let a stranger's PR run code on that server.
 on:
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        default: FP4
+      publish:
+        type: boolean
+        default: true
+      publish_build:
+        type: string
+        default: ""
+      ref:
+        description: The branch to build (the nightly builds fp4-test, whatever branch calls it)
+        type: string
+        default: ""
   workflow_dispatch:
     inputs:
       target:
@@ -66,6 +81,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           clean: false
+          ref: ${{ inputs.ref || github.ref }}
       - name: Build
         if: inputs.publish_build == ''
         run: bash scripts/candyos-server-build.sh /srv/candyos/lineage results "${{ inputs.target }}"
@@ -76,7 +92,7 @@ jobs:
           CANDYOS_PUBLISH_BUILD: ${{ inputs.publish_build }}
         run: |
           bash scripts/candyos-publish-ota.sh /srv/candyos/lineage "${{ inputs.target }}"
-          echo "Published as an OTA update: phones on CandyOS see it in Settings > System updates." >> "$GITHUB_STEP_SUMMARY"
+          echo "Published as a nightly: phones on CandyOS see it in Settings > System updates (Stable + nightlies). Promote it to stable once it's tested (Promote to stable workflow)." >> "$GITHUB_STEP_SUMMARY"
       - name: Show errors
         if: failure()
         run: |

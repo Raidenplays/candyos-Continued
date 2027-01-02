@@ -205,7 +205,10 @@ public class UpdateCheckService extends IntentService {
         if (TextUtils.isEmpty(uri)) {
             uri = getString(R.string.conf_update_server_url_def);
         }
-        return uri.replace("{device}", Utils.getDeviceType());
+        // The stable branch has its own list: {device}-stable.json.
+        final String device = Utils.getDeviceType();
+        return uri.replace("{device}", Utils.getUpdateType(this) == Constants.UPDATE_TYPE_STABLE
+                ? device + "-stable" : device);
     }
 
     private void getAvailableUpdates() {
@@ -219,7 +222,7 @@ public class UpdateCheckService extends IntentService {
             return;
         }
         LinkedList<UpdateInfo> lastUpdates = State.loadState(this);
-        LinkedList<UpdateInfo> updates = parseJSON(json, Utils.getUpdateType());
+        LinkedList<UpdateInfo> updates = parseJSON(json, Utils.getUpdateType(this));
 
         int newUpdates = 0, realUpdates = 0;
         for (UpdateInfo ui : updates) {
@@ -287,9 +290,9 @@ public class UpdateCheckService extends IntentService {
                 .setIncremental(build.optString("version", ""))
                 .build();
 
-        boolean includeAll = updateType == Constants.UPDATE_TYPE_NIGHTLY;
-
-        if (!includeAll && !ui.isNewerThanInstalled()) {
+        // Only builds newer than the installed one, on either branch: moving from nightly
+        // to stable waits for a stable newer than the nightly installed (no downgrades).
+        if (!ui.isNewerThanInstalled()) {
             Log.d(TAG, "Build " + ui.getFileName() + " is older than the installed build");
             return null;
         }

@@ -145,21 +145,24 @@ public class Utils {
         return true;
     }
 
+    /** The branch this phone's build came from: stable for SNAPSHOT/STABLE/RELEASE builds. */
     public static int getUpdateType() {
         int updateType = Constants.UPDATE_TYPE_NIGHTLY;
         try {
-            String cmReleaseType = SystemProperties.get("ro.lineage.releasetype");
-
-            // Treat anything that is not SNAPSHOT as NIGHTLY
-            if (!cmReleaseType.isEmpty()) {
-                if (TextUtils.equals(cmReleaseType,
-                        Constants.CM_RELEASETYPE_SNAPSHOT)) {
-                    updateType = Constants.UPDATE_TYPE_SNAPSHOT;
-                }
+            String releaseType = SystemProperties.get("ro.lineage.releasetype");
+            if (TextUtils.equals(releaseType, Constants.CM_RELEASETYPE_SNAPSHOT)
+                    || TextUtils.equals(releaseType, "STABLE")
+                    || TextUtils.equals(releaseType, "RELEASE")) {
+                updateType = Constants.UPDATE_TYPE_STABLE;
             }
         } catch (RuntimeException ignored) {
         }
-
         return updateType;
+    }
+
+    /** CandyOS: the branch chosen in the updater, else the installed build's own branch. */
+    public static int getUpdateType(android.content.Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                .getInt(Constants.UPDATE_TYPE_PREF, getUpdateType());
     }
 }

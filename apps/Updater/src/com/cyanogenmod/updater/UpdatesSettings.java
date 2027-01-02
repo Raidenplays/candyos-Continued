@@ -78,6 +78,7 @@ public class UpdatesSettings extends PreferenceActivity implements
     private SharedPreferences mPrefs;
     private CheckBoxPreference mBackupRom;
     private ListPreference mUpdateCheck;
+    private ListPreference mUpdateType;
 
     private PreferenceCategory mUpdatesList;
     private UpdatePreference mDownloadingPreference;
@@ -158,12 +159,14 @@ public class UpdatesSettings extends PreferenceActivity implements
             mUpdateCheck.setOnPreferenceChangeListener(this);
         }
 
-        // Force a refresh if UPDATE_TYPE_PREF does not match release type
-        int updateType = Utils.getUpdateType();
-        int updateTypePref = mPrefs.getInt(Constants.UPDATE_TYPE_PREF,
-                Constants.UPDATE_TYPE_SNAPSHOT);
-        if (updateTypePref != updateType) {
-            updateUpdatesType(updateType);
+        // CandyOS: the branch (Stable, or Stable + nightly), like CM11's "Update types".
+        // Unset, it follows the installed build's own branch.
+        mUpdateType = (ListPreference) findPreference(Constants.UPDATE_TYPE_PREF);
+        if (mUpdateType != null) {
+            int type = Utils.getUpdateType(this);
+            mUpdateType.setValue(String.valueOf(type));
+            mUpdateType.setSummary(mapTypeValue(type));
+            mUpdateType.setOnPreferenceChangeListener(this);
         }
 
         /* TODO: add this back once we have a way of doing backups that is not recovery specific
@@ -242,6 +245,12 @@ public class UpdatesSettings extends PreferenceActivity implements
             mPrefs.edit().putInt(Constants.UPDATE_CHECK_PREF, value).apply();
             mUpdateCheck.setSummary(mapCheckValue(value));
             Utils.scheduleUpdateService(this, value * 1000);
+            return true;
+        }
+        if (preference == mUpdateType) {
+            int value = Integer.valueOf((String) newValue);
+            mUpdateType.setSummary(mapTypeValue(value));
+            updateUpdatesType(value);
             return true;
         }
 
@@ -491,6 +500,11 @@ public class UpdatesSettings extends PreferenceActivity implements
         mFileName = null;
         mDownloading = false;
         mDownloadingPreference = null;
+    }
+
+    private String mapTypeValue(int value) {
+        String[] names = getResources().getStringArray(R.array.update_type_entries);
+        return value == Constants.UPDATE_TYPE_STABLE ? names[0] : names[1];
     }
 
     private String mapCheckValue(Integer value) {
@@ -769,11 +783,7 @@ public class UpdatesSettings extends PreferenceActivity implements
         String date = DateFormat.getLongDateFormat(this).format(lastCheck);
         String time = DateFormat.getTimeFormat(this).format(lastCheck);
 
-        String cmReleaseType = Constants.CM_RELEASETYPE_NIGHTLY;
-        int updateType = Utils.getUpdateType();
-        if (updateType == Constants.UPDATE_TYPE_SNAPSHOT) {
-            cmReleaseType = Constants.CM_RELEASETYPE_SNAPSHOT;
-        }
+        String cmReleaseType = mapTypeValue(Utils.getUpdateType(this));
 
         String message = getString(R.string.sysinfo_device) + " " + Utils.getDeviceType() + "\n\n"
                 + getString(R.string.sysinfo_running) + " " + Utils.getInstalledVersion() + "\n\n"

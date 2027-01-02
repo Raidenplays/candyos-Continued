@@ -277,14 +277,16 @@ def set_status(rid: int, status: str):
 _feeds = {}
 
 
-def feed(device: str):
-    """The newest build a phone would be offered, from ota/<device>.json (cached 10 min)."""
-    cached = _feeds.get(device)
+def feed(device: str, branch: str = "nightly"):
+    """The newest build on a branch: ota/<device>.json (nightly) or
+    ota/<device>-stable.json (stable, promoted nightlies), cached 10 min."""
+    name = device if branch == "nightly" else f"{device}-stable"
+    cached = _feeds.get(name)
     if cached and time.time() - cached[0] < 600:
         return cached[1]
     build = None
     try:
-        with urllib.request.urlopen(FEED_URL.format(device=device), timeout=10) as resp:
+        with urllib.request.urlopen(FEED_URL.format(device=name), timeout=10) as resp:
             entries = json.load(resp)
         if entries:
             e = max(entries, key=lambda x: x.get("datetime", 0))
@@ -293,7 +295,7 @@ def feed(device: str):
                      "size": f["size"], "date": e.get("datetime", 0)}
     except (OSError, ValueError, KeyError, IndexError):
         pass
-    _feeds[device] = (time.time(), build)
+    _feeds[name] = (time.time(), build)
     return build
 
 
@@ -634,57 +636,78 @@ def _asset(b, name):
 
 @app.get("/get", response_class=HTMLResponse)
 @app.get("/get/{dev}", response_class=HTMLResponse)
-def downloads(dev: str = ""):
+def downloads(dev: str = "", type: str = ""):
     if dev and dev not in DEVICES:
         raise HTTPException(404)
-    side = [f'<li><a class="{"on" if not dev else ""}" href="/get">all</a></li>']
+    branch = type if type in ("stable", "nightly") else ""
+    q = f"?type={branch}" if branch else ""
+    here = "/get" + ("/" + dev if dev else "")
+    types = "".join(f'<li><a class="{"on" if branch == v else ""}" href="{here}{"?type=" + v if v else ""}">'
+                    f'{v or "all"}</a></li>' for v in ("", "stable", "nightly"))
+    side = [f'<li><a class="{"on" if not dev else ""}" href="/get{q}">all</a></li>']
     for maker in sorted({d["maker"] for d in DEVICES.values()}):
         side.append(f'<li class="maker">{maker}</li>')
         for code, d in DEVICES.items():
             if d["maker"] == maker:
                 side.append(f'<li><a class="{"on" if code == dev else ""}" '
-                            f'href="/get/{code}">{d["name"]}</a></li>')
+                            f'href="/get/{code}{q}">{d["name"]}</a></li>')
     rows = []
     for code, d in DEVICES.items():
         if dev and code != dev:
             continue
-        b = feed(code)
-        if not b:
+        # Stable first, like get.cm; a promoted stable is the same zip as its nightly,
+        # so the nightly row is left out when it's that very build.
+        builds = [(br, feed(code, br)) for br in ("stable", "nightly") if branch in ("", br)]
+        builds = [(br, b) for br, b in builds if b]
+        if len(builds) == 2 and builds[0][1]["file"] == builds[1][1]["file"]:
+            builds = builds[:1]
+        if not builds:
+            none = f"No {branch} build yet" if branch == "stable" else "No build yet - coming soon"
             rows.append(f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}</span><br><span class="maint">Maintainer: {html.escape(d.get("maintainer", ""))}'
-                        f'</span></td><td colspan="5" class="sub">No build yet - coming soon</td></tr>')
+                        f'</span></td><td colspan="5" class="sub">{none}</td></tr>')
             continue
-        rec = d["recovery"]
-        stats, total = download_stats(code)
-        mine = next((r["count"] for r in stats if r["file"] == b["file"]), 0)
-        older = "".join(f'<li>Build {r["build"]}: {r["count"]:,}</li>' for r in stats)
-        dl = (f'<span class="dl"><b>{mine:,}</b> downloads</span>'
-              f'<details class="dlall"><summary>{total:,} across all builds</summary>'
-              f'<ul>{older}</ul></details>' if stats else '<span class="dl sub">no downloads yet</span>')
-        # UTC from the server; the page script shows it in the visitor's own time zone.
-        when = (f'<time class="local" data-ts="{int(b["date"])}">'
-                f'{time.strftime("%Y-%m-%d<br>%H:%M", time.gmtime(b["date"]))} UTC</time>')
-        sha = (f'<span class="sha">sha256: {html.escape(b["sha256"])}</span>'
-               if b.get("sha256") else "")
-        guide = f"/guides/{code}"
-        rows.append(
-            f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}</span><br><span class="maint">Maintainer: {html.escape(d.get("maintainer", ""))}</span></td>'
-            f'<td><a href="{html.escape(b["url"])}"><b>Download:</b> {html.escape(b["file"])}</a>'
-            f' ({b["size"] / 1e6:.1f} MB)<br>{sha}</td>'
-            f'<td><a href="{html.escape(_asset(b, rec))}"><b>Download:</b> {rec}</a><br>'
-            f'<a class="sub" href="{guide}">install guide</a></td>'
-            f'<td>{dl}</td><td class="sub">{when}</td></tr>')
+        for br, b in builds:
+            rows.append(_build_row(code, d, br, b))
     body = f'''<div class="portal">
 <aside class="filters">
+  <h4>Type</h4><ul>{types}</ul>
   <h4>Devices</h4><ul>{"".join(side)}</ul>
   <p class="maintain-cta">Don't see your phone?<br><a href="/maintain">Maintain a device</a></p>
 </aside>
 <section class="builds">
   <p class="warn"><b>Installing for the first time wipes the phone.</b> Back up first and
   follow the install guide, or use the <a href="/install">web installer</a>. Already on CandyOS? Updates arrive in Settings &gt; System updates.</p>
-  <table class="grid"><tr><th>Device</th><th>CandyOS Build</th>
+  <p class="sub"><b>Stable</b> builds are nightlies that have been tested on the phone. <b>Nightly</b>
+  builds come out overnight whenever something changed: newest features, less tested.
+  Pick which you get in System updates &gt; Update branch.</p>
+  <table class="grid"><tr><th>Device</th><th>Type</th><th>CandyOS Build</th>
   <th>CandyOS Recovery</th><th>Downloads</th><th>Date Added</th></tr>{"".join(rows)}</table>
 </section></div>'''
     return page("Downloads", body, portal=True)
+
+
+def _build_row(code, d, br, b):
+    rec = d["recovery"]
+    stats, total = download_stats(code)
+    mine = next((r["count"] for r in stats if r["file"] == b["file"]), 0)
+    older = "".join(f'<li>Build {r["build"]}: {r["count"]:,}</li>' for r in stats)
+    dl = (f'<span class="dl"><b>{mine:,}</b> downloads</span>'
+          f'<details class="dlall"><summary>{total:,} across all builds</summary>'
+          f'<ul>{older}</ul></details>' if stats else '<span class="dl sub">no downloads yet</span>')
+    # UTC from the server; the page script shows it in the visitor's own time zone.
+    when = (f'<time class="local" data-ts="{int(b["date"])}">'
+            f'{time.strftime("%Y-%m-%d<br>%H:%M", time.gmtime(b["date"]))} UTC</time>')
+    sha = (f'<span class="sha">sha256: {html.escape(b["sha256"])}</span>'
+           if b.get("sha256") else "")
+    guide = f"/guides/{code}"
+    return (
+        f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}</span><br><span class="maint">Maintainer: {html.escape(d.get("maintainer", ""))}</span></td>'
+        f'<td><span class="btype {br}">{br}</span></td>'
+        f'<td><a href="{html.escape(b["url"])}"><b>Download:</b> {html.escape(b["file"])}</a>'
+        f' ({b["size"] / 1e6:.1f} MB)<br>{sha}</td>'
+        f'<td><a href="{html.escape(_asset(b, rec))}"><b>Download:</b> {rec}</a><br>'
+        f'<a class="sub" href="{guide}">install guide</a></td>'
+        f'<td>{dl}</td><td class="sub">{when}</td></tr>')
 
 
 @app.get("/report", response_class=HTMLResponse)

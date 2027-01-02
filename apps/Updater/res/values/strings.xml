@@ -35,6 +35,9 @@
     <string name="candy_up_to_date">Newest \u00b7 Installed, you\'re up to date</string>
 
     <string name="update_check_title">Check for updates</string>
+    <string name="update_type_title">Update branch</string>
+    <string name="update_type_stable">Stable</string>
+    <string name="update_type_nightly">Stable + nightlies</string>
     <string name="check_manual">Manual</string>
     <string name="check_on_boot">On every boot</string>
     <string name="check_twice_daily">Twice daily</string>
@@ -84,7 +87,7 @@
     <!-- System info strings -->
     <string name="sysinfo_device">Device:</string>
     <string name="sysinfo_running">Running:</string>
-    <string name="sysinfo_update_channel">Update channel:</string>
+    <string name="sysinfo_update_channel">Update branch:</string>
     <string name="sysinfo_last_check">Last check:</string>
 
     <!-- changelog strings -->

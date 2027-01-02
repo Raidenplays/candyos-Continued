@@ -23,8 +23,8 @@ index bc3fc56..8c4598a 100644
      LINEAGE_EXTRAVERSION :=
  endif
  
-+# CandyOS: official builds carry their build number: 24.0-<date>-OFFICIAL-build32-FP4
-+ifeq ($(LINEAGE_BUILDTYPE), OFFICIAL)
++# CandyOS: server builds carry their build number: 24.0-<date>-NIGHTLY-build32-FP4
++ifneq ($(filter OFFICIAL NIGHTLY,$(LINEAGE_BUILDTYPE)),)
 +    ifneq ($(CANDYOS_BUILD_ID),)
 +        LINEAGE_EXTRAVERSION := -$(CANDYOS_BUILD_ID)
 +    endif

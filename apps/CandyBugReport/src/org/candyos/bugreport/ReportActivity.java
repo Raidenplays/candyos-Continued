@@ -211,7 +211,7 @@ public class ReportActivity extends Activity {
         info.put("Manufacturer", Build.MANUFACTURER);
         info.put("Model", Build.MODEL);
         info.put("Codename", Build.DEVICE);
-        // "37" from 24.0-20270102-OFFICIAL-build37-FP4; the full version next to it
+        // "37" from 24.0-20270102-NIGHTLY-build37-FP4; the full version next to it
         final String version = SystemProperties.get("ro.lineage.version", "");
         final java.util.regex.Matcher m =
                 java.util.regex.Pattern.compile("-build(\\d+)").matcher(version);

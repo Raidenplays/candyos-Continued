@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CandyOS OTA publishing: make a finished device build available to phones'
-# Updater (Settings > System updates).
+# Updater (Settings > System updates) as a nightly.
 #
 # Usage: candyos-publish-ota.sh <lineage-tree> [device]   (device defaults to FP4)
 #
@@ -9,9 +9,12 @@
 # token), or by hand with the gh CLI signed in to an account that can push to
 # the repo. It:
 #   1. uploads the flashable zip to a GitHub Release (candyos-<device>-<date>),
-#   2. adds the build to <device>.json on the repo's "ota" branch (newest
-#      first, the last five kept), which every CandyOS build's Updater reads
-#      (lineage.updater.uri, set in vendor/lineage by CandyOS).
+#   2. adds the build to <device>.json on the repo's "ota" branch, the nightly
+#      list, which every CandyOS build's Updater reads (lineage.updater.uri, set
+#      in vendor/lineage by CandyOS) on the "Stable + nightlies" branch.
+# Its Updater entry is also kept in the release (ota-entry.json), so a tested
+# nightly can later be promoted to the stable list (<device>-stable.json) by
+# scripts/candyos-promote-stable.sh without rebuilding.
 #
 # The phone then offers the build as an update. Updates verify against the
 # signing keys of the installed build, so keep signing every build with the
@@ -28,6 +31,9 @@ KEEP_RELEASES=2
 # (a publish-only run has a run number of its own).
 num="${CANDYOS_PUBLISH_BUILD:-${GITHUB_RUN_NUMBER:-}}"
 here="$(cd "$(dirname "$0")" && pwd)"
+# The commit built: the checkout's own (a nightly started by the schedule has
+# GITHUB_SHA of the default branch, not of the branch it built).
+GITHUB_SHA="$(git -C "$here" rev-parse HEAD 2>/dev/null || echo "${GITHUB_SHA:-}")"
 
 die() { echo "candyos-publish-ota: $*" >&2; exit 1; }
 
@@ -36,7 +42,7 @@ tree="${1:-}"; device="${2:-FP4}"
 out="$tree/out/target/product/$device"
 prop="$out/system/build.prop"
 [ -f "$prop" ] || die "no $prop - build $device first"
-# The package of build $num (lineage-<version>-OFFICIAL-build<num>-<device>.zip);
+# The package of build $num (lineage-<version>-NIGHTLY-build<num>-<device>.zip);
 # never just the newest file, which picked an old package once.
 if [ -n "$num" ]; then
     zip="$(ls "$out"/lineage-*-build"$num"-"$device".zip 2>/dev/null | head -1)"
@@ -114,7 +120,9 @@ if "${GITHUB_SHA:-}":
 builds = [b for b in json.load(open(path)) if b.get("datetime") != entry["datetime"]]
 builds.insert(0, entry)
 json.dump(builds[:keep], open(path, "w"), indent=2)
+json.dump(entry, open("$work/ota-entry.json", "w"), indent=2)
 EOF
+gh release upload "$tag" "$work/ota-entry.json" --repo "$REPO" --clobber
 git add -A
 git -c user.name="CandyOS build" -c user.email="candyos@users.noreply.github.com" \
     commit -q -m "OTA: $device $tag"
@@ -126,12 +134,19 @@ echo "candyos: $device phones will now be offered $file"
 # Stop hosting old builds: keep this release and the one before it (a known-good build to
 # sideload by hand if ever needed), delete the older ones with their tags.
 prefix="candyos-$(echo "$device" | tr '[:upper:]' '[:lower:]')-"
+# Builds promoted to stable stay hosted while the stable list offers them.
+stable_tags="$(python3 -c 'import json,sys
+try:
+    for b in json.load(open(sys.argv[1])):
+        for f in b.get("files", []): print(f["url"].split("/")[-2])
+except Exception: pass' "$device-stable.json")"
 # Newest first by the tag's own time (candyos-fp4-YYYYMMDD-HHMM); a release's
 # createdAt is its commit's date, which once deleted the newest release.
 gh api "repos/$REPO/releases?per_page=100" --jq ".[].tag_name" 2>/dev/null |
     grep "^$prefix[0-9]\{8\}-[0-9]\{4\}\$" | sort -r | tail -n +$((KEEP_RELEASES + 1)) |
 while read -r old; do
     [ -n "$old" ] || continue
+    if printf '%s\n' "$stable_tags" | grep -qx "$old"; then continue; fi
     echo "candyos: removing old release $old"
     gh release delete "$old" --repo "$REPO" --yes --cleanup-tag || true
 done

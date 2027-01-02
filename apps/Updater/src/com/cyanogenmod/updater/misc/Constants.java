@@ -33,8 +33,11 @@ public class Constants {
     public static final int UPDATE_FREQ_BI_WEEKLY = 1209600;
     public static final int UPDATE_FREQ_MONTHLY = 2419200;
 
-    // Update types
-    public static final int UPDATE_TYPE_SNAPSHOT = 0;
+    // Update types (CandyOS: the updater's branch setting)
+    // Stable: only builds promoted to stable ({device}-stable.json).
+    public static final int UPDATE_TYPE_STABLE = 0;
+    public static final int UPDATE_TYPE_SNAPSHOT = UPDATE_TYPE_STABLE;
+    // Stable + nightly: the newest build of either ({device}.json).
     public static final int UPDATE_TYPE_NIGHTLY = 1;
 
     // ro.cm.releasetype values

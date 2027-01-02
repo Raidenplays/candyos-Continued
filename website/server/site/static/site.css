@@ -226,3 +226,8 @@ body.busy .ibtn { pointer-events:none; opacity:.6; }
 .theme-by { color: #777; font-size: 13px; margin: 0 0 8px; }
 .theme-note { color: #777; font-size: 13px; }
 .theme .btn { display: inline-block; background: var(--pink, #e83e8c); color: #fff; padding: 6px 14px; text-decoration: none; margin-right: 10px; }
+
+/* Downloads: build type, like get.cm's stable/nightly labels */
+.btype { display:inline-block; padding:1px 7px; font-size:11px; font-weight:bold; text-transform:uppercase; letter-spacing:.4px; border-radius:2px; color:#fff; background:#8a8a8a; }
+.btype.stable { background:#4a9d3f; }
+.btype.nightly { background:#2a7fb8; }
