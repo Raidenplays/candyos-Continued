@@ -1,0 +1,48 @@
+From 9bb5cf6a2d1cb9ca004cef835923d04bccdf8284 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:09:17 -0400
+Subject: [PATCH] Settings: drop Material-only settings (dark theme, colour
+ contrast, style picker, force-dark)
+
+CandyOS is Holo like CM11, so these change nothing. Removed from every page by key.
+---
+ .../settings/dashboard/DashboardFragment.java | 23 +++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+diff --git a/src/com/android/settings/dashboard/DashboardFragment.java b/src/com/android/settings/dashboard/DashboardFragment.java
+index b55de4b..216587c 100644
+--- a/src/com/android/settings/dashboard/DashboardFragment.java
++++ b/src/com/android/settings/dashboard/DashboardFragment.java
+@@ -400,6 +400,29 @@ public abstract class DashboardFragment extends SettingsPreferenceFragment
+         }
+         screen.setOnExpandButtonClickListener(this);
+         displayResourceTilesToScreen(screen);
++        removeCandyHiddenPreferences(screen);
++    }
++
++    /**
++     * CandyOS: settings that only make sense for Android's Material look (dark theme,
++     * Material You colour contrast, style picker, forced dark). CandyOS is Holo, like CM11,
++     * so they have nothing to change and are taken off every page.
++     */
++    private static final java.util.Set<String> CANDY_HIDDEN_KEYS = java.util.Set.of(
++            "dark_ui_mode",            // Display > Dark theme
++            "dark_ui_mode_accessibility", // Accessibility > Dark theme
++            "toggle_dark_ui_mode",
++            "color_contrast",          // Display > Colour contrast
++            "theme",                   // Display > Device theme (style picker)
++            "hwui_force_dark");        // Developer options > Override force-dark
++
++    private void removeCandyHiddenPreferences(PreferenceScreen screen) {
++        for (String key : CANDY_HIDDEN_KEYS) {
++            final Preference pref = screen.findPreference(key);
++            if (pref != null && pref.getParent() != null) {
++                pref.getParent().removePreference(pref);
++            }
++        }
+     }
+ 
+     /**
+-- 
+2.43.0
+
