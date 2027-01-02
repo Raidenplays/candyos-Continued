@@ -33,5 +33,15 @@
     <p class="fine">CandyOS is a community project. Not affiliated with Google, LineageOS or Cyanogen.</p></div>
   </div>
 </footer>
+<script>
+// Dates arrive in UTC; show them in the visitor's own time zone (e.g. 11:44 PM AST).
+document.querySelectorAll('time.local').forEach(function (t) {
+  var d = new Date(+t.dataset.ts * 1000);
+  var day = d.toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'});
+  var hm = d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit', timeZoneName: 'short'});
+  t.innerHTML = day + '<br>' + hm;
+  t.title = d.toUTCString();
+});
+</script>
 </body>
 </html>

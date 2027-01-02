@@ -194,7 +194,8 @@ def inbox(status: str = "new"):
         f'<a class="row" href="/admin/report/{x["id"]}"><b>#{x["id"]}</b> '
         f'<span class="dev">{html.escape(x["device"] or "?")}</span> '
         f'{html.escape(x["title"] or x["description"][:80])}'
-        f'<span class="when">{time.strftime("%b %d %H:%M", time.localtime(x["received"]))}'
+        f'<span class="when"><time class="local" data-ts="{int(x["received"])}">'
+        f'{time.strftime("%b %d %H:%M", time.gmtime(x["received"]))} UTC</time>'
         f' · {html.escape(x["build"] or "")}</span></a>' for x in rows)
     return page("Bug reports", f'<div class="content"><h1 class="thin">Bug reports</h1>'
                                f'<p>{tabs}</p>{items or "<p>Nothing here.</p>"}</div>')
@@ -410,7 +411,9 @@ def downloads(dev: str = ""):
         dl = (f'<span class="dl"><b>{mine:,}</b> downloads</span>'
               f'<details class="dlall"><summary>{total:,} across all builds</summary>'
               f'<ul>{older}</ul></details>' if stats else '<span class="dl sub">no downloads yet</span>')
-        when = time.strftime("%Y-%m-%d<br>%H:%M:%S", time.gmtime(b["date"]))
+        # UTC from the server; the page script shows it in the visitor's own time zone.
+        when = (f'<time class="local" data-ts="{int(b["date"])}">'
+                f'{time.strftime("%Y-%m-%d<br>%H:%M", time.gmtime(b["date"]))} UTC</time>')
         sha = (f'<span class="sha">sha256: {html.escape(b["sha256"])}</span>'
                if b.get("sha256") else "")
         guide = f'https://github.com/{REPO}/blob/fp4-test/docs/{d["guide"]}'
