@@ -507,8 +507,9 @@ THEMES = [
      "url": "/static/themes/CandyStripe.apk", "preview": "candy-stripe.jpg",
      "source": "https://github.com/" + REPO + "/tree/main/apps/CandyStripeTheme",
      "parts": "Style (candy pink, gold and mint for Holo's accents), notification shade, "
-              "wallpapers, lock screen",
-     "note": "CandyOS's own theme, in candyos.net's colours."},
+              "wallpapers, lock screen, boot animation (Candy Glow)",
+     "note": "CandyOS's own theme, in candyos.net's colours. Built into CandyOS; "
+             "download it here for other CyanogenMod 11-theme ROMs."},
     {"name": "Great Freedom", "author": "CyanogenMod", "licence": "Apache 2.0",
      "apk": "org.cyanogenmod.great.freedom_9.apk", "preview": "great-freedom.jpg",
      "source": "https://github.com/elelinux/GreatFreedom",

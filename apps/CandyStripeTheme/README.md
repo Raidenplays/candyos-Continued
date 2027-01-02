@@ -12,3 +12,15 @@ frameworks/base's own Holo images; the theme is CC0 (see LICENSE).
 
 Build the APK: `scripts/candyos-build-theme-apk.sh apps/CandyStripeTheme` (Android SDK
 build tools). It's downloaded from candyos.net/themes, not built into the ROM.
+
+## Boot animation and the ROM
+
+Its boot animation is Candy Glow (`assets/bootanimation/bootanimation.zip`, drawn by
+`scripts/candyos-gen-bootanimation-glow.py`): the candy spins in, a pink glow blooms and
+"candyos" fades up, then the spiral swirl turns under the old logo's shine.
+
+Candy Stripe is built into CandyOS as `prebuilt/CandyStripe.apk`, the same signed APK
+candyos.net hosts. After changing anything here, rebuild it with
+`scripts/candyos-build-theme-apk.sh apps/CandyStripeTheme <theme key> apps/CandyStripeTheme/prebuilt/CandyStripe.apk`
+(bump `versionCode` first) and copy it to `website/server/site/static/themes/`.
+

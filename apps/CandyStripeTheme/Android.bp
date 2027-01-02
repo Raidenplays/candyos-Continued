@@ -1,0 +1,14 @@
+// CandyOS: Candy Stripe, CandyOS's built-in theme (candyos.net's colours, with the
+// Candy Glow boot animation). Shipped as the same signed APK candyos.net hosts
+// (prebuilt/CandyStripe.apk, built by scripts/candyos-build-theme-apk.sh with the
+// CandyOS theme key), so an update from the website installs over the built-in one.
+// CC0 (see LICENSE).
+android_app_import {
+    name: "CandyStripeTheme",
+    apk: "prebuilt/CandyStripe.apk",
+    presigned: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
