@@ -40,9 +40,4 @@
   <string name="theme_installed_notification_text">Tema uspešno nameščena.</string>
   <string name="menu_item_get_more_themes">Dobi več</string>
   <string name="get_more_description">Več tem si lahko pridobite na naslednjih povezavah:</string>
-  <string-array name="get_more_entry_names">
-    <item>Izložba tem CyanogenMod</item>
-    <item>Trgovina Play</item>
-    <item>Več podatkov na strani Wiki CM</item>
-  </string-array>
 </resources>

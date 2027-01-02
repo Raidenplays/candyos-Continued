@@ -14,3 +14,9 @@ allow system_server candy_theme_data_file:file create_file_perms;
 allow bootanim system_data_file:dir search;
 allow bootanim candy_theme_data_file:dir search;
 allow bootanim candy_theme_data_file:file r_file_perms;
+
+# The theme engine's binder service, "themes" (ThemeManager.SERVICE_NAME). Unlabelled, Android
+# wouldn't let apps (the Theme Chooser and Themes provider) look it up, and ThemeManager.get()
+# came back null. app_api_service: any app may find it (ThemeService checks
+# ACCESS_THEME_MANAGER itself); system_server_service: system_server may publish it.
+type candy_theme_service, app_api_service, system_server_service, service_manager_type;

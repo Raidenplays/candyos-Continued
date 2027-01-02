@@ -376,7 +376,10 @@ public class ThemesProvider extends ContentProvider {
                 }
             }
             ThemeManager mService = ThemeManager.get(getContext());
-            mService.requestThemeChange(HOLO_DEFAULT, moveToDefault);
+            // CandyOS: the theme service may not be reachable yet; don't crash the provider
+            if (mService != null && !moveToDefault.isEmpty()) {
+                mService.requestThemeChange(HOLO_DEFAULT, moveToDefault);
+            }
 
             // Update the database after we revert to default
             deleteThemes(deleteList);

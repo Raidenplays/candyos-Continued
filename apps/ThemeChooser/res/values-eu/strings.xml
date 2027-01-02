@@ -40,9 +40,4 @@
   <string name="theme_installed_notification_text">Gaia ondo instalatu da.</string>
   <string name="menu_item_get_more_themes">Lortu gehiago</string>
   <string name="get_more_description">Gai gehiago lor ditzakezu hurrengo esteketan:</string>
-  <string-array name="get_more_entry_names">
-    <item>CyanogenMod gaien erakusleihoa</item>
-    <item>Play Store</item>
-    <item>informazio gehiago CM Wikian</item>
-  </string-array>
 </resources>

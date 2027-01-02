@@ -144,13 +144,12 @@ public class ChooserBrowseFragment extends Fragment
     public boolean onOptionsItemSelected(MenuItem item) {
         switch(item.getItemId()) {
             case R.id.get_more_themes:
-                if (isThemeStoreInstalled()) {
-                    try {
-                        launchThemeStore();
-                    } catch (ActivityNotFoundException e) {
-                        launchGetThemesWebView();
-                    }
-                } else {
+                // CandyOS: themes come from candyos.net/themes (the CM Theme Store is gone)
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,
+                            android.net.Uri.parse(getString(R.string.candyos_themes_url)))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (ActivityNotFoundException e) {
                     launchGetThemesWebView();
                 }
                 return true;

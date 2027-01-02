@@ -56,16 +56,14 @@
     <string name="get_more_description">You can get more themes from the following links:</string>
 
     <!-- Themes Showcase Entry Names. Change this array only if you change the Entry URL -->
+    <!-- CandyOS: Get more opens the themes page on candyos.net -->
+    <string name="candyos_themes_url" translatable="false">https://candyos.net/themes</string>
     <string-array name="get_more_entry_names">
-        <item>CyanogenMod Themes Showcase</item>
-        <item>Play Store</item>
-        <item>More info on the CM Wiki</item>
+        <item>CandyOS themes</item>
     </string-array>
 
     <!-- Themes Showcase Entry URLS. Change this array only if you also change the Entry Name -->
     <string-array name="get_more_entry_urls" translatable="false">
-        <item>https://play.google.com/store/apps/details?id=com.cyngn.theme.store</item>
-        <item>https://play.google.com/store/search?q=theme+engine&amp;c=apps</item>
-        <item>http://wiki.cyanogenmod.org/w/Themes</item>
+        <item>https://candyos.net/themes</item>
     </string-array>
 </resources>

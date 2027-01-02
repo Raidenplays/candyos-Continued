@@ -40,9 +40,4 @@
   <string name="theme_installed_notification_text">Theme successfully installed.</string>
   <string name="menu_item_get_more_themes">Get more</string>
   <string name="get_more_description">You can get more themes from the following links:</string>
-  <string-array name="get_more_entry_names">
-    <item>CyanogenMod Themes Showcase</item>
-    <item>Play Store</item>
-    <item>More info on the CM Wiki</item>
-  </string-array>
 </resources>
