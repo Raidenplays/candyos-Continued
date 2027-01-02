@@ -32,13 +32,17 @@ REPO = "Raidenplays/candyos-Continued"
 FEED_URL = "https://raw.githubusercontent.com/" + REPO + "/ota/{device}.json"
 DEVICES = {
     "FP4": {"name": "Fairphone 4", "maker": "Fairphone", "guide": "install-webusb.md",
-            "recovery": "recovery.img"},
+            "recovery": "recovery.img",
+            "maintainer": "ItsRaiden"},
     "bluejay": {"name": "Pixel 6a", "maker": "Google", "guide": "install-bluejay.md",
-                "recovery": "vendor_boot.img"},
+                "recovery": "vendor_boot.img",
+            "maintainer": "ItsRaiden"},
     "rav": {"name": "moto g8", "maker": "Motorola", "guide": "install-rav.md",
-            "recovery": "recovery.img"},
+            "recovery": "recovery.img",
+            "maintainer": "ItsRaiden"},
     "aston": {"name": "OnePlus 12R", "maker": "OnePlus", "guide": "install-aston.md",
-              "recovery": "recovery.img"},
+              "recovery": "recovery.img",
+            "maintainer": "ItsRaiden"},
 }
 
 DATA = Path(os.environ.get("CANDYOS_DATA", "/data"))
@@ -401,7 +405,7 @@ def downloads(dev: str = ""):
             continue
         b = feed(code)
         if not b:
-            rows.append(f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}'
+            rows.append(f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}</span><br><span class="maint">Maintainer: {html.escape(d.get("maintainer", ""))}'
                         f'</span></td><td colspan="5" class="sub">No build yet - coming soon</td></tr>')
             continue
         rec = d["recovery"]
@@ -418,7 +422,7 @@ def downloads(dev: str = ""):
                if b.get("sha256") else "")
         guide = f'https://github.com/{REPO}/blob/fp4-test/docs/{d["guide"]}'
         rows.append(
-            f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}</span></td>'
+            f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}</span><br><span class="maint">Maintainer: {html.escape(d.get("maintainer", ""))}</span></td>'
             f'<td>official</td>'
             f'<td><a href="{html.escape(b["url"])}"><b>Download:</b> {html.escape(b["file"])}</a>'
             f' ({b["size"] / 1e6:.1f} MB)<br>{sha}</td>'
