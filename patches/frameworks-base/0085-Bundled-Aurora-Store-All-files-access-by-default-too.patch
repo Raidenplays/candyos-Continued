@@ -1,0 +1,49 @@
+From c872e26b59eecc55c272df4259f8c9d4c22bdbd8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 02:57:58 -0400
+Subject: [PATCH] Bundled Aurora Store: All files access by default too (big
+ games' OBB files)
+
+---
+ .../DefaultPermissionGrantPolicy.java          | 18 +++++++++++-------
+ 1 file changed, 11 insertions(+), 7 deletions(-)
+
+diff --git a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+index 89d5a5b5d..dbfdc38d1 100644
+--- a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
++++ b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+@@ -426,7 +426,8 @@ final class DefaultPermissionGrantPolicy {
+     /**
+      * CandyOS: the app store that comes with CandyOS (Aurora Store) can install apps without
+      * first sending the user to Settings > Install unknown apps, as the Play Store can on
+-     * Google's Android, and may show its download notifications. Only the preinstalled copy,
++     * Google's Android, may save big games' OBB files (All files access) and may show its
++     * download notifications. Its app links and battery exemption are in its sysconfig. Only the preinstalled copy,
+      * and only while the user hasn't chosen otherwise: turning it off in Settings sticks.
+      */
+     private static final String[] CANDY_APP_STORES = { "com.aurora.store" };
+@@ -441,12 +442,15 @@ final class DefaultPermissionGrantPolicy {
+             try {
+                 final int uid = UserHandle.getUid(userId,
+                         UserHandle.getAppId(pkg.applicationInfo.uid));
+-                if (appOps.unsafeCheckOpRawNoThrow(
+-                        android.app.AppOpsManager.OPSTR_REQUEST_INSTALL_PACKAGES, uid, name)
+-                        == android.app.AppOpsManager.MODE_DEFAULT) {
+-                    appOps.setMode(android.app.AppOpsManager.OPSTR_REQUEST_INSTALL_PACKAGES,
+-                            uid, name, android.app.AppOpsManager.MODE_ALLOWED);
+-                    Log.i(TAG, "CandyOS: " + name + " may install apps (user " + userId + ")");
++                // Install unknown apps, and All files access (it saves big games' OBB files)
++                for (String op : new String[] {
++                        android.app.AppOpsManager.OPSTR_REQUEST_INSTALL_PACKAGES,
++                        android.app.AppOpsManager.OPSTR_MANAGE_EXTERNAL_STORAGE }) {
++                    if (appOps.unsafeCheckOpRawNoThrow(op, uid, name)
++                            == android.app.AppOpsManager.MODE_DEFAULT) {
++                        appOps.setMode(op, uid, name, android.app.AppOpsManager.MODE_ALLOWED);
++                        Log.i(TAG, "CandyOS: " + name + " allowed " + op + " (user " + userId + ")");
++                    }
+                 }
+             } catch (RuntimeException e) {
+                 Log.w(TAG, "CandyOS: couldn't let " + name + " install apps", e);
+-- 
+2.43.0
+
