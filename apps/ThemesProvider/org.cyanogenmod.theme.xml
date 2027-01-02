@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: the phone has CM11's theme engine. Theme APKs made for CyanogenMod declare
+     <uses-feature android:name="org.cyanogenmod.theme" />, and Android won't install an
+     app whose required feature the phone doesn't list. -->
+<permissions>
+    <feature name="org.cyanogenmod.theme" />
+</permissions>

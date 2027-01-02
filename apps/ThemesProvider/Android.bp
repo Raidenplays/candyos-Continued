@@ -13,4 +13,13 @@ android_app {
     optimize: {
         enabled: false,
     },
+    required: ["org.cyanogenmod.theme.xml"],
+}
+
+// The theme engine feature CyanogenMod theme APKs require (see the file).
+prebuilt_etc {
+    name: "org.cyanogenmod.theme.xml",
+    src: "org.cyanogenmod.theme.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
 }
