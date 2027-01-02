@@ -668,7 +668,6 @@ def downloads(dev: str = ""):
         guide = f"/guides/{code}"
         rows.append(
             f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}</span><br><span class="maint">Maintainer: {html.escape(d.get("maintainer", ""))}</span></td>'
-            f'<td>official</td>'
             f'<td><a href="{html.escape(b["url"])}"><b>Download:</b> {html.escape(b["file"])}</a>'
             f' ({b["size"] / 1e6:.1f} MB)<br>{sha}</td>'
             f'<td><a href="{html.escape(_asset(b, rec))}"><b>Download:</b> {rec}</a><br>'
@@ -676,14 +675,13 @@ def downloads(dev: str = ""):
             f'<td>{dl}</td><td class="sub">{when}</td></tr>')
     body = f'''<div class="portal">
 <aside class="filters">
-  <h4>Type</h4><ul><li><a class="on" href="/get{"/" + dev if dev else ""}">official</a></li></ul>
   <h4>Devices</h4><ul>{"".join(side)}</ul>
   <p class="maintain-cta">Don't see your phone?<br><a href="/maintain">Maintain a device</a></p>
 </aside>
 <section class="builds">
   <p class="warn"><b>Installing for the first time wipes the phone.</b> Back up first and
   follow the install guide, or use the <a href="/install">web installer</a>. Already on CandyOS? Updates arrive in Settings &gt; System updates.</p>
-  <table class="grid"><tr><th>Device</th><th>Type</th><th>CandyOS Build</th>
+  <table class="grid"><tr><th>Device</th><th>CandyOS Build</th>
   <th>CandyOS Recovery</th><th>Downloads</th><th>Date Added</th></tr>{"".join(rows)}</table>
 </section></div>'''
     return page("Downloads", body, portal=True)
