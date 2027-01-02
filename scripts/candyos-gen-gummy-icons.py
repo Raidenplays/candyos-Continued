@@ -14,7 +14,9 @@ KitKat used orange). Drawn on a 24-unit grid at 4x. CC0.
 import math
 import os
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+ROBOTO = "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OV = os.path.join(ROOT, "apps", "CandyStripeTheme", "assets", "overlays")
@@ -75,6 +77,14 @@ class Icon:
 
     def pieslice(self, cx, cy, r, a0, a1, layer="on"):
         self._d(layer).pieslice([*self.P(cx - r, cy - r), *self.P(cx + r, cy + r)], a0, a1, fill=255)
+
+    def text(self, cx, cy, txt, size, layer="on", weight=800):
+        f = ImageFont.truetype(ROBOTO, int(size * self.u))
+        try:
+            f.set_variation_by_axes([weight, 100])
+        except Exception:
+            pass
+        self._d(layer).text(self.P(cx, cy), txt, font=f, fill=255, anchor="mm")
 
     def poly(self, pts, layer="on"):
         self._d(layer).polygon([self.P(*p) for p in pts], fill=255)
@@ -516,7 +526,147 @@ def qs_icons():
     add("wifi_ap_off", hotspot, off=True)
     add("heads_up_on", heads_up)
     add("heads_up_off", heads_up, off=True)
+    # network types and the rest of the tiles you can add
+    for t, txt in (("2g3g_on", "2G3G"), ("2g_on", "2G"), ("3g_on", "3G")):
+        add(t, lambda i, txt=txt: badge(i, txt))
+    add("lte_on", lambda i: badge(i, "LTE"))
+    add("lte_off", lambda i: badge(i, "LTE"), off=True)
+    for t, txt in (("1x", "1X"), ("3g", "3G"), ("4g", "4G"), ("e", "E"), ("g", "G"), ("h", "H"),
+                   ("hp", "H+"), ("lte", "LTE")):
+        add(f"signal_full_{t}", lambda i, txt=txt: signal_typed(i, txt))
+    add("signal_data_off", data_off)
+    add("cast_available", lambda i: cast(i, 0))
+    add("cast_connected", lambda i: cast(i, 2))
+    for k in range(3):     # the "connecting" animation's frames
+        add(f"cast_connecting_{k}", lambda i, k=k: cast_step(i, k))
+    add("compass_on", compass)
+    add("compass_off", lambda i: compass(i, "dim"), off=True)
+    add("ime", keyboard)
+    add("network_adb_on", adb)
+    add("network_adb_off", lambda i: adb(i, "dim"), off=True)
+    add("perf_profile_bal", gauge)
+    add("perf_profile_pwrsv", leaf)
+    add("profiles", profiles)
+    add("quiet_hours_on_timed", quiet_timed)
+    add("quiet_hours_off_timed", quiet_timed, off=True)
+    add("unexpected_network", wifi_alert)
+    add("usb_tether_on", usb)
+    add("usb_tether_connected", usb)
+    add("usb_tether_off", lambda i: usb(i, "dim"), off=True)
+    for lv in range(5):
+        add(f"volume_{lv}", lambda i, lv=lv: volume(i, lv))
     return out
+
+
+def badge(i, txt, layer="on"):
+    """A network type (2G, 3G, LTE...) as a gummy rounded tag with the letters cut out."""
+    i.rrect(3, 6.5, 21, 17.5, 4.5, layer)
+    size = 9 if len(txt) <= 2 else (7 if len(txt) == 3 else 5.4)
+    i.cut(lambda c: c.text(12, 12.2, txt, size))
+
+
+def signal_typed(i, txt):
+    signal(i, 4)
+    i.cut(lambda c: c.rrect(1, 1, 12.5, 10.5, 2))
+    i.rrect(1.8, 1.8, 11.7, 9.7, 2.5, "gold")
+    i.cut(lambda c: c.text(6.75, 5.9, txt, 5.6 if len(txt) <= 2 else 4.2))
+
+
+def cast(i, level=2):
+    i.rrect(4, 5, 20, 18, 2.5, fill=False, w=2.4)
+    i.cut(lambda c: c.rrect(2, 12.5, 11, 20, 0.5))
+    col = "mint" if level == 2 else "on"
+    i.circle(4.6, 18.4, 1.7, col)
+    i.arc(4.2, 18.8, 4.5, 270, 360, 2.0, col)
+    i.arc(4.2, 18.8, 8, 270, 360, 2.0, col)
+
+
+def cast_step(i, k):
+    i.rrect(4, 5, 20, 18, 2.5, fill=False, w=2.4)
+    i.cut(lambda c: c.rrect(2, 12.5, 11, 20, 0.5))
+    i.circle(4.6, 18.4, 1.7, "mint" if k >= 0 else "on")
+    i.arc(4.2, 18.8, 4.5, 270, 360, 2.0, "mint" if k >= 1 else "on")
+    i.arc(4.2, 18.8, 8, 270, 360, 2.0, "mint" if k >= 2 else "on")
+
+
+def compass(i, layer="on"):
+    i.circle(12, 12, 8.5, layer, fill=False, w=2.4)
+    i.poly([(12, 5), (14.4, 12), (9.6, 12)], "pink" if layer == "on" else layer)
+    i.poly([(12, 19), (14.4, 12), (9.6, 12)], layer)
+    i.circle(12, 12, 1.3, "gold" if layer == "on" else layer)
+
+
+def keyboard(i):
+    i.rrect(2.5, 6, 21.5, 18, 3)
+    for y in (9, 12):
+        for x in (6, 9.3, 12.6, 15.9, 19.2):
+            i.cut(lambda c, x=x, y=y: c.rrect(x - 1.1, y - 1, x + 1.1, y + 1, 0.5))
+    i.cut(lambda c: c.rrect(7.5, 14.3, 16.5, 16, 0.8))
+    i.rrect(8, 14.7, 16, 15.6, 0.4, "mint")
+
+
+def adb(i, layer="on"):
+    brackets(i) if layer == "on" else None
+    if layer != "on":
+        i.line([(9, 6), (4.5, 12), (9, 18)], 2.8, layer)
+        i.line([(15, 6), (19.5, 12), (15, 18)], 2.8, layer)
+    i.arc(12, 16, 3.5, 225, 315, 1.8, "gold" if layer == "on" else layer)
+    i.circle(12, 15.2, 1.2, "gold" if layer == "on" else layer)
+
+
+def leaf(i):     # power save: a battery with a little mint charge and a leaf vein
+    i.rrect(7, 5, 17, 21, 2.5, fill=False, w=2.4)
+    i.rrect(10, 2.5, 14, 5.5, 1)
+    i.rrect(9.4, 15.5, 14.6, 18.6, 1.2, "mint")
+    i.line([(10, 13), (14, 9)], 1.6, "mint")
+
+
+def profiles(i):
+    i.rrect(3.5, 5, 20.5, 19, 3)
+    i.cut(lambda c: (c.circle(9, 10.5, 2.4), c.rrect(5.5, 13.8, 12.5, 17, 1.6)))
+    i.line([(14.5, 10), (18, 10)], 1.6, "gold")
+    i.line([(14.5, 13.8), (18, 13.8)], 1.6, "mint")
+
+
+def quiet_timed(i, off=False):
+    moon(i)
+    i.cut(lambda c: c.circle(17.5, 17.5, 5.5))
+    i.circle(17.5, 17.5, 4.3, "on", fill=False, w=1.8)
+    i.line([(17.5, 15.4), (17.5, 17.6), (19, 18.6)], 1.5, "on")
+
+
+def wifi_alert(i):
+    wifi(i, 4, "gold")
+    i.cut(lambda c: c.rrect(15, 11, 23, 23, 2.5))
+    i.rrect(17.6, 12.2, 20.4, 18.8, 1.4, "pink")
+    i.circle(19, 21.2, 1.5, "pink")
+
+
+def usb(i, layer="on"):
+    i.line([(12, 20), (12, 5)], 2.6, layer)
+    i.poly([(12, 2.5), (14.8, 6.5), (9.2, 6.5)], layer)
+    i.line([(12, 15), (7, 11.5), (7, 9)], 2.2, layer)
+    i.line([(12, 13), (17, 10), (17, 8)], 2.2, layer)
+    i.circle(7, 8.2, 1.8, "mint" if layer == "on" else layer)
+    i.rrect(15.5, 6, 18.5, 9, 0.6, "gold" if layer == "on" else layer)
+    i.circle(12, 20, 2.2, layer)
+
+
+def volume(i, lv):
+    speaker(i, waves=0)
+    if lv == 0:
+        i.cut(lambda c: c.line([(14, 8), (21, 16)], 3.2))
+        i.line([(15, 9), (20, 15)], 2.0, "pink")
+        i.line([(20, 9), (15, 15)], 2.0, "pink")
+        return
+    for k in range(4):
+        i.arc(13, 12, 2.6 + k * 2.2, 305, 415, 1.6, "mint" if k < lv else "dim")
+
+
+def data_off(i):
+    signal(i, 0)
+    i.cut(lambda c: c.line([(3, 3), (21, 21)], 5))
+    i.line([(4.5, 4.5), (19.5, 19.5)], 2.6, "pink")
 
 
 def padlock_small(i):
