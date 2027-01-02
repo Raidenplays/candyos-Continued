@@ -20,6 +20,13 @@ to mint, yellows and oranges to gold, reds to raspberry, purples to plum), in
 `assets/icons/` (CyanogenMod 11's icon-pack layout). Regenerate with
 `scripts/candyos-gen-theme-candystripe-icons.py`.
 
+## Gummy icons
+
+The quick settings tiles and the Settings homepage use gummy icons: white, puffy and
+rounded with a soft shine, drawn from scratch by `scripts/candyos-gen-gummy-icons.py`
+(the rest of CM11's quick settings and Settings icons get an automatic gummy rounding
+from `scripts/candyos-gen-theme-candystripe.py`, which runs the gummy script after).
+
 ## Boot animation and the ROM
 
 Its boot animation is Candy Glow (`assets/bootanimation/bootanimation.zip`, drawn by

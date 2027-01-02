@@ -1,0 +1,560 @@
+#!/usr/bin/env python3
+"""Candy Stripe's gummy icons: quick settings and Settings section icons, redrawn from
+scratch in a puffy "gummy sweet" style - fat, rounded strokes and blobs, white, with a
+soft shine along the top and a faint pink shade underneath so each one looks plump.
+
+    python3 scripts/candyos-gen-gummy-icons.py
+
+Writes them into apps/CandyStripeTheme/assets/overlays/ under CM11's names
+(com.android.systemui ic_qs_*, com.android.settings ic_settings_*), over the automatic
+gummy versions scripts/candyos-gen-theme-candystripe.py makes of the rest. Off states
+are the same shapes in dim grey; "connected, no internet" levels are candy gold (where
+KitKat used orange). Drawn on a 24-unit grid at 4x. CC0.
+"""
+import math
+import os
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OV = os.path.join(ROOT, "apps", "CandyStripeTheme", "assets", "overlays")
+
+WHITE = (255, 255, 255)
+DIM = (150, 140, 146)
+GOLD = (245, 184, 46)
+S = 4          # supersampling
+
+
+class Icon:
+    """A 24x24-unit drawing: strokes and shapes in layers (bright / dim)."""
+
+    def __init__(self, px):
+        self.px = px
+        self.u = px * S / 24.0
+        self.layers = {}
+
+    def _d(self, layer):
+        if layer not in self.layers:
+            self.layers[layer] = Image.new("L", (self.px * S, self.px * S), 0)
+        return ImageDraw.Draw(self.layers[layer])
+
+    def P(self, x, y):
+        return (x * self.u, y * self.u)
+
+    def line(self, pts, w=3.0, layer="on"):
+        d = self._d(layer)
+        pp = [self.P(*p) for p in pts]
+        ww = w * self.u
+        d.line(pp, fill=255, width=int(ww), joint="curve")
+        for p in pp:
+            d.ellipse([p[0] - ww / 2, p[1] - ww / 2, p[0] + ww / 2, p[1] + ww / 2], fill=255)
+
+    def arc(self, cx, cy, r, a0, a1, w=3.0, layer="on"):
+        pts = [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
+               for a in frange(a0, a1, 4)]
+        self.line(pts, w, layer)
+
+    def circle(self, cx, cy, r, layer="on", fill=True, w=3.0):
+        if fill:
+            self._d(layer).ellipse([*self.P(cx - r, cy - r), *self.P(cx + r, cy + r)], fill=255)
+        else:
+            self.arc(cx, cy, r, 0, 360, w, layer)
+
+    def rrect(self, x0, y0, x1, y1, r, layer="on", fill=True, w=3.0):
+        d = self._d(layer)
+        if fill:
+            d.rounded_rectangle([*self.P(x0, y0), *self.P(x1, y1)], radius=r * self.u, fill=255)
+        else:
+            d.rounded_rectangle([*self.P(x0, y0), *self.P(x1, y1)], radius=r * self.u,
+                                outline=255, width=int(w * self.u))
+
+    def ellipse(self, x0, y0, x1, y1, layer="on"):
+        self._d(layer).ellipse([*self.P(x0, y0), *self.P(x1, y1)], fill=255)
+
+    def pieslice(self, cx, cy, r, a0, a1, layer="on"):
+        self._d(layer).pieslice([*self.P(cx - r, cy - r), *self.P(cx + r, cy + r)], a0, a1, fill=255)
+
+    def poly(self, pts, layer="on"):
+        self._d(layer).polygon([self.P(*p) for p in pts], fill=255)
+
+    def cut(self, fn):
+        """Erase: fn draws on a scratch icon whose marks are removed from every layer."""
+        scratch = Icon(self.px)
+        fn(scratch)
+        if "on" not in scratch.layers:
+            return
+        m = scratch.layers["on"]
+        for k in self.layers:
+            self.layers[k] = ImageChops.subtract(self.layers[k], m)
+
+    def render(self, on=WHITE, dim=DIM, off=False):
+        big = self.px * S
+        out = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+        order = [("dim", dim, 0.55), ("on", DIM if off else on, 0.75 if off else 1.0),
+                 ("gold", GOLD, 1.0)]
+        for name, col, op in order:
+            if name not in self.layers:
+                continue
+            out = Image.alpha_composite(out, gummy_layer(self.layers[name], col, op, off or name == "dim"))
+        return out.resize((self.px, self.px), Image.LANCZOS)
+
+
+def frange(a, b, step):
+    n = max(2, int(abs(b - a) / step) + 1)
+    return [a + (b - a) * i / (n - 1) for i in range(n)]
+
+
+def gummy_layer(mask, col, opacity, flat):
+    """Round the mask's corners and shade it like a gummy sweet."""
+    r = mask.filter(ImageFilter.GaussianBlur(S * 0.9)).point(
+        lambda v: 0 if v < 100 else (255 if v > 155 else (v - 100) * 255 // 55))
+    body = Image.new("RGBA", r.size, col + (0,))
+    body.putalpha(r.point(lambda v: int(v * opacity)))
+    if flat:
+        return body
+    off = S * 2
+    lower = ImageChops.subtract(r, ImageChops.offset(r, 0, -off))
+    upper = ImageChops.subtract(r, ImageChops.offset(r, 0, off))
+    shade = Image.new("RGBA", r.size, (200, 60, 130, 0))
+    shade.putalpha(lower.filter(ImageFilter.GaussianBlur(S * 1.2)).point(lambda v: v * 90 // 255))
+    shine = Image.new("RGBA", r.size, (255, 255, 255, 0))
+    shine.putalpha(ImageChops.multiply(upper.filter(ImageFilter.GaussianBlur(S)), r)
+                   .point(lambda v: v * 120 // 255))
+    out = Image.alpha_composite(body, shade)
+    out = Image.alpha_composite(out, shine)
+    out.putalpha(ImageChops.multiply(out.getchannel("A"), r.point(lambda v: 255 if v else 0)))
+    return out
+
+
+# ---- shapes ---------------------------------------------------------------------
+
+def wifi(i, level=4, layer="on", rest="dim"):
+    # a fan of fat arcs with a dot, from the bottom centre
+    for k, rad in enumerate((15.5, 11, 6.5)):
+        lv = 4 - k
+        i.arc(12, 20.5, rad, 225, 315, 3.2, layer if level >= lv else rest)
+    i.circle(12, 19.2, 2.3, layer if level >= 1 else rest)
+
+
+def signal(i, level=4, layer="on", rest="dim"):
+    for k in range(4):
+        x = 5 + k * 4.5
+        top = 18 - (k + 1) * 3.2
+        i.rrect(x - 1.5, top, x + 1.5, 19.5, 1.5, layer if level > k else rest)
+
+
+def bluetooth(i, layer="on"):
+    i.line([(7.5, 8), (16, 15.5), (12, 19.5), (12, 4.5), (16, 8.5), (7.5, 16)], 2.6, layer)
+
+
+def pin(i, layer="on"):
+    i.circle(12, 9.5, 6.2, layer)
+    i.poly([(6.6, 12), (17.4, 12), (12, 21)], layer)
+    i.cut(lambda c: c.circle(12, 9.5, 2.3))
+
+
+def plane(i, layer="on"):
+    i.line([(12, 3.5), (12, 18.5)], 3.2, layer)
+    i.line([(4, 13.5), (12, 9), (20, 13.5)], 3.0, layer)
+    i.line([(8.5, 20), (12, 18), (15.5, 20)], 2.6, layer)
+
+
+def gear(i, layer="on", cx=12, cy=12, r=6.0):
+    # chunky square-ish teeth (the gummy rounding softens them) around a fat ring
+    for k in range(8):
+        a = math.radians(k * 45)
+        ca, sa = math.cos(a), math.sin(a)
+        px, py = -sa, ca
+        w0, w1, r0, r1 = 2.0, 1.6, r - 1, r + 3.2
+        i.poly([(cx + ca * r0 + px * w0, cy + sa * r0 + py * w0),
+                (cx + ca * r1 + px * w1, cy + sa * r1 + py * w1),
+                (cx + ca * r1 - px * w1, cy + sa * r1 - py * w1),
+                (cx + ca * r0 - px * w0, cy + sa * r0 - py * w0)], layer)
+    i.circle(cx, cy, r + 0.3, layer)
+    i.cut(lambda c: c.circle(cx, cy, r * 0.45))
+
+
+def sun(i, layer="on", letter=True):
+    for k in range(8):
+        a = math.radians(k * 45 + 22.5)
+        i.line([(12 + 6.5 * math.cos(a), 12 + 6.5 * math.sin(a)),
+                (12 + 9 * math.cos(a), 12 + 9 * math.sin(a))], 2.4, layer)
+    i.circle(12, 12, 5.6, layer)
+    if letter:
+        i.cut(lambda c: (c.line([(9.8, 14.6), (12, 9.2), (14.2, 14.6)], 1.5),
+                         c.line([(10.6, 12.8), (13.4, 12.8)], 1.3)))
+
+
+def clock(i, layer="on"):
+    i.circle(12, 13, 7.3, layer, fill=False, w=2.8)
+    i.line([(12, 9.2), (12, 13), (14.8, 14.8)], 2.4, layer)
+
+
+def alarm(i, layer="on"):
+    clock(i, layer)
+    i.arc(5.5, 6, 2.6, 180, 300, 2.4, layer)
+    i.arc(18.5, 6, 2.6, 240, 360, 2.4, layer)
+
+
+def torch(i, layer="on"):
+    i.rrect(9, 11, 15, 21, 2.2, layer)
+    i.poly([(6, 4), (18, 4), (15.6, 11.5), (8.4, 11.5)], layer)
+    i.cut(lambda c: c.circle(12, 15.5, 1.3))
+
+
+def tag(i, layer="on"):     # NFC: a rounded chip with waves cut out of it
+    i.rrect(4, 4, 20, 20, 5, layer)
+    i.cut(lambda c: (c.circle(9, 12, 1.6), c.arc(9, 12, 4.2, 300, 420, 1.8),
+                     c.arc(9, 12, 7.2, 310, 410, 1.8)))
+
+
+def person(i, layer="on", cx=12, scale=1.0):
+    i.circle(cx, 8.5, 3.8 * scale, layer)
+    i.rrect(cx - 6.5 * scale, 13.5, cx + 6.5 * scale, 20.5, 4 * scale, layer)
+
+
+def bell(i, layer="on"):
+    i.rrect(6.5, 6, 17.5, 17, 5, layer)
+    i.rrect(4.5, 14.5, 19.5, 17.5, 1.5, layer)
+    i.circle(12, 19.3, 1.8, layer)
+    i.circle(12, 4.6, 1.4, layer)
+
+
+def phone(i, layer="on"):
+    i.rrect(7, 3, 17, 21, 2.8, layer, fill=False, w=2.6)
+    i.circle(12, 17.6, 1.2, layer)
+
+
+def rotate(i, layer="on"):
+    phone(i, layer)
+    i.arc(12, 12, 10, 190, 250, 2.2, layer)
+    i.arc(12, 12, 10, 10, 70, 2.2, layer)
+
+
+def padlock(i, layer="on", open_=False):
+    i.rrect(5.5, 11, 18.5, 20.5, 2.8, layer)
+    if open_:
+        i.arc(15.5, 8.5, 3.8, 180, 360, 2.6, layer)
+        i.line([(11.7, 8.5), (11.7, 11)], 2.6, layer)
+    else:
+        i.arc(12, 9, 4.2, 180, 360, 2.6, layer)
+        i.line([(7.8, 9), (7.8, 11)], 2.6, layer)
+        i.line([(16.2, 9), (16.2, 11)], 2.6, layer)
+    i.cut(lambda c: c.circle(12, 15.6, 1.4))
+
+
+def sync(i, layer="on"):
+    i.arc(12, 12, 7, 200, 340, 2.8, layer)
+    i.arc(12, 12, 7, 20, 160, 2.8, layer)
+    i.poly([(17.5, 7.5), (21, 11), (16, 12)], layer)
+    i.poly([(6.5, 16.5), (3, 13), (8, 12)], layer)
+
+
+def speaker(i, layer="on", waves=2):
+    i.poly([(4, 9.5), (8, 9.5), (13, 5), (13, 19), (8, 14.5), (4, 14.5)], layer)
+    if waves >= 1:
+        i.arc(13, 12, 3.6, 300, 420, 2.2, layer)
+    if waves >= 2:
+        i.arc(13, 12, 7, 305, 415, 2.2, layer)
+
+
+def vibrate(i, layer="on"):
+    i.rrect(8, 4, 16, 20, 2.2, layer)
+    for x in (4.5, 19.5):
+        i.line([(x, 8.5), (x, 15.5)], 2.0, layer)
+
+
+def slash(i):
+    i.cut(lambda c: c.line([(3, 3), (21, 21)], 5.2))
+    i.line([(4.5, 4.5), (19.5, 19.5)], 2.6, "on")
+
+
+def moon(i, layer="on"):
+    i.circle(12, 12, 8, layer)
+    i.cut(lambda c: c.circle(16, 9, 7))
+
+
+def camera(i, layer="on"):
+    i.rrect(3.5, 7.5, 20.5, 19, 3, layer)
+    i.rrect(8, 5, 16, 9, 1.5, layer)
+    i.cut(lambda c: c.circle(12, 13.2, 3.8))
+    i.circle(12, 13.2, 2.0, layer)
+
+
+def bug(i, layer="on"):
+    i.rrect(8, 8, 16, 19.5, 4, layer)
+    i.circle(12, 6.8, 2.8, layer)
+    for y in (10.5, 14, 17.5):
+        i.line([(4.5, y - 1), (8, y)], 2.0, layer)
+        i.line([(19.5, y - 1), (16, y)], 2.0, layer)
+
+
+def hotspot(i, layer="on"):
+    i.circle(12, 13, 2.2, layer)
+    i.arc(12, 13, 5, 200, 340, 2.4, layer)
+    i.arc(12, 13, 8.5, 205, 335, 2.4, layer)
+    i.line([(12, 15), (12, 20)], 2.4, layer)
+
+
+def timer(i, layer="on"):
+    i.circle(12, 13, 7.3, layer, fill=False, w=2.8)
+    i.line([(12, 13), (12, 9)], 2.4, layer)
+    i.line([(9.5, 3.5), (14.5, 3.5)], 2.4, layer)
+
+
+def heads_up(i, layer="on"):
+    i.rrect(4, 4, 20, 20, 3, layer, fill=False, w=2.4)
+    i.rrect(6.5, 6.5, 17.5, 11, 1.5, layer)
+
+
+# ---- Settings-only shapes ---------------------------------------------------------
+
+def pie(i):
+    i.pieslice(11.2, 12.8, 8, 0, 270)
+    i.pieslice(13, 11, 7.6, 270, 360, "gold")
+
+
+def house(i):
+    i.poly([(3.5, 12), (12, 4), (20.5, 12)])
+    i.rrect(6, 10.5, 18, 20, 2)
+    i.cut(lambda c: c.rrect(10.3, 14, 13.7, 21, 1.5))
+
+
+def battery(i):
+    i.rrect(7, 5, 17, 21, 2.5, fill=False, w=2.4)
+    i.rrect(10, 2.5, 14, 5.5, 1)
+    i.rrect(9.4, 11, 14.6, 18.6, 1.2)
+
+
+def storage(i):
+    for y in (5, 10.5, 16):
+        i.rrect(4.5, y, 19.5, y + 4, 2)
+
+
+def apps_grid(i):
+    for y in (6, 12, 18):
+        for x in (6, 12, 18):
+            i.circle(x, y, 2.2)
+
+
+def shield(i):
+    i.poly([(12, 3), (19.5, 6), (19, 13), (12, 21), (5, 13), (4.5, 6)])
+    i.cut(lambda c: c.line([(8.6, 12), (11, 14.4), (15.6, 9.4)], 2.0))
+
+
+def eye(i):
+    i.ellipse(2.5, 6, 21.5, 18)
+    i.cut(lambda c: c.ellipse(5.5, 8.6, 18.5, 15.4))
+    i.circle(12, 12, 3.2)
+
+
+def key(i):
+    i.circle(8, 12, 4.5)
+    i.cut(lambda c: c.circle(7, 12, 1.5))
+    i.line([(12, 12), (20.5, 12)], 2.8)
+    i.line([(17, 12), (17, 15.5)], 2.4)
+    i.line([(20, 12), (20, 15)], 2.4)
+
+
+def globe(i):
+    i.circle(12, 12, 8, fill=False, w=2.4)
+    i.arc(12, 12, 8, 0, 0, 2.4)
+    i.line([(4.5, 12), (19.5, 12)], 2.0)
+    i.arc(18, 12, 8, 130, 230, 2.0)
+    i.arc(6, 12, 8, 310, 410, 2.0)
+
+
+def access(i):
+    i.circle(12, 4.8, 2.2)
+    i.line([(4.5, 8.5), (12, 9.8), (19.5, 8.5)], 2.6)
+    i.line([(12, 9.8), (12, 14)], 2.8)
+    i.line([(8.5, 20.5), (12, 14), (15.5, 20.5)], 2.6)
+
+
+def cloud(i):
+    i.circle(8.5, 14, 4.2)
+    i.circle(13, 10.5, 5.4)
+    i.circle(17, 14.2, 3.8)
+    i.rrect(5, 14, 19.5, 18.2, 2)
+
+
+def brackets(i):
+    i.line([(9, 6), (4.5, 12), (9, 18)], 2.8)
+    i.line([(15, 6), (19.5, 12), (15, 18)], 2.8)
+
+
+def info(i):
+    i.circle(12, 12, 8.5, fill=False, w=2.6)
+    i.circle(12, 8, 1.6)
+    i.line([(12, 11), (12, 16.5)], 2.8)
+
+
+def gauge(i):
+    i.arc(12, 14, 8, 180, 360, 3)
+    i.line([(12, 14), (16.5, 9)], 2.6)
+    i.circle(12, 14, 2)
+
+
+def two_people(i):
+    person(i, "on", 8.5, 0.8)
+    person(i, "dim", 16, 0.8)
+
+
+def nav_buttons(i):
+    i.poly([(3.5, 12), (8.5, 8), (8.5, 16)])
+    i.rrect(10, 8.5, 14, 15.5, 1.5)
+    i.rrect(15.5, 8.5, 20.5, 15.5, 1.5, fill=False, w=2.0)
+
+
+def swipe(i):
+    i.line([(5, 15), (17, 15)], 2.6)
+    i.poly([(16, 11.5), (20.5, 15), (16, 18.5)])
+    i.circle(5.5, 9, 2.6)
+
+
+def card(i):
+    i.rrect(3.5, 6, 20.5, 18, 2.5)
+    i.cut(lambda c: c.rrect(3, 9, 21, 11, 0.1))
+    i.cut(lambda c: c.rrect(6, 13.5, 11, 15.5, 0.5))
+
+
+def palette(i):     # Themes
+    i.ellipse(3, 4, 21, 20)
+    i.cut(lambda c: (c.circle(8, 10, 1.7), c.circle(12.5, 7.8, 1.7), c.circle(16.5, 10.5, 1.7),
+                     c.circle(14.5, 16.5, 2.6)))
+
+
+def display(i):
+    i.rrect(4, 5, 20, 16, 2.5, fill=False, w=2.4)
+    i.line([(9, 19.5), (15, 19.5)], 2.4)
+    i.line([(12, 16), (12, 19.5)], 2.4)
+
+
+def calendar_clock(i):
+    clock(i)
+
+
+def screen_sun(i):
+    sun(i, letter=False)
+
+
+# ---- what gets drawn, under which name ----------------------------------------------
+
+def qs_icons():
+    out = {}
+
+    def add(name, fn, **kw):
+        out["ic_qs_" + name] = (fn, kw)
+
+    for lv in range(5):
+        add(f"wifi_{lv}", lambda i, lv=lv: wifi(i, lv, "gold"))
+        add(f"signal_{lv}", lambda i, lv=lv: signal(i, lv, "gold"))
+        add(f"signal_full_{lv}", lambda i, lv=lv: signal(i, lv))
+    for lv in range(1, 5):
+        add(f"wifi_full_{lv}", lambda i, lv=lv: wifi(i, lv))
+    add("wifi_no_network", lambda i: wifi(i, 0, rest="dim"))
+    add("signal_no_signal", lambda i: signal(i, 0))
+    add("airplane_on", plane)
+    add("airplane_off", plane, off=True)
+    add("bluetooth_on", bluetooth)
+    add("bluetooth_not_connected", bluetooth)
+    add("bluetooth_off", bluetooth, off=True)
+    add("location_on", pin)
+    add("location_lowpower", pin)
+    add("location_off", pin, off=True)
+    add("settings", gear)
+    add("brightness_auto_on", sun)
+    add("brightness_auto_off", lambda i: sun(i, letter=False))
+    add("alarm_on", alarm)
+    add("torch_on", torch)
+    add("torch_off", torch, off=True)
+    add("nfc_on", tag)
+    add("nfc_off", tag, off=True)
+    add("default_user", person)
+    add("auto_rotate", rotate)
+    add("rotation_locked", lambda i: (phone(i), padlock_small(i)))
+    add("ring_on", lambda i: speaker(i, waves=2))
+    add("ring_off", lambda i: (speaker(i, waves=0), slash(i)))
+    add("vibrate_on", vibrate)
+    add("ring_vibrate_on", lambda i: (speaker(i, waves=1),))
+    add("sync_on", sync)
+    add("sync_off", sync, off=True)
+    add("lock_screen_on", padlock)
+    add("lock_screen_off", lambda i: padlock(i, open_=True), off=True)
+    add("screen_timeout_on", timer)
+    add("sleep", moon)
+    add("quiet_hours_on", moon)
+    add("quiet_hours_off", moon, off=True)
+    add("camera", camera)
+    add("bug_report", bug)
+    add("wifi_ap_on", hotspot)
+    add("wifi_ap_off", hotspot, off=True)
+    add("heads_up_on", heads_up)
+    add("heads_up_off", heads_up, off=True)
+    return out
+
+
+def padlock_small(i):
+    i.cut(lambda c: c.rrect(12, 11, 22, 22, 2))
+    i.rrect(13.5, 15.5, 20.5, 21, 1.5)
+    i.arc(17, 15.5, 2.3, 180, 360, 1.8)
+
+
+def settings_icons():
+    m = {
+        "wireless": lambda i: wifi(i, 4),
+        "bluetooth2": bluetooth,
+        "mobilenetworks": lambda i: signal(i, 4),
+        "data_usage": pie,
+        "display": display,
+        "sound": lambda i: speaker(i, waves=2),
+        "battery": battery,
+        "storage": storage,
+        "applications": apps_grid,
+        "home": house,
+        "lockscreen": padlock,
+        "security": shield,
+        "location": pin,
+        "privacy": eye,
+        "passwords": key,
+        "language": globe,
+        "accessibility": access,
+        "backup": cloud,
+        "date_time": clock,
+        "development": brackets,
+        "about": info,
+        "system": gear,
+        "performance": gauge,
+        "profiles": person,
+        "multiuser": two_people,
+        "buttons": nav_buttons,
+        "gestures": swipe,
+        "nfc_payment": card,
+        "priority_modes": bell,
+        "themes": palette,
+    }
+    return {"ic_settings_" + k: (fn, {}) for k, fn in m.items()}
+
+
+def draw(fn, px, off=False):
+    i = Icon(px)
+    fn(i)
+    return i.render(off=off)
+
+
+def main():
+    n = 0
+    targets = [("com.android.systemui", qs_icons(), [("xxhdpi", 96)]),
+               ("com.android.settings", settings_icons(), [("xhdpi", 64), ("xxhdpi", 96)])]
+    for pkg, icons, dens in targets:
+        for d, px in dens:
+            out = os.path.join(OV, pkg, "res", "drawable-" + d)
+            os.makedirs(out, exist_ok=True)
+            for name, (fn, kw) in icons.items():
+                draw(fn, px, kw.get("off", False)).save(os.path.join(out, name + ".png"), optimize=True)
+                n += 1
+    print(f"candyos: {n} gummy icons drawn")
+
+
+if __name__ == "__main__":
+    main()
