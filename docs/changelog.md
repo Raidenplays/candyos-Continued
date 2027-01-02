@@ -3,6 +3,20 @@
 What's new in each build, as the Updater shows it. A build without a section
 here gets the list of changes since the last one.
 
+## Build 38
+
+First CandyOS build for the Motorola moto g8 (rav).
+
+- Everything from build 37: the CM11 Theme Chooser, CandyOS Recovery (TWRP-style touch recovery in Holo) and the wallpaper and Themes crash fixes.
+- moto g8: camera 2 hidden like on LineageOS; follow the install guide on candyos.net, including matching the firmware on both slots.
+
+## Build 37
+
+- Settings > Themes and Trebuchet's Themes button open CM11's Theme Chooser, with the Candy Pop theme.
+- CandyOS Recovery: a TWRP-style touch recovery in Holo, with a Reboot page and A/B slot switching. It comes with this update.
+- Wallpaper picker no longer crashes when it opens.
+- Build fixes for the new phones.
+
 ## Build 36
 
 - New Bug Reporter app: describe a problem and it sends the report to the CandyOS developers with your phone model, build and crash logs. Passwords, tokens, emails and phone numbers are removed first, and you see everything before it's sent.
