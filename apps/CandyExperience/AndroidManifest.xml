@@ -16,6 +16,8 @@
          the Settings "System navigation" screen does. signature|privileged:
          the whitelist entry below declares it. -->
     <uses-permission android:name="android.permission.CHANGE_OVERLAY_PACKAGES" />
+    <!-- CandyOS: the setup's Look step applies CandyOS's theme (Candy Stripe) -->
+    <uses-permission android:name="android.permission.ACCESS_THEME_MANAGER" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- API 34 package visibility: the apps list below enumerates other
          packages, which the default filtering hides entirely (that is why

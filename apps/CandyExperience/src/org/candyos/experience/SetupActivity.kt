@@ -36,6 +36,7 @@ class SetupActivity : Activity() {
     private var playRows: Map<String, android.widget.CheckBox> = emptyMap()
     private lateinit var wifiStep: WifiStep
     private lateinit var launcherStep: LauncherStep
+    private lateinit var themeStep: org.candyos.experience.setup.ThemeStep
     private lateinit var ownerStep: org.candyos.experience.setup.OwnerStep
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,6 +85,8 @@ class SetupActivity : Activity() {
         // The setup's own Holo Wi-Fi list (no jump into Android 17's Wi-Fi page)
         wifiStep = WifiStep(this, requireViewById(R.id.wifi_rows)) { updateNetworkStatus() }
         launcherStep = LauncherStep(this, requireViewById(R.id.launcher_rows))
+        themeStep = org.candyos.experience.setup.ThemeStep(this, requireViewById(R.id.theme_rows),
+                getText(R.string.setup_theme_candy), getText(R.string.setup_theme_android))
         ownerStep = org.candyos.experience.setup.OwnerStep(this,
                 requireViewById(R.id.owner_photo),
                 requireViewById(R.id.owner_first_name),
@@ -258,6 +261,7 @@ class SetupActivity : Activity() {
         when (step) {
             STEP_NETWORK -> updateNetworkStatus()
             STEP_LAUNCHER -> launcherStep.populate()
+            STEP_THEME -> themeStep.populate()
             STEP_LOCK -> updateLockStatus()
             STEP_APPS -> appRows = AppsConfig.addRows(this, requireViewById(R.id.apps_rows))
             STEP_PLAY -> playRows = PlayConfig.addRows(this, requireViewById(R.id.play_rows))
@@ -299,6 +303,7 @@ class SetupActivity : Activity() {
         for ((what, step) in listOf<Pair<String, () -> Unit>>(
                 "owner" to { ownerStep.apply() },
                 "launcher" to { launcherStep.apply() },
+                "theme" to { themeStep.apply() },
                 "apps" to { AppsConfig.applySelections(this, appRows) },
                 "play" to { PlayConfig.applySelections(this, playRows) })) {
             try {
@@ -337,8 +342,9 @@ class SetupActivity : Activity() {
         private const val STEP_OWNER = 2
         private const val STEP_LOCK = 3
         private const val STEP_LAUNCHER = 4
-        private const val STEP_APPS = 5
-        private const val STEP_PLAY = 6
+        private const val STEP_THEME = 5
+        private const val STEP_APPS = 6
+        private const val STEP_PLAY = 7
         private const val SETTINGS = "com.android.settings"
         private const val ACTION_FINGERPRINT_SETUP = "android.settings.FINGERPRINT_SETUP"
         private const val ACTION_SETUP_LOCK_SCREEN = "com.android.settings.SETUP_LOCK_SCREEN"

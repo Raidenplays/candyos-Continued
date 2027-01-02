@@ -1,0 +1,29 @@
+From 297a69d1417cda102ab3736ed1b31cc4a573a58c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 15:13:55 -0400
+Subject: [PATCH] CandyOS: no Candy Extras (its switches are in Developer
+ options > Fallbacks)
+
+---
+ config/common.mk | 5 -----
+ 1 file changed, 5 deletions(-)
+
+diff --git a/config/common.mk b/config/common.mk
+index 076a7e3..f275076 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -95,11 +95,6 @@ PRODUCT_COPY_FILES += \
+ PRODUCT_PACKAGES += \
+     lineage-component-overrides.xml
+ 
+-# CandyOS: Candy Extras, optional modules (apps/CandyExtras, vendored into
+-# packages/apps/CandyExtras).
+-PRODUCT_PACKAGES += \
+-    CandyExtras
+-
+ # CandyOS: Bug Reporter (apps/CandyBugReport), sends bug reports to the CandyOS website.
+ PRODUCT_PACKAGES += \
+     CandyBugReport
+-- 
+2.43.0
+

@@ -30,15 +30,17 @@
         launcher:screen="1"
         launcher:x="0"
         launcher:y="3" />
-    <favorite
-        launcher:packageName="com.android.vending"
-        launcher:className="com.android.vending.AssetBrowserActivity"
-        launcher:screen="1"
-        launcher:x="3"
-        launcher:y="3" />
+    <!-- CandyOS: Aurora Store, CandyOS's app store (there's no Play Store), and DSP
+         Manager in a cell of its own (it shared the store's) -->
     <favorite
         launcher:packageName="com.bel.android.dspmanager"
         launcher:className="com.bel.android.dspmanager.activity.DSPManager"
+        launcher:screen="1"
+        launcher:x="1"
+        launcher:y="3" />
+    <favorite
+        launcher:packageName="com.aurora.store"
+        launcher:className="com.aurora.store.ComposeActivity"
         launcher:screen="1"
         launcher:x="3"
         launcher:y="3" />

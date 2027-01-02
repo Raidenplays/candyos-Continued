@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Candy Stripe: CandyOS's stock icons in candy colours (scripts/candyos-gen-theme-candystripe-icons.py) -->
+<resources>
+    <item component="ComponentInfo{com.andrew.apollo/com.andrew.apollo.ui.activities.HomeActivity}" drawable="candy_com_andrew_apollo_com_andrew_apollo_ui_activities_homeactivity" />
+    <item component="ComponentInfo{com.android.browser/com.android.browser.BrowserActivity}" drawable="candy_com_android_browser_com_android_browser_browseractivity" />
+    <item component="ComponentInfo{com.android.calculator2/com.android.calculator2.Calculator}" drawable="candy_com_android_calculator2_com_android_calculator2_calculator" />
+    <item component="ComponentInfo{com.android.calendar/com.android.calendar.AllInOneActivity}" drawable="candy_com_android_calendar_com_android_calendar_allinoneactivity" />
+    <item component="ComponentInfo{com.android.camera2/com.android.camera.CameraLauncher}" drawable="candy_com_android_camera2_com_android_camera_cameralauncher" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.DeskClock}" drawable="candy_com_android_deskclock_com_android_deskclock_deskclock" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.DialtactsActivity}" drawable="candy_com_android_dialer_com_android_dialer_dialtactsactivity" />
+    <item component="ComponentInfo{com.android.email/com.android.email.activity.Welcome}" drawable="candy_com_android_email_com_android_email_activity_welcome" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.gallery3d.app.GalleryActivity}" drawable="candy_com_android_gallery3d_com_android_gallery3d_app_galleryactivity" />
+    <item component="ComponentInfo{com.android.mms/com.android.mms.ui.ConversationList}" drawable="candy_com_android_mms_com_android_mms_ui_conversationlist" />
+    <item component="ComponentInfo{com.android.settings/com.android.settings.Settings}" drawable="candy_com_android_settings_com_android_settings_settings" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.SoundRecorder}" drawable="candy_com_android_soundrecorder_com_android_soundrecorder_soundrecorder" />
+    <item component="ComponentInfo{com.aurora.store/com.aurora.store.ComposeActivity}" drawable="candy_com_aurora_store_com_aurora_store_composeactivity" />
+    <item component="ComponentInfo{com.bel.android.dspmanager/com.bel.android.dspmanager.activity.DSPManager}" drawable="candy_com_bel_android_dspmanager_com_bel_android_dspmanager_activity_dspmanager" />
+    <item component="ComponentInfo{com.cyanogenmod.filemanager/com.cyanogenmod.filemanager.activities.NavigationActivity}" drawable="candy_com_cyanogenmod_filemanager_com_cyanogenmod_filemanager_activities_navigationactivity" />
+    <item component="ComponentInfo{io.github.raidenplays.openrcs/io.github.raidenplays.openrcs.MainActivity}" drawable="candy_io_github_raidenplays_openrcs_io_github_raidenplays_openrcs_mainactivity" />
+    <item component="ComponentInfo{net.cactii.flash2/net.cactii.flash2.MainActivity}" drawable="candy_net_cactii_flash2_net_cactii_flash2_mainactivity" />
+    <item component="ComponentInfo{org.candyos.bugreport/org.candyos.bugreport.ReportActivity}" drawable="candy_org_candyos_bugreport_org_candyos_bugreport_reportactivity" />
+    <item component="ComponentInfo{org.candyos.experience/org.candyos.experience.MenuActivity}" drawable="candy_org_candyos_experience_org_candyos_experience_menuactivity" />
+    <item component="ComponentInfo{org.candyos.notes/org.candyos.notes.MainActivity}" drawable="candy_org_candyos_notes_org_candyos_notes_mainactivity" />
+    <item component="ComponentInfo{org.candyos.reminders/org.candyos.reminders.MainActivity}" drawable="candy_org_candyos_reminders_org_candyos_reminders_mainactivity" />
+</resources>

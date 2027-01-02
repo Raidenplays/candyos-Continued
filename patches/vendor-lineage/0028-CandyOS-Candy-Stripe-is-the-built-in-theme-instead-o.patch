@@ -1,0 +1,26 @@
+From b2c7afc2d12c737752a29bce612f43b1753d1c88 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 15:46:12 -0400
+Subject: [PATCH] CandyOS: Candy Stripe is the built-in theme (instead of Candy
+ Pop)
+
+---
+ config/common.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/config/common.mk b/config/common.mk
+index f275076..a1df8da 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -333,7 +333,7 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/candyos/sepolicy/private
+ # CandyOS: CyanogenMod 11's theme engine apps (packages/apps/ThemeChooser,
+ # packages/providers/ThemesProvider, vendored from the CandyOS repo)
+ PRODUCT_PACKAGES += \
+-    CandyPopTheme \
++    CandyStripeTheme \
+     ThemeChooser \
+     ThemesProvider
+ 
+-- 
+2.43.0
+

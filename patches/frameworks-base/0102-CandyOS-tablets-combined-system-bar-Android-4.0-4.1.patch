@@ -1,0 +1,378 @@
+From 89fa6254c62a61d9370d54c1347e84752d91defb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 15:19:42 -0400
+Subject: [PATCH] CandyOS: tablets' combined system bar (Android 4.0/4.1)
+
+With Settings > Display > Combined system bar on a tablet (smallest width 600dp):
+no status bar at the top (the status bar window gets no height, so no top inset),
+and the nav bar gets a status area at its right end (TabletStatusArea: notification
+icons, clock, battery; tap for notifications, long press for quick settings).
+System UI restarts when the setting changes.
+---
+ .../systemui/candyshade/CandyShadeHost.java   |  18 +++
+ .../systemui/candyshade/CandyTabletBar.java   |  84 +++++++++++
+ .../systemui/candyshade/TabletStatusArea.java | 137 ++++++++++++++++++
+ .../views/NavigationBarInflaterView.java      |  13 ++
+ .../window/StatusBarWindowControllerImpl.java |  16 +-
+ 5 files changed, 264 insertions(+), 4 deletions(-)
+ create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/CandyTabletBar.java
+ create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/TabletStatusArea.java
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+index 731950946..bdf0a0bb1 100644
+--- a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+@@ -141,6 +141,23 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+         }
+         sInstance = this;
+         mShade.getNotifications().setActions(this);
++        // CandyOS: tablets' combined system bar (Settings > Display) changes the status bar
++        // window and the nav bar; System UI restarts to lay them out again.
++        if (CandyTabletBar.isTablet(mContext)) {
++            final boolean tabletBarOn = CandyTabletBar.isOn(mContext);
++            mContext.getContentResolver().registerContentObserver(
++                    android.provider.Settings.System.getUriFor(CandyTabletBar.SETTING), false,
++                    new android.database.ContentObserver(new android.os.Handler(
++                            android.os.Looper.getMainLooper())) {
++                        @Override
++                        public void onChange(boolean selfChange) {
++                            if (CandyTabletBar.isOn(mContext) != tabletBarOn) {
++                                Log.i(TAG, "CandyOS: combined system bar changed; restarting");
++                                android.os.Process.killProcess(android.os.Process.myPid());
++                            }
++                        }
++                    }, android.os.UserHandle.USER_ALL);
++        }
+         addWindow();
+ 
+         mNotifPipeline.addOnAfterRenderListListener(this::onShadeListChanged);
+@@ -327,6 +344,7 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+             add(entry, list);
+         }
+         mShade.getNotifications().setNotifications(list);
++        CandyTabletBar.publish(list);   // tablets' combined system bar shows their icons
+     }
+ 
+     private void add(PipelineEntry entry, List<StatusBarNotification> out) {
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/CandyTabletBar.java b/packages/SystemUI/src/com/android/systemui/candyshade/CandyTabletBar.java
+new file mode 100644
+index 000000000..23bdd8e35
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/CandyTabletBar.java
+@@ -0,0 +1,84 @@
++/*
++ * Copyright (C) 2027 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.systemui.candyshade;
++
++import android.content.Context;
++import android.os.UserHandle;
++import android.provider.Settings;
++import android.service.notification.StatusBarNotification;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * CandyOS: tablets' combined system bar, as on Android 4.0 and 4.1 tablets: no status bar
++ * at the top, and one bar at the bottom with the buttons on the left and the clock, status
++ * icons and notification icons on the right (tap them for the notification panel).
++ *
++ * On when Settings.System candy_tablet_sysbar = 1 (Settings > Display > Combined system
++ * bar) and the screen is a tablet's (smallest width 600dp). The status bar window is then
++ * given no height (StatusBarWindowControllerImpl), and the nav bar gets the status area
++ * (NavigationBarInflaterView, "candy_sysbar"; TabletStatusArea).
++ */
++public final class CandyTabletBar {
++
++    public static final String SETTING = "candy_tablet_sysbar";
++    /** The nav bar layout key for the clock, icons and notifications. */
++    public static final String NAV_KEY = "candy_sysbar";
++
++    private CandyTabletBar() {}
++
++    public static boolean isTablet(Context context) {
++        return context.getResources().getConfiguration().smallestScreenWidthDp >= 600;
++    }
++
++    public static boolean isOn(Context context) {
++        return isTablet(context) && Settings.System.getIntForUser(context.getContentResolver(),
++                SETTING, 0, UserHandle.USER_CURRENT) == 1;
++    }
++
++    /** Adds the status area at the end of a nav bar layout ("left;center;right"). */
++    public static String withStatusArea(String layout) {
++        final String[] parts = layout.split(";", -1);
++        if (parts.length != 3 || parts[2].contains(NAV_KEY)) return layout;
++        return parts[0] + ";" + parts[1] + ";"
++                + (parts[2].isEmpty() ? NAV_KEY : parts[2] + "," + NAV_KEY);
++    }
++
++    // ---- The notifications the status area shows (from CandyShadeHost) ---------------
++
++    public interface Listener {
++        void onNotificationsChanged(List<StatusBarNotification> list);
++    }
++
++    private static final List<Listener> sListeners = new ArrayList<>();
++    private static List<StatusBarNotification> sLast = new ArrayList<>();
++
++    /** Main thread. */
++    static void publish(List<StatusBarNotification> list) {
++        sLast = new ArrayList<>(list);
++        for (Listener l : new ArrayList<>(sListeners)) l.onNotificationsChanged(sLast);
++    }
++
++    static void addListener(Listener l) {
++        sListeners.add(l);
++        l.onNotificationsChanged(sLast);
++    }
++
++    static void removeListener(Listener l) {
++        sListeners.remove(l);
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/TabletStatusArea.java b/packages/SystemUI/src/com/android/systemui/candyshade/TabletStatusArea.java
+new file mode 100644
+index 000000000..bb74276ac
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/TabletStatusArea.java
+@@ -0,0 +1,137 @@
++/*
++ * Copyright (C) 2027 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.systemui.candyshade;
++
++import android.app.Notification;
++import android.content.Context;
++import android.graphics.Color;
++import android.graphics.drawable.Icon;
++import android.service.notification.StatusBarNotification;
++import android.util.TypedValue;
++import android.view.Gravity;
++import android.view.MotionEvent;
++import android.view.View;
++import android.widget.ImageView;
++import android.widget.LinearLayout;
++import android.widget.TextView;
++
++import java.util.List;
++
++/**
++ * CandyOS: the right end of tablets' combined system bar (CandyTabletBar): notification
++ * icons, the clock and the battery, in white, as Android 4.0/4.1 tablets had them. A tap
++ * opens the notification panel, a long press quick settings.
++ */
++public class TabletStatusArea extends LinearLayout implements CandyTabletBar.Listener {
++
++    private static final int MAX_ICONS = 4;
++
++    private final LinearLayout mIcons;
++    private final TextView mMore;
++    private final float mDp;
++
++    public TabletStatusArea(Context context) {
++        super(context);
++        mDp = context.getResources().getDisplayMetrics().density;
++        setOrientation(HORIZONTAL);
++        setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
++        setPadding((int) (12 * mDp), 0, (int) (12 * mDp), 0);
++        setLayoutParams(new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
++        setClickable(true);
++        setLongClickable(true);
++        TypedValue bg = new TypedValue();
++        if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, bg, true)) {
++            setBackgroundResource(bg.resourceId);
++        }
++
++        mIcons = new LinearLayout(context);
++        mIcons.setOrientation(HORIZONTAL);
++        mIcons.setGravity(Gravity.CENTER_VERTICAL);
++        addView(mIcons, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
++
++        mMore = new TextView(context);
++        mMore.setTextColor(Color.WHITE);
++        mMore.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
++        mMore.setVisibility(GONE);
++        mMore.setPadding((int) (2 * mDp), 0, (int) (6 * mDp), 0);
++        addView(mMore, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
++
++        Clock clock = new Clock(context);
++        clock.setTextColor(Color.WHITE);
++        clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
++        clock.setGravity(Gravity.CENTER_VERTICAL);
++        clock.setClickable(false);
++        LayoutParams clp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
++        clp.setMarginStart((int) (6 * mDp));
++        addView(clock, clp);
++
++        BatteryMeterView battery = new BatteryMeterView(context);
++        LayoutParams blp = new LayoutParams((int) (11 * mDp), (int) (18 * mDp));
++        blp.setMarginStart((int) (8 * mDp));
++        addView(battery, blp);
++
++        setOnClickListener(v -> {
++            CandyShadeHost host = CandyShadeHost.get();
++            if (host != null) host.animateExpandNotificationsPanel();
++        });
++        setOnLongClickListener(v -> {
++            CandyShadeHost host = CandyShadeHost.get();
++            if (host != null) host.animateExpandSettingsPanel();
++            return host != null;
++        });
++    }
++
++    /** The whole area is one button: its pieces don't take touches of their own. */
++    @Override
++    public boolean onInterceptTouchEvent(MotionEvent ev) {
++        return true;
++    }
++
++    @Override
++    protected void onAttachedToWindow() {
++        super.onAttachedToWindow();
++        CandyTabletBar.addListener(this);
++    }
++
++    @Override
++    protected void onDetachedFromWindow() {
++        CandyTabletBar.removeListener(this);
++        super.onDetachedFromWindow();
++    }
++
++    @Override
++    public void onNotificationsChanged(List<StatusBarNotification> list) {
++        mIcons.removeAllViews();
++        int shown = 0;
++        for (StatusBarNotification sbn : list) {
++            if (shown == MAX_ICONS) break;
++            final Notification n = sbn.getNotification();
++            final Icon icon = n.getSmallIcon();
++            if (icon == null) continue;
++            ImageView iv = new ImageView(getContext());
++            iv.setImageIcon(icon);
++            iv.setColorFilter(Color.WHITE);
++            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
++            LayoutParams lp = new LayoutParams((int) (24 * mDp), (int) (24 * mDp));
++            lp.setMarginEnd((int) (4 * mDp));
++            mIcons.addView(iv, lp);
++            shown++;
++        }
++        final int more = list.size() - shown;
++        mMore.setText(more > 0 ? "+" + more : "");
++        mMore.setVisibility(more > 0 ? VISIBLE : GONE);
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarInflaterView.java b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarInflaterView.java
+index 47e87f3d8..b81b2be1f 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarInflaterView.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarInflaterView.java
+@@ -178,6 +178,17 @@ public class NavigationBarInflaterView extends FrameLayout {
+     }
+ 
+     protected String getDefaultLayout() {
++        final String layout = getDefaultLayoutCandy();
++        // CandyOS: tablets' combined system bar puts the clock, icons and notifications
++        // at the right end of the nav bar (CandyTabletBar)
++        if (!QuickStepContract.isGesturalMode(mNavBarMode)
++                && com.android.systemui.candyshade.CandyTabletBar.isOn(getContext())) {
++            return com.android.systemui.candyshade.CandyTabletBar.withStatusArea(layout);
++        }
++        return layout;
++    }
++
++    private String getDefaultLayoutCandy() {
+         // KitKat UI Project (CM11 nav bar editor): in 3-button mode, CyanogenMod 11 let the
+         // user rearrange the buttons (Settings → Buttons → Navigation bar → Buttons and
+         // layout). The editor writes the layout here; gesture modes keep their own.
+@@ -477,6 +488,8 @@ public class NavigationBarInflaterView extends FrameLayout {
+                         : (land ? R.drawable.ic_sysbar_menu_land : R.drawable.ic_sysbar_menu),
+                         false /* hasShadow */, null /* ovalBackgroundColor */));
+             }
++        } else if (com.android.systemui.candyshade.CandyTabletBar.NAV_KEY.equals(button)) {
++            v = new com.android.systemui.candyshade.TabletStatusArea(getContext());
+         } else if (button.startsWith(KEY)) {
+             String uri = extractImage(button);
+             int code = extractKeycode(button);
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/window/StatusBarWindowControllerImpl.java b/packages/SystemUI/src/com/android/systemui/statusbar/window/StatusBarWindowControllerImpl.java
+index c4cadbad2..a13091253 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/window/StatusBarWindowControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/window/StatusBarWindowControllerImpl.java
+@@ -130,7 +130,7 @@ public class StatusBarWindowControllerImpl implements StatusBarWindowController
+         mLpChanged = new WindowManager.LayoutParams();
+ 
+         if (mBarHeight < 0) {
+-            mBarHeight = SystemBarUtils.getStatusBarHeight(mContext);
++            mBarHeight = candyHeight(SystemBarUtils.getStatusBarHeight(mContext));
+         }
+         unfoldTransitionProgressProvider.ifPresent(
+                 unfoldProgressProvider -> unfoldProgressProvider.addCallback(
+@@ -138,6 +138,14 @@ public class StatusBarWindowControllerImpl implements StatusBarWindowController
+                                 /* attachedViewProvider=*/ () -> mStatusBarWindowView)));
+     }
+ 
++    /**
++     * CandyOS: tablets' combined system bar (CandyTabletBar) has no status bar at the top:
++     * the window gets no height, so apps get no top inset.
++     */
++    private int candyHeight(int height) {
++        return com.android.systemui.candyshade.CandyTabletBar.isOn(mContext) ? 0 : height;
++    }
++
+     @Override
+     public int getStatusBarHeight() {
+         return mBarHeight;
+@@ -147,7 +155,7 @@ public class StatusBarWindowControllerImpl implements StatusBarWindowController
+     public void refreshStatusBarHeight() {
+         Trace.beginSection("StatusBarWindowController#refreshStatusBarHeight");
+         try {
+-            int heightFromConfig = SystemBarUtils.getStatusBarHeight(mContext);
++            int heightFromConfig = candyHeight(SystemBarUtils.getStatusBarHeight(mContext));
+ 
+             if (mBarHeight != heightFromConfig) {
+                 mBarHeight = heightFromConfig;
+@@ -259,7 +267,7 @@ public class StatusBarWindowControllerImpl implements StatusBarWindowController
+     }
+ 
+     private WindowManager.LayoutParams getBarLayoutParamsForRotation(int rotation) {
+-        int height = SystemBarUtils.getStatusBarHeightForRotation(mContext, rotation);
++        int height = candyHeight(SystemBarUtils.getStatusBarHeightForRotation(mContext, rotation));
+         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                 WindowManager.LayoutParams.MATCH_PARENT,
+                 height,
+@@ -371,7 +379,7 @@ public class StatusBarWindowControllerImpl implements StatusBarWindowController
+         mLpChanged.height =
+                 state.mIsLaunchAnimationRunning ? ViewGroup.LayoutParams.MATCH_PARENT : mBarHeight;
+         for (int rot = Surface.ROTATION_0; rot <= Surface.ROTATION_270; rot++) {
+-            int height = SystemBarUtils.getStatusBarHeightForRotation(mContext, rot);
++            int height = candyHeight(SystemBarUtils.getStatusBarHeightForRotation(mContext, rot));
+             mLpChanged.paramsForRotation[rot].height =
+                     state.mIsLaunchAnimationRunning ? ViewGroup.LayoutParams.MATCH_PARENT : height;
+             // The status bar height could change at runtime if one display has a cutout while
+-- 
+2.43.0
+

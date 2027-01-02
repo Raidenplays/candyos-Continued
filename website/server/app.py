@@ -504,10 +504,10 @@ def maintain():
 FDROID = "https://f-droid.org/archive/"
 THEMES = [
     {"name": "Candy Stripe", "author": "CandyOS", "licence": "CC0 (public domain)",
-     "url": "/static/themes/CandyStripe.apk", "preview": "candy-stripe.jpg",
+     "builtin": True, "preview": "candy-stripe.jpg",
      "source": "https://github.com/" + REPO + "/tree/main/apps/CandyStripeTheme",
      "parts": "Style (candy pink, gold and mint for Holo's accents), notification shade, "
-              "wallpapers, lock screen",
+              "icons (CandyOS's own, in candy colours), wallpapers, lock screen, boot animation (Candy Glow)",
      "note": "CandyOS's own theme, in candyos.net's colours."},
     {"name": "Great Freedom", "author": "CyanogenMod", "licence": "Apache 2.0",
      "apk": "org.cyanogenmod.great.freedom_9.apk", "preview": "great-freedom.jpg",
@@ -552,13 +552,15 @@ def themes():
             f'<div class="theme">{img}<div class="theme-info"><h2>{e(t["name"])}</h2>'
             f'<p class="theme-by">by {e(t["author"])} &middot; {e(t["licence"])}</p>'
             f'<p>{e(t["parts"])}</p>{note}'
-            f'<p><a class="btn" href="{e(t.get("url") or FDROID + t["apk"])}">Download</a> '
-            f'<a href="{e(t["source"])}">Source</a></p></div></div>')
+            + (f'<p><span class="builtin">Built into CandyOS</span> '
+               if t.get("builtin") else
+               f'<p><a class="btn" href="{e(t.get("url") or FDROID + t["apk"])}">Download</a> ')
+            + f'<a href="{e(t["source"])}">Source</a></p></div></div>')
     body = (
         '<div class="content"><h1 class="thin">Themes</h1>'
         '<p>CandyOS runs CyanogenMod 11 themes as they are, no converting. These are free, '
-        'open-licence themes: our own Candy Stripe, and themes from their authors downloaded '
-        'from the F-Droid archive.</p>'
+        'open-licence themes: our own Candy Stripe, which comes built in, and themes from '
+        'their authors downloaded from the F-Droid archive.</p>'
         '<p><b>To install:</b> tap Download, open the file, and allow your browser to '
         'install apps if asked. Then open <b>Themes</b> and pick it. You can mix parts, '
         'like one theme\'s icons with another\'s wallpaper.</p>'

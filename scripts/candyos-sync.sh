@@ -42,6 +42,14 @@ for pair in "${CANDYOS_VENDORED[@]}"; do
     fi
 done
 
+# 1c. Apps CandyOS no longer ships: drop their old copies from the tree.
+for slot in packages/apps/CandyExtras; do
+    if [ -d "$TREE/$slot" ] && [ ! -e "$TREE/$slot/.git" ]; then
+        echo "candyos: removing $slot (no longer shipped)"
+        rm -rf "${TREE:?}/$slot"
+    fi
+done
+
 # 2. Sync the tree.
 (cd "$TREE" && repo sync -c "$@")
 

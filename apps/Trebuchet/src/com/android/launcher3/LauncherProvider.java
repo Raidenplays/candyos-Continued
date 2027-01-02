@@ -329,6 +329,10 @@ public class LauncherProvider extends ContentProvider {
     }
 
     private boolean areGAppsInstalled() {
+        // CandyOS: never the Google-apps layouts (Chrome, Play Store, Google's camera).
+        // microG's services package answers to com.google.android.gsf, which made
+        // Trebuchet pick them on every CandyOS phone.
+        if (true) return false;
         PackageManager pm = getContext().getPackageManager();
         try {
             PackageInfo info = pm.getPackageInfo("com.google.android.gsf",PackageManager.GET_META_DATA);

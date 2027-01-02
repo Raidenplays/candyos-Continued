@@ -12,14 +12,14 @@ Candy Stripe is CandyOS's own CyanogenMod 11 theme, made entirely here (CC0):
 The Holo images are read from frameworks/base (source nine-patches, border and all) and
 recoloured pixel by pixel: anything Holo blue takes the same shade of pink.
 
-Usage: scripts/candyos-gen-theme-candystripe.py <frameworks-base tree>   (needs Pillow)
+Usage: scripts/candyos-gen-theme-candystripe.py <frameworks-base tree> <Settings tree>   (needs Pillow)
 """
 import colorsys
 import os
 import shutil
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import ImageChops, Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "apps", "CandyStripeTheme")
@@ -146,6 +146,87 @@ def systemui():
     nine_patch(tile, (2, 9), (1, 9), os.path.join(d, "qs_tile_background.9.png"))
 
 
+def battery_colours():
+    """The battery meter (status bar and the Battery tile) in candy colours: mint while
+    charging, gold when low, raspberry when critical. CM11's colour names."""
+    d = fresh("overlays", "com.android.systemui", "res", "values")
+    with open(os.path.join(d, "colors.xml"), "w") as f:
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+                '    <color name="batterymeter_charge_color">#FF3EC9A7</color>\n'
+                '    <color name="batterymeter_low">#FFF5B82E</color>\n'
+                '    <color name="batterymeter_critical">#FFE8336F</color>\n'
+                '</resources>\n')
+
+
+def gummy(icon):
+    """A quick-settings icon redrawn rounder and puffier, like a gummy sweet: every
+    corner melted round and the strokes a touch plumper, in the icon's own colour (white
+    stays white, the grey 'off' icons stay grey), with a soft shine along the top and a
+    slight shade along the bottom so each shape looks plump. Worked at 4x, so thin
+    strokes and the gaps between them survive."""
+    icon = icon.convert("RGBA")
+    if icon.getchannel("A").getbbox() is None:
+        return icon
+    w, h = icon.size
+    S = 4
+    big = icon.resize((w * S, h * S), Image.LANCZOS)
+    a = big.getchannel("A")
+    alpha_max = max(icon.getchannel("A").getdata())
+    # round the corners: blur about one original pixel, cut a little under half
+    rounded = a.filter(ImageFilter.GaussianBlur(S * 1.5)).point(
+        lambda v: 0 if v < 90 else (255 if v > 120 else (v - 90) * 255 // 30))
+    px = [p for p in icon.getdata() if p[3] > 200]
+    col = tuple(sum(p[i] for p in px) // len(px) for i in range(3)) if px else (255, 255, 255)
+    body = Image.new("RGBA", big.size, col + (0,))
+    body.putalpha(rounded.point(lambda v: v * alpha_max // 255))
+    # plumpness: shade inside the lower edges, shine inside the upper edges
+    off = S * 2
+    lower = ImageChops.subtract(rounded, ImageChops.offset(rounded, 0, -off))
+    upper = ImageChops.subtract(rounded, ImageChops.offset(rounded, 0, off))
+    shade = Image.new("RGBA", big.size, (60, 20, 45, 0))
+    shade.putalpha(lower.filter(ImageFilter.GaussianBlur(S)).point(lambda v: v * 70 // 255))
+    shine = Image.new("RGBA", big.size, (255, 255, 255, 0))
+    shine.putalpha(ImageChops.multiply(upper.filter(ImageFilter.GaussianBlur(S)), rounded)
+                   .point(lambda v: v * 110 // 255))
+    out = Image.alpha_composite(Image.alpha_composite(body, shade), shine)
+    out.putalpha(ImageChops.multiply(out.getchannel("A"), rounded.point(lambda v: 255 if v else 0)))
+    return out.resize((w, h), Image.LANCZOS)
+
+
+def qs_icons(fb):
+    """Candy Stripe's quick settings icons: CM11's own, redrawn gummy (see gummy())."""
+    src = os.path.join(fb, "packages", "SystemUI", "res", "drawable-xxhdpi")
+    d = os.path.join(ASSETS, "overlays", "com.android.systemui", "res", "drawable-xxhdpi")
+    n = 0
+    for f in sorted(os.listdir(src)):
+        if f.startswith("cm11_ic_qs_") and f.endswith(".png") and not f.endswith(".9.png"):
+            # CM11's own name: CandyOS maps it back to its cm11_ copy
+            gummy(Image.open(os.path.join(src, f))).save(os.path.join(d, f[len("cm11_"):]), optimize=True)
+            n += 1
+    return n
+
+
+def settings_icons(settings):
+    """Candy Stripe's Settings icons (the homepage's section icons): CandyOS Settings'
+    own CM11 icons, redrawn gummy like the quick settings ones. Written under CM11's
+    names (ic_settings_*); CandyOS maps them to its cm11_ copies."""
+    d0 = os.path.join(ASSETS, "overlays", "com.android.settings", "res")
+    shutil.rmtree(d0, ignore_errors=True)
+    n = 0
+    for dens in ("xhdpi", "xxhdpi"):
+        src = os.path.join(settings, "res", "drawable-" + dens)
+        if not os.path.isdir(src):
+            continue
+        d = os.path.join(d0, "drawable-" + dens)
+        os.makedirs(d, exist_ok=True)
+        for f in sorted(os.listdir(src)):
+            if f.startswith("cm11_ic_settings_") and f.endswith(".png"):
+                gummy(Image.open(os.path.join(src, f))).save(os.path.join(d, f[len("cm11_"):]),
+                                                           optimize=True)
+                n += 1
+    return n
+
+
 def stripe_band(w, h, band, slant=1.0):
     """candyos.net's header stripe: pink, gold and mint bands on a slant."""
     img = Image.new("RGB", (w, h), INK)
@@ -219,15 +300,23 @@ def previews(wall, lock):
 
 def main():
     fb = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "..", "frameworks-base")
+    settings = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "..", "settings")
     colours()
     n = holo_images(fb)
     background()
     systemui()
+    battery_colours()
+    qs = qs_icons(fb) + settings_icons(settings)
+    # the hand-drawn gummy icons replace the automatic ones they cover
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "candyos-gen-gummy-icons.py")],
+                   check=True)
     wall, lock = wallpapers()
     style = previews(wall, lock)
     # After building the APK, scripts/candyos-theme-preview.py draws the Settings mock-up
     # used as images/styles_preview.jpg and on candyos.net/themes.
-    print(f"candy stripe: {n} Holo images recoloured; assets in {ASSETS}")
+    print(f"candy stripe: {n} Holo images recoloured, {qs} gummy quick settings and Settings icons; "
+          f"assets in {ASSETS}")
 
 
 if __name__ == "__main__":

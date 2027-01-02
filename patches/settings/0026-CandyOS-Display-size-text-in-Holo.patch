@@ -1,0 +1,262 @@
+From 862d5d1802d079e071a0e25d4ec27fa255e0abe7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 16:27:25 -0400
+Subject: [PATCH] CandyOS: Display size & text in Holo
+
+Holo seek bars (not Material's discrete slider), Holo text colours, the preview as a
+flat KitKat panel with Holo-blue titles, page dots and arrows, Reset as a plain list
+row instead of a tonal button, and the reset confirmation as a Holo dialog.
+---
+ .../accessibility_text_reading_preview.xml    | 25 ++++---------------
+ res/drawable/keyboard_arrow_left.xml          |  2 +-
+ res/drawable/keyboard_arrow_right.xml         |  2 +-
+ res/layout/icon_discrete_slider.xml           |  6 ++---
+ res/layout/preference_labeled_slider.xml      |  8 +++---
+ res/values/styles.xml                         |  9 ++++---
+ .../dialogs/TextReadingResetDialog.kt         | 12 +++------
+ .../textreading/ui/ResetPreference.kt         | 13 ++++------
+ 8 files changed, 28 insertions(+), 49 deletions(-)
+
+diff --git a/res/drawable/accessibility_text_reading_preview.xml b/res/drawable/accessibility_text_reading_preview.xml
+index 1c9e752..88c4a90 100644
+--- a/res/drawable/accessibility_text_reading_preview.xml
++++ b/res/drawable/accessibility_text_reading_preview.xml
+@@ -1,24 +1,9 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2022 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-
++<!-- CandyOS: the Display size & text preview as a flat KitKat panel (a faint inset with a
++     thin edge, barely rounded) instead of Material's big rounded card. -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+     android:shape="rectangle">
+-
+-    <corners android:radius="28dp" />
+-    <solid android:color="@color/accessibility_text_reading_background" />
++    <corners android:radius="2dp" />
++    <solid android:color="#14FFFFFF" />
++    <stroke android:width="1dp" android:color="#33FFFFFF" />
+ </shape>
+diff --git a/res/drawable/keyboard_arrow_left.xml b/res/drawable/keyboard_arrow_left.xml
+index c2ffc1d..1ccef8a 100644
+--- a/res/drawable/keyboard_arrow_left.xml
++++ b/res/drawable/keyboard_arrow_left.xml
+@@ -15,5 +15,5 @@
+ -->
+ 
+ <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960" android:tint="?attr/colorControlNormal" android:autoMirrored="true">
+-    <path android:fillColor="@color/settingslib_materialColorPrimary" android:pathData="M560,720L320,480L560,240L616,296L432,480L616,664L560,720Z"/>
++    <path android:fillColor="@android:color/holo_blue_light" android:pathData="M560,720L320,480L560,240L616,296L432,480L616,664L560,720Z"/>
+ </vector>
+\ No newline at end of file
+diff --git a/res/drawable/keyboard_arrow_right.xml b/res/drawable/keyboard_arrow_right.xml
+index ba76369..50ecab5 100644
+--- a/res/drawable/keyboard_arrow_right.xml
++++ b/res/drawable/keyboard_arrow_right.xml
+@@ -15,5 +15,5 @@
+ -->
+ 
+ <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960" android:tint="?attr/colorControlNormal" android:autoMirrored="true">
+-    <path android:fillColor="@color/settingslib_materialColorPrimary" android:pathData="M504,480L320,296L376,240L616,480L376,720L320,664L504,480Z" />
++    <path android:fillColor="@android:color/holo_blue_light" android:pathData="M504,480L320,296L376,240L616,480L376,720L320,664L504,480Z" />
+ </vector>
+\ No newline at end of file
+diff --git a/res/layout/icon_discrete_slider.xml b/res/layout/icon_discrete_slider.xml
+index 094aa96..b85ee12 100644
+--- a/res/layout/icon_discrete_slider.xml
++++ b/res/layout/icon_discrete_slider.xml
+@@ -38,13 +38,13 @@
+             android:background="?android:attr/selectableItemBackgroundBorderless"
+             android:adjustViewBounds="true"
+             android:focusable="false"
+-            android:tint="@color/materialColorOnSurface"
++            android:tint="?android:attr/textColorPrimary"
+             android:tintMode="src_in" />
+     </FrameLayout>
+ 
+     <SeekBar
+         android:id="@*android:id/seekbar"
+-        style="@android:style/Widget.Material.SeekBar.Discrete"
++        style="@android:style/Widget.Holo.SeekBar"
+         android:layout_width="0dp"
+         android:layout_height="48dp"
+         android:layout_gravity="center_vertical"
+@@ -68,7 +68,7 @@
+             android:background="?android:attr/selectableItemBackgroundBorderless"
+             android:adjustViewBounds="true"
+             android:focusable="false"
+-            android:tint="@color/materialColorOnSurface"
++            android:tint="?android:attr/textColorPrimary"
+             android:tintMode="src_in" />
+     </FrameLayout>
+ </LinearLayout>
+diff --git a/res/layout/preference_labeled_slider.xml b/res/layout/preference_labeled_slider.xml
+index c41b521..ae7027d 100644
+--- a/res/layout/preference_labeled_slider.xml
++++ b/res/layout/preference_labeled_slider.xml
+@@ -37,7 +37,7 @@
+         android:textAppearance="?android:attr/textAppearanceListItem"
+         android:hyphenationFrequency="normalFast"
+         android:lineBreakWordStyle="phrase"
+-        android:textColor="@color/materialColorOnSurface" />
++        android:textColor="?android:attr/textColorPrimary" />
+ 
+     <TextView
+         android:id="@android:id/summary"
+@@ -48,7 +48,7 @@
+         android:textAlignment="viewStart"
+         android:hyphenationFrequency="normalFast"
+         android:lineBreakWordStyle="phrase"
+-        android:textColor="@color/materialColorOnSurfaceVariant" />
++        android:textColor="?android:attr/textColorSecondary" />
+ 
+     <include
+         layout="@layout/icon_discrete_slider"
+@@ -70,7 +70,7 @@
+             android:layout_height="wrap_content"
+             android:layout_gravity="start|top"
+             android:textAppearance="?android:attr/textAppearanceSmall"
+-            android:textColor="@color/materialColorOnSurfaceVariant"
++            android:textColor="?android:attr/textColorSecondary"
+             android:gravity="start"
+             android:layout_weight="1"/>
+ 
+@@ -80,7 +80,7 @@
+             android:layout_height="wrap_content"
+             android:layout_gravity="end|top"
+             android:textAppearance="?android:attr/textAppearanceSmall"
+-            android:textColor="@color/materialColorOnSurfaceVariant"
++            android:textColor="?android:attr/textColorSecondary"
+             android:gravity="end"
+             android:layout_weight="1"/>
+ 
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index 4e3b551..d9857ea 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -402,8 +402,8 @@
+ 
+     <style name="PreviewPagerPageIndicator">
+         <item name="dotGap">8dp</item>
+-        <item name="pageIndicatorColor">?android:attr/colorControlNormal</item>
+-        <item name="currentPageIndicatorColor">?android:attr/colorControlActivated</item>
++        <item name="pageIndicatorColor">#66FFFFFF</item>
++        <item name="currentPageIndicatorColor">@android:color/holo_blue_light</item>
+     </style>
+ 
+     <style name="LanguageCheckboxAndLabel">
+@@ -839,13 +839,14 @@
+ 
+     <style name="AccessibilityTextReadingPreviewTitle"
+         parent="@style/TextAppearance.SettingsLib.BodySmall" >
+-        <item name="android:textColor">@color/settingslib_materialColorPrimary</item>
++        <!-- CandyOS: KitKat's Holo blue -->
++        <item name="android:textColor">@android:color/holo_blue_light</item>
+         <item name="android:layout_gravity">center_horizontal</item>
+     </style>
+ 
+     <style name="AccessibilityTextReadingPreviewPageTitle"
+         parent="@style/TextAppearance.SettingsLib.TitleMedium" >
+-        <item name="android:textColor">@color/settingslib_materialColorPrimary</item>
++        <item name="android:textColor">@android:color/holo_blue_light</item>
+         <item name="android:layout_gravity">center_horizontal</item>
+         <item name="android:paddingBottom">@dimen/settingslib_expressive_space_extrasmall4</item>
+     </style>
+diff --git a/src/com/android/settings/accessibility/textreading/dialogs/TextReadingResetDialog.kt b/src/com/android/settings/accessibility/textreading/dialogs/TextReadingResetDialog.kt
+index 1c8eeff..cd941a1 100644
+--- a/src/com/android/settings/accessibility/textreading/dialogs/TextReadingResetDialog.kt
++++ b/src/com/android/settings/accessibility/textreading/dialogs/TextReadingResetDialog.kt
+@@ -20,11 +20,9 @@ import android.app.Dialog
+ import android.app.settings.SettingsEnums
+ import android.os.Bundle
+ import android.widget.Toast
+-import androidx.appcompat.app.AlertDialog
++import android.app.AlertDialog
+ import androidx.fragment.app.FragmentManager
+ import com.android.settings.R
+-import com.android.settings.accessibility.shared.utils.configureFocusRingsForDialog
+-import com.android.settings.accessibility.shared.utils.shouldShowFocusRingsInSuw
+ import com.android.settings.accessibility.textreading.data.BoldTextDataStore
+ import com.android.settings.accessibility.textreading.data.DisplaySizeDataStore
+ import com.android.settings.accessibility.textreading.data.FontSizeDataStore
+@@ -44,7 +42,8 @@ class TextReadingResetDialog : InstrumentedDialogFragment() {
+     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+         val context = requireContext()
+ 
+-        return AlertDialog.Builder(context)
++        // CandyOS: Android 4.4's Holo dialog, not AppCompat's Material one
++        return AlertDialog.Builder(context, AlertDialog.THEME_HOLO_DARK)
+             .setTitle(R.string.accessibility_text_reading_confirm_dialog_title)
+             .setMessage(R.string.accessibility_text_reading_confirm_dialog_message)
+             .setCancelable(true)
+@@ -58,11 +57,8 @@ class TextReadingResetDialog : InstrumentedDialogFragment() {
+             .apply {
+                 setOnShowListener {
+                     val titleView =
+-                        findViewById<android.widget.TextView>(androidx.appcompat.R.id.alertTitle)
++                        findViewById<android.widget.TextView>(com.android.internal.R.id.alertTitle)
+                     titleView?.isAccessibilityHeading = true
+-                    if (shouldShowFocusRingsInSuw(context)) {
+-                        configureFocusRingsForDialog(this)
+-                    }
+                 }
+             }
+     }
+diff --git a/src/com/android/settings/accessibility/textreading/ui/ResetPreference.kt b/src/com/android/settings/accessibility/textreading/ui/ResetPreference.kt
+index 75fdd2a..1bbe5bc 100644
+--- a/src/com/android/settings/accessibility/textreading/ui/ResetPreference.kt
++++ b/src/com/android/settings/accessibility/textreading/ui/ResetPreference.kt
+@@ -31,7 +31,6 @@ import com.android.settingslib.metadata.PreferenceLifecycleProvider
+ import com.android.settingslib.metadata.PreferenceMetadata
+ import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
+ import com.android.settingslib.preference.PreferenceBinding
+-import com.android.settingslib.widget.ButtonPreference
+ 
+ internal class ResetPreference(@EntryPoint private val entryPoint: Int) :
+     PreferenceMetadata,
+@@ -60,16 +59,13 @@ internal class ResetPreference(@EntryPoint private val entryPoint: Int) :
+ 
+     override fun tags(context: Context) = arrayOf(UI_ONLY_PREFERENCE)
+ 
+-    override fun createWidget(context: Context): Preference {
+-        return ButtonPreference(context).apply {
+-            setButtonStyle(ButtonPreference.TYPE_TONAL, ButtonPreference.SIZE_NORMAL)
+-        }
+-    }
++    // CandyOS: a plain Holo list row ("Reset settings"), not a Material tonal button
++    override fun createWidget(context: Context): Preference = Preference(context)
+ 
+     override fun onCreate(context: PreferenceLifecycleContext) {
+         super.onCreate(context)
+-        context.findPreference<ButtonPreference>(key)?.apply {
+-            setOnClickListener { view ->
++        context.findPreference<Preference>(key)?.apply {
++            setOnPreferenceClickListener {
+                 SettingsStatsLog.write(
+                     SettingsStatsLog.ACCESSIBILITY_TEXT_READING_OPTIONS_CHANGED,
+                     SettingsStatsLog
+@@ -78,6 +74,7 @@ internal class ResetPreference(@EntryPoint private val entryPoint: Int) :
+                     AccessibilityStatsLogUtils.convertToEntryPoint(entryPoint),
+                 )
+                 TextReadingResetDialog.showDialog(context.childFragmentManager)
++                true
+             }
+         }
+     }
+-- 
+2.43.0
+

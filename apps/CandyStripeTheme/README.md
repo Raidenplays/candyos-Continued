@@ -12,3 +12,29 @@ frameworks/base's own Holo images; the theme is CC0 (see LICENSE).
 
 Build the APK: `scripts/candyos-build-theme-apk.sh apps/CandyStripeTheme` (Android SDK
 build tools). It's downloaded from candyos.net/themes, not built into the ROM.
+
+## Icons
+
+CandyOS's own stock app icons, recoloured in candy colours (blues to candy pink, greens
+to mint, yellows and oranges to gold, reds to raspberry, purples to plum), in
+`assets/icons/` (CyanogenMod 11's icon-pack layout). Regenerate with
+`scripts/candyos-gen-theme-candystripe-icons.py`.
+
+## Gummy icons
+
+The quick settings tiles and the Settings homepage use gummy icons: white, puffy and
+rounded with a soft shine, with gold, mint and pink accents, drawn from scratch by `scripts/candyos-gen-gummy-icons.py`
+(the rest of CM11's quick settings and Settings icons get an automatic gummy rounding
+from `scripts/candyos-gen-theme-candystripe.py`, which runs the gummy script after).
+
+## Boot animation and the ROM
+
+Its boot animation is Candy Glow (`assets/bootanimation/bootanimation.zip`, drawn by
+`scripts/candyos-gen-bootanimation-glow.py`): the candy spins in, a pink glow blooms and
+"candyos" fades up, then the spiral swirl turns under the old logo's shine.
+
+Candy Stripe is built into CandyOS as `prebuilt/CandyStripe.apk`, signed with the CandyOS
+theme key. After changing anything here, rebuild it with
+`scripts/candyos-build-theme-apk.sh apps/CandyStripeTheme <theme key> apps/CandyStripeTheme/prebuilt/CandyStripe.apk`
+(bump `versionCode` first).
+

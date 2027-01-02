@@ -1,0 +1,116 @@
+From d0a2d55ff0f8af4a2e7446bfd1e7e45ef8242b9f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 15:18:12 -0400
+Subject: [PATCH] CandyOS: Display > Combined system bar (tablets)
+
+Tablets only (smallest width 600dp, Android's tablet line): Android 4.0/4.1's
+single bar at the bottom. Writes Settings.System candy_tablet_sysbar; System UI
+does the rest.
+---
+ res/values/candyos_tablet_bar_strings.xml     |  6 ++
+ res/xml/display_settings.xml                  |  9 +++
+ .../CandyTabletBarPreferenceController.java   | 59 +++++++++++++++++++
+ 3 files changed, 74 insertions(+)
+ create mode 100644 res/values/candyos_tablet_bar_strings.xml
+ create mode 100644 src/com/android/settings/candyos/CandyTabletBarPreferenceController.java
+
+diff --git a/res/values/candyos_tablet_bar_strings.xml b/res/values/candyos_tablet_bar_strings.xml
+new file mode 100644
+index 0000000..88af4c2
+--- /dev/null
++++ b/res/values/candyos_tablet_bar_strings.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: tablets' combined system bar (Android 4.0/4.1) -->
++<resources>
++    <string name="candy_tablet_sysbar_title">Combined system bar</string>
++    <string name="candy_tablet_sysbar_summary">One bar at the bottom with the buttons, clock and notifications, like Jelly Bean tablets</string>
++</resources>
+diff --git a/res/xml/display_settings.xml b/res/xml/display_settings.xml
+index 870de20..3a0fe2e 100644
+--- a/res/xml/display_settings.xml
++++ b/res/xml/display_settings.xml
+@@ -29,6 +29,15 @@
+         android:order="-300"
+         android:fragment="com.android.settings.wallpaper.WallpaperTypeSettings" />
+ 
++    <!-- CandyOS: on tablets, Android 4.0/4.1's combined system bar (one bar at the bottom
++         with the buttons, clock, icons and notifications; no top status bar) -->
++    <SwitchPreferenceCompat
++        android:key="candy_tablet_sysbar"
++        android:title="@string/candy_tablet_sysbar_title"
++        android:summary="@string/candy_tablet_sysbar_summary"
++        android:order="-290"
++        settings:controller="com.android.settings.candyos.CandyTabletBarPreferenceController" />
++
+     <PreferenceCategory
+         android:key="category_brightness"
+         android:title="@string/category_name_brightness"
+diff --git a/src/com/android/settings/candyos/CandyTabletBarPreferenceController.java b/src/com/android/settings/candyos/CandyTabletBarPreferenceController.java
+new file mode 100644
+index 0000000..17df1d6
+--- /dev/null
++++ b/src/com/android/settings/candyos/CandyTabletBarPreferenceController.java
+@@ -0,0 +1,59 @@
++/*
++ * Copyright (C) 2027 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.settings.candyos;
++
++import android.content.Context;
++import android.provider.Settings;
++
++import com.android.settings.R;
++import com.android.settings.core.TogglePreferenceController;
++
++/**
++ * CandyOS: Display > Combined system bar, tablets only. Android 4.0 and 4.1 tablets had one
++ * bar at the bottom (buttons on the left, clock, status icons and notifications on the
++ * right) and no status bar at the top. System UI reads candy_tablet_sysbar and restarts
++ * itself when it changes.
++ */
++public class CandyTabletBarPreferenceController extends TogglePreferenceController {
++
++    public static final String SETTING = "candy_tablet_sysbar";
++
++    public CandyTabletBarPreferenceController(Context context, String key) {
++        super(context, key);
++    }
++
++    @Override
++    public int getAvailabilityStatus() {
++        // tablets: the same 600dp line Android used for its tablet UI
++        return mContext.getResources().getConfiguration().smallestScreenWidthDp >= 600
++                ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
++    }
++
++    @Override
++    public boolean isChecked() {
++        return Settings.System.getInt(mContext.getContentResolver(), SETTING, 0) == 1;
++    }
++
++    @Override
++    public boolean setChecked(boolean isChecked) {
++        return Settings.System.putInt(mContext.getContentResolver(), SETTING, isChecked ? 1 : 0);
++    }
++
++    @Override
++    public int getSliceHighlightMenuRes() {
++        return R.string.menu_key_display;
++    }
++}
+-- 
+2.43.0
+
