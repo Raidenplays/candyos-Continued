@@ -212,9 +212,8 @@ def main():
     systemui()
     wall, lock = wallpapers()
     style = previews(wall, lock)
-    site = os.path.join(ROOT, "website", "server", "site", "static", "themes")
-    os.makedirs(site, exist_ok=True)
-    style.save(os.path.join(site, "candy-stripe.jpg"), quality=85)
+    # After building the APK, scripts/candyos-theme-preview.py draws the Settings mock-up
+    # used as images/styles_preview.jpg and on candyos.net/themes.
     print(f"candy stripe: {n} Holo images recoloured; assets in {ASSETS}")
 
 

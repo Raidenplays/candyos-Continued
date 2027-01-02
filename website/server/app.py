@@ -526,11 +526,11 @@ THEMES = [
                "https://github.com/enricocid/JellyRevenge-CM11-theme",
      "parts": "Style, wallpapers, lock screen, boot animation"},
     {"name": "Fira", "author": "mmk2410", "licence": "MIT",
-     "apk": "org.mmk2410.cyngn.theme.fira_1.apk", "preview": None,
+     "apk": "org.mmk2410.cyngn.theme.fira_1.apk", "preview": "fira.jpg",
      "source": "https://f-droid.org/packages/org.mmk2410.cyngn.theme.fira/",
      "parts": "Font", "note": "Fira fonts are under the SIL Open Font License."},
     {"name": "DejaVu Fonts", "author": "kmac", "licence": "BSD 3-Clause",
-     "apk": "kmac.dejavu_fonts_10.apk", "preview": None,
+     "apk": "kmac.dejavu_fonts_10.apk", "preview": "dejavu.jpg",
      "source": "https://f-droid.org/packages/kmac.dejavu_fonts/",
      "parts": "Font"},
 ]
@@ -560,7 +560,9 @@ def themes():
         '<p><b>To install:</b> tap Download, open the file, and allow your browser to '
         'install apps if asked. Then open <b>Themes</b> and pick it. You can mix parts, '
         'like one theme\'s icons with another\'s wallpaper.</p>'
-        '<p class="theme-note">Any CM11 theme APK you have works the same way. Themes '
+        '<p class="theme-note">Previews show CandyOS Settings drawn from each theme\'s own '
+        'files (Great Freedom\'s is its author\'s screenshot). Any CM11 theme APK you have '
+        'works the same way. Themes '
         'made for later CyanogenMod versions partly apply.</p>'
         f'<div class="themes">{"".join(cards)}</div>'
         '<h2>Made a theme?</h2><p>If you\'ve made a CM11 theme under an open licence, '
