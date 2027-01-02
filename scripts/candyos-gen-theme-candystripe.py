@@ -108,6 +108,18 @@ def holo_images(fb):
     return count
 
 
+def background():
+    """KitKat's window background (black fading to blue-grey), as black fading to plum."""
+    d = fresh("overlays", "android", "res", "drawable-nodpi")
+    w, h = 16, 1024
+    img = Image.new("RGB", (w, h))
+    dr = ImageDraw.Draw(img)
+    for y in range(h):
+        f = y / (h - 1)
+        dr.line([(0, y), (w, y)], fill=(round(0x30 * f), round(0x18 * f), round(0x28 * f)))
+    img.save(os.path.join(d, "background_holo_dark.png"))
+
+
 def nine_patch(body, stretch_x, stretch_y, path):
     """A source nine-patch: the image plus a 1px border marking what stretches."""
     w, h = body.size
@@ -209,6 +221,7 @@ def main():
     fb = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "..", "frameworks-base")
     colours()
     n = holo_images(fb)
+    background()
     systemui()
     wall, lock = wallpapers()
     style = previews(wall, lock)

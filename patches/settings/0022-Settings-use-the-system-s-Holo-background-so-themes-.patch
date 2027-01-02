@@ -1,0 +1,46 @@
+From 7769bf389b2fa872050d117b63871d09d1369f76 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 04:18:46 -0400
+Subject: [PATCH] Settings: use the system's Holo background so themes can
+ replace it
+
+Settings drew its own copy of KitKat's gradient, which a theme's
+background_holo_dark never reached. It now uses the framework's drawable.
+---
+ res/drawable/candyos_background_holo_dark.xml | 10 ----------
+ res/values/themes.xml                         |  2 +-
+ 2 files changed, 1 insertion(+), 11 deletions(-)
+ delete mode 100644 res/drawable/candyos_background_holo_dark.xml
+
+diff --git a/res/drawable/candyos_background_holo_dark.xml b/res/drawable/candyos_background_holo_dark.xml
+deleted file mode 100644
+index 39523b9..0000000
+--- a/res/drawable/candyos_background_holo_dark.xml
++++ /dev/null
+@@ -1,10 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!-- CandyOS: KitKat's background_holo_dark (4.4 frameworks/base
+-     core/res/res/drawable/background_holo_dark.xml), the window background of
+-     4.4 Settings (Theme.Holo): black at the top fading to blue-grey. -->
+-<shape xmlns:android="http://schemas.android.com/apk/res/android">
+-    <gradient
+-        android:startColor="#ff000000"
+-        android:endColor="#ff272d33"
+-        android:angle="270" />
+-</shape>
+diff --git a/res/values/themes.xml b/res/values/themes.xml
+index 1b70e2b..d6f35e1 100644
+--- a/res/values/themes.xml
++++ b/res/values/themes.xml
+@@ -30,7 +30,7 @@
+ 
+     <style name="Theme.Settings" parent="Theme.SettingsBase">
+         <!-- CandyOS: 4.4 Settings sat on Holo's gradient, not a flat surface -->
+-        <item name="android:windowBackground">@drawable/candyos_background_holo_dark</item>
++        <item name="android:windowBackground">@*android:drawable/background_holo_dark</item>
+         <item name="android:clipToPadding">false</item>
+         <item name="android:clipChildren">false</item>
+         <item name="preferenceTheme">@style/SettingsPreferenceTheme</item>
+-- 
+2.43.0
+
