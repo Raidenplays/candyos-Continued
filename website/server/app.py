@@ -31,7 +31,7 @@ from fastapi.staticfiles import StaticFiles
 REPO = "Raidenplays/candyos-Continued"
 FEED_URL = "https://raw.githubusercontent.com/" + REPO + "/ota/{device}.json"
 DEVICES = {
-    "FP4": {"name": "Fairphone 4", "maker": "Fairphone", "guide": "install-webusb.md",
+    "FP4": {"name": "Fairphone 4", "maker": "Fairphone", "guide": "install-fp4.md",
             "recovery": "recovery.img",
             "maintainer": "ItsRaiden"},
     "bluejay": {"name": "Pixel 6a", "maker": "Google", "guide": "install-bluejay.md",
@@ -366,6 +366,141 @@ def home():
                 home=True)
 
 
+_guide_cache = {}
+
+
+def _guide_md(name):
+    """A docs/ guide from the repo (cached 10 min), so the site always shows the current one."""
+    at, text = _guide_cache.get(name, (0, ""))
+    if time.time() - at < 600 and text:
+        return text
+    try:
+        with urllib.request.urlopen(f"https://raw.githubusercontent.com/{REPO}/fp4-test/docs/"
+                                    f"{name}", timeout=10) as resp:
+            text = resp.read().decode()
+        _guide_cache[name] = (time.time(), text)
+    except OSError:
+        pass
+    return text
+
+
+def _inline(s):
+    """`code`, **bold** and [links](url) in one line of escaped Markdown."""
+    s = html.escape(s)
+    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
+
+    def link(m):
+        text, url = m.group(1), m.group(2)
+        if not re.match(r"https?://|/", url):
+            url = _doc_url(url)
+        return f'<a href="{url}">{text}</a>'
+    s = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, s)
+    # <https://...> autolinks (escaped to &lt;...&gt; above) and *italics*
+    s = re.sub(r"&lt;(https?://[^&\s]+)&gt;", r'<a href="\1">\1</a>', s)
+    return re.sub(r"(?<![*\w])\*([^*\s][^*]*)\*(?![*\w])", r"<i>\1</i>", s)
+
+
+def _doc_url(name):
+    """Where a link to another docs/ guide goes: this site when it shows that guide."""
+    base, _, anchor = name.partition("#")
+    anchor = "#" + anchor if anchor else ""
+    if base == "maintaining.md":
+        return "/maintain" + anchor
+    for code, d in DEVICES.items():
+        if d["guide"] == base:
+            return f"/guides/{code}{anchor}"
+    return f"https://github.com/{REPO}/blob/fp4-test/docs/{name}"
+
+
+def render_md(md):
+    """The small Markdown the guides use: headings, paragraphs, lists, code blocks."""
+    out, para, items, code = [], [], None, None
+    list_tag = "ul"
+
+    def flush():
+        nonlocal para, items
+        if para:
+            out.append("<p>" + _inline(" ".join(para)) + "</p>")
+            para = []
+        if items is not None:
+            out.append(f"<{list_tag}>" + "".join(f"<li>{_inline(i)}</li>" for i in items)
+                       + f"</{list_tag}>")
+            items = None
+
+    for line in md.splitlines():
+        if code is not None:
+            if line.startswith("```"):
+                out.append("<pre><code>" + html.escape("\n".join(code)) + "</code></pre>")
+                code = None
+            else:
+                code.append(line)
+            continue
+        if line.startswith("```"):
+            flush()
+            code = []
+        elif m := re.match(r"(#{1,3}) (.*)", line):
+            flush()
+            n = len(m.group(1))
+            cls = ' class="thin"' if n == 1 else ""
+            out.append(f"<h{n}{cls}>{_inline(m.group(2))}</h{n}>")
+        elif m := re.match(r"\s*(?:[-*]|(\d+)\.) (.*)", line):
+            if para:
+                flush()
+            tag = "ol" if m.group(1) else "ul"
+            if items is None or tag != list_tag:
+                flush()
+                items, list_tag = [], tag
+            items.append(m.group(2))
+        elif line.startswith("  ") and items:
+            items[-1] += " " + line.strip()
+        elif not line.strip():
+            flush()
+        else:
+            if items is not None:
+                flush()
+            para.append(line.strip())
+    flush()
+    return "\n".join(out)
+
+
+@app.get("/maintain", response_class=HTMLResponse)
+def maintain():
+    md = _guide_md("maintaining.md")
+    body = render_md(md) if md else (
+        '<h1 class="thin">Want to maintain a device?</h1><p>The guide couldn\'t be loaded '
+        'right now. It\'s also on <a href="https://github.com/' + REPO +
+        '/blob/fp4-test/docs/maintaining.md">GitHub</a>.</p>')
+    return page("Maintain a device", f'<div class="content guide">{body}</div>')
+
+
+@app.get("/guides", response_class=HTMLResponse)
+def guides():
+    items = "".join(f'<li><a href="/guides/{code}">Install CandyOS on the {html.escape(_full(d))}</a>'
+                    f' <span class="sub">({code})</span></li>' for code, d in DEVICES.items())
+    body = (f'<div class="content guide"><h1 class="thin">Guides</h1><h2>Installing</h2>'
+            f'<ul>{items}</ul><p>Already on CandyOS? Updates arrive in Settings &gt; System '
+            f'updates.</p><h2>Helping out</h2><ul><li><a href="/maintain">Want to maintain a '
+            f'device?</a></li><li><a href="/report">Sending a bug report</a></li></ul></div>')
+    return page("Guides", body)
+
+
+@app.get("/guides/{dev}", response_class=HTMLResponse)
+def guide(dev: str):
+    code = next((c for c in DEVICES if c.lower() == dev.lower()), None)
+    if code is None:
+        raise HTTPException(status_code=404)
+    d = DEVICES[code]
+    md = _guide_md(d["guide"])
+    top = (f'<p class="warn">Files for this phone are on the <a href="/get/{code}">downloads '
+           f'page</a>. Installing for the first time wipes the phone, so back up first.</p>')
+    body = render_md(md) if md else (
+        f'<h1 class="thin">Installing on the {html.escape(_full(d))}</h1><p>The guide '
+        f'couldn\'t be loaded right now. It\'s also on <a href="https://github.com/{REPO}/'
+        f'blob/fp4-test/docs/{d["guide"]}">GitHub</a>.</p>')
+    return page(f"Install on the {_full(d)}", f'<div class="content guide">{top}{body}</div>')
+
+
 @app.get("/blog", response_class=HTMLResponse)
 def blog():
     posts = "".join(_post_html(p, i) for i, p in enumerate(_posts(_changelog_md())))
@@ -420,7 +555,7 @@ def downloads(dev: str = ""):
                 f'{time.strftime("%Y-%m-%d<br>%H:%M", time.gmtime(b["date"]))} UTC</time>')
         sha = (f'<span class="sha">sha256: {html.escape(b["sha256"])}</span>'
                if b.get("sha256") else "")
-        guide = f'https://github.com/{REPO}/blob/fp4-test/docs/{d["guide"]}'
+        guide = f"/guides/{code}"
         rows.append(
             f'<tr><td><b>{code}</b><br><span class="sub">{_full(d)}</span><br><span class="maint">Maintainer: {html.escape(d.get("maintainer", ""))}</span></td>'
             f'<td>official</td>'
@@ -433,6 +568,7 @@ def downloads(dev: str = ""):
 <aside class="filters">
   <h4>Type</h4><ul><li><a class="on" href="/get{"/" + dev if dev else ""}">official</a></li></ul>
   <h4>Devices</h4><ul>{"".join(side)}</ul>
+  <p class="maintain-cta">Don't see your phone?<br><a href="/maintain">Maintain a device</a></p>
 </aside>
 <section class="builds">
   <p class="warn"><b>Installing for the first time wipes the phone.</b> Back up first and
