@@ -9,7 +9,7 @@
          privileged, so the SIM authentication below is allowed. -->
     <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" />
     <application android:label="@string/app_name" android:allowBackup="false"
-        android:icon="@android:drawable/sym_action_chat"
+        android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.DeviceDefault">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

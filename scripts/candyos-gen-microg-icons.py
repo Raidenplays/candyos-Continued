@@ -9,6 +9,7 @@ no background shape. These are CandyOS's own drawings in that style (CC0), not G
   microG Companion   a shipping box in microG blue
   Organic Maps       a folded paper map with Organic Maps' green leaf pin
   Notes, Reminders   CandyOS's own apps: a yellow legal pad; a checklist card
+  open-rcs           two chat bubbles, teal and white
 They go into vendor/partner_gms/microg/icons/<overlay>/res as PNGs per density, and each
 app's launcher icon is pointed at them by a static resource overlay.
 
@@ -70,31 +71,43 @@ def compose(parts, mask_for_shadow):
 
 
 def aurora():
-    # a paper bag, slightly wider at the bottom, with a folded top lip and handles
-    body = [(120, 170), (392, 170), (420, 452), (92, 452)]
-    bag = poly_mask(body)
-    parts = [shaded(bag, (0x7c, 0x6d, 0xf2), (0x4b, 0x3c, 0xc4))]
-    lip = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(lip).polygon([(120, 170), (392, 170), (396, 206), (116, 206)], fill=255)
-    parts.append(shaded(lip, (0x9b, 0x8f, 0xff), (0x7a, 0x6c, 0xee)))
-    handles = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    hd = ImageDraw.Draw(handles)
-    for cx in (200, 312):
-        hd.arc([cx - 46, 86, cx + 46, 230], 180, 360, fill=(0xe8, 0xe4, 0xff, 255), width=14)
-    parts.insert(0, handles)
-    # Aurora's triangle, as a white outline with a coloured inner stroke
-    tri = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    td = ImageDraw.Draw(tri)
-    t = [(256, 250), (338, 398), (174, 398)]
-    td.line(t + [t[0]], fill=(255, 255, 255, 255), width=22, joint="curve")
-    td.line([(256, 290), (306, 380)], fill=(0xff, 0x9f, 0x43, 255), width=12)
-    td.line([(256, 290), (206, 380)], fill=(0x3e, 0xc9, 0xe6, 255), width=12)
-    parts.append(tri)
-    # a soft sheen on the left face
-    sheen = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(sheen).polygon([(120, 206), (180, 206), (160, 452), (92, 452)], fill=40)
-    parts.append(Image.merge("RGBA", (Image.new("L", (S, S), 255),) * 3 + (sheen,)))
-    return compose(parts, bag)
+    # a paper shopping bag seen a little from the side: front face in Aurora's indigo, a
+    # darker side gusset, folded lip, rope handles, and Aurora's triangle printed on it
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    front_pts = [(112, 180), (368, 180), (388, 456), (92, 456)]
+    side_pts = [(368, 180), (414, 196), (426, 440), (388, 456)]
+    whole = poly_mask(front_pts + [(414, 196), (426, 440)])
+    img.alpha_composite(shadow(whole, offset=14, blur=18, alpha=130))
+    # handles behind the bag
+    hd = ImageDraw.Draw(img)
+    for cx in (190, 294):
+        hd.arc([cx - 50, 92, cx + 50, 250], 185, 355, fill=(0x3a, 0x2c, 0x9c, 255), width=18)
+        hd.arc([cx - 50, 92, cx + 50, 250], 185, 355, fill=(0xd9, 0xd4, 0xff, 255), width=10)
+    side = poly_mask(side_pts)
+    img.alpha_composite(shaded(side, (0x56, 0x47, 0xc9), (0x35, 0x28, 0x94)))
+    front = poly_mask(front_pts)
+    img.alpha_composite(shaded(front, (0x86, 0x78, 0xf6), (0x55, 0x45, 0xcf)))
+    img.alpha_composite(gloss(front, 70))
+    # folded lip along the top
+    lip = poly_mask([(112, 180), (368, 180), (370, 212), (110, 212)])
+    img.alpha_composite(shaded(lip, (0xa8, 0x9e, 0xff), (0x83, 0x76, 0xf0)))
+    lip_s = poly_mask([(368, 180), (414, 196), (415, 226), (370, 212)])
+    img.alpha_composite(shaded(lip_s, (0x74, 0x66, 0xe0), (0x5a, 0x4b, 0xcc)))
+    ld = ImageDraw.Draw(img)
+    ld.line([(110, 213), (370, 213)], fill=(0x3a, 0x2c, 0x9c, 160), width=3)
+    # Aurora's triangle, with a soft drop shadow so it sits on the paper
+    tri_pts = [(240, 262), (320, 412), (160, 412)]
+    tri = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(tri).line(tri_pts + [tri_pts[0]], fill=255, width=24, joint="curve")
+    img.alpha_composite(shadow(tri, offset=5, blur=5, alpha=110))
+    img.alpha_composite(shaded(tri, (0xff, 0xff, 0xff), (0xe4, 0xe0, 0xff)))
+    td = ImageDraw.Draw(img)
+    td.line([(240, 304), (290, 394)], fill=(0xff, 0x9f, 0x43, 255), width=12)
+    td.line([(240, 304), (190, 394)], fill=(0x3e, 0xc9, 0xe6, 255), width=12)
+    # crisp edges
+    img.alpha_composite(edge(front, (0x2e, 0x22, 0x80), 2))
+    img.alpha_composite(edge(side, (0x24, 0x1a, 0x6a), 2))
+    return img
 
 
 def cog_mask(teeth=9, r_out=200, r_in=168, r_hole=0):
@@ -331,6 +344,36 @@ def reminders():
     return img
 
 
+def bubble_mask(box, tail, r=60):
+    m = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(m)
+    d.rounded_rectangle(box, r, fill=255)
+    d.polygon(tail, fill=255)
+    return m
+
+
+def open_rcs():
+    # two chat bubbles, 4.4 style: a teal one behind, a white one in front with three dots
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    back = bubble_mask([84, 92, 372, 300], [(300, 290), (352, 290), (356, 356)])
+    front = bubble_mask([148, 196, 432, 400], [(188, 390), (240, 390), (168, 452)])
+    both = Image.new("L", (S, S), 0)
+    both.paste(255, (0, 0), back)
+    both.paste(255, (0, 0), front)
+    img.alpha_composite(shadow(both, offset=14, blur=18, alpha=130))
+    img.alpha_composite(shaded(back, (0x4c, 0xd6, 0xb4), (0x1f, 0x9a, 0x7e)))
+    img.alpha_composite(gloss(back, 80))
+    img.alpha_composite(edge(back, (0x12, 0x6b, 0x56), 2))
+    img.alpha_composite(shadow(front, offset=6, blur=8, alpha=90))
+    img.alpha_composite(shaded(front, (0xff, 0xff, 0xff), (0xdc, 0xdc, 0xdc)))
+    img.alpha_composite(edge(front, (0x9a, 0x9a, 0x9a), 2))
+    dots = ImageDraw.Draw(img)
+    for x in (222, 290, 358):
+        dots.ellipse([x - 20, 278, x + 20, 318], fill=(0x1f, 0x9a, 0x7e, 255))
+        dots.ellipse([x - 12, 284, x + 4, 298], fill=(0x7f, 0xe3, 0xcb, 255))
+    return img
+
+
 def app_icon(img, app):
     for dens, px in DENSITIES.items():
         d = os.path.join(ROOT, "apps", app, "res", "mipmap-" + dens)
@@ -354,8 +397,9 @@ def main():
     save(organic_maps(), "CandyIconOrganicMaps", "candy_kitkat_icon")
     app_icon(notes(), "Notes")
     app_icon(reminders(), "Reminders")
+    app_icon(open_rcs(), "OpenRcs")
     icons = (aurora(), microg_cog(), microg_cog(True), companion(), organic_maps(), notes(),
-             reminders())
+             reminders(), open_rcs())
     sheet = Image.new("RGBA", (len(icons) * 200, 200), (0x2b, 0x2b, 0x2b, 255))
     for i, im in enumerate(icons):
         sheet.alpha_composite(im.resize((192, 192), Image.LANCZOS), (i * 200 + 4, 4))
