@@ -57,7 +57,8 @@ android_app {
 // for the standalone APK.
 cc_library_shared {
     name: "libcandyos_gallery_filters",
-    product_specific: true,
+    // not product_specific: an SDK-built library packed into its app (the moto g8
+    // has no SDK variant for product modules, which failed build #38)
     sdk_version: "current",
     min_sdk_version: "29",
     srcs: [
