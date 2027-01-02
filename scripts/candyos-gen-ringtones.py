@@ -675,21 +675,310 @@ def fudge():
     return finish(buf)
 
 
+
+# --- One for each Android dessert, in that version's spirit --------------------
+
+def bitcrush(x, bits=6, hold=3):
+    x = np.round(x * (2 ** bits)) / (2 ** bits)
+    return np.repeat(x[::hold], hold)[:len(x)]
+
+
+def whoosh(seconds, f0, f1):
+    t = t_of(seconds)
+    noise = rng.uniform(-1, 1, len(t))
+    cut = np.geomspace(f0, f1, len(t))
+    return lowpass(noise, cut) * np.sin(np.pi * t / seconds) ** 2
+
+
+def finish_lr(left, right, delay_s=None):
+    if delay_s:
+        left, right = echo(left, delay_s), echo(right, delay_s * 1.5)
+    st = np.tanh(np.stack([left, right], axis=1) * 1.2)
+    return st / np.max(np.abs(st)) * 0.89
+
+
+def cupcake():
+    """Android 1.5 (2009): the first dessert. Simple, lo-fi, plucky, a little robot bop."""
+    buf, beat = blank(120, 2)
+    mel = [(72, 0), (74, .5), (76, 1), (79, 1.5), (76, 2), (72, 2.5), (74, 3), (67, 3.5),
+           (72, 4), (74, 4.5), (76, 5), (79, 5.5), (81, 6), (79, 6.5), (76, 7), (72, 7.5)]
+    play(buf, lambda f, t: square(f, t, 0.5), [(n, b, .4) for n, b in mel], beat, 0.22, a=0.002, d=0.08, s=0.5, r=0.03)
+    play(buf, tri, [(48, b, .8) for b in range(0, 8, 2)] + [(55, b, .8) for b in range(1, 8, 2)], beat, 0.5,
+         a=0.002, d=0.1, s=0.7, r=0.03)
+    for b in range(8):
+        place(buf, kick(0.1), b * beat, 0.35 if b % 2 == 0 else 0)
+        place(buf, hat(0.03), b * beat + beat / 2, 0.3)
+    return finish(bitcrush(buf, 5, 4))
+
+
+def donut():
+    """Android 1.6: rounder and friendlier. A bouncy, doughy bassline and sweet blips."""
+    buf, beat = blank(112, 2)
+    bass = [(43, 0), (43, .75), (50, 1.5), (43, 2), (45, 3), (47, 3.5),
+            (48, 4), (48, 4.75), (55, 5.5), (48, 6), (50, 7), (47, 7.5)]
+    for n, b in bass:
+        tt = t_of(beat * 0.5)
+        f = hz(n) * (1 + 0.5 * np.exp(-tt * 40))
+        s = np.sin(2 * np.pi * np.cumsum(f) / SR) * adsr(len(tt), a=0.002, d=0.15, s=0.5, r=0.04)
+        place(buf, s, b * beat, 0.6)
+    mel = [(79, .5), (83, 1), (86, 1.5), (83, 2.5), (81, 4.5), (84, 5), (88, 5.5), (86, 6.5), (83, 7)]
+    struck(buf, lambda f, t: np.sin(2 * np.pi * f * t) * np.exp(-t * 8) + 0.2 * np.sin(4 * np.pi * f * t) * np.exp(-t * 14),
+           mel, beat, 0.3, ring=0.6)
+    beat_grid(buf, beat, 2, kick_at=(0, 2), snare_at=(1, 3), kg=0.4, sg=0.25, hg=0.2)
+    return finish(bitcrush(buf, 8, 2), stereo_width=0.2)
+
+
+def eclair():
+    """Android 2.0/2.1, the Droid era: dark, techy, robotic and metallic."""
+    buf, beat = blank(104, 4)
+    for bar in range(4):
+        root = [45, 45, 41, 43][bar]
+        for i in range(8):
+            tt = t_of(beat * 0.45)
+            s = lowpass(square(hz(root - 12 + (12 if i % 4 == 3 else 0)), tt, 0.5), 700) * adsr(len(tt), a=0.002, d=0.1, s=0.6, r=0.02)
+            place(buf, s, (bar * 4 + i / 2) * beat, 0.45)
+        for k in (0, 1.5, 3):
+            tt = t_of(0.5)
+            metal = fm_bell(hz(root + 24), tt, ratio=1.41, index=6, decay=6)
+            place(buf, metal, (bar * 4 + k) * beat, 0.18)
+    lead = [(69, 0, 1), (72, 1, 1), (76, 2, 2), (74, 4, 1), (72, 5, 1), (71, 6, 2),
+            (69, 8, 1), (72, 9, 1), (77, 10, 2), (76, 12, 1.5), (74, 13.5, .5), (76, 14, 2)]
+    play(buf, lambda f, t: np.sign(np.sin(2 * np.pi * f * t)) * 0.5 + saw(f, t) * 0.4, lead, beat, 0.08,
+         a=0.01, d=0.1, s=0.8, r=0.05)
+    beat_grid(buf, beat, 4, kick_at=(0, 0.75, 2), snare_at=(1, 3), kg=0.7, sg=0.5, hg=0.2)
+    return finish(buf, stereo_width=0.25)
+
+
+def froyo():
+    """Android 2.2: frozen yogurt and the big speed-up. Icy, quick and cool."""
+    buf, beat = blank(136, 4)
+    prog = [[69, 72, 76], [65, 69, 72], [67, 71, 74], [64, 67, 71]]
+    for c, ch in enumerate(prog):
+        for i in range(16):
+            n = ch[i % 3] + 12 * (1 + (i // 8))
+            place(buf, fm_bell(hz(n), t_of(0.5), ratio=5.0, index=1.0, decay=7), (c * 4 + i / 4) * beat, 0.12)
+        for n in ch:
+            note_at(buf, lambda f, t: lowpass(saw(f, t), 2200), n - 12, c * 4 * beat, 4 * beat, 0.05, a=0.2, d=0.3, s=0.7, r=0.3)
+        play(buf, tri, [(ch[0] - 24, c * 4 + k, .9) for k in range(4)], beat, 0.4, a=0.003, d=0.1, s=0.7, r=0.03)
+    beat_grid(buf, beat, 4, kick_at=(0, 2), snare_at=(1, 3), hats=(0.25, 0.5, 0.75), kg=0.5, sg=0.35, hg=0.2)
+    return finish(buf, stereo_width=0.4, delay_s=beat * 0.75)
+
+
+def gingerbread():
+    """Android 2.3: green on black, the Nexus S. Warm, a bit gritty, a spicy groove."""
+    buf, beat = blank(100, 4)
+    for bar in range(4):
+        root = [50, 50, 48, 45][bar]
+        for k, n in ((0, root), (0.75, root), (1.5, root + 12), (2.5, root + 7), (3.25, root + 10)):
+            tt = t_of(beat * 0.4)
+            s = np.tanh(lowpass(saw(hz(n - 12), tt), 900 + 1500 * np.exp(-tt * 15)) * 2) * adsr(len(tt), a=0.002, d=0.1, s=0.6, r=0.03)
+            place(buf, s, (bar * 4 + k) * beat, 0.35)
+        for n in (root + 12, root + 15, root + 19):
+            for k in (1, 3):
+                place(buf, epiano(hz(n), t_of(0.7)), (bar * 4 + k) * beat, 0.08)
+    mel = [(74, 0, .5), (77, .5, .5), (79, 1, 1), (77, 2.5, .5), (74, 3, 1), (72, 4, .5), (74, 4.5, .5), (77, 5, 2),
+           (74, 8, .5), (77, 8.5, .5), (81, 9, 1), (79, 10.5, .5), (77, 11, 1), (74, 12, 2), (72, 14, 1), (74, 15, 1)]
+    play(buf, lambda f, t: square(f, t, 0.5) * 0.6 + saw(f, t) * 0.3, mel, beat, 0.1, a=0.005, d=0.1, s=0.7, r=0.04)
+    beat_grid(buf, beat, 4, kick_at=(0, 1.75, 2.5), snare_at=(1, 3), hats=(0, 0.5), kg=0.6, sg=0.45, hg=0.2)
+    return finish(buf, stereo_width=0.25)
+
+
+def honeycomb_tablet():
+    """Android 3.0, the tablet release: blue, holographic, spacey and wide."""
+    buf, beat = blank(90, 3)
+    chords = [[57, 64, 67, 71, 76], [53, 60, 64, 67, 72], [55, 62, 67, 71, 74]]
+    for c, ch in enumerate(chords):
+        length = 4 * beat
+        tt = t_of(length + 1.0)
+        for n in ch:
+            for det in (0.996, 1.004):
+                sweep = 600 + 2400 * (0.5 - 0.5 * np.cos(2 * np.pi * tt / (length + 1.0)))
+                s = lowpass(saw(hz(n) * det, tt), sweep) * adsr(len(tt), a=0.8, d=0.5, s=0.8, r=1.0)
+                place(buf, s, c * length, 0.035)
+        for i in range(8):
+            n = ch[(i * 2) % 5] + 12
+            place(buf, fm_bell(hz(n), t_of(1.2), ratio=2.0, index=1.5, decay=2.5), (c * 4 + i / 2) * beat, 0.1)
+        place(buf, whoosh(1.5, 300, 6000), (c * 4 + 2.5) * beat, 0.12)
+        note_at(buf, lambda f, t: np.sin(2 * np.pi * f * t), ch[0] - 24, c * length, length, 0.35, a=0.2, d=0.3, s=0.8, r=0.4)
+    return finish(buf, stereo_width=0.5, delay_s=beat * 0.75)
+
+
+def ice_cream_sandwich():
+    """Android 4.0: Holo arrives. Clean, confident, crisp and modern."""
+    buf, beat = blank(118, 4)
+    prog = [[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64]]  # D Bm G A
+    for c, ch in enumerate(prog):
+        for k in (0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5):
+            for n in ch:
+                place(buf, pluck(hz(n + 12), t_of(0.3), 2500), (c * 4 + k) * beat, 0.05 if k % 1 else 0.07)
+        play(buf, lambda f, t: saw(f, t), [(ch[0] - 12, c * 4 + k, .45) for k in (0, 1, 2, 3)], beat, 0.15,
+             a=0.003, d=0.1, s=0.6, r=0.03)
+    mel = [(78, 0, 1), (76, 1, .5), (74, 1.5, .5), (76, 2, 2), (74, 4, 1), (71, 5, 1), (74, 6, 2),
+           (78, 8, 1), (81, 9, 1), (79, 10, 1.5), (78, 11.5, .5), (76, 12, 2), (73, 14, 2)]
+    play(buf, lambda f, t: tri(f, t) * 0.6 + np.sin(2 * np.pi * 2 * f * t) * 0.3, mel, beat, 0.22, a=0.01, d=0.1, s=0.8, r=0.06)
+    beat_grid(buf, beat, 4, kick_at=(0, 2, 2.5), snare_at=(1, 3), kg=0.6, sg=0.45, hg=0.25, snare_fn=lambda: clap())
+    return finish(buf, stereo_width=0.35, delay_s=beat * 0.75)
+
+
+def jelly_bean():
+    """Android 4.1-4.3, Project Butter: everything silky smooth. Flowing, buttery arps."""
+    buf, beat = blank(104, 4)
+    prog = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]]
+    for c, ch in enumerate(prog):
+        up = ch + [n + 12 for n in ch]
+        seq = up + up[::-1]
+        for i in range(16):
+            note_at(buf, lambda f, t: np.sin(2 * np.pi * f * t) + 0.25 * np.sin(4 * np.pi * f * t),
+                    seq[i] + 12, (c * 4 + i / 4) * beat, beat * 0.5, 0.1, a=0.02, d=0.1, s=0.6, r=0.1)
+        for n in ch:
+            note_at(buf, lambda f, t: lowpass(saw(f, t), 1200), n - 12, c * 4 * beat, 4 * beat, 0.04, a=0.4, d=0.4, s=0.8, r=0.4)
+        note_at(buf, lambda f, t: np.sin(2 * np.pi * f * t), ch[0] - 24, c * 4 * beat, 4 * beat, 0.35, a=0.05, d=0.3, s=0.8, r=0.3)
+    beat_grid(buf, beat, 4, kick_at=(0, 2), snare_at=(1, 3), hats=(0.5,), kg=0.35, sg=0.2, hg=0.15, snare_fn=lambda: clap())
+    return finish(buf, stereo_width=0.45, delay_s=beat * 0.75)
+
+
+def kitkat():
+    """Android 4.4, CandyOS's home: cheerful, playful, a little candy-pop anthem."""
+    buf, beat = blank(126, 4)
+    prog = [[65, 69, 72], [62, 65, 69], [58, 62, 65], [60, 64, 67]]  # F Dm Bb C
+    for c, ch in enumerate(prog):
+        for k in (0, 0.75, 1.5, 2.5, 3):
+            for n in ch:
+                place(buf, marimba(hz(n + 12), t_of(0.5)), (c * 4 + k) * beat, 0.08)
+        play(buf, tri, [(ch[0] - 12, c * 4 + k, .45) for k in (0, 1, 1.5, 2, 3)], beat, 0.42, a=0.003, d=0.1, s=0.6, r=0.03)
+    hook = [(77, 0, .5), (79, .5, .5), (81, 1, 1), (84, 2, 1), (81, 3, .5), (79, 3.5, .5), (77, 4, 1), (74, 5, 1), (77, 6, 2),
+            (77, 8, .5), (79, 8.5, .5), (81, 9, 1), (86, 10, 1), (84, 11, .5), (82, 11.5, .5), (81, 12, 1), (79, 13, 1), (77, 14, 2)]
+    play(buf, lambda f, t: square(f, t, 0.5) * 0.4 + tri(f, t) * 0.5, hook, beat, 0.18, a=0.004, d=0.08, s=0.7, r=0.04)
+    struck(buf, fm_bell, [(n + 12, b) for n, b, _ in hook[::3]], beat, 0.06)
+    beat_grid(buf, beat, 4, snare_fn=lambda: clap(), kg=0.6, sg=0.5)
+    return finish(buf, stereo_width=0.35, delay_s=beat * 0.75)
+
+
+def lollipop_material():
+    """Android 5.0, Material Design: bold colour, paper and ink. Bright plucks that ripple out."""
+    buf, beat = blank(120, 4)
+    prog = [[64, 67, 71], [60, 64, 67], [62, 66, 69], [59, 62, 66]]
+    for c, ch in enumerate(prog):
+        for i, k in enumerate((0, 0.5, 1.25, 2, 2.75, 3.5)):
+            n = ch[i % 3] + 12
+            place(buf, pluck(hz(n), t_of(0.6), 5000), (c * 4 + k) * beat, 0.16)
+            place(buf, pluck(hz(n + 12), t_of(0.4), 3000), (c * 4 + k + 0.25) * beat, 0.05)   # the ripple
+        play(buf, lambda f, t: np.sin(2 * np.pi * f * t) + 0.3 * square(f, t, 0.5), [(ch[0] - 12, c * 4 + k, .4) for k in (0, 1.5, 2, 3)],
+             beat, 0.35, a=0.003, d=0.1, s=0.6, r=0.03)
+    beat_grid(buf, beat, 4, kick_at=(0, 2), snare_at=(1, 3), kg=0.55, sg=0.4, hg=0.25, snare_fn=lambda: clap())
+    return finish(buf, stereo_width=0.4, delay_s=beat * 0.5)
+
+
+def marshmallow_doze():
+    """Android 6.0, the Doze release: soft, fluffy and sleepy, a gentle cloud of chords."""
+    buf, beat = blank(80, 3)
+    chords = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64]]
+    for c, ch in enumerate(chords):
+        length = 4 * beat
+        tt = t_of(length + 0.8)
+        for n in ch:
+            s = (np.sin(2 * np.pi * hz(n) * tt) + 0.3 * np.sin(4 * np.pi * hz(n) * tt)) * adsr(len(tt), a=0.7, d=0.5, s=0.8, r=0.8)
+            place(buf, s, c * length, 0.07)
+        for i, k in enumerate((0, 1.5, 2, 3)):
+            place(buf, musicbox(hz(ch[(i + 1) % 4] + 12), t_of(1.5)), (c * 4 + k) * beat, 0.15)
+    return finish(buf, stereo_width=0.45, delay_s=beat * 0.75)
+
+
+def nougat():
+    """Android 7.0, split-screen: two melodies, one in each ear, that fit together."""
+    buf_l, beat = blank(112, 4)
+    buf_r = np.zeros_like(buf_l)
+    left = [(72, 0), (76, 1), (79, 2), (76, 3), (74, 4), (77, 5), (81, 6), (77, 7),
+            (72, 8), (76, 9), (79, 10), (84, 11), (83, 12), (79, 13), (77, 14), (74, 15)]
+    right = [(79, 0.5), (84, 1.5), (83, 2.5), (79, 3.5), (81, 4.5), (86, 5.5), (84, 6.5), (81, 7.5),
+             (79, 8.5), (84, 9.5), (88, 10.5), (86, 11.5), (84, 12.5), (83, 13.5), (81, 14.5), (79, 15.5)]
+    struck(buf_l, marimba, left, beat, 0.35, ring=0.6)
+    struck(buf_r, lambda f, t: fm_bell(f, t, ratio=3.5, index=1.2, decay=4), right, beat, 0.25, ring=0.6)
+    bass = np.zeros_like(buf_l)
+    play(bass, tri, [(n, b, .9) for n, b in zip([48, 48, 50, 50, 48, 48, 43, 43] * 2, range(0, 16))], beat, 0.4,
+         a=0.003, d=0.1, s=0.6, r=0.03)
+    beat_grid(bass, beat, 4, kick_at=(0, 2), snare_at=(1, 3), kg=0.5, sg=0.35, hg=0.2)
+    return finish_lr(buf_l + bass, buf_r + bass, delay_s=beat * 0.5)
+
+
+def oreo():
+    """Android 8.0: notification dots and picture-in-picture. Dark bass, creamy bells, little dots."""
+    buf, beat = blank(108, 4)
+    for bar in range(4):
+        root = [41, 41, 44, 46][bar]
+        for k, n in ((0, root), (1.5, root), (2, root + 7), (3, root + 12)):
+            tt = t_of(beat * 0.8)
+            s = lowpass(saw(hz(n - 12), tt) + square(hz(n - 12), tt, 0.5) * 0.4, 500) * adsr(len(tt), a=0.003, d=0.2, s=0.7, r=0.05)
+            place(buf, s, (bar * 4 + k) * beat, 0.45)
+        for n in (root + 24, root + 27, root + 31):
+            note_at(buf, lambda f, t: np.sin(2 * np.pi * f * t) + 0.2 * np.sin(6 * np.pi * f * t), n, bar * 4 * beat, 4 * beat, 0.06,
+                    a=0.3, d=0.3, s=0.8, r=0.4)
+        for i in range(3):   # the dots
+            tt = t_of(0.07)
+            place(buf, np.sin(2 * np.pi * hz(root + 43 + i * 2) * tt) * np.exp(-tt * 40), (bar * 4 + 3 + i / 4) * beat, 0.2)
+    mel = [(77, 0), (80, 1), (82, 2), (84, 4), (82, 5), (80, 6), (77, 8), (80, 9), (84, 10), (87, 12), (85, 13), (84, 14)]
+    struck(buf, lambda f, t: fm_bell(f, t, ratio=2.0, index=1.0, decay=2.5), mel, beat, 0.2, ring=1.5)
+    beat_grid(buf, beat, 4, kick_at=(0, 2.5), snare_at=(1, 3), kg=0.55, sg=0.4, hg=0.2)
+    return finish(buf, stereo_width=0.35)
+
+
+def pie():
+    """Android 9: gesture navigation and adaptive everything. Minimal, modern, with swipes."""
+    buf, beat = blank(116, 4)
+    prog = [[62, 65, 69, 72], [58, 62, 65, 69], [60, 64, 67, 70], [57, 60, 64, 67]]
+    for c, ch in enumerate(prog):
+        for k in (0, 2.5):
+            for n in ch:
+                tt = t_of(beat * 1.2)
+                s = lowpass(saw(hz(n), tt) + saw(hz(n) * 1.005, tt), 1800 * np.exp(-tt * 2) + 300) * adsr(len(tt), a=0.01, d=0.3, s=0.4, r=0.1)
+                place(buf, s, (c * 4 + k) * beat, 0.04)
+        place(buf, whoosh(0.5, 400, 7000), (c * 4 + 3.5) * beat, 0.22)   # the swipe
+        note_at(buf, lambda f, t: np.sin(2 * np.pi * f * t), ch[0] - 24, c * 4 * beat, 3.5 * beat, 0.4, a=0.01, d=0.3, s=0.7, r=0.1)
+    mel = [(81, 0), (79, 0.75), (77, 1.5), (74, 3), (77, 4), (81, 4.75), (84, 5.5), (82, 7),
+           (81, 8), (79, 8.75), (76, 9.5), (72, 11), (76, 12), (79, 12.75), (81, 13.5), (76, 15)]
+    struck(buf, lambda f, t: np.sin(2 * np.pi * f * t) * np.exp(-t * 5) + 0.3 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t * 9),
+           mel, beat, 0.25, ring=0.8)
+    beat_grid(buf, beat, 4, kick_at=(0, 1.75, 2.5), snare_at=(1, 3), hats=(0.5,), kg=0.55, sg=0.3, hg=0.2, snare_fn=lambda: clap())
+    return finish(buf, stereo_width=0.35, delay_s=beat * 0.75)
+
+
+def quince_tart():
+    """Android 10 ('Quince Tart' inside Google), the last dessert: dark theme, reflective, a fond farewell."""
+    buf, beat = blank(76, 3)
+    chords = [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 67]]
+    mel = [(76, 0), (74, 1), (72, 2), (71, 2.5), (72, 3), (69, 4), (72, 5), (77, 6), (76, 7), (74, 8), (76, 9), (79, 10), (76, 11)]
+    for c, ch in enumerate(chords):
+        for k, n in enumerate(ch):
+            place(buf, epiano(hz(n - 12), t_of(3.0)), (c * 4 + k * 0.08) * beat, 0.1)
+            place(buf, epiano(hz(n - 12), t_of(2.0)), (c * 4 + 2 + k * 0.08) * beat, 0.06)
+        note_at(buf, lambda f, t: np.sin(2 * np.pi * f * t), ch[0] - 24, c * 4 * beat, 4 * beat, 0.3, a=0.1, d=0.3, s=0.8, r=0.4)
+    struck(buf, lambda f, t: epiano(f, t) + 0.2 * musicbox(f * 2, t), mel, beat, 0.2, ring=2.0)
+    return finish(buf, stereo_width=0.4, delay_s=beat * 0.75)
+
+
 TONES = {
     # ringtones (looped)
-    "Gumdrop": ("ringtones", gumdrop), "Lollipop": ("ringtones", lollipop), "Taffy": ("ringtones", taffy),
+    "Gumdrop": ("ringtones", gumdrop), "Gobstopper": ("ringtones", lollipop), "Taffy": ("ringtones", taffy),
     "Jawbreaker": ("ringtones", jawbreaker), "Sherbet": ("ringtones", sherbet),
     "Bubblegum": ("ringtones", bubblegum), "Butterscotch": ("ringtones", butterscotch),
     "Caramel": ("ringtones", caramel), "Licorice": ("ringtones", licorice),
-    "Marshmallow": ("ringtones", marshmallow), "Peppermint": ("ringtones", peppermint),
+    "Meringue": ("ringtones", marshmallow), "Peppermint": ("ringtones", peppermint),
     "RockCandy": ("ringtones", rock_candy), "Toffee": ("ringtones", toffee),
+    # one for each Android dessert, 1.5 to 10
+    "Cupcake": ("ringtones", cupcake), "Donut": ("ringtones", donut), "Eclair": ("ringtones", eclair),
+    "Froyo": ("ringtones", froyo), "Gingerbread": ("ringtones", gingerbread),
+    "Honeycomb": ("ringtones", honeycomb_tablet), "IceCreamSandwich": ("ringtones", ice_cream_sandwich),
+    "JellyBean": ("ringtones", jelly_bean), "KitKat": ("ringtones", kitkat),
+    "Lollipop": ("ringtones", lollipop_material), "Marshmallow": ("ringtones", marshmallow_doze),
+    "Nougat": ("ringtones", nougat), "Oreo": ("ringtones", oreo), "Pie": ("ringtones", pie),
+    "QuinceTart": ("ringtones", quince_tart),
     # notifications
     "Fizz": ("notifications", fizz), "Sprinkle": ("notifications", sprinkle), "Bonbon": ("notifications", bonbon),
     "Crunch": ("notifications", crunch), "Mint": ("notifications", mint), "Drop": ("notifications", drop),
     "Truffle": ("notifications", truffle), "Praline": ("notifications", praline),
     # alarms (looped)
     "SugarRush": ("alarms", sugar_rush), "Candyfloss": ("alarms", candyfloss),
-    "Honeycomb": ("alarms", honeycomb), "Fudge": ("alarms", fudge),
+    "Brittle": ("alarms", honeycomb), "Fudge": ("alarms", fudge),
 }
 
 
@@ -701,6 +990,7 @@ def write_ogg(stereo, path, loop=True):
             w.setnchannels(2)
             w.setsampwidth(2)
             w.setframerate(SR)
+            stereo = stereo / np.max(np.abs(stereo)) * 0.89   # same peak level for every sound
             w.writeframes((stereo * 32767).astype("<i2").tobytes())
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-q:a", "5",
                         "-metadata", f"ANDROID_LOOP={'true' if loop else 'false'}", "-metadata", "artist=CandyOS",
@@ -716,6 +1006,8 @@ def main():
     only = sys.argv[2:] or list(TONES)
     for name in only:
         kind, make = TONES[name]
+        global rng   # each sound gets its own seed, so regenerating one never changes the others
+        rng = np.random.default_rng(sum(map(ord, name)))
         os.makedirs(os.path.join(out, kind), exist_ok=True)
         write_ogg(make(), os.path.join(out, kind, f"{name}.ogg"), loop=kind != "notifications")
         print(f"candyos: {kind}/{name}.ogg")

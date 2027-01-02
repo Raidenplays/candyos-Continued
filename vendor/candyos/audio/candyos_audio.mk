@@ -176,12 +176,27 @@ PRODUCT_COPY_FILES += \
     $(CANDY_SOUNDS)/ringtones/Bubblegum.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Bubblegum.ogg \
     $(CANDY_SOUNDS)/ringtones/Butterscotch.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Butterscotch.ogg \
     $(CANDY_SOUNDS)/ringtones/Caramel.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Caramel.ogg \
+    $(CANDY_SOUNDS)/ringtones/Cupcake.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Cupcake.ogg \
+    $(CANDY_SOUNDS)/ringtones/Donut.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Donut.ogg \
+    $(CANDY_SOUNDS)/ringtones/Eclair.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Eclair.ogg \
+    $(CANDY_SOUNDS)/ringtones/Froyo.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Froyo.ogg \
+    $(CANDY_SOUNDS)/ringtones/Gingerbread.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Gingerbread.ogg \
+    $(CANDY_SOUNDS)/ringtones/Gobstopper.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Gobstopper.ogg \
     $(CANDY_SOUNDS)/ringtones/Gumdrop.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Gumdrop.ogg \
+    $(CANDY_SOUNDS)/ringtones/Honeycomb.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Honeycomb.ogg \
+    $(CANDY_SOUNDS)/ringtones/IceCreamSandwich.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/IceCreamSandwich.ogg \
     $(CANDY_SOUNDS)/ringtones/Jawbreaker.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Jawbreaker.ogg \
+    $(CANDY_SOUNDS)/ringtones/JellyBean.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/JellyBean.ogg \
+    $(CANDY_SOUNDS)/ringtones/KitKat.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/KitKat.ogg \
     $(CANDY_SOUNDS)/ringtones/Licorice.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Licorice.ogg \
     $(CANDY_SOUNDS)/ringtones/Lollipop.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Lollipop.ogg \
     $(CANDY_SOUNDS)/ringtones/Marshmallow.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Marshmallow.ogg \
+    $(CANDY_SOUNDS)/ringtones/Meringue.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Meringue.ogg \
+    $(CANDY_SOUNDS)/ringtones/Nougat.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Nougat.ogg \
+    $(CANDY_SOUNDS)/ringtones/Oreo.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Oreo.ogg \
     $(CANDY_SOUNDS)/ringtones/Peppermint.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Peppermint.ogg \
+    $(CANDY_SOUNDS)/ringtones/Pie.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Pie.ogg \
+    $(CANDY_SOUNDS)/ringtones/QuinceTart.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/QuinceTart.ogg \
     $(CANDY_SOUNDS)/ringtones/RockCandy.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/RockCandy.ogg \
     $(CANDY_SOUNDS)/ringtones/Sherbet.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Sherbet.ogg \
     $(CANDY_SOUNDS)/ringtones/Taffy.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Taffy.ogg \
@@ -194,7 +209,7 @@ PRODUCT_COPY_FILES += \
     $(CANDY_SOUNDS)/notifications/Praline.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Praline.ogg \
     $(CANDY_SOUNDS)/notifications/Sprinkle.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Sprinkle.ogg \
     $(CANDY_SOUNDS)/notifications/Truffle.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Truffle.ogg \
+    $(CANDY_SOUNDS)/alarms/Brittle.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/Brittle.ogg \
     $(CANDY_SOUNDS)/alarms/Candyfloss.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/Candyfloss.ogg \
     $(CANDY_SOUNDS)/alarms/Fudge.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/Fudge.ogg \
-    $(CANDY_SOUNDS)/alarms/Honeycomb.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/Honeycomb.ogg \
     $(CANDY_SOUNDS)/alarms/SugarRush.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/SugarRush.ogg
