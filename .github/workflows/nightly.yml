@@ -1,0 +1,61 @@
+name: Nightly
+
+# CandyOS nightlies, like CyanogenMod's: overnight (2 AM in Nova Scotia), each
+# phone that already has a published build is built and published as a nightly,
+# but only when the code changed since its last nightly. On a quiet day the
+# build server isn't even started, so it costs nothing.
+#
+# A scheduled workflow only runs from the repo's default branch, so this file
+# is there; it always builds BUILD_BRANCH (main, where every phone builds from).
+# "Run workflow" starts the same check by hand (force: build even if unchanged).
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build every phone even if nothing changed
+        type: boolean
+        default: false
+
+env:
+  BUILD_BRANCH: main
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency: candyos-nightly
+
+jobs:
+  check:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      devices: ${{ steps.check.outputs.devices }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BUILD_BRANCH }}
+      - id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE: ${{ inputs.force || false }}
+        run: bash scripts/candyos-nightly-check.sh "$BUILD_BRANCH" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Nightly
+    needs: check
+    if: needs.check.outputs.devices != '[]'
+    strategy:
+      # One server, one build at a time; one phone failing doesn't stop the rest.
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.check.outputs.devices) }}
+    uses: ./.github/workflows/build.yml
+    with:
+      target: ${{ matrix.target }}
+      publish: true
+      ref: main
+    secrets: inherit

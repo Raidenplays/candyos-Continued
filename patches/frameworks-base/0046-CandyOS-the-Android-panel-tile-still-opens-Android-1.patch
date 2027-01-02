@@ -1,0 +1,66 @@
+From c5a3bfe86d8006a3672c45e0570cc2e9efe6d66d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:12:42 -0400
+Subject: [PATCH] CandyOS: the Android panel tile still opens Android 17's
+ shade
+
+The stock-shade safety net lets CM11's "Android panel" quick settings tile
+through: openSystemPanel() marks the opening as wanted, and the pass lasts
+until that panel has opened and closed again.
+---
+ .../systemui/candyshade/CandyShadeHost.java   | 24 +++++++++++++++----
+ 1 file changed, 20 insertions(+), 4 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+index ee51f53a0..ed009af53 100644
+--- a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+@@ -91,6 +91,9 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+     private final com.android.systemui.shade.ShadeExpansionStateManager
+             mShadeExpansionStateManager;
+     private final com.android.systemui.statusbar.policy.KeyguardStateController mKeyguardState;
++    // set by the "Android panel" tile: Android 17's shade may open until it closes
++    private boolean mSystemPanelOpening;
++    private boolean mSystemPanelOpened;
+ 
+     @Inject
+     public CandyShadeHost(Context context, WindowManager windowManager,
+@@ -133,11 +136,21 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+         addWindow();
+ 
+         mNotifPipeline.addOnAfterRenderListListener(this::onShadeListChanged);
+-        // CandyOS backstop: outside the lock screen, Android 17's own shade never opens.
+-        // If anything still starts pulling it down, shut it at once; CM11's shade is
+-        // the only one.
++        // CandyOS backstop: outside the lock screen, Android 17's own shade only opens
++        // from CM11's "Android panel" tile. If anything else starts pulling it down,
++        // shut it at once.
+         mShadeExpansionStateManager.addExpansionListener(event -> {
+-            if (event.getFraction() > 0f && !mKeyguardState.isShowing()) {
++            if (event.getFraction() <= 0f) {
++                // opened and closed again: the Android panel tile's pass is used up
++                if (mSystemPanelOpened) {
++                    mSystemPanelOpening = false;
++                    mSystemPanelOpened = false;
++                }
++                return;
++            }
++            if (mSystemPanelOpening) mSystemPanelOpened = true;
++            // the "Android panel" tile opens it on purpose (openSystemPanel)
++            if (!mSystemPanelOpening && !mKeyguardState.isShowing()) {
+                 android.util.Log.w(TAG, "CandyOS: Android 17's shade started opening; closing it");
+                 mShadeController.instantCollapseShade();
+             }
+@@ -268,6 +281,9 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+     @Override
+     public void openSystemPanel() {
+         // straight to Android 17's shade controller: the command queue now opens CM11's shade
++        // the safety net below lets this one through until the panel closes again
++        mSystemPanelOpening = true;
++        mSystemPanelOpened = false;
+         mShadeController.animateExpandQs();
+     }
+ 
+-- 
+2.43.0
+

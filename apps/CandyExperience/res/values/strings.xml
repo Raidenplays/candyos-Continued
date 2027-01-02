@@ -172,4 +172,29 @@
     <string name="test_second_title">Second Activity</string>
     <string name="test_second_explanation">The transition that opened this activity used the ported 4.4 activity-open animation. Press RECENTS now to see the KitKat vertical card list — this activity appears as a card with its icon and title; dismissing the card and tapping back exercise the donor behaviors. Finishing plays the 4.4 close animation.</string>
     <string name="test_second_finish">Finish (4.4 close animation)</string>
+    <!-- CandyOS setup: Wi-Fi list and launcher picker -->
+    <string name="setup_wifi_scanning">Searching for Wi-Fi networks…</string>
+    <string name="setup_wifi_turning_on">Turning on Wi-Fi…</string>
+    <string name="setup_wifi_connected">Connected</string>
+    <string name="setup_wifi_secured">Secured with %1$s, %2$s</string>
+    <string name="setup_wifi_open">Open, %1$s</string>
+    <string name="setup_wifi_password">Password</string>
+    <string name="setup_wifi_connect">Connect</string>
+    <string-array name="setup_wifi_signal">
+        <item>poor signal</item>
+        <item>fair signal</item>
+        <item>good signal</item>
+        <item>excellent signal</item>
+    </string-array>
+    <string name="setup_launcher_title">Home screen</string>
+    <string name="setup_launcher_body">Choose the home screen app you want. You can change it later in Settings &gt; Home.</string>
+
+    <!-- Setup: About you (4.4's "This phone belongs to...") -->
+    <string name="setup_owner_title">This phone belongs to\u2026</string>
+    <string name="setup_owner_body">Your name and photo personalize some apps, and show as \u201cMe\u201d in People. You can skip this.</string>
+    <string name="setup_owner_first_name">First name</string>
+    <string name="setup_owner_last_name">Last name</string>
+    <string name="setup_owner_photo">Your photo</string>
+    <string name="setup_owner_take_photo">Take photo</string>
+    <string name="setup_owner_choose_photo">Choose photo</string>
 </resources>

@@ -1,0 +1,24 @@
+From c4206a05eed7af7a6098f1a4f3d91dcffc4821fc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:40:35 -0400
+Subject: [PATCH] CandyOS: ship Candy Pop, the example theme
+
+---
+ config/common.mk | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index c6c2399..c9240a4 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -318,6 +318,7 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/candyos/sepolicy/private
+ # CandyOS: CyanogenMod 11's theme engine apps (packages/apps/ThemeChooser,
+ # packages/providers/ThemesProvider, vendored from the CandyOS repo)
+ PRODUCT_PACKAGES += \
++    CandyPopTheme \
+     ThemeChooser \
+     ThemesProvider
+ 
+-- 
+2.43.0
+

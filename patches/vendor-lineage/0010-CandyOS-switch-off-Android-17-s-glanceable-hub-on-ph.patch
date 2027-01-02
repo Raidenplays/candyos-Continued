@@ -1,0 +1,62 @@
+From cd7f81b61c6a908bc6a268f4adf54c2a10e0f1e8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 06:59:04 -0400
+Subject: [PATCH] CandyOS: switch off Android 17's glanceable hub on phones
+
+LineageOS enables the glanceable hub (the Material widget card that slides
+in from the right of the lock screen) on every phone. CandyOS's lock screen
+is CM11's, whose widgets live on its own pages, so the hub, its swipe and
+its Settings toggle are turned off.
+---
+ .../frameworks/base/core/res/res/values/config.xml       | 9 ++++-----
+ .../base/packages/SystemUI/res/values/config.xml         | 4 ++--
+ .../common/packages/apps/Settings/res/values/config.xml  | 2 +-
+ 3 files changed, 7 insertions(+), 8 deletions(-)
+
+diff --git a/overlay/common/frameworks/base/core/res/res/values/config.xml b/overlay/common/frameworks/base/core/res/res/values/config.xml
+index b34eb8f..fa6e73f 100644
+--- a/overlay/common/frameworks/base/core/res/res/values/config.xml
++++ b/overlay/common/frameworks/base/core/res/res/values/config.xml
+@@ -173,11 +173,10 @@
+     <!-- Name of the font family to use in the default lockscreen clock -->
+     <string name="config_clockFontFamily" translatable="false" />
+ 
+-    <!-- Whether to enable glanceable hub features on this device. -->
+-    <bool name="config_glanceableHubEnabled">true</bool>
+-
+-    <!-- Whether glanceable hub is enabled by default. -->
+-    <bool name="config_glanceableHubEnabledByDefault">true</bool>
++    <!-- CandyOS: no glanceable hub. KitKat's lock screen has its own widget pages
++         (the CM11 lock screen), so Android 17's hub stays off and unreachable. -->
++    <bool name="config_glanceableHubEnabled">false</bool>
++    <bool name="config_glanceableHubEnabledByDefault">false</bool>
+ 
+     <!-- The default list of possible CMF Names|Style|ColorSource. This array can be
+          overridden device-specific resources. A wildcard (fallback) must be supplied.
+diff --git a/overlay/common/frameworks/base/packages/SystemUI/res/values/config.xml b/overlay/common/frameworks/base/packages/SystemUI/res/values/config.xml
+index 3bb817b..b2ac34e 100644
+--- a/overlay/common/frameworks/base/packages/SystemUI/res/values/config.xml
++++ b/overlay/common/frameworks/base/packages/SystemUI/res/values/config.xml
+@@ -41,6 +41,6 @@
+     <!-- Whether or not lockscreen shortcuts can be customized -->
+     <bool name="custom_lockscreen_shortcuts_enabled" translatable="false">true</bool>
+ 
+-    <!-- Configuration to swipe to open glanceable hub -->
+-    <bool name="config_swipeToOpenGlanceableHub">true</bool>
++    <!-- CandyOS: no glanceable hub (see core config_glanceableHubEnabled) -->
++    <bool name="config_swipeToOpenGlanceableHub">false</bool>
+ </resources>
+diff --git a/overlay/common/packages/apps/Settings/res/values/config.xml b/overlay/common/packages/apps/Settings/res/values/config.xml
+index 92a12f2..9c5d884 100644
+--- a/overlay/common/packages/apps/Settings/res/values/config.xml
++++ b/overlay/common/packages/apps/Settings/res/values/config.xml
+@@ -38,5 +38,5 @@
+     <string name="config_styles_and_wallpaper_picker_action" translatable="false">android.intent.action.SET_WALLPAPER</string>
+ 
+     <!-- Whether to show the "glanceable hub" settings on mobile. -->
+-    <bool name="config_show_glanceable_hub_toggle_setting_mobile">true</bool>
++    <bool name="config_show_glanceable_hub_toggle_setting_mobile">false</bool>
+ </resources>
+-- 
+2.43.0
+

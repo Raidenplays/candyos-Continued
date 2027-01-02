@@ -1,0 +1,29 @@
+// CandyOS: CyanogenMod 11's Themes provider (cm-11.0 00dcd04), on Android 17.
+// Platform-signed privileged app sharing CM11's org.cyanogenmod.themes user with the
+// Theme Chooser; it lists installed themes and icon packs for it. Needs the theme
+// framework from frameworks-base 0050+ (ThemeManager, ThemesContract, ThemePackages).
+android_app {
+    name: "ThemesProvider",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    platform_apis: true,
+    optimize: {
+        enabled: false,
+    },
+    // aapt2 on the phone: compiles themes' styles, layouts and XML drawables (ThemeCompiler)
+    required: [
+        "org.cyanogenmod.theme.xml",
+        "aapt2",
+    ],
+}
+
+// The theme engine feature CyanogenMod theme APKs require (see the file).
+prebuilt_etc {
+    name: "org.cyanogenmod.theme.xml",
+    src: "org.cyanogenmod.theme.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}

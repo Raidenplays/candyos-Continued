@@ -1,24 +1,26 @@
-// KitKat UI P16 Tier 1 (final): the Android 4.4 DeskClock ported per the
-// Launcher3-Modern pattern - donor UI verbatim from android-4.4.4_r1
-// (packages/apps/DeskClock + frameworks/opt/datetimepicker vendored
-// in-tree as com.android.deskclock.viewpager / com.android.datetimepicker),
-// modernized only where the build/API layer requires:
-//  - support-v4/v13 ViewPager/PagerAdapter vendored with the compat layer
-//    collapsed onto framework APIs (EdgeEffectCompat kept locally);
-//    androidx ExploreByTouchHelper for datetimepicker accessibility;
-//    SparseArrayCompat -> android.util.SparseArray.
-//  - targetSdk 29 (pre-30 on purpose, same reasoning as Music).
-//  - SCHEDULE_EXACT_ALARM manifest permission (API 31+; alarm schedule
-//    shim is app-side handled by the donor AlarmManager paths +
-//    AlarmClockManager intents, unchanged).
-//  - exported=true on intent-filter components (API 31+ manifest rule).
-//  - Application theme KitKatDeskClockTheme = donor Theme.Holo choice.
-// Module keeps the name DeskClock so PRODUCT_PACKAGES resolves unchanged.
+// CandyOS: CyanogenMod 11's clock (com.android.deskclock), from
+// CyanogenMod/android_packages_apps_DeskClock at cm-11.0 (16dfc66). It is the
+// Android 4.4 clock plus CM's additions: alarm profiles, world clock city
+// database and "add a city", timer alert sounds, flip/shake actions, random
+// song alarms. See README.md for what changed to run it on Android 10 to 17.
+//
+// com.android.datetimepicker (frameworks/opt/datetimepicker at 4.4) and the
+// support-v4 ViewPager are vendored in-tree, as before.
 android_app {
     name: "DeskClock",
-    product_specific: true,
-    min_sdk_version: "21",
-    sdk_version: "29",
+    // system_ext, like LineageParts and SetupWizard: product-partition apps
+    // must build against a public SDK, and this one needs platform APIs.
+    system_ext_specific: true,
+    // CM11 alarms can switch the system profile. Lineage's profile service
+    // takes that only from platform-signed privileged apps (as LineageParts,
+    // which owns the profiles screen), and its SDK is linked the same way.
+    certificate: "platform",
+    privileged: true,
+    privapp_allowlist: "privapp-permissions-deskclock.xml",
+    platform_apis: true,
+    min_sdk_version: "29",
+    // CandyOS: 34 (Android 14), the newest before Android 15's forced edge-to-edge
+    target_sdk_version: "34",
     srcs: [
         "src/**/*.java",
     ],
@@ -26,7 +28,7 @@ android_app {
         "res",
     ],
     static_libs: [
-        
+        "org.lineageos.platform.internal",
     ],
     optimize: {
         proguard_flags_files: ["proguard.flags"],

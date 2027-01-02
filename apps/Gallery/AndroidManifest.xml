@@ -35,8 +35,11 @@
     <permission android:name="com.android.gallery3d.permission.STORAGE_CHANGE"
             android:protectionLevel="signatureOrSystem" />
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -228,7 +231,8 @@
             <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/device_filter" />
         </activity>
-        <service android:name="com.android.gallery3d.ingest.IngestService" />
+        <service android:name="com.android.gallery3d.ingest.IngestService"
+                 android:foregroundServiceType="dataSync" />
 
         <activity android:exported="true" android:name="com.android.gallery3d.app.Wallpaper"
                 android:configChanges="keyboardHidden|orientation|screenSize"
@@ -309,7 +313,8 @@
 
         <activity android:name="com.android.gallery3d.util.ViewGifImage"
                 android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
-                android:configChanges="orientation|keyboardHidden|screenSize|keyboard|navigation">
+                android:configChanges="orientation|keyboardHidden|screenSize|keyboard|navigation"
+            android:exported="true">
             <intent-filter>
                 <action android:name="com.android.gallery3d.VIEW_GIF" />
                 <data android:mimeType="image/gif" />
@@ -356,7 +361,8 @@
 
         <!-- Receiver to keep the storage path for the camera in sync -->
         <receiver android:name="com.android.gallery3d.app.StorageChangeReceiver"
-            android:permission="com.android.gallery3d.permission.STORAGE_CHANGE" >
+            android:permission="com.android.gallery3d.permission.STORAGE_CHANGE"
+            android:exported="true">
             <intent-filter>
                 <action android:name="com.android.gallery3d.STORAGE_CHANGE" />
             </intent-filter>
@@ -364,14 +370,16 @@
 
         <activity android:name="org.codeaurora.gallery3d.video.SettingsActivity"
                 android:configChanges="keyboardHidden|orientation|screenSize"
-                android:label="@string/streaming_settings" >
+                android:label="@string/streaming_settings"
+            android:exported="true">
             <intent-filter>
                 <action android:name="org.codeaurora.settings.streaming" />
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <receiver android:name="org.codeaurora.gallery3d.video.DmReceiver" >
+        <receiver android:name="org.codeaurora.gallery3d.video.DmReceiver"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="streaming.action.WRITE_SETTINGS" />
@@ -382,7 +390,8 @@
                 android:configChanges="keyboardHidden|orientation|screenSize"
                 android:icon="@drawable/ic_menu_display_bookmark"
                 android:label="@string/bookmark_list"
-                android:theme="@android:style/Theme.Holo" >
+                android:theme="@android:style/Theme.Holo"
+            android:exported="true">
             <intent-filter>
                 <action android:name="org.codeaurora.bookmark.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -393,7 +402,8 @@
                 android:configChanges="orientation|keyboardHidden|screenSize|mnc|mcc">
         </activity>
         <activity android:name="org.codeaurora.gallery3d.video.StreamingSettingsEnablerActivity"
-                android:theme="@android:style/Theme.Translucent.NoTitleBar">
+                android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />

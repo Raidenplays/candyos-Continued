@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: a file manager shares whatever the user picks, so the whole file system it can
+     read is offered; access still needs the per-intent grant. -->
+<paths>
+    <root-path name="root" path="/" />
+</paths>

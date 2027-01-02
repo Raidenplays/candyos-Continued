@@ -1,0 +1,16 @@
+# CandyOS website + bug-report inbox. On the homelab:
+#   1. put the admin password in a .env file next to this one:
+#        CANDYOS_ADMIN_PASSWORD=<pick a long password>
+#   2. docker compose up -d --build
+#   3. point the Cloudflare tunnel's candyos.net hostname at http://localhost:8095
+#      (only the homelab itself can reach the port; the tunnel carries the traffic)
+services:
+  candyos-site:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8095:8080"
+    environment:
+      - CANDYOS_ADMIN_PASSWORD=${CANDYOS_ADMIN_PASSWORD}
+    volumes:
+      - ./data:/data

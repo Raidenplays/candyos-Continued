@@ -40,3 +40,8 @@ To change the wallpaper set: drop/remove/rename files in
 extension), then `scripts/candyos-gen-wallpapers.py [tree]` — or just
 `candyos-sync.sh`, which regenerates and re-vendors it on every sync — and
 commit the result.
+
+## One phone only: `overlay-<codename>/`
+
+`vendor/candyos/overlay-<codename>` (e.g. `overlay-rav`, the moto g8) is laid out like
+`overlay/` and is added to that phone's builds only (`patches/vendor-lineage/0025`).

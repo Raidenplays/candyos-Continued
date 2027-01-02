@@ -1,0 +1,38 @@
+From 013219890280985af88427951ec44ef1b5ac2f63 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 02:56:06 -0400
+Subject: [PATCH] ThemeService: an unavailable Themes provider can't crash
+ system_server
+
+Updating the mixnmatch table on WALLPAPER_CHANGED threw 'Unknown URI' when the
+Themes provider wasn't reachable, inside system_server: changing the wallpaper
+restarted the phone. Catch it and log.
+---
+ .../core/java/com/android/server/ThemeService.java    | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/services/core/java/com/android/server/ThemeService.java b/services/core/java/com/android/server/ThemeService.java
+index 0d9671e7a..7e48f2f73 100644
+--- a/services/core/java/com/android/server/ThemeService.java
++++ b/services/core/java/com/android/server/ThemeService.java
+@@ -359,8 +359,15 @@ public class ThemeService extends IThemeService.Stub {
+             if (selectionArgs[0] == null) {
+                 continue; // No equivalence between mixnmatch and theme
+             }
+-            mContext.getContentResolver().update(MixnMatchColumns.CONTENT_URI, values, where,
+-                    selectionArgs);
++            // CandyOS: never let the Themes provider being unavailable (not started yet,
++            // crashed) take system_server down: a wallpaper change crash-looped the phone.
++            try {
++                mContext.getContentResolver().update(MixnMatchColumns.CONTENT_URI, values, where,
++                        selectionArgs);
++            } catch (RuntimeException e) {
++                Log.w(TAG, "Couldn't update the Themes provider", e);
++                return;
++            }
+         }
+     }
+ 
+-- 
+2.43.0
+

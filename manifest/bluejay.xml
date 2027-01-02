@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Google Pixel 6a (bluejay) device trees for a CandyOS device build, installed
+  into .repo/local_manifests/bluejay.xml by scripts/candyos-server-build.sh.
+  LineageOS 24's bluejay tree and its lineage.dependencies (gs101, the
+  prebuilt kernels), plus TheMuppets' blobs. Pixel common trees such as
+  device/google/gs-common come from LineageOS's own manifest.
+-->
+<manifest>
+  <remote name="candyos-github" fetch="https://github.com/" />
+
+  <project path="device/google/bluejay" name="LineageOS/android_device_google_bluejay"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="device/google/gs101" name="LineageOS/android_device_google_gs101"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="device/google/bluejay-kernels" name="LineageOS/android_device_google_bluejay-kernels"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="vendor/google/bluejay" name="TheMuppets/proprietary_vendor_google_bluejay"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+</manifest>

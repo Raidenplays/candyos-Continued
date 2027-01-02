@@ -1,0 +1,45 @@
+From 0be18520e5c1a4fca1666e053f3b9f8e95d07a7d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 04:43:14 -0400
+Subject: [PATCH] Install: CM12-era themes with an unreachable dex install too
+
+A theme pack (org.cyanogenmod.theme.name) whose code can never run (no
+components, no Application class, no instrumentation) is let past the old
+target-SDK block like one with no code at all (e.g. Holo Sense, target 21).
+---
+ .../com/android/server/pm/InstallPackageHelper.java  | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/services/core/java/com/android/server/pm/InstallPackageHelper.java b/services/core/java/com/android/server/pm/InstallPackageHelper.java
+index 5cf6f2d93..e31d67e52 100644
+--- a/services/core/java/com/android/server/pm/InstallPackageHelper.java
++++ b/services/core/java/com/android/server/pm/InstallPackageHelper.java
+@@ -1689,7 +1689,10 @@ final class InstallPackageHelper {
+         // CandyOS: CyanogenMod theme packs (no code, org.cyanogenmod.theme.name meta-data)
+         // were made for Android 4.4/5.0 and still target it. They only carry resources for
+         // the CM11 theme engine, so the old-target-SDK block doesn't apply to them.
+-        if (!bypassLowTargetSdkBlock && !parsedPackage.isDeclaredHavingCode()
++        // A CM12-era theme may carry a dex but nothing that could ever run it (no
++        // components, no Application class); that counts as a theme pack too.
++        if (!bypassLowTargetSdkBlock
++                && (!parsedPackage.isDeclaredHavingCode() || nothingRuns(parsedPackage))
+                 && ((parsedPackage.getMetaData() != null
+                         && parsedPackage.getMetaData().containsKey("org.cyanogenmod.theme.name"))
+                     || isTmobileTheme(parsedPackage))) {
+@@ -5318,6 +5321,13 @@ final class InstallPackageHelper {
+         return scanFlags;
+     }
+ 
++    /** CandyOS: a package none of whose code can run (no components, no Application). */
++    private static boolean nothingRuns(ParsedPackage pkg) {
++        return pkg.getApplicationClassName() == null && pkg.getActivities().isEmpty()
++                && pkg.getServices().isEmpty() && pkg.getReceivers().isEmpty()
++                && pkg.getProviders().isEmpty() && pkg.getInstrumentations().isEmpty();
++    }
++
+     /** CandyOS: an older T-Mobile-format theme (CM9/CM10), e.g. com.tmobile.theme.Foo. */
+     private static boolean isTmobileTheme(ParsedPackage pkg) {
+         for (var activity : pkg.getActivities()) {
+-- 
+2.43.0
+

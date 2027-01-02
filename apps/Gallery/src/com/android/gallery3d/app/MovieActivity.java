@@ -563,7 +563,7 @@ public class MovieActivity extends Activity {
             intentFilter.addAction(BluetoothDevice.ACTION_ACL_CONNECTED);
             intentFilter.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
             intentFilter.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
-            registerReceiver(mReceiver, intentFilter);
+            registerReceiver(mReceiver, intentFilter, android.content.Context.RECEIVER_EXPORTED);
         }
 
         mResumed = true;
@@ -676,7 +676,7 @@ public class MovieActivity extends Activity {
     private void registerScreenOff() {
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_SCREEN_OFF);
-        registerReceiver(mScreenOffReceiver, filter);
+        registerReceiver(mScreenOffReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
     }
 
     private void unregisterScreenOff() {

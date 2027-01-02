@@ -23,6 +23,8 @@ android_app {
     // Target 29 on purpose, like the Music port: legacy external storage.
     sdk_version: "current",
     min_sdk_version: "29",
+    // CandyOS: stays at 29, the last target where legacy storage still works: moving up
+    // means deleting and editing photos/songs through MediaStore permission prompts.
     target_sdk_version: "29",
 
     srcs: [
@@ -55,7 +57,8 @@ android_app {
 // for the standalone APK.
 cc_library_shared {
     name: "libcandyos_gallery_filters",
-    product_specific: true,
+    // not product_specific: an SDK-built library packed into its app (the moto g8
+    // has no SDK variant for product modules, which failed build #38)
     sdk_version: "current",
     min_sdk_version: "29",
     srcs: [

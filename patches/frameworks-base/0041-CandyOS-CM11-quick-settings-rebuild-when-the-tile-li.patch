@@ -1,0 +1,46 @@
+From 2a606d1794c260a3dabb7ec370e25149a355f497 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 06:52:48 -0400
+Subject: [PATCH] CandyOS: CM11 quick settings rebuild when the tile list
+ changes
+
+The tile editor (LineageParts) writes LineageSettings.System.QS_TILES, but
+the shade read it only once at start, so ticking tiles did nothing until a
+reboot. QuickSettingsController watches QS_TILES and QS_SMALL_ICONS again,
+as CM11's PhoneStatusBar did, and rebuilds the panel when they change.
+---
+ .../candyshade/QuickSettingsController.java    | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/QuickSettingsController.java b/packages/SystemUI/src/com/android/systemui/candyshade/QuickSettingsController.java
+index afabf52fc..da1c470ec 100644
+--- a/packages/SystemUI/src/com/android/systemui/candyshade/QuickSettingsController.java
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/QuickSettingsController.java
+@@ -164,6 +164,24 @@ public class QuickSettingsController {
+         mStatusBarService = statusBarService;
+         mQuickSettingsTiles = new ArrayList<QuickSettingsTile>();
+         mRibbonMode = ribbonMode;
++
++        // CandyOS: CM11's PhoneStatusBar rebuilt quick settings when the tile list (the
++        // tile editor) or the small-icons option changed; without this, changes only
++        // showed after a reboot. Kept apart from mObserver, which shutdown() drops.
++        final ContentObserver tilesObserver = new ContentObserver(mHandler) {
++            @Override
++            public void onChange(boolean selfChange) {
++                mHandler.removeMessages(MSG_UPDATE_TILES);
++                mHandler.sendEmptyMessage(MSG_UPDATE_TILES);
++            }
++        };
++        final ContentResolver resolver = mContext.getContentResolver();
++        resolver.registerContentObserver(
++                LineageSettings.System.getUriFor(LineageSettings.System.QS_TILES),
++                false, tilesObserver);
++        resolver.registerContentObserver(
++                LineageSettings.System.getUriFor(LineageSettings.System.QS_SMALL_ICONS),
++                false, tilesObserver);
+     }
+ 
+     public boolean isRibbonMode() {
+-- 
+2.43.0
+

@@ -88,7 +88,7 @@ public class ForecastActivity extends Activity implements OnClickListener {
                     WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         }
 
-        registerReceiver(mUpdateReceiver, new IntentFilter(WeatherUpdateService.ACTION_UPDATE_FINISHED));
+        registerReceiver(mUpdateReceiver, new IntentFilter(WeatherUpdateService.ACTION_UPDATE_FINISHED), android.content.Context.RECEIVER_EXPORTED);
         updateForecastPanel();
     }
 

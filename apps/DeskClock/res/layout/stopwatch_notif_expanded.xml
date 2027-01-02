@@ -80,7 +80,7 @@
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="1dip"
-        android:background="#28ffffff" />
+        android:background="@color/hairline" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -107,7 +107,7 @@
                 android:gravity="start|center_vertical"
                 android:paddingStart="8dp"
                 android:singleLine="true"
-                android:textColor="#ccc"
+                android:textColor="@color/swn_button_text"
                 android:textSize="14dp" />
 
             <TextView
@@ -121,7 +121,7 @@
                 android:gravity="start|center_vertical"
                 android:paddingStart="8dp"
                 android:singleLine="true"
-                android:textColor="#ccc"
+                android:textColor="@color/swn_button_text"
                 android:textSize="14dp" />
         </LinearLayout>
     </FrameLayout>

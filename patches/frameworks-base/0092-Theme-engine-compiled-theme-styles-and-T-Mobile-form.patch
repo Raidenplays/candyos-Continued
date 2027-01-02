@@ -1,0 +1,633 @@
+From bd57850716054cfdc876d853c5165c6daed10430 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 04:38:23 -0400
+Subject: [PATCH] Theme engine: compiled theme styles and T-Mobile-format
+ themes
+
+- CandyCompiledOverlays (om): resource overlay APKs the Themes provider compiles
+  from a theme's styles, layouts and XML drawables are kept in
+  /data/resource-cache/candytheme, idmapped by idmap2d and added to their
+  target's overlay paths (framework ones to every app). Each is stamped with
+  the build fingerprint and target version; a stale one is left out until the
+  theme is applied again.
+- ThemeOverlays: after the theme's images and colours, asks the Themes provider
+  to compile the rest and installs the result; any failure just leaves it out.
+- T-Mobile-format themes (CM9/CM10 legacy, res/xml/<pkg>.xml redirections):
+  recognised as themes (ThemePackages.isLegacyThemeApk), allowed past the old
+  target-SDK install block (com.tmobile.theme.* activity, no code), and their
+  images, colours and values applied through fabricated overlays.
+- aapt2 available on the platform (was only for the webapp APEX), so the phone
+  can compile themes.
+---
+ .../android/content/pm/ThemePackages.java     |  31 ++-
+ .../com/android/server/ThemeOverlays.java     | 231 +++++++++++++++++-
+ .../server/om/CandyCompiledOverlays.java      | 179 ++++++++++++++
+ .../server/om/OverlayManagerService.java      |  15 +-
+ .../server/pm/InstallPackageHelper.java       |  16 +-
+ tools/aapt2/Android.bp                        |  12 +-
+ 6 files changed, 475 insertions(+), 9 deletions(-)
+ create mode 100644 services/core/java/com/android/server/om/CandyCompiledOverlays.java
+
+diff --git a/core/java/android/content/pm/ThemePackages.java b/core/java/android/content/pm/ThemePackages.java
+index 37134d984..5dbc55eb4 100644
+--- a/core/java/android/content/pm/ThemePackages.java
++++ b/core/java/android/content/pm/ThemePackages.java
+@@ -53,10 +53,17 @@ public final class ThemePackages {
+             final ApplicationInfo ai = pm.getApplicationInfo(packageName,
+                     PackageManager.GET_META_DATA);
+             final Bundle meta = ai.metaData;
+-            if (meta == null) return null;
+             // A theme may give its name and author as text, or (as many later CM11 themes
+             // do) as a reference to a string resource: android:value="@string/theme_name".
+-            final String name = metaString(pm, ai, meta, ThemeInfo.META_TAG_NAME);
++            final String name = meta != null
++                    ? metaString(pm, ai, meta, ThemeInfo.META_TAG_NAME) : null;
++            if (name == null && isLegacyThemeApk(pm, packageName)) {
++                final Bundle legacy = new Bundle();
++                legacy.putString(ThemeInfo.META_TAG_NAME,
++                        String.valueOf(pm.getApplicationLabel(ai)));
++                legacy.putString(ThemeInfo.META_TAG_AUTHOR, "");
++                return new ThemeInfo(legacy);
++            }
+             if (name != null) {
+                 final Bundle resolved = new Bundle(meta);
+                 resolved.putString(ThemeInfo.META_TAG_NAME, name);
+@@ -85,6 +92,26 @@ public final class ThemePackages {
+         return null;
+     }
+ 
++    /**
++     * True for a theme in the older T-Mobile format (CM9/CM10 "legacy" themes): no code, no
++     * CM11 meta-data, and a framework redirection list (res/xml/android.xml).
++     */
++    public static boolean isLegacyThemeApk(PackageManager pm, String packageName) {
++        try {
++            final ApplicationInfo ai = pm.getApplicationInfo(packageName,
++                    PackageManager.GET_META_DATA);
++            if ((ai.flags & ApplicationInfo.FLAG_HAS_CODE) != 0) return false;
++            if (ai.metaData != null && ai.metaData.get(ThemeInfo.META_TAG_NAME) != null) {
++                return false;
++            }
++            final android.content.res.Resources res = pm.getResourcesForApplication(ai);
++            return res.getIdentifier("android", "xml", packageName) != 0
++                    || res.getIdentifier("com_android_systemui", "xml", packageName) != 0;
++        } catch (PackageManager.NameNotFoundException e) {
++            return false;
++        }
++    }
++
+     /** True for a CM11 or CandyOS theme package. */
+     public static boolean isThemeApk(PackageManager pm, String packageName) {
+         return getThemeInfo(pm, packageName) != null;
+diff --git a/services/core/java/com/android/server/ThemeOverlays.java b/services/core/java/com/android/server/ThemeOverlays.java
+index ece5be3ba..7fcf2c3f9 100644
+--- a/services/core/java/com/android/server/ThemeOverlays.java
++++ b/services/core/java/com/android/server/ThemeOverlays.java
+@@ -36,6 +36,7 @@ import org.xmlpull.v1.XmlPullParser;
+ import org.xmlpull.v1.XmlPullParserFactory;
+ 
+ import java.io.File;
++import java.io.FileInputStream;
+ import java.io.FileOutputStream;
+ import java.io.IOException;
+ import java.io.InputStream;
+@@ -108,13 +109,19 @@ final class ThemeOverlays {
+         if (overlayPkg != null && !ThemeConfig.HOLO_DEFAULT.equals(overlayPkg)) {
+             try {
+                 final AssetManager assets = assetsOf(context, overlayPkg);
+-                final String[] targets = assets.list(OVERLAY_DIR);
++                String[] targets = assets.list(OVERLAY_DIR);
++                final boolean legacy = (targets == null || targets.length == 0)
++                        && android.content.pm.ThemePackages.isLegacyThemeApk(
++                                context.getPackageManager(), overlayPkg);
++                if (legacy) targets = LegacyThemes.targets(context, overlayPkg);
+                 if (targets != null) {
+                     for (String target : targets) {
+                         final String themeForTarget =
+                                 config.getOverlayPkgNameForApp(target) != null
+                                 ? config.getOverlayPkgNameForApp(target) : overlayPkg;
+-                        final FabricatedOverlay fo = build(context, themeForTarget, target);
++                        final FabricatedOverlay fo = legacy
++                                ? LegacyThemes.build(context, overlayPkg, target)
++                                : build(context, themeForTarget, target);
+                         if (fo != null) {
+                             tx.registerFabricatedOverlay(fo);
+                             tx.setEnabled(fo.getIdentifier(), true, userId);
+@@ -149,9 +156,229 @@ final class ThemeOverlays {
+             Log.e(TAG, "Could not commit the theme overlays", e);
+             return false;
+         }
++        compileStyles(context, config, overlayPkg);
+         return ok;
+     }
+ 
++    /**
++     * The older T-Mobile theme format (CM9/CM10 "legacy" themes): compiled resources plus one
++     * redirection list per app, res/xml/<package with _ for .>.xml, mapping an app resource
++     * ("drawable/ab_solid_dark_holo") to one of the theme's. Images (nine-patches are already
++     * compiled), colours and values are applied the same way as a CM11 theme's; redirections
++     * to XML resources are skipped.
++     */
++    static final class LegacyThemes {
++        private static final int[] DENSITIES = { 120, 160, 213, 240, 320, 480, 640 };
++
++        private LegacyThemes() {}
++
++        private static String xmlName(String pkg) {
++            return "android".equals(pkg) ? "android" : pkg.replace('.', '_');
++        }
++
++        static String[] targets(Context context, String themePkg)
++                throws PackageManager.NameNotFoundException {
++            final PackageManager pm = context.getPackageManager();
++            final Resources tr = pm.getResourcesForApplication(themePkg);
++            final List<String> out = new ArrayList<>();
++            final Set<String> candidates = new HashSet<>();
++            candidates.add("android");
++            candidates.add("com.android.keyguard");
++            for (android.content.pm.PackageInfo pi : pm.getInstalledPackages(0)) {
++                candidates.add(pi.packageName);
++            }
++            for (String pkg : candidates) {
++                if (tr.getIdentifier(xmlName(pkg), "xml", themePkg) != 0) out.add(pkg);
++            }
++            Log.i(TAG, themePkg + " (legacy theme): " + out.size() + " app(s) redirected");
++            return out.toArray(new String[0]);
++        }
++
++        static FabricatedOverlay build(Context context, String themePkg, String source) {
++            final String target = realTarget(source);
++            final Names names = new Names(context, source, target);
++            if (!names.ok()) return null;
++            final Resources tr;
++            try {
++                tr = context.getPackageManager().getResourcesForApplication(themePkg);
++            } catch (PackageManager.NameNotFoundException e) {
++                return null;
++            }
++            final int xmlId = tr.getIdentifier(xmlName(source), "xml", themePkg);
++            if (xmlId == 0) return null;
++            final FabricatedOverlay fo = new FabricatedOverlay(
++                    NAME_PREFIX + sanitize(source), target);
++            int count = 0;
++            try (android.content.res.XmlResourceParser p = tr.getXml(xmlId)) {
++                int ev;
++                while ((ev = p.next()) != XmlPullParser.END_DOCUMENT) {
++                    if (ev != XmlPullParser.START_TAG || !"item".equals(p.getName())) continue;
++                    final String key = p.getAttributeValue(null, "name");
++                    final String ref = p.nextText();
++                    if (key == null || ref == null || key.indexOf('/') < 0) continue;
++                    final String type = key.substring(0, key.indexOf('/'));
++                    final String real = names.resolve(type, key.substring(key.indexOf('/') + 1));
++                    if (real == null) continue;
++                    final int id = themeId(tr, themePkg, ref.trim());
++                    if (id == 0) continue;
++                    count += redirect(tr, themePkg, id, target + ":" + type + "/" + real, fo);
++                }
++            } catch (Exception e) {
++                Log.w(TAG, "Reading " + themePkg + "'s redirections for " + source, e);
++            }
++            Log.i(TAG, themePkg + " -> " + target + " (legacy): " + count + " resource(s)");
++            return count > 0 ? fo : null;
++        }
++
++        /** "@drawable/x" (or "@0x7f020001") in the theme to a resource ID. */
++        private static int themeId(Resources tr, String themePkg, String ref) {
++            if (!ref.startsWith("@")) return 0;
++            String r = ref.substring(1);
++            if (r.startsWith("0x")) {
++                try {
++                    return (int) Long.parseLong(r.substring(2), 16);
++                } catch (NumberFormatException e) {
++                    return 0;
++                }
++            }
++            if (r.indexOf(':') >= 0) r = r.substring(r.indexOf(':') + 1);
++            final int slash = r.indexOf('/');
++            if (slash < 0) return 0;
++            return tr.getIdentifier(r.substring(slash + 1), r.substring(0, slash), themePkg);
++        }
++
++        private static int redirect(Resources tr, String themePkg, int id, String res,
++                FabricatedOverlay fo) {
++            final TypedValue tv = new TypedValue();
++            try {
++                tr.getValue(id, tv, true);
++            } catch (Resources.NotFoundException e) {
++                return 0;
++            }
++            try {
++                if (tv.type == TypedValue.TYPE_STRING && tv.string != null
++                        && tv.string.toString().startsWith("res/")) {
++                    return files(tr, themePkg, id, res, fo);
++                }
++                if (tv.type == TypedValue.TYPE_STRING) {
++                    fo.setResourceValue(res, TypedValue.TYPE_STRING,
++                            String.valueOf(tv.string), "");
++                    return 1;
++                }
++                if (tv.type >= TypedValue.TYPE_FIRST_INT || tv.type == TypedValue.TYPE_DIMENSION
++                        || tv.type == TypedValue.TYPE_FLOAT
++                        || tv.type == TypedValue.TYPE_FRACTION) {
++                    fo.setResourceValue(res, tv.type, tv.data, "");
++                    return 1;
++                }
++            } catch (RuntimeException e) {
++                Log.w(TAG, "Skipping legacy redirection to " + res, e);
++            }
++            return 0;
++        }
++
++        /** Every density's file of a theme image, as a file value per configuration. */
++        private static int files(Resources tr, String themePkg, int id, String res,
++                FabricatedOverlay fo) {
++            final Map<String, Integer> paths = new HashMap<>();
++            final TypedValue tv = new TypedValue();
++            for (int dens : DENSITIES) {
++                try {
++                    tr.getValueForDensity(id, dens, tv, true);
++                } catch (Resources.NotFoundException e) {
++                    continue;
++                }
++                if (tv.string != null) paths.put(tv.string.toString(), tv.assetCookie);
++            }
++            int count = 0;
++            for (Map.Entry<String, Integer> e : paths.entrySet()) {
++                final String path = e.getKey();
++                if (!path.endsWith(".png") && !path.endsWith(".jpg")) continue;  // XML: skip
++                final String dir = path.substring(0, path.lastIndexOf('/'));
++                final String config = qualifiers(dir.substring(dir.lastIndexOf('/') + 1));
++                final File out = new File(FILES_DIR, sanitize(themePkg) + "/" + sanitize(res)
++                        + "/" + sanitize(config) + path.substring(path.lastIndexOf('.')));
++                try {
++                    out.getParentFile().mkdirs();
++                    try (InputStream in = tr.getAssets().openNonAsset(e.getValue(), path);
++                            FileOutputStream os = new FileOutputStream(out)) {
++                        in.transferTo(os);
++                    }
++                    try (ParcelFileDescriptor pfd = ParcelFileDescriptor.open(out,
++                            ParcelFileDescriptor.MODE_READ_ONLY)) {
++                        fo.setResourceValue(res, pfd, config);
++                    }
++                    count++;
++                } catch (IOException | RuntimeException ex) {
++                    Log.w(TAG, "Skipping " + path + " of " + themePkg, ex);
++                }
++            }
++            return count;
++        }
++    }
++
++    private static final String PROVIDER = "com.cyanogenmod.themes";
++
++    /**
++     * The parts of a CM11 theme that need compiled resources (styles, layouts, XML
++     * drawables, colour lists): the Themes provider compiles them with the phone's aapt2 and
++     * they're loaded as real resource overlays (CandyCompiledOverlays). Anything that fails
++     * is simply left out; the theme's images and colours above still apply.
++     */
++    private static void compileStyles(Context context, ThemeConfig config, String overlayPkg) {
++        try {
++            com.android.server.om.CandyCompiledOverlays.clear();
++            if (overlayPkg != null && !ThemeConfig.HOLO_DEFAULT.equals(overlayPkg)) {
++                final String[] targets = assetsOf(context, overlayPkg).list(OVERLAY_DIR);
++                if (targets != null && targets.length > 0) {
++                    final Map<String, List<String>> byTheme = new HashMap<>();
++                    for (String target : targets) {
++                        // CM11's separate lock screen app is part of System UI: its compiled
++                        // parts would clash with System UI's, so only its images apply
++                        if ("com.android.keyguard".equals(target)) continue;
++                        final String theme = config.getOverlayPkgNameForApp(target) != null
++                                ? config.getOverlayPkgNameForApp(target) : overlayPkg;
++                        if (ThemeConfig.HOLO_DEFAULT.equals(theme)) continue;
++                        byTheme.computeIfAbsent(theme, k -> new ArrayList<>()).add(target);
++                    }
++                    for (Map.Entry<String, List<String>> e : byTheme.entrySet()) {
++                        compileFrom(context, e.getKey(), e.getValue());
++                    }
++                }
++            }
++        } catch (PackageManager.NameNotFoundException | IOException | RuntimeException e) {
++            Log.w(TAG, "Theme styles could not be compiled; images and colours still apply", e);
++        }
++        com.android.server.om.CandyCompiledOverlays.refresh();
++    }
++
++    private static void compileFrom(Context context, String themePkg, List<String> targets) {
++        try (android.content.ContentProviderClient client = context.getContentResolver()
++                .acquireUnstableContentProviderClient(PROVIDER)) {
++            if (client == null) return;
++            // a theme aapt2 can't finish shouldn't hold up the theme change for ever
++            client.setDetectNotResponding(180_000);
++            final android.os.Bundle extras = new android.os.Bundle();
++            extras.putStringArray("targets", targets.toArray(new String[0]));
++            final android.os.Bundle result = client.call("candy_compile", themePkg, extras);
++            final String[] compiled = result != null ? result.getStringArray("compiled") : null;
++            if (compiled == null) return;
++            for (String target : compiled) {
++                final android.net.Uri uri = android.net.Uri.parse("content://" + PROVIDER
++                        + "/candy_compiled/" + android.net.Uri.encode(themePkg) + "/"
++                        + android.net.Uri.encode(target));
++                try (ParcelFileDescriptor pfd = client.openFile(uri, "r");
++                        InputStream in = new FileInputStream(pfd.getFileDescriptor())) {
++                    com.android.server.om.CandyCompiledOverlays.install(context, target, in);
++                } catch (Exception e) {
++                    Log.w(TAG, "Compiled overlay for " + target + " not installed", e);
++                }
++            }
++        } catch (Exception e) {
++            Log.w(TAG, "Compiling " + themePkg + " failed", e);
++        }
++    }
++
+     private static List<OverlayInfo> allCandyOverlays(OverlayManager om, Context context,
+             int userId) {
+         final List<OverlayInfo> out = new ArrayList<>();
+diff --git a/services/core/java/com/android/server/om/CandyCompiledOverlays.java b/services/core/java/com/android/server/om/CandyCompiledOverlays.java
+new file mode 100644
+index 000000000..efd2864c1
+--- /dev/null
++++ b/services/core/java/com/android/server/om/CandyCompiledOverlays.java
+@@ -0,0 +1,179 @@
++/*
++ * Copyright (C) 2027 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.server.om;
++
++import android.content.Context;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.PackageManager;
++import android.content.pm.overlay.OverlayPaths;
++import android.os.Build;
++import android.os.OverlayConstraint;
++import android.os.UserHandle;
++import android.util.Slog;
++
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.FileOutputStream;
++import java.io.IOException;
++import java.io.InputStream;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.util.function.IntConsumer;
++
++/**
++ * CandyOS: theme parts that need compiled resources (styles, layouts, XML drawables, colour
++ * lists), as CM11's theme engine compiled them when a theme was applied.
++ *
++ * <p>The Themes provider compiles a theme's overlay folder for an app into a resource
++ * overlay APK with the phone's aapt2. This class keeps those APKs in /data/resource-cache/
++ * candytheme, builds their idmaps with idmap2d, and adds them to the target app's overlay
++ * paths next to the overlays OverlayManagerService manages.
++ *
++ * <p>A compiled overlay points at resources inside its target by ID, and IDs move when an
++ * app is updated. Each APK is stamped with the build fingerprint and the target's version
++ * and path it was compiled against; one that no longer matches is left out (the theme's
++ * images and colours still apply) until the theme is applied again.
++ */
++public final class CandyCompiledOverlays {
++    private static final String TAG = "CandyCompiledOverlays";
++    static final File DIR = new File("/data/resource-cache/candytheme");
++    private static final int ALL_POLICIES = 0xFFFFFFFF;
++
++    private static volatile IntConsumer sRefresher;
++
++    private CandyCompiledOverlays() {}
++
++    /** OverlayManagerService hands in a way to push new overlay paths to apps. */
++    static void setRefresher(IntConsumer refresher) {
++        sRefresher = refresher;
++    }
++
++    private static File apk(String target) {
++        return new File(DIR, target.replaceAll("[^A-Za-z0-9_.]", "_") + ".apk");
++    }
++
++    private static File stamp(String target) {
++        return new File(DIR, target.replaceAll("[^A-Za-z0-9_.]", "_") + ".stamp");
++    }
++
++    private static String stampFor(Context context, String target) {
++        final ApplicationInfo ai = appInfo(context, target);
++        if (ai == null) return null;
++        return Build.FINGERPRINT + "\n" + ai.sourceDir + "\n" + ai.longVersionCode;
++    }
++
++    private static ApplicationInfo appInfo(Context context, String target) {
++        try {
++            return context.getPackageManager().getApplicationInfo(target,
++                    PackageManager.MATCH_SYSTEM_ONLY | PackageManager.MATCH_ANY_USER);
++        } catch (PackageManager.NameNotFoundException e) {
++            try {
++                return context.getPackageManager().getApplicationInfo(target,
++                        PackageManager.MATCH_ANY_USER);
++            } catch (PackageManager.NameNotFoundException e2) {
++                return null;
++            }
++        }
++    }
++
++    /** Removes every compiled overlay (a new theme, or the default theme, was applied). */
++    public static void clear() {
++        final File[] files = DIR.listFiles();
++        if (files == null) return;
++        for (File f : files) {
++            if (f.getName().endsWith(".apk")) {
++                try {
++                    IdmapDaemon.getInstance().removeIdmap(f.getAbsolutePath(),
++                            UserHandle.USER_SYSTEM);
++                } catch (Exception e) {
++                    Slog.w(TAG, "Could not remove the idmap of " + f, e);
++                }
++            }
++            f.delete();
++        }
++    }
++
++    /**
++     * Installs one compiled overlay for {@code target}, read from {@code in}. Returns false
++     * (and leaves nothing behind) if it can't be used.
++     */
++    public static boolean install(Context context, String target, InputStream in) {
++        final ApplicationInfo ai = appInfo(context, target);
++        final String stampText = stampFor(context, target);
++        if (ai == null || stampText == null) return false;
++        final File apk = apk(target);
++        try {
++            if (!DIR.isDirectory() && !DIR.mkdirs()) return false;
++            DIR.setReadable(true, false);
++            DIR.setExecutable(true, false);
++            try (FileOutputStream os = new FileOutputStream(apk)) {
++                in.transferTo(os);
++            }
++            apk.setReadable(true, false);
++            final String idmap = IdmapDaemon.getInstance().createIdmap(ai.sourceDir,
++                    apk.getAbsolutePath(), "", ALL_POLICIES, false, UserHandle.USER_SYSTEM,
++                    new OverlayConstraint[0]);
++            if (idmap == null) {
++                Slog.w(TAG, "idmap2 refused the compiled overlay for " + target);
++                apk.delete();
++                return false;
++            }
++            Files.writeString(stamp(target).toPath(), stampText);
++            stamp(target).setReadable(true, false);
++            Slog.i(TAG, "Compiled theme overlay installed for " + target);
++            return true;
++        } catch (Exception e) {
++            Slog.w(TAG, "Could not install the compiled overlay for " + target, e);
++            apk.delete();
++            return false;
++        }
++    }
++
++    /** Sends the new overlay paths to every app. */
++    public static void refresh() {
++        final IntConsumer r = sRefresher;
++        if (r != null) {
++            try {
++                r.accept(UserHandle.USER_SYSTEM);
++            } catch (RuntimeException e) {
++                Slog.w(TAG, "Could not refresh overlay paths", e);
++            }
++        }
++    }
++
++    /** Adds {@code target}'s compiled overlay to its paths, if there is a current one. */
++    static void addPaths(Context context, String target, OverlayPaths.Builder paths) {
++        try {
++            final File apk = apk(target);
++            if (!apk.isFile()) return;
++            final String want = stampFor(context, target);
++            final File st = stamp(target);
++            if (want == null || !st.isFile()) return;
++            final String have;
++            try (InputStream is = new FileInputStream(st)) {
++                have = new String(is.readAllBytes(), StandardCharsets.UTF_8);
++            }
++            if (!want.equals(have)) {
++                Slog.i(TAG, "Compiled overlay for " + target + " is out of date; skipping it"
++                        + " until the theme is applied again");
++                return;
++            }
++            paths.addApkPath(apk.getAbsolutePath());
++        } catch (IOException | RuntimeException e) {
++            Slog.w(TAG, "Skipping the compiled overlay for " + target, e);
++        }
++    }
++}
+diff --git a/services/core/java/com/android/server/om/OverlayManagerService.java b/services/core/java/com/android/server/om/OverlayManagerService.java
+index 1af17a8e5..8a9afe370 100644
+--- a/services/core/java/com/android/server/om/OverlayManagerService.java
++++ b/services/core/java/com/android/server/om/OverlayManagerService.java
+@@ -276,6 +276,13 @@ public final class OverlayManagerService extends SystemService {
+         super(context);
+         try {
+             traceBegin(TRACE_TAG_RRO, "OMS#OverlayManagerService");
++            // CandyOS: compiled theme overlays push new paths to every app (the
++            // "android" target makes updatePackageManagerLocked cover all targets)
++            CandyCompiledOverlays.setRefresher(userId -> {
++                synchronized (mLock) {
++                    updatePackageManagerLocked(java.util.Set.of("android"), userId);
++                }
++            });
+             mSettingsFile = new AtomicFile(
+                     new File(Environment.getDataSystemDirectory(), "overlays.xml"), "overlays");
+             mPackageManager = new PackageManagerHelperImpl(context);
+@@ -1679,12 +1686,18 @@ public final class OverlayManagerService extends SystemService {
+             final ArrayMap<String, OverlayPaths> pendingChanges =
+                     new ArrayMap<>(targetPackageNames.size());
+             synchronized (mLock) {
+-                final OverlayPaths frameworkOverlays =
++                final OverlayPaths enabledFramework =
+                         mImpl.getEnabledOverlayPaths("android", userId, false);
++                // CandyOS: a theme's compiled framework overlay applies to every app,
++                // like the framework overlays above
++                final var frameworkBuilder = new OverlayPaths.Builder(enabledFramework);
++                CandyCompiledOverlays.addPaths(getContext(), "android", frameworkBuilder);
++                final OverlayPaths frameworkOverlays = frameworkBuilder.build();
+                 for (final String targetPackageName : targetPackageNames) {
+                     final var list = new OverlayPaths.Builder(frameworkOverlays);
+                     if (!"android".equals(targetPackageName)) {
+                         list.addAll(mImpl.getEnabledOverlayPaths(targetPackageName, userId, true));
++                        CandyCompiledOverlays.addPaths(getContext(), targetPackageName, list);
+                     }
+                     pendingChanges.put(targetPackageName, list.build());
+                 }
+diff --git a/services/core/java/com/android/server/pm/InstallPackageHelper.java b/services/core/java/com/android/server/pm/InstallPackageHelper.java
+index c4e0f127b..5cf6f2d93 100644
+--- a/services/core/java/com/android/server/pm/InstallPackageHelper.java
++++ b/services/core/java/com/android/server/pm/InstallPackageHelper.java
+@@ -1690,8 +1690,9 @@ final class InstallPackageHelper {
+         // were made for Android 4.4/5.0 and still target it. They only carry resources for
+         // the CM11 theme engine, so the old-target-SDK block doesn't apply to them.
+         if (!bypassLowTargetSdkBlock && !parsedPackage.isDeclaredHavingCode()
+-                && parsedPackage.getMetaData() != null
+-                && parsedPackage.getMetaData().containsKey("org.cyanogenmod.theme.name")) {
++                && ((parsedPackage.getMetaData() != null
++                        && parsedPackage.getMetaData().containsKey("org.cyanogenmod.theme.name"))
++                    || isTmobileTheme(parsedPackage))) {
+             bypassLowTargetSdkBlock = true;
+         }
+ 
+@@ -5316,4 +5317,15 @@ final class InstallPackageHelper {
+ 
+         return scanFlags;
+     }
++
++    /** CandyOS: an older T-Mobile-format theme (CM9/CM10), e.g. com.tmobile.theme.Foo. */
++    private static boolean isTmobileTheme(ParsedPackage pkg) {
++        for (var activity : pkg.getActivities()) {
++            if (activity.getClassName() != null
++                    && activity.getClassName().startsWith("com.tmobile.theme.")) {
++                return true;
++            }
++        }
++        return false;
++    }
+ }
+diff --git a/tools/aapt2/Android.bp b/tools/aapt2/Android.bp
+index 73aa9736e..a13abaad0 100644
+--- a/tools/aapt2/Android.bp
++++ b/tools/aapt2/Android.bp
+@@ -203,7 +203,11 @@ cc_library_static {
+     },
+     defaults: ["aapt2_defaults"],
+     min_sdk_version: "apex_inherit",
+-    apex_available: ["com.android.webapp"],
++    // CandyOS: also on the system, where the theme engine compiles CM11 themes' styles
++    apex_available: [
++        "//apex_available:platform",
++        "com.android.webapp",
++    ],
+ }
+ 
+ // ==========================================================
+@@ -245,7 +249,11 @@ cc_binary {
+         targets: ["aapt2_artifacts"],
+     },
+     min_sdk_version: "apex_inherit",
+-    apex_available: ["com.android.webapp"],
++    // CandyOS: also on the system, where the theme engine compiles CM11 themes' styles
++    apex_available: [
++        "//apex_available:platform",
++        "com.android.webapp",
++    ],
+ }
+ 
+ // ==========================================================
+-- 
+2.43.0
+

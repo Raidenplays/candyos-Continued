@@ -1,0 +1,37 @@
+name: Promote to stable
+
+# Make a tested nightly the stable build for its phone, like CyanogenMod's
+# stables. Nothing is rebuilt and the build server isn't started: the same zip
+# that was tested goes on the stable list (scripts/candyos-promote-stable.sh).
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Phone
+        type: choice
+        options:
+          - FP4
+          - rav
+          - bluejay
+          - aston
+        default: FP4
+      build:
+        description: "Build number to make stable (About phone: ...-NIGHTLY-build41-FP4 is 41)"
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    name: Promote ${{ inputs.target }} build ${{ inputs.build }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Promote
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bash scripts/candyos-promote-stable.sh "${{ inputs.target }}" "${{ inputs.build }}"
+          echo "${{ inputs.target }} build ${{ inputs.build }} is now stable: phones on the Stable branch are offered it, and it shows as Stable on candyos.net." >> "$GITHUB_STEP_SUMMARY"

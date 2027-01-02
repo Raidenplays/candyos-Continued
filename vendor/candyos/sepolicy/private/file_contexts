@@ -1,0 +1,2 @@
+# CandyOS: CyanogenMod 11 theme engine state (boot animation, sounds staging, overlays)
+/data/system/theme(/.*)?    u:object_r:candy_theme_data_file:s0

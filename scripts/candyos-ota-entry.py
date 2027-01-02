@@ -63,6 +63,17 @@ def main():
         sys.exit(__doc__)
     zip_path, prop_path, url = sys.argv[1:]
     props = read_props(prop_path)
+    # Lineage's own properties (ro.lineage.build.version, releasetype) live
+    # in another partition's build.prop on the FP4 (system_ext or product),
+    # beside system/; fill in from those.
+    out = os.path.dirname(os.path.dirname(os.path.abspath(prop_path)))
+    for part in ("system_ext", "product", "vendor"):
+        extra = os.path.join(out, part, "etc", "build.prop")
+        if not os.path.exists(extra):
+            extra = os.path.join(out, part, "build.prop")
+        if os.path.exists(extra):
+            for key, value in read_props(extra).items():
+                props.setdefault(key, value)
     meta = read_metadata(zip_path)
 
     datetime = int(props.get("ro.build.date.utc") or meta.get("post-timestamp") or 0)

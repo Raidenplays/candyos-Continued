@@ -1,0 +1,92 @@
+From f0b09523fe92a184c6fbd90eb144e7e145e77650 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:24:37 -0400
+Subject: [PATCH] Wi-Fi tile name; no log consent popup for the Bug Reporter;
+ plain action bars
+
+- Wi-Fi tile: the network name lost its first and last letters (quotes were
+  stripped twice).
+- LogcatManagerService: CandyOS's system Bug Reporter gets logs without
+  Android's Material consent screen; the user ticks "Include crash logs" and
+  reviews the report before sending.
+- SettingsLib: pages use the plain KitKat action bar, never the collapsing title.
+---
+ .../CollapsingToolbarDelegate.java            |  4 ++--
+ .../systemui/candyshade/tiles/WiFiTile.java   |  8 +++++++-
+ .../server/logcat/LogcatManagerService.java   | 19 +++++++++++++++++++
+ 3 files changed, 28 insertions(+), 3 deletions(-)
+
+diff --git a/packages/SettingsLib/CollapsingToolbarBaseActivity/src/com/android/settingslib/collapsingtoolbar/CollapsingToolbarDelegate.java b/packages/SettingsLib/CollapsingToolbarBaseActivity/src/com/android/settingslib/collapsingtoolbar/CollapsingToolbarDelegate.java
+index a8d81840e..3c5a69690 100644
+--- a/packages/SettingsLib/CollapsingToolbarBaseActivity/src/com/android/settingslib/collapsingtoolbar/CollapsingToolbarDelegate.java
++++ b/packages/SettingsLib/CollapsingToolbarBaseActivity/src/com/android/settingslib/collapsingtoolbar/CollapsingToolbarDelegate.java
+@@ -132,8 +132,8 @@ public class CollapsingToolbarDelegate {
+     View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+             Activity activity) {
+         int layoutId;
+-        boolean useCollapsingToolbar =
+-                mUseCollapsingToolbar || Build.VERSION.SDK_INT < Build.VERSION_CODES.S;
++        // CandyOS: pages get KitKat's plain action bar, never the big collapsing title.
++        boolean useCollapsingToolbar = false;
+         Context context = (activity != null) ? activity : inflater.getContext();
+         mIsExpressiveTheme = SettingsThemeHelper.isExpressiveTheme(context);
+         if (useCollapsingToolbar) {
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/tiles/WiFiTile.java b/packages/SystemUI/src/com/android/systemui/candyshade/tiles/WiFiTile.java
+index d6e8cbf14..571dc241f 100644
+--- a/packages/SystemUI/src/com/android/systemui/candyshade/tiles/WiFiTile.java
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/tiles/WiFiTile.java
+@@ -53,7 +53,13 @@ public class WiFiTile extends NetworkTile {
+     protected void updateTile() {
+         if (mWifiConnected) {
+             mDrawable = mWifiSignalIconId;
+-            mLabel = mDescription.substring(1, mDescription.length()-1);
++            // CandyOS: our NetworkController already removes the quotes CM11 stripped here;
++            // only strip them if they are still there ("beef boof" showed as "eef boo").
++            String d = mDescription != null ? mDescription : "";
++            if (d.length() >= 2 && d.startsWith("\"") && d.endsWith("\"")) {
++                d = d.substring(1, d.length() - 1);
++            }
++            mLabel = d;
+         } else if (mWifiNotConnected) {
+             mDrawable = R.drawable.cm11_ic_qs_wifi_0;
+             mLabel = mContext.getString(R.string.cm11_quick_settings_wifi_label);
+diff --git a/services/core/java/com/android/server/logcat/LogcatManagerService.java b/services/core/java/com/android/server/logcat/LogcatManagerService.java
+index fee54f5ed..9dd9be9eb 100644
+--- a/services/core/java/com/android/server/logcat/LogcatManagerService.java
++++ b/services/core/java/com/android/server/logcat/LogcatManagerService.java
+@@ -420,6 +420,17 @@ public final class LogcatManagerService extends SystemService {
+         }
+     }
+ 
++    private boolean isSystemApp(LogAccessClient client) {
++        try {
++            final android.content.pm.ApplicationInfo ai = mContext.getPackageManager()
++                    .getApplicationInfoAsUser(client.mPackageName, 0,
++                            android.os.UserHandle.getUserId(client.mUid));
++            return ai.uid == client.mUid && ai.isSystemApp();
++        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
++            return false;
++        }
++    }
++
+     private boolean shouldShowConfirmationDialog(LogAccessClient client) {
+         // If the process is foreground, show a dialog for user consent
+         final int procState = mActivityManagerInternal.getUidProcessState(client.mUid);
+@@ -435,6 +446,14 @@ public final class LogcatManagerService extends SystemService {
+             return;
+         }
+ 
++        // CandyOS: the built-in Bug Reporter asks for logs only when the user sends a report
++        // with "Include crash logs" ticked, and shows everything before it is sent, so it
++        // doesn't get Android's extra log consent screen.
++        if ("org.candyos.bugreport".equals(client.mPackageName) && isSystemApp(client)) {
++            onAccessApprovedForClient(client);
++            return;
++        }
++
+         if (!shouldShowConfirmationDialog(client)) {
+             onAccessDeclinedForClient(client);
+             return;
+-- 
+2.43.0
+

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OnePlus 12R (aston) device trees for a CandyOS device build, installed into
+  .repo/local_manifests/aston.xml by scripts/candyos-server-build.sh.
+  LineageOS 24's aston tree and its lineage.dependencies (sm8550-common,
+  hardware/oplus, Pixelworks interfaces, the sm8550 kernel, device trees and
+  modules), plus TheMuppets' blobs.
+-->
+<manifest>
+  <remote name="candyos-github" fetch="https://github.com/" />
+
+  <project path="device/oneplus/aston" name="LineageOS/android_device_oneplus_aston"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="device/oneplus/sm8550-common" name="LineageOS/android_device_oneplus_sm8550-common"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="hardware/oplus" name="LineageOS/android_hardware_oplus"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="hardware/pixelworks/interfaces" name="LineageOS/android_hardware_pixelworks_interfaces"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="kernel/oneplus/sm8550" name="LineageOS/android_kernel_oneplus_sm8550"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="kernel/oneplus/sm8550-devicetrees" name="LineageOS/android_kernel_oneplus_sm8550-devicetrees"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="kernel/oneplus/sm8550-modules" name="LineageOS/android_kernel_oneplus_sm8550-modules"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="vendor/oneplus/aston" name="TheMuppets/proprietary_vendor_oneplus_aston"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+  <project path="vendor/oneplus/sm8550-common" name="TheMuppets/proprietary_vendor_oneplus_sm8550-common"
+           remote="candyos-github" revision="lineage-24.0" clone-depth="1" />
+</manifest>

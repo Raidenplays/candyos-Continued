@@ -1,0 +1,33 @@
+// CandyOS: CyanogenMod 11's updater (cm-11.0 22083aa), on Android 17, as "CandyOS updates".
+//
+// It replaces LineageOS's Updater in its slot (packages/apps/Updater, module name kept so
+// vendor/lineage's PRODUCT_PACKAGES resolves) and takes its package name
+// (org.lineageos.updater) through --rename-manifest-package: LineageOS's SELinux domain
+// for that package may talk to update_engine and write /data/lineageos_updates, and its
+// privapp allowlist (below, same permissions) applies. The code and R class stay in
+// com.cyanogenmod.updater.
+//
+// Changes from CM11: reads the CandyOS update feed (lineage.updater.uri) instead of
+// Cyanogen's server, checks SHA-256, installs A/B updates through update_engine instead of
+// rebooting into recovery, no Volley, CandyOS name and lollipop icon; the DashClock
+// extension uses DashClock 1.6's API (apps/DashClock).
+android_app {
+    name: "Updater",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    platform_apis: true,
+    privapp_allowlist: "org.lineageos.updater.xml",
+    overrides: ["SystemUpdater"],
+    // CandyOS: the "updates available" DashClock extension (apps/DashClock)
+    static_libs: ["dashclock-api"],
+    aaptflags: [
+        "--rename-manifest-package",
+        "org.lineageos.updater",
+    ],
+    optimize: {
+        enabled: false,
+    },
+}

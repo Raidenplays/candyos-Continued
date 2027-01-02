@@ -1,0 +1,42 @@
+From 5c8535a9bc7796e90f94ff50ea9e454c95a87ff3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 06:57:32 -0400
+Subject: [PATCH] CandyOS: CM11 shade reads the setup-finished flags directly
+
+If DeviceProvisionedController's cached state says setup is not finished,
+check Settings.Global.DEVICE_PROVISIONED and Settings.Secure
+USER_SETUP_COMPLETE for the current user before blocking quick settings.
+On the FP4 the quick settings button stayed dead until a reboot after setup.
+---
+ .../systemui/candyshade/CandyShadeHost.java       | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+index 0c5d68f25..612e4e62c 100644
+--- a/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/CandyShadeHost.java
+@@ -224,8 +224,19 @@ public class CandyShadeHost implements CoreStartable, CandyShade.Host,
+ 
+     @Override
+     public boolean isDeviceProvisioned() {
+-        return mProvisionedController.isDeviceProvisioned()
+-                && mProvisionedController.isCurrentUserSetup();
++        if (mProvisionedController.isDeviceProvisioned()
++                && mProvisionedController.isCurrentUserSetup()) {
++            return true;
++        }
++        // CandyOS: the controller's cached state could lag behind the setup wizard
++        // finishing (quick settings stayed locked until a reboot on the FP4), so
++        // read the two flags straight from Settings before refusing.
++        final android.content.ContentResolver cr = mContext.getContentResolver();
++        return android.provider.Settings.Global.getInt(cr,
++                        android.provider.Settings.Global.DEVICE_PROVISIONED, 0) != 0
++                && android.provider.Settings.Secure.getIntForUser(cr,
++                        android.provider.Settings.Secure.USER_SETUP_COMPLETE, 0,
++                        android.app.ActivityManager.getCurrentUser()) != 0;
+     }
+ 
+     @Override
+-- 
+2.43.0
+

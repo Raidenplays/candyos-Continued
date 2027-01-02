@@ -1,0 +1,133 @@
+From 396a0e5a10253e953fa3908f14fd1760555aa624 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:49:00 -0400
+Subject: [PATCH] CandyOS: Camera and Assistant choices in Slider shortcuts
+
+The slot picker lists Empty, Camera and Assistant above Applications,
+Activities and Shortcuts. Camera uses 4.4's ring camera icon and opens over
+a secure lock. An unset ring shows 4.4's default (camera on the left).
+---
+ res/values/candyos_lockscreen.xml             |  2 +
+ .../lockscreen/LockscreenTargetUtils.java     | 11 +++++
+ .../lockscreen/LockscreenTargetsActivity.java | 44 +++++++++++++++++--
+ 3 files changed, 54 insertions(+), 3 deletions(-)
+
+diff --git a/res/values/candyos_lockscreen.xml b/res/values/candyos_lockscreen.xml
+index 4d7fb7d..41c94a3 100644
+--- a/res/values/candyos_lockscreen.xml
++++ b/res/values/candyos_lockscreen.xml
+@@ -35,6 +35,8 @@
+     <string name="lockscreen_target_reset_title">Reset</string>
+     <string name="lockscreen_target_reset_message">Delete all user created lock screen shortcuts and restore to default?</string>
+     <string name="lockscreen_target_empty">Empty</string>
++    <string name="lockscreen_target_camera">Camera</string>
++    <string name="lockscreen_target_assist">Assistant</string>
+     <string name="lockscreen_target_edit_title">Edit shortcut and icon</string>
+     <string name="lockscreen_target_edit_msg">Select or change the desired app or activity and the associated icon</string>
+     <string name="lockscreen_picker_title">Select custom app</string>
+diff --git a/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetUtils.java b/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetUtils.java
+index 8af049a..2c8a75f 100644
+--- a/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetUtils.java
++++ b/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetUtils.java
+@@ -83,6 +83,17 @@ public final class LockscreenTargetUtils {
+      */
+     public final static String EMPTY_TARGET = "empty";
+ 
++    /** CandyOS: built-in ring targets; same strings as SystemUI's LockscreenTargetUtils. */
++    public final static String CAMERA_TARGET =
++            "#Intent;action=android.media.action.STILL_IMAGE_CAMERA;"
++            + "S.icon_resource=ic_lockscreen_camera_normal;end";
++    public final static String ASSIST_TARGET =
++            "#Intent;action=android.intent.action.ASSIST;"
++            + "S.icon_resource=ic_action_assist_generic_normal;end";
++    /** 4.4's ring: unlock on the right, assistant straight up, camera on the left. */
++    public final static String DEFAULT_TARGETS =
++            EMPTY_TARGET + "|" + ASSIST_TARGET + "|" + EMPTY_TARGET + "|" + CAMERA_TARGET;
++
+     private LockscreenTargetUtils() {
+     }
+ 
+diff --git a/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetsActivity.java b/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetsActivity.java
+index cdb9080..e0c5b55 100644
+--- a/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetsActivity.java
++++ b/src/org/lineageos/lineageparts/lockscreen/LockscreenTargetsActivity.java
+@@ -114,7 +114,8 @@ public class LockscreenTargetsActivity extends Activity implements
+ 
+     private void initializeView(String input) {
+         if (input == null) {
+-            input = LockscreenTargetUtils.EMPTY_TARGET;
++            // CandyOS: unset is 4.4's ring with the camera, same as the lock screen shows
++            input = LockscreenTargetUtils.DEFAULT_TARGETS;
+         }
+         mTargetStore.clear();
+ 
+@@ -371,6 +372,36 @@ public class LockscreenTargetsActivity extends Activity implements
+                 .show();
+     }
+ 
++    /** CandyOS: label for a stored camera / assistant target, or 0 */
++    private static int builtInLabel(String uri) {
++        if (uri == null) return 0;
++        if (uri.contains("action=android.media.action.STILL_IMAGE_CAMERA")) {
++            return R.string.lockscreen_target_camera;
++        }
++        if (uri.contains("action=android.intent.action.ASSIST;")) {
++            return R.string.lockscreen_target_assist;
++        }
++        return 0;
++    }
++
++    /** CandyOS: the ring's own camera / assistant targets, with their 4.4 ring icons. */
++    private void pickBuiltIn(String uri, int labelRes) {
++        mDialogLabel.setText(labelRes);
++        mDialogLabel.setTag(uri);
++        try {
++            Intent intent = Intent.parseUri(uri, 0);
++            TargetInfo icon = new TargetInfo();
++            icon.iconType = LockscreenTargetUtils.ICON_RESOURCE;
++            icon.iconSource = intent.getStringExtra(LockscreenTargetUtils.ICON_RESOURCE);
++            Drawable d = LockscreenTargetUtils.getDrawableFromResources(this, null,
++                    icon.iconSource, false);
++            if (d != null) mDialogIcon.setImageDrawable(d);
++            mDialogIcon.setTag(icon);
++        } catch (URISyntaxException e) {
++            Log.wtf(TAG, "Invalid built-in target " + uri);
++        }
++    }
++
+     private View createShortcutDialogView(int target) {
+         View view = View.inflate(this, R.layout.lockscreen_targets_shortcut_dialog, null);
+         mDialogIcon = (ImageButton) view.findViewById(R.id.lockscreen_target_icon);
+@@ -382,13 +413,18 @@ public class LockscreenTargetsActivity extends Activity implements
+             }
+         });
+         mDialogLabel.setOnClickListener(v -> mPicker.pickShortcut(
+-                new String[] {mEmptyLabel},
++                new String[] {mEmptyLabel,
++                        mResources.getString(R.string.lockscreen_target_camera),
++                        mResources.getString(R.string.lockscreen_target_assist)},
+                 new Runnable[] {() -> {
+                     mDialogLabel.setText(mEmptyLabel);
+                     mDialogLabel.setTag(LockscreenTargetUtils.EMPTY_TARGET);
+                     mDialogIcon.setImageResource(R.drawable.lockscreen_ic_empty);
+                     mDialogIcon.setTag(null);
+-                }}));
++                }, () -> pickBuiltIn(LockscreenTargetUtils.CAMERA_TARGET,
++                        R.string.lockscreen_target_camera),
++                   () -> pickBuiltIn(LockscreenTargetUtils.ASSIST_TARGET,
++                        R.string.lockscreen_target_assist)}));
+ 
+         TargetInfo item = mTargetStore.get(target);
+         setIconForDialog(item.defaultIcon);
+@@ -401,6 +437,8 @@ public class LockscreenTargetsActivity extends Activity implements
+ 
+         if (TextUtils.equals(item.uri, LockscreenTargetUtils.EMPTY_TARGET)) {
+             mDialogLabel.setText(mEmptyLabel);
++        } else if (builtInLabel(item.uri) != 0) {
++            mDialogLabel.setText(builtInLabel(item.uri));
+         } else {
+             mDialogLabel.setText(mPicker.getFriendlyNameForUri(item.uri));
+         }
+-- 
+2.43.0
+

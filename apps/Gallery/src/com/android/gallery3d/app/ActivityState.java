@@ -227,7 +227,7 @@ abstract public class ActivityState {
             // we need to know whether the device is plugged in to do this correctly
             final IntentFilter filter = new IntentFilter();
             filter.addAction(Intent.ACTION_BATTERY_CHANGED);
-            activity.registerReceiver(mPowerIntentReceiver, filter);
+            activity.registerReceiver(mPowerIntentReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
         }
 
         onResume();

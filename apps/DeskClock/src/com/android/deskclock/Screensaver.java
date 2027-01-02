@@ -116,7 +116,7 @@ public class Screensaver extends DreamService {
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_TIME_CHANGED);
         filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
-        registerReceiver(mIntentReceiver, filter);
+        registerReceiver(mIntentReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
         Utils.setMidnightUpdater(mHandler, mMidnightUpdater);
 
         getContentResolver().registerContentObserver(

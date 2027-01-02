@@ -10,7 +10,8 @@ package {
 // pre-C++11 hash_map; the rest builds unchanged.
 cc_library_shared {
     name: "libjni_latinime",
-    product_specific: true,
+    // not product_specific: an SDK-built library packed into its app (the moto g8
+    // has no SDK variant for product modules, which failed build #38)
     sdk_version: "29",
     stl: "c++_static",
     srcs: [

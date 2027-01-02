@@ -1,10 +1,26 @@
 name: Build CandyOS
 
-# Full CandyOS build: the emulator image (default) or the FP4 flashable zip. GitHub's own runners are far too small for Android, so
+# Full CandyOS build: the emulator image (default) or a phone's flashable zip (FP4: Fairphone 4,
+# rav: moto g8, bluejay: Pixel 6a, aston: OnePlus 12R). GitHub's own runners are far too small for Android, so
 # this runs on a server prepared with scripts/candyos-server-setup.sh.
-# Manual start only: never add a pull_request trigger here, it would let a
-# stranger's PR run code on that server.
+# Manual start, or called by the nightly workflow (nightly.yml): never add a
+# pull_request trigger here, it would let a stranger's PR run code on that server.
 on:
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        default: FP4
+      publish:
+        type: boolean
+        default: true
+      publish_build:
+        type: string
+        default: ""
+      ref:
+        description: The branch to build (the nightly builds main)
+        type: string
+        default: ""
   workflow_dispatch:
     inputs:
       target:
@@ -13,24 +29,70 @@ on:
         options:
           - emulator
           - FP4
+          - rav
+          - bluejay
+          - aston
         default: emulator
+      publish:
+        description: "Phones only: publish the build as an OTA update (GitHub release + ota/<device>.json)"
+        type: boolean
+        default: true
+      publish_build:
+        description: "Phones only: skip building and publish the package of this earlier build number (still in the server's out folder)"
+        type: string
+        default: ""
 
 permissions:
-  contents: read
+  # write: a phone build publishes its OTA (a release and the ota branch).
+  contents: write
+  # id-token: the keyless Google sign-in that starts and stops the build server.
+  id-token: write
 
 concurrency: candyos-build
 
+# The build server (a Google Cloud VM) is started for each build and stopped after it,
+# so it's only paid for while building. Set up once with docs/build-server-power.md;
+# until the repo variables GCP_WIF_PROVIDER, GCP_SERVICE_ACCOUNT, GCP_ZONE and
+# GCP_INSTANCE are set, the start and stop jobs do nothing and the server is left as is.
 jobs:
+  start-server:
+    name: Start the build server
+    runs-on: ubuntu-latest
+    if: vars.GCP_WIF_PROVIDER != ''
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Start ${{ vars.GCP_INSTANCE }}
+        run: |
+          gcloud compute instances start "${{ vars.GCP_INSTANCE }}" --zone "${{ vars.GCP_ZONE }}"
+          echo "Started; the build begins once its runner comes online (about a minute)."
+
   build:
     name: Build (${{ inputs.target }})
+    needs: start-server
+    # runs whether or not the server is managed (start-server skipped)
+    if: always() && needs.start-server.result != 'failure'
     runs-on: [self-hosted, candyos]
     timeout-minutes: 1440
     steps:
       - uses: actions/checkout@v4
         with:
           clean: false
+          ref: ${{ inputs.ref || github.ref }}
       - name: Build
+        if: inputs.publish_build == ''
         run: bash scripts/candyos-server-build.sh /srv/candyos/lineage results "${{ inputs.target }}"
+      - name: Publish OTA update
+        if: success() && inputs.target != 'emulator' && (inputs.publish || inputs.publish_build != '')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CANDYOS_PUBLISH_BUILD: ${{ inputs.publish_build }}
+        run: |
+          bash scripts/candyos-publish-ota.sh /srv/candyos/lineage "${{ inputs.target }}"
+          echo "Published as a nightly: phones on CandyOS see it in Settings > System updates (Stable + nightlies). Promote it to stable once it's tested (Promote to stable workflow)." >> "$GITHUB_STEP_SUMMARY"
       - name: Show errors
         if: failure()
         run: |
@@ -45,8 +107,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-errors
-          path: results/
+          # the error lines only (results/ can hold a 1.5 GB package, and a full
+          # log once came to 1.6 GB of Actions storage)
+          path: results/errors.txt
+          retention-days: 7
+      # Only builds that weren't published (test builds, the emulator) are kept here,
+      # for 3 days to download and sideload: a published build is already on its
+      # GitHub release, and Actions storage is 2 GB (one build is about 1.8 GB).
       - name: Upload build
+        if: success() && (inputs.target == 'emulator' || (!inputs.publish && inputs.publish_build == ''))
         uses: actions/upload-artifact@v4
         with:
           name: CandyOS-${{ inputs.target }}
@@ -54,4 +123,19 @@ jobs:
             results/*.zip
             results/*.img
           compression-level: 0
-          retention-days: 14
+          retention-days: 3
+
+  stop-server:
+    name: Stop the build server
+    runs-on: ubuntu-latest
+    needs: build
+    # after every build, passed or failed, so the server is never left running
+    if: always() && vars.GCP_WIF_PROVIDER != ''
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Stop ${{ vars.GCP_INSTANCE }}
+        run: gcloud compute instances stop "${{ vars.GCP_INSTANCE }}" --zone "${{ vars.GCP_ZONE }}"

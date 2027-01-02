@@ -80,7 +80,7 @@ public class ResolveCache {
             filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
             filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
             filter.addDataScheme("package");
-            applicationContext.registerReceiver(sInstance.mPackageIntentReceiver, filter);
+            applicationContext.registerReceiver(sInstance.mPackageIntentReceiver, filter, android.content.Context.RECEIVER_EXPORTED);
         }
         return sInstance;
     }

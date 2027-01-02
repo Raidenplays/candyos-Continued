@@ -37,12 +37,25 @@
     <!-- ===== GitHub release updater (daily check + silent install of
          bundled-in APKs; see docs/updater.md) ===== -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- CandyOS setup: its own Wi-Fi list (NETWORK_SETTINGS is platform-signature),
+         the launcher picker (MANAGE_ROLE_HOLDERS) and the on-phone log viewer. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.NETWORK_SETTINGS" />
+    <uses-permission android:name="android.permission.MANAGE_ROLE_HOLDERS" />
+    <uses-permission android:name="android.permission.READ_LOGS" />
+
     <!-- Platform-signed privileged system_ext app: the whitelist entry in
          privapp_whitelist_org.candyos.experience.xml makes the install
          session commit without user confirmation. -->
     <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
     <!-- Persisted JobScheduler jobs re-register at boot through this. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Setup's "This phone belongs to..." page: the owner profile and the user's name/picture -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" />
+    <uses-permission android:name="android.permission.MANAGE_USERS" />
 
     <application
         android:label="@string/app_name"
@@ -67,6 +80,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".LogsActivity"
+            android:label="Logs"
+            android:exported="false" />
 
         <activity
             android:name=".MenuActivity"

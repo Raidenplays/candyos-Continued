@@ -1,0 +1,26 @@
+From 147c4f91f0ccdc5da82bbf75e56c8e2f69718046 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 02:41:08 -0400
+Subject: [PATCH] Settings: no search icon on pages (4.4 Settings had no
+ search)
+
+---
+ .../android/settings/search/actionbar/SearchMenuController.java | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/com/android/settings/search/actionbar/SearchMenuController.java b/src/com/android/settings/search/actionbar/SearchMenuController.java
+index 7449421..7931d46 100644
+--- a/src/com/android/settings/search/actionbar/SearchMenuController.java
++++ b/src/com/android/settings/search/actionbar/SearchMenuController.java
+@@ -64,6 +64,8 @@ public class SearchMenuController implements LifecycleObserver, OnCreateOptionsM
+ 
+     @Override
+     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
++        // CandyOS: 4.4's Settings had no search, so pages get no search icon.
++        if (true) return;
+         final Activity activity = mHost.getActivity();
+         final String SettingsIntelligencePkgName = activity.getString(
+                 R.string.config_settingsintelligence_package_name);
+-- 
+2.43.0
+

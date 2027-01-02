@@ -24,6 +24,7 @@
     <!-- CandyOS: calls are placed through Telecom, which a default phone app may do with
          CALL_PHONE. 4.4's CALL_PRIVILEGED, MODIFY_PHONE_STATE, REBOOT and the other
          platform-signature permissions are gone; a third-party build cannot hold them. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
@@ -74,7 +75,8 @@
             android:icon="@mipmap/ic_launcher_phone"
             android:screenOrientation="nosensor"
             android:enabled="@*android:bool/config_voice_capable"
-            android:windowSoftInputMode="stateAlwaysHidden|adjustNothing">
+            android:windowSoftInputMode="stateAlwaysHidden|adjustNothing"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.DIAL" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -126,7 +128,8 @@
         </activity>
 
         <activity android:name="CallLogSearchActivity"
-             android:label="@string/recentCallsIconLabel" >
+             android:label="@string/recentCallsIconLabel"
+            android:exported="true">
              <intent-filter>
                  <action android:name="android.intent.action.SEARCH" />
              </intent-filter>
@@ -145,7 +148,8 @@
             android:label="@string/call_log_activity_title"
             android:theme="@style/DialtactsThemeWithActionBarOverlay"
             android:screenOrientation="nosensor"
-            android:icon="@mipmap/ic_launcher_phone">
+            android:icon="@mipmap/ic_launcher_phone"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -166,7 +170,7 @@
                   android:screenOrientation="nosensor"
                   android:icon="@mipmap/ic_launcher_phone"
                   android:parentActivityName="com.android.dialer.calllog.CallLogActivity"
-            >
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -178,7 +182,8 @@
             android:label="@string/callStatsDetailTitle"
             android:theme="@style/CallDetailActivityTheme"
             android:screenOrientation="nosensor"
-            android:icon="@mipmap/ic_launcher_phone" >
+            android:icon="@mipmap/ic_launcher_phone"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -244,7 +249,8 @@
         <!-- end vCard related -->
 
         <receiver android:name=".calllog.CallLogReceiver"
-            android:enabled="@*android:bool/config_voice_capable">
+            android:enabled="@*android:bool/config_voice_capable"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.NEW_VOICEMAIL" />
                 <data
@@ -260,13 +266,15 @@
 
         <activity android:name=".SpeedDialListActivity"
             android:theme="@style/DialtactsTheme"
-            android:label="@string/speed_dial_settings" >
+            android:label="@string/speed_dial_settings"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
             </intent-filter>
         </activity>
 
-        <receiver android:name=".interactions.UndemoteOutgoingCallReceiver">
+        <receiver android:name=".interactions.UndemoteOutgoingCallReceiver"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.NEW_OUTGOING_CALL" />
             </intent-filter>

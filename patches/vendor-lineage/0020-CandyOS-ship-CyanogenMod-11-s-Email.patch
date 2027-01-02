@@ -1,0 +1,28 @@
+From 853058e829199787c5a35eb0e59f4e612a49095b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 15:24:21 -0400
+Subject: [PATCH] CandyOS: ship CyanogenMod 11's Email
+
+---
+ config/common.mk | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index ea042da..3e23a74 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -146,6 +146,11 @@ PRODUCT_PACKAGES += \
+ endif
+ 
+ ifeq ($(PRODUCT_IS_AUTOMOTIVE),)
++# CandyOS: CyanogenMod 11's Email, IMAP/POP (apps/Email, vendored into
++# packages/apps/Email).
++PRODUCT_PACKAGES += \
++    Email
++
+ PRODUCT_PACKAGES += \
+     LineageParts \
+     LineageSetupWizard
+-- 
+2.43.0
+

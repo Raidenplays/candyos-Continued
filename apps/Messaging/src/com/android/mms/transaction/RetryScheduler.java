@@ -306,7 +306,7 @@ public class RetryScheduler implements Observer {
                         service = new Intent(TransactionService.ACTION_ONALARM,
                                         null, context, TransactionService.class);
                     }
-                    PendingIntent operation = PendingIntent.getService(
+                    PendingIntent operation = com.android.mms.util.ServiceStarter.getService(
                             context, 0, service, PendingIntent.FLAG_ONE_SHOT);
                     AlarmManager am = (AlarmManager) context.getSystemService(
                             Context.ALARM_SERVICE);

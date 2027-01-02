@@ -1,0 +1,27 @@
+From b800ff4077180584a48d96154d8e103ce6810fde Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 15:10:39 -0400
+Subject: [PATCH] CandyOS: ship CyanogenMod 11's Torch
+
+---
+ config/common.mk | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index ea042da..241598e 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -327,6 +327,10 @@ PRODUCT_PACKAGES += \
+     CandyNotes \
+     CandyReminders
+ 
++# CandyOS: CyanogenMod 11's Torch (apps/Torch, vendored into packages/apps/Torch).
++PRODUCT_PACKAGES += \
++    Torch
++
+ # CandyOS: CyanogenMod 11's cLock clock/weather/calendar widget, for the home
+ # and lock screens (apps/LockClock, vendored into packages/apps/LockClock).
+ PRODUCT_PACKAGES += \
+-- 
+2.43.0
+

@@ -1,0 +1,955 @@
+From 88f43cd68a1ca0584e3665257c39756ef6e94bf7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:29:44 -0400
+Subject: [PATCH 52/57] CandyOS theme engine: ThemeService on Android 17
+ overlays
+
+- ThemeService starts from SystemServer as binder "themes" (Android 17's own
+  ThemeManagerService stays, as "theme"); apps get it from
+  ThemeManager.get(context) instead of Context.THEME_SERVICE.
+- Applying a theme persists its ThemeConfig in Settings.Secure and hands the
+  style parts to ThemeOverlays, which turns a theme's assets/overlays/<app>/res
+  values (colors, dimens, bools, integers, strings) and plain PNGs into one
+  Android 17 fabricated overlay per app. Layouts, styles and nine-patches need
+  compiled resources and are skipped.
+- Install-time processing checks the overlays are readable (no aapt on the
+  phone); theme names come from the manifest meta-data (ThemePackages)
+  instead of CM11's PackageInfo fields; legacy T-Mobile themes are not read.
+- ACCESS_THEME_MANAGER is a hidden signature|privileged permission.
+---
+ .../android/content/pm/ThemePackages.java     |  90 ++++
+ core/java/android/content/pm/ThemeUtils.java  |   6 +
+ .../android/content/res/ThemeManager.java     |  22 +
+ core/res/AndroidManifest.xml                  |   6 +
+ .../com/android/server/ThemeOverlays.java     | 389 ++++++++++++++++++
+ .../java/com/android/server/ThemeService.java | 161 +++-----
+ .../java/com/android/server/SystemServer.java |  24 ++
+ 7 files changed, 584 insertions(+), 114 deletions(-)
+ create mode 100644 core/java/android/content/pm/ThemePackages.java
+ create mode 100644 services/core/java/com/android/server/ThemeOverlays.java
+
+diff --git a/core/java/android/content/pm/ThemePackages.java b/core/java/android/content/pm/ThemePackages.java
+new file mode 100644
+index 000000000..dd86b161a
+--- /dev/null
++++ b/core/java/android/content/pm/ThemePackages.java
+@@ -0,0 +1,90 @@
++/*
++ * Copyright (C) 2026 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package android.content.pm;
++
++import android.content.Intent;
++import android.os.Bundle;
++
++import java.util.List;
++
++/**
++ * What CM11's PackageParser put on PackageInfo for themes (isThemeApk, themeInfos,
++ * isLegacyIconPackApk), read from the installed package on Android 17 instead.
++ *
++ * <ul>
++ *   <li>A CM11 theme names itself in its manifest meta-data:
++ *       {@code org.cyanogenmod.theme.name} and {@code org.cyanogenmod.theme.author}
++ *       ({@link ThemeInfo#META_TAG_NAME}). CandyOS themes use the same tags.</li>
++ *   <li>A legacy icon pack (ADW, Nova, GO and similar launchers) answers one of their
++ *       theme intents.</li>
++ * </ul>
++ *
++ * @hide
++ */
++public final class ThemePackages {
++    /** The intents legacy launcher icon packs answer (CM11's list). */
++    public static final String[] LEGACY_ICON_PACK_ACTIONS = {
++        "org.adw.launcher.THEMES",
++        "com.novalauncher.THEME",
++        "com.gau.go.launcherex.theme",
++        "com.anddoes.launcher.THEME",
++        "com.teslacoilsw.launcher.THEME",
++        "fr.neamar.kiss.IconPack",
++    };
++
++    private ThemePackages() {}
++
++    /** The package's theme description, or null when it is not a theme. */
++    public static ThemeInfo getThemeInfo(PackageManager pm, String packageName) {
++        try {
++            final ApplicationInfo ai = pm.getApplicationInfo(packageName,
++                    PackageManager.GET_META_DATA);
++            final Bundle meta = ai.metaData;
++            if (meta != null && meta.getString(ThemeInfo.META_TAG_NAME) != null) {
++                return new ThemeInfo(meta);
++            }
++        } catch (PackageManager.NameNotFoundException e) {
++            // gone
++        }
++        return null;
++    }
++
++    /** True for a CM11 or CandyOS theme package. */
++    public static boolean isThemeApk(PackageManager pm, String packageName) {
++        return getThemeInfo(pm, packageName) != null;
++    }
++
++    /** True for an ADW/Nova-style icon pack that is not itself a theme. */
++    public static boolean isLegacyIconPackApk(PackageManager pm, String packageName) {
++        for (String action : LEGACY_ICON_PACK_ACTIONS) {
++            final List<ResolveInfo> found = pm.queryIntentActivities(
++                    new Intent(action).setPackage(packageName), 0);
++            if (found != null && !found.isEmpty()) return true;
++        }
++        return false;
++    }
++
++    /** The name to show for a theme or icon pack. */
++    public static String getDisplayName(PackageManager pm, String packageName) {
++        final ThemeInfo info = getThemeInfo(pm, packageName);
++        if (info != null) return info.name;
++        try {
++            return pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString();
++        } catch (PackageManager.NameNotFoundException e) {
++            return null;
++        }
++    }
++}
+diff --git a/core/java/android/content/pm/ThemeUtils.java b/core/java/android/content/pm/ThemeUtils.java
+index dc1d4a743..7ac809657 100644
+--- a/core/java/android/content/pm/ThemeUtils.java
++++ b/core/java/android/content/pm/ThemeUtils.java
+@@ -104,6 +104,12 @@ public class ThemeUtils {
+ 
+     private static final String MEDIA_CONTENT_URI = "content://media/internal/audio/media";
+ 
++    // CandyOS: CM11 had these on Intent; kept here so Android 17's Intent stays untouched
++    public static final String ACTION_THEME_RESOURCES_CACHED =
++            "android.intent.action.THEME_RESOURCES_CACHED";
++    public static final String EXTRA_THEME_PACKAGE_NAME = "android.intent.extra.THEME_PACKAGE_NAME";
++    public static final String EXTRA_THEME_RESULT = "android.intent.extra.THEME_RESULT";
++
+     public static final String ACTION_THEME_CHANGED = "org.cyanogenmod.intent.action.THEME_CHANGED";
+ 
+     public static final String CATEGORY_THEME_COMPONENT_PREFIX = "org.cyanogenmod.intent.category.";
+diff --git a/core/java/android/content/res/ThemeManager.java b/core/java/android/content/res/ThemeManager.java
+index b01029a5b..37f687d68 100644
+--- a/core/java/android/content/res/ThemeManager.java
++++ b/core/java/android/content/res/ThemeManager.java
+@@ -45,6 +45,28 @@ public class ThemeManager {
+     private Set<ThemeProcessingListener> mProcessingListeners =
+             new HashSet<ThemeProcessingListener>();
+ 
++    /** The binder name ThemeService registers under (CM11's Context.THEME_SERVICE). */
++    public static final String SERVICE_NAME = "themes";
++    /** CM11's android.permission.ACCESS_THEME_MANAGER (declared hidden in core). */
++    public static final String PERMISSION_ACCESS_THEME_MANAGER =
++            "android.permission.ACCESS_THEME_MANAGER";
++
++    private static ThemeManager sInstance;
++
++    /**
++     * CandyOS: CM11 handed this out through Context.getSystemService(THEME_SERVICE);
++     * Android 17's Context stays untouched, so apps ask here instead.
++     */
++    public static synchronized ThemeManager get(Context context) {
++        if (sInstance == null) {
++            final IThemeService service = IThemeService.Stub.asInterface(
++                    android.os.ServiceManager.getService(SERVICE_NAME));
++            if (service == null) return null;
++            sInstance = new ThemeManager(context.getApplicationContext(), service);
++        }
++        return sInstance;
++    }
++
+     public ThemeManager(Context context, IThemeService service) {
+         mContext = context;
+         mService = service;
+diff --git a/core/res/AndroidManifest.xml b/core/res/AndroidManifest.xml
+index 16280a802..5df42255c 100644
+--- a/core/res/AndroidManifest.xml
++++ b/core/res/AndroidManifest.xml
+@@ -5661,6 +5661,12 @@
+     <permission android:name="android.permission.CHANGE_OVERLAY_PACKAGES"
+         android:protectionLevel="signature|privileged" />
+ 
++    <!-- CandyOS: allows an application to apply themes through CyanogenMod 11's
++         theme engine (the Theme Chooser and Themes provider).
++         @hide -->
++    <permission android:name="android.permission.ACCESS_THEME_MANAGER"
++        android:protectionLevel="signature|privileged" />
++
+     <!-- Allows an application to set, update and remove the credential management app.
+          @hide -->
+     <permission android:name="android.permission.MANAGE_CREDENTIAL_MANAGEMENT_APP"
+diff --git a/services/core/java/com/android/server/ThemeOverlays.java b/services/core/java/com/android/server/ThemeOverlays.java
+new file mode 100644
+index 000000000..38cf50142
+--- /dev/null
++++ b/services/core/java/com/android/server/ThemeOverlays.java
+@@ -0,0 +1,389 @@
++/*
++ * Copyright (C) 2026 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.server;
++
++import android.content.Context;
++import android.content.om.FabricatedOverlay;
++import android.content.om.OverlayIdentifier;
++import android.content.om.OverlayInfo;
++import android.content.om.OverlayManager;
++import android.content.om.OverlayManagerTransaction;
++import android.content.pm.PackageManager;
++import android.content.res.AssetManager;
++import android.content.res.Resources;
++import android.content.res.ThemeConfig;
++import android.graphics.Color;
++import android.os.ParcelFileDescriptor;
++import android.os.UserHandle;
++import android.text.TextUtils;
++import android.util.Log;
++import android.util.TypedValue;
++
++import org.xmlpull.v1.XmlPullParser;
++import org.xmlpull.v1.XmlPullParserFactory;
++
++import java.io.File;
++import java.io.FileOutputStream;
++import java.io.IOException;
++import java.io.InputStream;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++
++/**
++ * The style part of CM11's theme engine on Android 17.
++ *
++ * <p>CM11 compiled a theme's {@code assets/overlays/<target package>/res/} at install time
++ * into per-app resource tables, and its AssetManager laid them over every app. Android 17
++ * has its own overlay system, so when a theme is applied its overlay files are read here
++ * and registered as one fabricated overlay per target app:
++ * <ul>
++ *   <li>values files: colors, dimens, bools, integers, strings (and their -land and other
++ *       qualifier folders);</li>
++ *   <li>plain PNG drawables, copied to {@code /data/system/theme/overlays} and handed to
++ *       the overlay as files.</li>
++ * </ul>
++ * Layouts, styles and nine-patches need compiled resources, which can't be made on the
++ * phone; those parts of a theme are skipped and logged.
++ *
++ * <p>The default overlay theme covers every target it ships; the status bar and navigation
++ * bar components (com.android.systemui) can come from a different theme, as in CM11's
++ * mix and match.
++ */
++final class ThemeOverlays {
++    private static final String TAG = "ThemeOverlays";
++    private static final String OVERLAY_DIR = "overlays";
++    /** Every overlay CandyOS registers for a theme starts with this name. */
++    private static final String NAME_PREFIX = "candytheme_";
++    private static final File FILES_DIR = new File("/data/system/theme/overlays");
++
++    private ThemeOverlays() {}
++
++    /** Install-time check (CM11's processThemeResources): 0 if usable, negative if not. */
++    static int prepare(Context context, String themePkg) {
++        try {
++            final AssetManager assets = assetsOf(context, themePkg);
++            final String[] targets = assets.list(OVERLAY_DIR);
++            Log.i(TAG, themePkg + ": " + (targets == null ? 0 : targets.length)
++                    + " overlay target(s)");
++            return 0;
++        } catch (PackageManager.NameNotFoundException | IOException e) {
++            Log.w(TAG, "Could not read " + themePkg, e);
++            return -1;
++        }
++    }
++
++    /** Replaces CandyOS's theme overlays with those of the given configuration. */
++    static boolean apply(Context context, ThemeConfig config) {
++        final OverlayManager om = context.getSystemService(OverlayManager.class);
++        if (om == null) return false;
++        final int userId = UserHandle.USER_SYSTEM;
++        final OverlayManagerTransaction.Builder tx = new OverlayManagerTransaction.Builder();
++
++        // drop the previous theme's overlays
++        final Set<String> targetsSeen = new HashSet<>();
++        for (OverlayInfo info : allCandyOverlays(om, context, userId)) {
++            tx.unregisterFabricatedOverlay(info.getOverlayIdentifier());
++        }
++        deleteRecursive(FILES_DIR);
++
++        final String overlayPkg = config != null ? config.getOverlayPkgName() : null;
++        boolean ok = true;
++        if (overlayPkg != null && !ThemeConfig.HOLO_DEFAULT.equals(overlayPkg)) {
++            try {
++                final AssetManager assets = assetsOf(context, overlayPkg);
++                final String[] targets = assets.list(OVERLAY_DIR);
++                if (targets != null) {
++                    for (String target : targets) {
++                        final String themeForTarget =
++                                config.getOverlayPkgNameForApp(target) != null
++                                ? config.getOverlayPkgNameForApp(target) : overlayPkg;
++                        final FabricatedOverlay fo = build(context, themeForTarget, target);
++                        if (fo != null) {
++                            tx.registerFabricatedOverlay(fo);
++                            tx.setEnabled(fo.getIdentifier(), true, userId);
++                            targetsSeen.add(target);
++                        }
++                    }
++                }
++            } catch (PackageManager.NameNotFoundException | IOException e) {
++                Log.w(TAG, "Could not read overlays of " + overlayPkg, e);
++                ok = false;
++            }
++        }
++        // a status bar / navigation bar theme different from the main style theme
++        for (String target : new String[] { ThemeConfig.SYSTEMUI_PKG,
++                ThemeConfig.SYSTEMUI_NAVBAR_PKG }) {
++            final String pkg = config != null ? config.getOverlayPkgNameForApp(target) : null;
++            if (pkg == null || ThemeConfig.HOLO_DEFAULT.equals(pkg) || pkg.equals(overlayPkg)) {
++                continue;
++            }
++            final String realTarget = ThemeConfig.SYSTEMUI_PKG;
++            if (targetsSeen.contains(realTarget)) continue;
++            final FabricatedOverlay fo = build(context, pkg, realTarget);
++            if (fo != null) {
++                tx.registerFabricatedOverlay(fo);
++                tx.setEnabled(fo.getIdentifier(), true, userId);
++                targetsSeen.add(realTarget);
++            }
++        }
++        try {
++            om.commit(tx.build());
++        } catch (RuntimeException e) {
++            Log.e(TAG, "Could not commit the theme overlays", e);
++            return false;
++        }
++        return ok;
++    }
++
++    private static List<OverlayInfo> allCandyOverlays(OverlayManager om, Context context,
++            int userId) {
++        final List<OverlayInfo> out = new ArrayList<>();
++        final List<String> targets = new ArrayList<>();
++        for (android.content.pm.PackageInfo pi : context.getPackageManager()
++                .getInstalledPackages(0)) {
++            targets.add(pi.packageName);
++        }
++        for (String target : targets) {
++            for (OverlayInfo info : om.getOverlayInfosForTarget(target,
++                    UserHandle.of(userId))) {
++                if (info.isFabricated() && info.getOverlayName() != null
++                        && info.getOverlayName().startsWith(NAME_PREFIX)) {
++                    out.add(info);
++                }
++            }
++        }
++        return out;
++    }
++
++    private static AssetManager assetsOf(Context context, String pkg)
++            throws PackageManager.NameNotFoundException {
++        return context.getPackageManager().getResourcesForApplication(pkg).getAssets();
++    }
++
++    /** One fabricated overlay: theme {@code themePkg}'s overlay files for {@code target}. */
++    private static FabricatedOverlay build(Context context, String themePkg, String target) {
++        final AssetManager assets;
++        try {
++            assets = assetsOf(context, themePkg);
++        } catch (PackageManager.NameNotFoundException e) {
++            return null;
++        }
++        final String base = OVERLAY_DIR + "/" + target + "/res";
++        final FabricatedOverlay fo = new FabricatedOverlay(
++                NAME_PREFIX + sanitize(target), target);
++        int count = 0;
++        try {
++            final String[] dirs = assets.list(base);
++            if (dirs == null) return null;
++            // values first, so drawable colours can refer to them
++            final Map<String, String> colors = new HashMap<>();
++            for (String dir : dirs) {
++                if (dir.startsWith("values")) {
++                    count += readValues(assets, base + "/" + dir, qualifiers(dir), target,
++                            fo, colors);
++                }
++            }
++            for (String dir : dirs) {
++                if (dir.startsWith("drawable") || dir.startsWith("mipmap")) {
++                    count += readDrawables(assets, base + "/" + dir, dir, themePkg, target, fo);
++                } else if (!dir.startsWith("values")) {
++                    Log.i(TAG, themePkg + " -> " + target + ": skipping res/" + dir
++                            + " (needs compiled resources)");
++                }
++            }
++        } catch (IOException e) {
++            Log.w(TAG, "Could not read " + base + " in " + themePkg, e);
++            return null;
++        }
++        Log.i(TAG, themePkg + " -> " + target + ": " + count + " resource(s)");
++        return count > 0 ? fo : null;
++    }
++
++    private static String qualifiers(String dir) {
++        final int dash = dir.indexOf('-');
++        return dash < 0 ? "" : dir.substring(dash + 1);
++    }
++
++    private static String sanitize(String s) {
++        return s.replaceAll("[^A-Za-z0-9_]", "_");
++    }
++
++    private static int readValues(AssetManager assets, String dir, String config,
++            String target, FabricatedOverlay fo, Map<String, String> colors) throws IOException {
++        int count = 0;
++        final String[] files = assets.list(dir);
++        if (files == null) return 0;
++        for (String file : files) {
++            if (!file.endsWith(".xml")) continue;
++            try (InputStream in = assets.open(dir + "/" + file)) {
++                final XmlPullParser p = XmlPullParserFactory.newInstance().newPullParser();
++                p.setInput(in, null);
++                int ev;
++                while ((ev = p.next()) != XmlPullParser.END_DOCUMENT) {
++                    if (ev != XmlPullParser.START_TAG) continue;
++                    String type = p.getName();
++                    final String name = p.getAttributeValue(null, "name");
++                    if (name == null || "resources".equals(type)) continue;
++                    if ("item".equals(type)) type = p.getAttributeValue(null, "type");
++                    if (type == null) continue;
++                    final String value = p.nextText().trim();
++                    if (set(fo, target, type, name, value, config, colors)) count++;
++                }
++            } catch (Exception e) {
++                Log.w(TAG, "Skipping " + dir + "/" + file, e);
++            }
++        }
++        return count;
++    }
++
++    private static boolean set(FabricatedOverlay fo, String target, String type, String name,
++            String value, String config, Map<String, String> colors) {
++        final String res = target + ":" + type + "/" + name;
++        try {
++            switch (type) {
++                case "color": {
++                    final Integer c = color(value, colors);
++                    if (c == null) return false;
++                    colors.put(name, value);
++                    fo.setResourceValue(res, TypedValue.TYPE_INT_COLOR_ARGB8, c, config);
++                    return true;
++                }
++                case "bool":
++                    fo.setResourceValue(res, TypedValue.TYPE_INT_BOOLEAN,
++                            Boolean.parseBoolean(value) ? 1 : 0, config);
++                    return true;
++                case "integer":
++                    fo.setResourceValue(res, TypedValue.TYPE_INT_DEC,
++                            Integer.decode(value), config);
++                    return true;
++                case "dimen": {
++                    final int d = dimension(value);
++                    if (d == Integer.MIN_VALUE) return false;
++                    fo.setResourceValue(res, TypedValue.TYPE_DIMENSION, d, config);
++                    return true;
++                }
++                case "string":
++                    if (value.startsWith("@")) return false;
++                    fo.setResourceValue(res, TypedValue.TYPE_STRING, value, config);
++                    return true;
++                default:
++                    // styles, arrays, plurals and the like need compiled resources
++                    return false;
++            }
++        } catch (RuntimeException e) {
++            return false;
++        }
++    }
++
++    /** "#rgb", "#argb", "#rrggbb", "#aarrggbb", "@color/x" (same theme) or "@android:color/x". */
++    private static Integer color(String value, Map<String, String> colors) {
++        for (int depth = 0; depth < 8 && value != null; depth++) {
++            if (value.startsWith("#")) {
++                String hex = value.substring(1);
++                if (hex.length() == 3 || hex.length() == 4) {
++                    final StringBuilder sb = new StringBuilder();
++                    for (char ch : hex.toCharArray()) sb.append(ch).append(ch);
++                    hex = sb.toString();
++                }
++                try {
++                    return Color.parseColor("#" + hex);
++                } catch (IllegalArgumentException e) {
++                    return null;
++                }
++            } else if (value.startsWith("@android:color/")) {
++                final int id = Resources.getSystem().getIdentifier(
++                        value.substring("@android:color/".length()), "color", "android");
++                return id != 0 ? Resources.getSystem().getColor(id, null) : null;
++            } else if (value.startsWith("@color/")) {
++                value = colors.get(value.substring("@color/".length()));
++            } else {
++                return null;
++            }
++        }
++        return null;
++    }
++
++    /** "12dp", "4.5sp", "10px", "1pt", "2in", "3mm" as a TypedValue complex dimension. */
++    private static int dimension(String value) {
++        final String[][] units = {
++            { "dip", "" + TypedValue.COMPLEX_UNIT_DIP }, { "dp", "" + TypedValue.COMPLEX_UNIT_DIP },
++            { "sp", "" + TypedValue.COMPLEX_UNIT_SP }, { "px", "" + TypedValue.COMPLEX_UNIT_PX },
++            { "pt", "" + TypedValue.COMPLEX_UNIT_PT }, { "in", "" + TypedValue.COMPLEX_UNIT_IN },
++            { "mm", "" + TypedValue.COMPLEX_UNIT_MM },
++        };
++        for (String[] u : units) {
++            if (value.endsWith(u[0])) {
++                try {
++                    final float f = Float.parseFloat(
++                            value.substring(0, value.length() - u[0].length()).trim());
++                    return TypedValue.createComplexDimension(f, Integer.parseInt(u[1]));
++                } catch (NumberFormatException e) {
++                    return Integer.MIN_VALUE;
++                }
++            }
++        }
++        return Integer.MIN_VALUE;
++    }
++
++    private static int readDrawables(AssetManager assets, String dir, String dirName,
++            String themePkg, String target, FabricatedOverlay fo) throws IOException {
++        int count = 0;
++        final String[] files = assets.list(dir);
++        if (files == null) return 0;
++        final String type = dirName.startsWith("mipmap") ? "mipmap" : "drawable";
++        final String config = qualifiers(dirName);
++        final File outDir = new File(FILES_DIR, sanitize(themePkg) + "/" + sanitize(target)
++                + "/" + dirName);
++        for (String file : files) {
++            // plain PNGs only: nine-patches and XML drawables need compiling
++            if (!file.endsWith(".png") || file.endsWith(".9.png")) {
++                if (file.endsWith(".9.png") || file.endsWith(".xml")) {
++                    Log.i(TAG, "skipping " + dir + "/" + file + " (needs compiled resources)");
++                }
++                continue;
++            }
++            final String name = file.substring(0, file.length() - ".png".length());
++            try {
++                if (!outDir.isDirectory() && !outDir.mkdirs()) break;
++                final File out = new File(outDir, file);
++                try (InputStream in = assets.open(dir + "/" + file);
++                        FileOutputStream os = new FileOutputStream(out)) {
++                    in.transferTo(os);
++                }
++                try (ParcelFileDescriptor pfd = ParcelFileDescriptor.open(out,
++                        ParcelFileDescriptor.MODE_READ_ONLY)) {
++                    fo.setResourceValue(target + ":" + type + "/" + name, pfd, config);
++                }
++                count++;
++            } catch (IOException | RuntimeException e) {
++                Log.w(TAG, "Skipping " + dir + "/" + file, e);
++            }
++        }
++        return count;
++    }
++
++    private static void deleteRecursive(File f) {
++        if (f.isDirectory()) {
++            final File[] kids = f.listFiles();
++            if (kids != null) for (File k : kids) deleteRecursive(k);
++        }
++        if (!f.equals(FILES_DIR)) f.delete();
++    }
++}
+diff --git a/services/core/java/com/android/server/ThemeService.java b/services/core/java/com/android/server/ThemeService.java
+index 07d99a1f7..429eb1a0f 100644
+--- a/services/core/java/com/android/server/ThemeService.java
++++ b/services/core/java/com/android/server/ThemeService.java
+@@ -17,8 +17,6 @@ package com.android.server;
+ 
+ import android.Manifest;
+ import android.app.ActivityManager;
+-import android.app.ActivityManagerNative;
+-import android.app.IActivityManager;
+ import android.app.Notification;
+ import android.app.NotificationManager;
+ import android.app.WallpaperManager;
+@@ -32,7 +30,9 @@ import android.content.pm.ApplicationInfo;
+ import android.content.pm.PackageInfo;
+ import android.content.pm.PackageManager;
+ import android.content.pm.ResolveInfo;
++import android.content.pm.ThemePackages;
+ import android.content.pm.ThemeUtils;
++import android.content.res.ThemeManager;
+ import android.content.res.AssetManager;
+ import android.content.res.Configuration;
+ import android.content.res.IThemeProcessingListener;
+@@ -180,7 +180,9 @@ public class ThemeService extends IThemeService.Stub {
+                             name = null;
+                         }
+                         if (name != null) {
+-                            int result = mPM.processThemeResources(pkgName);
++                            // CandyOS: no install-time compile on Android 17; check the
++                            // theme's overlays can be read, they're built when applied
++                            int result = ThemeOverlays.prepare(mContext, pkgName);
+                             if (result < 0) {
+                                 postFailedThemeInstallNotification(name);
+                             }
+@@ -324,10 +326,10 @@ public class ThemeService extends IThemeService.Stub {
+     private void doApplyDefaultTheme() {
+         final ContentResolver resolver = mContext.getContentResolver();
+         final String defaultThemePkg = Settings.Secure.getString(resolver,
+-                Settings.Secure.DEFAULT_THEME_PACKAGE);
++                ThemeConfig.DEFAULT_THEME_PACKAGE);
+         if (!TextUtils.isEmpty(defaultThemePkg)) {
+             String defaultThemeComponents = Settings.Secure.getString(resolver,
+-                    Settings.Secure.DEFAULT_THEME_COMPONENTS);
++                    ThemeConfig.DEFAULT_THEME_COMPONENTS);
+             List<String> components;
+             if (TextUtils.isEmpty(defaultThemeComponents)) {
+                 components = ThemeUtils.getAllComponents();
+@@ -472,9 +474,6 @@ public class ThemeService extends IThemeService.Stub {
+             Log.e(TAG, "Unable to update audible " + dirPath, e);
+             return false;
+         }
+-        if (pi != null && pi.isLegacyThemeApk) {
+-            return updateLegacyAudible(dirPath, type, pi);
+-        }
+ 
+         //Get theme Assets
+         Context themeCtx;
+@@ -506,7 +505,7 @@ public class ThemeService extends IThemeService.Stub {
+             FileUtils.copyToFile(is, outFile);
+             FileUtils.setPermissions(outFile,
+                     FileUtils.S_IRWXU|FileUtils.S_IRGRP|FileUtils.S_IRWXO,-1, -1);
+-            ThemeUtils.setAudible(mContext, outFile, type, pi.themeInfos[0].name);
++            ThemeUtils.setAudible(mContext, outFile, type, ThemePackages.getDisplayName(mContext.getPackageManager(), pkgName));
+         } catch (Exception e) {
+             Log.e(TAG, "There was an error installing the new audio file for pkg " + pkgName, e);
+             return false;
+@@ -517,53 +516,6 @@ public class ThemeService extends IThemeService.Stub {
+         return true;
+     }
+ 
+-    private boolean updateLegacyAudible(String dirPath, int type, PackageInfo pi) {
+-        final String pkgName = pi.packageName;
+-        if (pi.legacyThemeInfos == null || pi.legacyThemeInfos.length == 0)
+-            return false;
+-
+-        //Get theme Assets
+-        Context themeCtx;
+-        try {
+-            themeCtx = mContext.createPackageContext(pkgName, Context.CONTEXT_IGNORE_SECURITY);
+-        } catch (Exception e) {
+-            Log.e(TAG, "There was an error getting assets for pkg " + pkgName, e);
+-            return false;
+-        }
+-
+-        // TODO: right now we just load the first file but this will need to be changed
+-        // in the future if multiple audio files are supported.
+-        final String asset;
+-        switch (type) {
+-            case RingtoneManager.TYPE_NOTIFICATION:
+-                asset = pi.legacyThemeInfos[0].notificationFileName;
+-                break;
+-            case RingtoneManager.TYPE_RINGTONE:
+-                asset = pi.legacyThemeInfos[0].ringtoneFileName;
+-                break;
+-            default:
+-                return false;
+-        }
+-        if (!ThemeUtils.isValidAudible(asset)) return false;
+-
+-        InputStream is = null;
+-        OutputStream os = null;
+-        try {
+-            is = ThemeUtils.getInputStreamFromAsset(themeCtx, "file:///android_asset/" + asset);
+-            File outFile = new File(dirPath, asset.substring(asset.lastIndexOf('/') + 1));
+-            FileUtils.copyToFile(is, outFile);
+-            FileUtils.setPermissions(outFile,
+-                    FileUtils.S_IRWXU|FileUtils.S_IRGRP|FileUtils.S_IRWXO, -1, -1);
+-            ThemeUtils.setAudible(mContext, outFile, type, pi.legacyThemeInfos[0].name);
+-        } catch (Exception e) {
+-            Log.e(TAG, "There was an error installing the new audio file for pkg " + pkgName, e);
+-            return false;
+-        } finally {
+-            ThemeUtils.closeQuietly(is);
+-            ThemeUtils.closeQuietly(os);
+-        }
+-        return true;
+-    }
+ 
+     private boolean updateLockscreen(String pkgName) {
+         boolean success;
+@@ -639,44 +591,33 @@ public class ThemeService extends IThemeService.Stub {
+         return true;
+     }
+ 
++    /**
++     * CandyOS: CM11 put the new ThemeConfig on the global Configuration, and every app's
++     * resources re-resolved through CM's theme-aware AssetManager. Android 17 has neither:
++     * the theme is persisted in Settings.Secure (as CM11 also did), its style overlays are
++     * turned into Android 17 overlays by {@link ThemeOverlays}, and the theme-changed
++     * broadcast tells launchers and the rest to reload icons and fonts.
++     */
+     private boolean updateConfiguration(Map<String, String> components) {
+-        final IActivityManager am = ActivityManagerNative.getDefault();
+-        if (am != null) {
+-            final long token = Binder.clearCallingIdentity();
+-            try {
+-                Configuration config = am.getConfiguration();
+-                ThemeConfig.Builder themeBuilder = createBuilderFrom(config, components, null);
+-                ThemeConfig newConfig = themeBuilder.build();
+-
+-                // If this is a theme upgrade then new config equals existing config. The result
+-                // is that the config is not considered changed and therefore not propagated,
+-                // which can be problem if the APK path changes (ex theme-1.apk -> theme-2.apk)
+-                if (newConfig.equals(config.themeConfig)) {
+-                    // We can't just use null for the themeConfig, it won't be registered as
+-                    // a changed config value because of the way equals in config had to be written.
+-                    final String defaultThemePkg =
+-                            Settings.Secure.getString(mContext.getContentResolver(),
+-                            Settings.Secure.DEFAULT_THEME_PACKAGE);
+-                    ThemeConfig.Builder defaultBuilder =
+-                            createBuilderFrom(config, components, defaultThemePkg);
+-                    config.themeConfig = defaultBuilder.build();
+-                    am.updateConfiguration(config);
+-                }
+-
+-                config.themeConfig = newConfig;
+-                am.updateConfiguration(config);
+-            } catch (RemoteException e) {
+-                return false;
+-            } finally {
+-                Binder.restoreCallingIdentity(token);
+-            }
++        final long token = Binder.clearCallingIdentity();
++        try {
++            final ThemeConfig current = ThemeConfig.getBootTheme(mContext.getContentResolver());
++            final ThemeConfig newConfig = createBuilderFrom(current, components, null).build();
++            Settings.Secure.putString(mContext.getContentResolver(),
++                    ThemeConfig.THEME_PKG_CONFIGURATION_PERSISTENCE_PROPERTY,
++                    newConfig.toJson());
++            return ThemeOverlays.apply(mContext, newConfig);
++        } catch (RuntimeException e) {
++            Log.e(TAG, "Could not apply the theme configuration", e);
++            return false;
++        } finally {
++            Binder.restoreCallingIdentity(token);
+         }
+-        return true;
+     }
+ 
+-    private static ThemeConfig.Builder createBuilderFrom(Configuration config,
++    private static ThemeConfig.Builder createBuilderFrom(ThemeConfig current,
+             Map<String, String> componentMap, String pkgName) {
+-        ThemeConfig.Builder builder = new ThemeConfig.Builder(config.themeConfig);
++        ThemeConfig.Builder builder = new ThemeConfig.Builder(current);
+ 
+         if (componentMap.containsKey(ThemesColumns.MODIFIES_ICONS)) {
+             builder.defaultIcon(pkgName == null ?
+@@ -822,21 +763,21 @@ public class ThemeService extends IThemeService.Stub {
+     @Override
+     public void requestThemeChangeUpdates(IThemeChangeListener listener) throws RemoteException {
+         mContext.enforceCallingOrSelfPermission(
+-                Manifest.permission.ACCESS_THEME_MANAGER, null);
++                ThemeManager.PERMISSION_ACCESS_THEME_MANAGER, null);
+         mClients.register(listener);
+     }
+ 
+     @Override
+     public void removeUpdates(IThemeChangeListener listener) throws RemoteException {
+         mContext.enforceCallingOrSelfPermission(
+-                Manifest.permission.ACCESS_THEME_MANAGER, null);
++                ThemeManager.PERMISSION_ACCESS_THEME_MANAGER, null);
+         mClients.unregister(listener);
+     }
+ 
+     @Override
+     public void requestThemeChange(Map componentMap) throws RemoteException {
+         mContext.enforceCallingOrSelfPermission(
+-                Manifest.permission.ACCESS_THEME_MANAGER, null);
++                ThemeManager.PERMISSION_ACCESS_THEME_MANAGER, null);
+         Message msg;
+ 
+         /**
+@@ -875,7 +816,7 @@ public class ThemeService extends IThemeService.Stub {
+     @Override
+     public void applyDefaultTheme() {
+         mContext.enforceCallingOrSelfPermission(
+-                Manifest.permission.ACCESS_THEME_MANAGER, null);
++                ThemeManager.PERMISSION_ACCESS_THEME_MANAGER, null);
+         Message msg = Message.obtain();
+         msg.what = ThemeWorkerHandler.MESSAGE_APPLY_DEFAULT_THEME;
+         mHandler.sendMessage(msg);
+@@ -883,13 +824,13 @@ public class ThemeService extends IThemeService.Stub {
+ 
+     @Override
+     public boolean isThemeApplying() throws RemoteException {
+-        mContext.enforceCallingOrSelfPermission(Manifest.permission.ACCESS_THEME_MANAGER, null);
++        mContext.enforceCallingOrSelfPermission(ThemeManager.PERMISSION_ACCESS_THEME_MANAGER, null);
+         return mIsThemeApplying;
+     }
+ 
+     @Override
+     public int getProgress() throws RemoteException {
+-        mContext.enforceCallingOrSelfPermission(Manifest.permission.ACCESS_THEME_MANAGER, null);
++        mContext.enforceCallingOrSelfPermission(ThemeManager.PERMISSION_ACCESS_THEME_MANAGER, null);
+         synchronized(this) {
+             return mProgress;
+         }
+@@ -928,7 +869,7 @@ public class ThemeService extends IThemeService.Stub {
+     @Override
+     public boolean processThemeResources(String themePkgName) throws RemoteException {
+         mContext.enforceCallingOrSelfPermission(
+-                Manifest.permission.ACCESS_THEME_MANAGER, null);
++                ThemeManager.PERMISSION_ACCESS_THEME_MANAGER, null);
+         try {
+             mPM.getPackageInfo(themePkgName, 0);
+         } catch (PackageManager.NameNotFoundException e) {
+@@ -945,7 +886,7 @@ public class ThemeService extends IThemeService.Stub {
+     @Override
+     public boolean isThemeBeingProcessed(String themePkgName) throws RemoteException {
+         mContext.enforceCallingOrSelfPermission(
+-                Manifest.permission.ACCESS_THEME_MANAGER, null);
++                ThemeManager.PERMISSION_ACCESS_THEME_MANAGER, null);
+         synchronized (mThemesToProcessQueue) {
+             return mThemesToProcessQueue.contains(themePkgName);
+         }
+@@ -955,7 +896,7 @@ public class ThemeService extends IThemeService.Stub {
+     public void registerThemeProcessingListener(IThemeProcessingListener listener)
+             throws RemoteException {
+         mContext.enforceCallingOrSelfPermission(
+-                Manifest.permission.ACCESS_THEME_MANAGER, null);
++                ThemeManager.PERMISSION_ACCESS_THEME_MANAGER, null);
+         mProcessingListeners.register(listener);
+     }
+ 
+@@ -963,7 +904,7 @@ public class ThemeService extends IThemeService.Stub {
+     public void unregisterThemeProcessingListener(IThemeProcessingListener listener)
+             throws RemoteException {
+         mContext.enforceCallingOrSelfPermission(
+-                Manifest.permission.ACCESS_THEME_MANAGER, null);
++                ThemeManager.PERMISSION_ACCESS_THEME_MANAGER, null);
+         mProcessingListeners.unregister(listener);
+     }
+ 
+@@ -1055,9 +996,9 @@ public class ThemeService extends IThemeService.Stub {
+     }
+ 
+     private void sendThemeResourcesCachedBroadcast(String themePkgName, int resultCode) {
+-        final Intent intent = new Intent(Intent.ACTION_THEME_RESOURCES_CACHED);
+-        intent.putExtra(Intent.EXTRA_THEME_PACKAGE_NAME, themePkgName);
+-        intent.putExtra(Intent.EXTRA_THEME_RESULT, resultCode);
++        final Intent intent = new Intent(ThemeUtils.ACTION_THEME_RESOURCES_CACHED);
++        intent.putExtra(ThemeUtils.EXTRA_THEME_PACKAGE_NAME, themePkgName);
++        intent.putExtra(ThemeUtils.EXTRA_THEME_RESULT, resultCode);
+         mContext.sendBroadcastAsUser(intent, UserHandle.ALL);
+     }
+ 
+@@ -1072,9 +1013,8 @@ public class ThemeService extends IThemeService.Stub {
+                 .setAutoCancel(true)
+                 .setOngoing(false)
+                 .setContentTitle(
+-                        mContext.getString(R.string.theme_install_error_title))
+-                .setContentText(String.format(mContext.getString(
+-                                R.string.theme_install_error_message),
++                        "Theme couldn't be installed")
++                .setContentText(String.format("%s couldn't be installed. Its resources could not be read.",
+                                 name))
+                 .setSmallIcon(android.R.drawable.stat_notify_error)
+                 .setWhen(System.currentTimeMillis())
+@@ -1083,14 +1023,7 @@ public class ThemeService extends IThemeService.Stub {
+     }
+ 
+     private String getThemeName(PackageInfo pi) {
+-        if (pi.themeInfos != null && pi.themeInfos.length > 0) {
+-            return pi.themeInfos[0].name;
+-        } else if (pi.legacyThemeInfos != null && pi.legacyThemeInfos.length > 0) {
+-            return pi.legacyThemeInfos[0].name;
+-        } else if (pi.isLegacyIconPackApk) {
+-            return pi.applicationInfo.name;
+-        }
+-
+-        return null;
++        // CandyOS: read from the theme's manifest meta-data (no PackageInfo.themeInfos)
++        return ThemePackages.getDisplayName(mContext.getPackageManager(), pi.packageName);
+     }
+ }
+diff --git a/services/java/com/android/server/SystemServer.java b/services/java/com/android/server/SystemServer.java
+index 4bb406fc5..dec44b824 100644
+--- a/services/java/com/android/server/SystemServer.java
++++ b/services/java/com/android/server/SystemServer.java
+@@ -351,6 +351,9 @@ import java.util.concurrent.Future;
+  * Entry point to {@code system_server}.
+  */
+ public final class SystemServer implements Dumpable {
++    // CandyOS: CyanogenMod 11's theme engine service
++    private ThemeService mCandyThemeService;
++
+ 
+     private static final String TAG = "SystemServer";
+ 
+@@ -2461,6 +2464,18 @@ public final class SystemServer implements Dumpable {
+                 Slog.i(TAG, "Wallpaper service disabled by config");
+             }
+ 
++            // CandyOS: CyanogenMod 11's theme engine (Theme Chooser), as binder "themes";
++            // Android 17's own ThemeManagerService below is a different service ("theme")
++            t.traceBegin("StartCandyThemeService");
++            try {
++                mCandyThemeService = new ThemeService(context);
++                ServiceManager.addService(android.content.res.ThemeManager.SERVICE_NAME,
++                        mCandyThemeService);
++            } catch (Throwable e) {
++                reportWtf("starting the CM11 theme service", e);
++            }
++            t.traceEnd();
++
+             if (android.server.Flags.enableThemeService()) {
+                 if (!isWatch || android.server.Flags.enableWearThemeService()) {
+                     t.traceBegin("StartThemeService");
+@@ -3628,6 +3643,15 @@ public final class SystemServer implements Dumpable {
+                 reportWtf("Notifying MediaRouterService running", e);
+             }
+             t.traceEnd();
++            if (mCandyThemeService != null) {
++                t.traceBegin("MakeCandyThemeServiceReady");
++                try {
++                    mCandyThemeService.systemRunning();
++                } catch (Throwable e) {
++                    reportWtf("Notifying the CM11 theme service running", e);
++                }
++                t.traceEnd();
++            }
+             if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) {
+                 t.traceBegin("MakeMmsServiceReady");
+                 try {
+-- 
+2.43.0
+

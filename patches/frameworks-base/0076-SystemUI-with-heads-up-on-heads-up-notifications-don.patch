@@ -1,0 +1,51 @@
+From 3ad6b4845fbe605be42a14d14350401e291b3310 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 05:04:32 -0400
+Subject: [PATCH] SystemUI: with heads-up on, heads-up notifications don't also
+ tick
+
+The ticker ran for every notification whatever the heads-up setting said.
+With heads-up on, a notification important enough to pop up as heads-up
+(importance high) no longer ticks too, as on CM11; the rest still tick.
+---
+ .../statusbar/phone/CentralSurfacesImpl.java    | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java
+index 3ecbf6b3b..aea7cfa30 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java
+@@ -1185,6 +1185,17 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces {
+      * component is built (lineage-24 creates the status bar view through the
+      * HomeStatusBarComponent dagger subcomponent, not here).
+      */
++    private boolean headsUpWillShow(StatusBarNotification sbn, RankingMap rankingMap) {
++        if (android.provider.Settings.Global.getInt(mContext.getContentResolver(),
++                android.provider.Settings.Global.HEADS_UP_NOTIFICATIONS_ENABLED, 0) == 0) {
++            return false;
++        }
++        android.service.notification.NotificationListenerService.Ranking r =
++                new android.service.notification.NotificationListenerService.Ranking();
++        return rankingMap != null && rankingMap.getRanking(sbn.getKey(), r)
++                && r.getImportance() >= android.app.NotificationManager.IMPORTANCE_HIGH;
++    }
++
+     public Ticker createTicker(PhoneStatusBarView statusBarView) {
+         if (mTicker == null) {
+             mTicker = new Ticker(statusBarView.getContext(), statusBarView,
+@@ -1201,6 +1212,12 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces {
+                         public void onNotificationPosted(
+                                 StatusBarNotification sbn,
+                                 RankingMap rankingMap) {
++                            // CandyOS: with heads-up on, a notification that pops
++                            // up as heads-up (importance high) doesn't also tick,
++                            // as on CM11; the rest still tick
++                            if (headsUpWillShow(sbn, rankingMap)) {
++                                return;
++                            }
+                             mTicker.add(sbn);
+                         }
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,39 @@
+From b2b97ad72e14544999500b4ba7a19fd629cdb98f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 04:43:14 -0400
+Subject: [PATCH] Settings: Themes row icon under CM11's name so themes can
+ restyle it
+
+---
+ res/drawable/cm11_ic_settings_themes.xml | 5 +++++
+ res/xml/candyos_top_level_settings.xml   | 2 +-
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+ create mode 100644 res/drawable/cm11_ic_settings_themes.xml
+
+diff --git a/res/drawable/cm11_ic_settings_themes.xml b/res/drawable/cm11_ic_settings_themes.xml
+new file mode 100644
+index 0000000..939da96
+--- /dev/null
++++ b/res/drawable/cm11_ic_settings_themes.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: the Themes row's icon under CM11 Settings' name (ic_settings_themes), so a
++     theme that restyles CM11's Settings icons reaches it too. -->
++<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
++    android:src="@drawable/cm11_prd_ic_themepacks" />
+diff --git a/res/xml/candyos_top_level_settings.xml b/res/xml/candyos_top_level_settings.xml
+index 41f147f..74a7b81 100644
+--- a/res/xml/candyos_top_level_settings.xml
++++ b/res/xml/candyos_top_level_settings.xml
+@@ -101,7 +101,7 @@
+         <Preference
+             android:key="candyos_themes"
+             android:title="@string/candyos_cm11_themes"
+-            android:icon="@drawable/cm11_prd_ic_themepacks"
++            android:icon="@drawable/cm11_ic_settings_themes"
+             android:layout="@layout/candyos_header_item" />
+ 
+         <Preference
+-- 
+2.43.0
+

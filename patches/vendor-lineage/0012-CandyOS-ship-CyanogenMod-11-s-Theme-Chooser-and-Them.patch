@@ -1,0 +1,30 @@
+From 87460f8298ddd9e89a8d47d70ac7aacebfa1d9c8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 09:59:28 -0400
+Subject: [PATCH] CandyOS: ship CyanogenMod 11's Theme Chooser and Themes
+ provider
+
+---
+ config/common.mk | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index 6d3cfac..c6c2399 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -315,6 +315,12 @@ PRODUCT_PACKAGE_OVERLAYS += vendor/candyos/overlay
+ # read by bootanimation). See vendor/candyos/sepolicy in the CandyOS repo.
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/candyos/sepolicy/private
+ 
++# CandyOS: CyanogenMod 11's theme engine apps (packages/apps/ThemeChooser,
++# packages/providers/ThemesProvider, vendored from the CandyOS repo)
++PRODUCT_PACKAGES += \
++    ThemeChooser \
++    ThemesProvider
++
+ PRODUCT_EXTRA_RECOVERY_KEYS += \
+     vendor/lineage/build/target/product/security/lineage
+ 
+-- 
+2.43.0
+

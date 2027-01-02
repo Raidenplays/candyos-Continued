@@ -1,0 +1,25 @@
+From 984cd20037e6776fe418dc81ecee7b055766a445 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:24:38 -0400
+Subject: [PATCH] LineageParts: Holo (non-expressive) settings theme
+
+---
+ AndroidManifest.xml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index e6c4ec7..c63e528 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -42,7 +42,7 @@
+         android:icon="@mipmap/ic_launcher"
+         android:label="@string/lineageparts_title"
+         android:supportsRtl="true"
+-        android:theme="@style/Theme.SubSettingsBase.Expressive">
++        android:theme="@style/Theme.SubSettingsBase">
+ 
+         <activity
+             android:name=".PartsActivity"
+-- 
+2.43.0
+

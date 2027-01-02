@@ -1,0 +1,51 @@
+From baf0dc04b25b63a2839b011f0507140b0ff1475e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:37:37 -0400
+Subject: [PATCH] SettingsLib: action-bar-high header instead of forcing the
+ plain layout
+
+Forcing the non-collapsing layout would crash every CollapsingToolbarBaseActivity
+(LineageParts pages): that layout has no app bar, toolbar or content frame and
+the delegate dereferences a null container. Keep the normal layout and make the
+collapsing toolbar exactly ?attr/actionBarSize, so the title sits in a plain bar.
+---
+ .../res/layout-v31/collapsing_toolbar_content_layout.xml      | 4 +++-
+ .../collapsingtoolbar/CollapsingToolbarDelegate.java          | 4 ++--
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/packages/SettingsLib/CollapsingToolbarBaseActivity/res/layout-v31/collapsing_toolbar_content_layout.xml b/packages/SettingsLib/CollapsingToolbarBaseActivity/res/layout-v31/collapsing_toolbar_content_layout.xml
+index 9848749e2..99904361f 100644
+--- a/packages/SettingsLib/CollapsingToolbarBaseActivity/res/layout-v31/collapsing_toolbar_content_layout.xml
++++ b/packages/SettingsLib/CollapsingToolbarBaseActivity/res/layout-v31/collapsing_toolbar_content_layout.xml
+@@ -28,10 +28,12 @@
+         android:background="@android:color/transparent"
+         android:theme="@style/Theme.CollapsingToolbar.Settings">
+ 
++        <!-- CandyOS: as tall as the action bar, so pages show KitKat's plain bar with the
++             title in it instead of Android's big collapsing title. -->
+         <com.google.android.material.appbar.CollapsingToolbarLayout
+             android:id="@+id/collapsing_toolbar"
+             android:layout_width="match_parent"
+-            android:layout_height="@dimen/settingslib_toolbar_layout_height"
++            android:layout_height="?attr/actionBarSize"
+             app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
+             app:toolbarId="@id/action_bar"
+             style="@style/CollapsingToolbarLayoutStyle.SettingsLib">
+diff --git a/packages/SettingsLib/CollapsingToolbarBaseActivity/src/com/android/settingslib/collapsingtoolbar/CollapsingToolbarDelegate.java b/packages/SettingsLib/CollapsingToolbarBaseActivity/src/com/android/settingslib/collapsingtoolbar/CollapsingToolbarDelegate.java
+index 3c5a69690..a8d81840e 100644
+--- a/packages/SettingsLib/CollapsingToolbarBaseActivity/src/com/android/settingslib/collapsingtoolbar/CollapsingToolbarDelegate.java
++++ b/packages/SettingsLib/CollapsingToolbarBaseActivity/src/com/android/settingslib/collapsingtoolbar/CollapsingToolbarDelegate.java
+@@ -132,8 +132,8 @@ public class CollapsingToolbarDelegate {
+     View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+             Activity activity) {
+         int layoutId;
+-        // CandyOS: pages get KitKat's plain action bar, never the big collapsing title.
+-        boolean useCollapsingToolbar = false;
++        boolean useCollapsingToolbar =
++                mUseCollapsingToolbar || Build.VERSION.SDK_INT < Build.VERSION_CODES.S;
+         Context context = (activity != null) ? activity : inflater.getContext();
+         mIsExpressiveTheme = SettingsThemeHelper.isExpressiveTheme(context);
+         if (useCollapsingToolbar) {
+-- 
+2.43.0
+

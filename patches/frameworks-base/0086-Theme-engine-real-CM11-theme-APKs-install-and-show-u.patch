@@ -1,0 +1,84 @@
+From eebb48ece283477ff5f139b2056585a83c226d4d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:04:50 -0400
+Subject: [PATCH] Theme engine: real CM11 theme APKs install and show up
+
+- CyanogenMod theme packs target Android 4.4/5.0, which Android 17 refuses to
+  install. Theme packs (no code, org.cyanogenmod.theme.name meta-data) are let
+  through; they only carry resources for the theme engine.
+- ThemePackages: a theme's name and author may be string resources
+  (android:value="@string/theme_name"), as in many later CM11 themes; those
+  themes weren't recognised at all.
+---
+ .../android/content/pm/ThemePackages.java     | 27 +++++++++++++++++--
+ .../server/pm/InstallPackageHelper.java       |  9 +++++++
+ 2 files changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/core/java/android/content/pm/ThemePackages.java b/core/java/android/content/pm/ThemePackages.java
+index dd86b161a..37134d984 100644
+--- a/core/java/android/content/pm/ThemePackages.java
++++ b/core/java/android/content/pm/ThemePackages.java
+@@ -53,8 +53,16 @@ public final class ThemePackages {
+             final ApplicationInfo ai = pm.getApplicationInfo(packageName,
+                     PackageManager.GET_META_DATA);
+             final Bundle meta = ai.metaData;
+-            if (meta != null && meta.getString(ThemeInfo.META_TAG_NAME) != null) {
+-                return new ThemeInfo(meta);
++            if (meta == null) return null;
++            // A theme may give its name and author as text, or (as many later CM11 themes
++            // do) as a reference to a string resource: android:value="@string/theme_name".
++            final String name = metaString(pm, ai, meta, ThemeInfo.META_TAG_NAME);
++            if (name != null) {
++                final Bundle resolved = new Bundle(meta);
++                resolved.putString(ThemeInfo.META_TAG_NAME, name);
++                resolved.putString(ThemeInfo.META_TAG_AUTHOR,
++                        metaString(pm, ai, meta, ThemeInfo.META_TAG_AUTHOR));
++                return new ThemeInfo(resolved);
+             }
+         } catch (PackageManager.NameNotFoundException e) {
+             // gone
+@@ -62,6 +70,21 @@ public final class ThemePackages {
+         return null;
+     }
+ 
++    private static String metaString(PackageManager pm, ApplicationInfo ai, Bundle meta,
++            String key) {
++        final Object value = meta.get(key);
++        if (value instanceof String) return (String) value;
++        if (value instanceof Integer && (Integer) value != 0) {
++            try {
++                return pm.getResourcesForApplication(ai).getString((Integer) value);
++            } catch (PackageManager.NameNotFoundException
++                    | android.content.res.Resources.NotFoundException e) {
++                return null;
++            }
++        }
++        return null;
++    }
++
+     /** True for a CM11 or CandyOS theme package. */
+     public static boolean isThemeApk(PackageManager pm, String packageName) {
+         return getThemeInfo(pm, packageName) != null;
+diff --git a/services/core/java/com/android/server/pm/InstallPackageHelper.java b/services/core/java/com/android/server/pm/InstallPackageHelper.java
+index a1f943a10..c4e0f127b 100644
+--- a/services/core/java/com/android/server/pm/InstallPackageHelper.java
++++ b/services/core/java/com/android/server/pm/InstallPackageHelper.java
+@@ -1686,6 +1686,15 @@ final class InstallPackageHelper {
+             bypassLowTargetSdkBlock = true;
+         }
+ 
++        // CandyOS: CyanogenMod theme packs (no code, org.cyanogenmod.theme.name meta-data)
++        // were made for Android 4.4/5.0 and still target it. They only carry resources for
++        // the CM11 theme engine, so the old-target-SDK block doesn't apply to them.
++        if (!bypassLowTargetSdkBlock && !parsedPackage.isDeclaredHavingCode()
++                && parsedPackage.getMetaData() != null
++                && parsedPackage.getMetaData().containsKey("org.cyanogenmod.theme.name")) {
++            bypassLowTargetSdkBlock = true;
++        }
++
+         // Enforce the low target sdk install block except when
+         // the --bypass-low-target-sdk-block is set for the install
+         if (!bypassLowTargetSdkBlock
+-- 
+2.43.0
+

@@ -1,0 +1,172 @@
+From b4bfe9d10d1595a3c367f162ceaa4721b388aed4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 02:41:06 -0400
+Subject: [PATCH] SettingsLib: 4.4-style master switch row (Developer options,
+ Wi-Fi...)
+
+MainSwitchBar always uses the plain layout, never the expressive Material 3
+one, and the plain one drops Material's rounded coloured pill for a flat row
+with Holo text, the 4.4 switch and a thin rule underneath (Holo blue when on).
+---
+ .../settingslib_switch_bar_bg_disabled.xml    | 28 ++++---------------
+ .../settingslib_switch_bar_bg_off.xml         | 28 ++++---------------
+ .../settingslib_switch_bar_bg_on.xml          | 28 ++++---------------
+ .../res/values-v31/styles.xml                 |  8 +++---
+ .../settingslib/widget/MainSwitchBar.java     |  5 ++--
+ 5 files changed, 25 insertions(+), 72 deletions(-)
+
+diff --git a/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_disabled.xml b/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_disabled.xml
+index 088e82bb4..99c96abfd 100644
+--- a/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_disabled.xml
++++ b/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_disabled.xml
+@@ -1,26 +1,10 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2021 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
+-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:color="?android:attr/colorControlHighlight">
+-    <item>
++<!-- CandyOS: 4.4-style master switch row: flat, with a thin rule underneath
++     (Holo blue when on), instead of Material's rounded coloured pill. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="2dp">
+         <shape android:shape="rectangle">
+-            <solid android:color="@color/settingslib_state_off_color"/>
+-            <corners android:radius="@dimen/settingslib_switch_bar_radius"/>
++            <solid android:color="#ff3a3a3a" />
+         </shape>
+     </item>
+-</ripple>
++</layer-list>
+diff --git a/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_off.xml b/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_off.xml
+index 088e82bb4..e2abc1425 100644
+--- a/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_off.xml
++++ b/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_off.xml
+@@ -1,26 +1,10 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2021 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
+-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:color="?android:attr/colorControlHighlight">
+-    <item>
++<!-- CandyOS: 4.4-style master switch row: flat, with a thin rule underneath
++     (Holo blue when on), instead of Material's rounded coloured pill. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="2dp">
+         <shape android:shape="rectangle">
+-            <solid android:color="@color/settingslib_state_off_color"/>
+-            <corners android:radius="@dimen/settingslib_switch_bar_radius"/>
++            <solid android:color="#ff5f5f5f" />
+         </shape>
+     </item>
+-</ripple>
++</layer-list>
+diff --git a/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_on.xml b/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_on.xml
+index 250188b89..a8b7a27e0 100644
+--- a/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_on.xml
++++ b/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_on.xml
+@@ -1,26 +1,10 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2021 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
+-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:color="?android:attr/colorControlHighlight">
+-    <item>
++<!-- CandyOS: 4.4-style master switch row: flat, with a thin rule underneath
++     (Holo blue when on), instead of Material's rounded coloured pill. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="2dp">
+         <shape android:shape="rectangle">
+-            <solid android:color="@color/settingslib_state_on_color"/>
+-            <corners android:radius="@dimen/settingslib_switch_bar_radius"/>
++            <solid android:color="#ff33b5e5" />
+         </shape>
+     </item>
+-</ripple>
++</layer-list>
+diff --git a/packages/SettingsLib/MainSwitchPreference/res/values-v31/styles.xml b/packages/SettingsLib/MainSwitchPreference/res/values-v31/styles.xml
+index b8e43fc2e..d8e17d792 100644
+--- a/packages/SettingsLib/MainSwitchPreference/res/values-v31/styles.xml
++++ b/packages/SettingsLib/MainSwitchPreference/res/values-v31/styles.xml
+@@ -17,9 +17,9 @@
+ 
+ <resources>
+ 
+-    <style name="MainSwitchText.Settingslib" parent="@android:style/TextAppearance.DeviceDefault.Widget.ActionBar.Title.Inverse">
+-        <item name="android:textSize">20sp</item>
+-        <item name="android:fontFamily">@string/settingslib_config_headlineFontFamily</item>
+-        <item name="android:textColor">@color/settingslib_main_switch_text_color</item>
++    <!-- CandyOS: Holo list text (Roboto, 18sp), as a 4.4 settings row -->
++    <style name="MainSwitchText.Settingslib" parent="@android:style/TextAppearance.Holo.Medium">
++        <item name="android:textSize">18sp</item>
++        <item name="android:textColor">?android:attr/textColorPrimary</item>
+     </style>
+ </resources>
+diff --git a/packages/SettingsLib/MainSwitchPreference/src/com/android/settingslib/widget/MainSwitchBar.java b/packages/SettingsLib/MainSwitchPreference/src/com/android/settingslib/widget/MainSwitchBar.java
+index 9d4c5c273..863ebf29d 100644
+--- a/packages/SettingsLib/MainSwitchPreference/src/com/android/settingslib/widget/MainSwitchBar.java
++++ b/packages/SettingsLib/MainSwitchPreference/src/com/android/settingslib/widget/MainSwitchBar.java
+@@ -77,7 +77,8 @@ public class MainSwitchBar extends LinearLayout implements OnCheckedChangeListen
+             int defStyleRes) {
+         super(context, attrs, defStyleAttr, defStyleRes);
+ 
+-        boolean isExpressive = SettingsThemeHelper.isExpressiveTheme(context);
++        // CandyOS: always the plain (Holo) switch bar, never the expressive Material one
++        boolean isExpressive = false;
+         int resId = isExpressive
+                 ? R.layout.settingslib_expressive_main_switch_bar
+                 : R.layout.settingslib_main_switch_bar;
+@@ -262,7 +263,7 @@ public class MainSwitchBar extends LinearLayout implements OnCheckedChangeListen
+             mFrameView.setActivated(isChecked());
+         }
+ 
+-        if (SettingsThemeHelper.isExpressiveTheme(getContext())) {
++        if (false /* CandyOS: no expressive switch bar */) {
+             if (mSummaryView != null) {
+                 mSummaryView.setEnabled(enabled);
+             }
+-- 
+2.43.0
+

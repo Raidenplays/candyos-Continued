@@ -1,0 +1,41 @@
+From 6ddb7a2a91280ef29a85cd14e988d961428ee6fe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:18:37 -0400
+Subject: [PATCH] CandyOS: the fallback power menu is dark Holo, as in 4.4
+
+Android's built-in power menu (shown when System UI's is unavailable) took
+the system context's alert dialog theme, which came out light, leaving the
+white Holo icons nearly invisible. It now always uses Theme.Holo.Dialog.Alert,
+4.4's dark power menu.
+---
+ .../com/android/internal/globalactions/ActionsDialog.java  | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/core/java/com/android/internal/globalactions/ActionsDialog.java b/core/java/com/android/internal/globalactions/ActionsDialog.java
+index 1cca1cc64..4855d6ccc 100644
+--- a/core/java/com/android/internal/globalactions/ActionsDialog.java
++++ b/core/java/com/android/internal/globalactions/ActionsDialog.java
+@@ -27,6 +27,7 @@ import com.android.internal.app.AlertController;
+ 
+ /** A dialog that lists the given Action items to be user selectable. */
+ public final class ActionsDialog extends Dialog implements DialogInterface {
++    private static final boolean CANDYOS_HOLO_DARK = true;
+     private final Context mContext;
+     private final AlertController mAlert;
+     private final ActionsAdapter mAdapter;
+@@ -40,6 +41,12 @@ public final class ActionsDialog extends Dialog implements DialogInterface {
+     }
+ 
+     private static int getDialogTheme(Context context) {
++        // CandyOS: 4.4's power menu was this list on a dark Holo dialog. The system
++        // context's alertDialogTheme can resolve to a light theme, which left the
++        // white Holo icons nearly invisible.
++        if (CANDYOS_HOLO_DARK) {
++            return com.android.internal.R.style.Theme_Holo_Dialog_Alert;
++        }
+         TypedValue outValue = new TypedValue();
+         context.getTheme().resolveAttribute(com.android.internal.R.attr.alertDialogTheme,
+                 outValue, true);
+-- 
+2.43.0
+

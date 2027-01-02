@@ -21,6 +21,8 @@ import android.widget.ViewFlipper
 import android.app.KeyguardManager
 import android.hardware.biometrics.BiometricManager
 import com.android.internal.app.LocalePicker
+import org.candyos.experience.setup.LauncherStep
+import org.candyos.experience.setup.WifiStep
 
 class SetupActivity : Activity() {
 
@@ -32,6 +34,9 @@ class SetupActivity : Activity() {
     private lateinit var lockStatus: TextView
     private var appRows: Map<String, android.widget.CheckBox> = emptyMap()
     private var playRows: Map<String, android.widget.CheckBox> = emptyMap()
+    private lateinit var wifiStep: WifiStep
+    private lateinit var launcherStep: LauncherStep
+    private lateinit var ownerStep: org.candyos.experience.setup.OwnerStep
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,9 +81,15 @@ class SetupActivity : Activity() {
             updateChrome()
         }
 
-        requireViewById<Button>(R.id.pick_wifi).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
-        }
+        // The setup's own Holo Wi-Fi list (no jump into Android 17's Wi-Fi page)
+        wifiStep = WifiStep(this, requireViewById(R.id.wifi_rows)) { updateNetworkStatus() }
+        launcherStep = LauncherStep(this, requireViewById(R.id.launcher_rows))
+        ownerStep = org.candyos.experience.setup.OwnerStep(this,
+                requireViewById(R.id.owner_photo),
+                requireViewById(R.id.owner_first_name),
+                requireViewById(R.id.owner_last_name),
+                requireViewById(R.id.owner_take_photo),
+                requireViewById(R.id.owner_choose_photo))
         setUpLockStep()
 
         back.setOnClickListener {
@@ -121,7 +132,13 @@ class SetupActivity : Activity() {
             playRows = PlayConfig.addRows(this, requireViewById(R.id.play_rows))
             updateNetworkStatus()
             updateLockStatus()
+            if (flipper.displayedChild == STEP_NETWORK) wifiStep.start()
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (::wifiStep.isInitialized) wifiStep.stop()
     }
 
     @Deprecated("Deprecated in Java")
@@ -228,16 +245,19 @@ class SetupActivity : Activity() {
 
     private fun updateChrome() {
         val step = flipper.displayedChild
-        // The welcome page has KitKat's round start button instead of the bar.
-        requireViewById<View>(R.id.button_bar).visibility =
-            if (step == 0) View.GONE else View.VISIBLE
-        if (step == flipper.childCount - 1) {
+        // Every page, the welcome page too, has the plain Holo button bar along the
+        // bottom; the welcome page has only its Start button (nothing to go back to).
+        requireViewById<View>(R.id.button_bar).visibility = View.VISIBLE
+        back.visibility = if (step == 0) View.INVISIBLE else View.VISIBLE
+        if (step == 0 || step == flipper.childCount - 1) {
             next.setText(R.string.start_label)
         } else {
             next.setText(R.string.next_label)
         }
+        if (step == STEP_NETWORK) wifiStep.start() else wifiStep.stop()
         when (step) {
             STEP_NETWORK -> updateNetworkStatus()
+            STEP_LAUNCHER -> launcherStep.populate()
             STEP_LOCK -> updateLockStatus()
             STEP_APPS -> appRows = AppsConfig.addRows(this, requireViewById(R.id.apps_rows))
             STEP_PLAY -> playRows = PlayConfig.addRows(this, requireViewById(R.id.play_rows))
@@ -258,11 +278,35 @@ class SetupActivity : Activity() {
         }
     }
 
+    @Deprecated("Activity result API kept for the plain framework Activity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (::ownerStep.isInitialized && ownerStep.onActivityResult(requestCode, resultCode, data)) {
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
     private fun finishSetup() {
-        AppsConfig.applySelections(this, appRows)
-        PlayConfig.applySelections(this, playRows)
+        // Mark setup done first: if applying a choice below fails, the phone must still
+        // count as set up (a half-provisioned phone keeps the shade, Home and the lock
+        // screen in their setup-time limits).
         Settings.Global.putInt(contentResolver, Settings.Global.DEVICE_PROVISIONED, 1)
         Settings.Secure.putInt(contentResolver, Settings.Secure.USER_SETUP_COMPLETE, 1)
+        // Android 12+ also tracks the "personalization" part of setup (10 = complete).
+        Settings.Secure.putInt(contentResolver, "user_setup_personalization_state", 10)
+
+        for ((what, step) in listOf<Pair<String, () -> Unit>>(
+                "owner" to { ownerStep.apply() },
+                "launcher" to { launcherStep.apply() },
+                "apps" to { AppsConfig.applySelections(this, appRows) },
+                "play" to { PlayConfig.applySelections(this, playRows) })) {
+            try {
+                step()
+            } catch (e: RuntimeException) {
+                android.util.Log.e("CandySetup", "applying the $what choice failed", e)
+            }
+        }
 
         // Pin the once-per-data-image wizard flag synchronously (commit, not
         // apply): nothing else may observe the wizard as unfinished after
@@ -290,9 +334,11 @@ class SetupActivity : Activity() {
         private const val PREFS_SETUP = "candy_setup"
         private const val KEY_SETUP_COMPLETE = "setup_complete"
         private const val STEP_NETWORK = 1
-        private const val STEP_LOCK = 2
-        private const val STEP_APPS = 3
-        private const val STEP_PLAY = 4
+        private const val STEP_OWNER = 2
+        private const val STEP_LOCK = 3
+        private const val STEP_LAUNCHER = 4
+        private const val STEP_APPS = 5
+        private const val STEP_PLAY = 6
         private const val SETTINGS = "com.android.settings"
         private const val ACTION_FINGERPRINT_SETUP = "android.settings.FINGERPRINT_SETUP"
         private const val ACTION_SETUP_LOCK_SCREEN = "com.android.settings.SETUP_LOCK_SCREEN"

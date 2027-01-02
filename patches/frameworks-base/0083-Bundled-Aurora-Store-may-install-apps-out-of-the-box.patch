@@ -1,0 +1,65 @@
+From d593ef0acd9138b7bbb362095b25125d3a792cf3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 02:50:04 -0400
+Subject: [PATCH] Bundled Aurora Store may install apps out of the box
+
+The app store that comes with CandyOS asks for REQUEST_INSTALL_PACKAGES, a user
+switch (Settings > Install unknown apps), so installs sat at 'Installing' until
+the user found it. DefaultPermissionGrantPolicy now allows it for the
+preinstalled com.aurora.store (only while the user hasn't chosen otherwise) and
+grants its notifications, as Google's Android does for the Play Store.
+---
+ .../DefaultPermissionGrantPolicy.java         | 32 +++++++++++++++++++
+ 1 file changed, 32 insertions(+)
+
+diff --git a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+index 00bd46f50..89d5a5b5d 100644
+--- a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
++++ b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+@@ -417,11 +417,43 @@ final class DefaultPermissionGrantPolicy {
+         grantDefaultSystemHandlerPermissions(pm, userId);
+         grantSignatureAppsNotificationPermissions(pm, userId);
+         grantDefaultPermissionExceptions(pm, userId);
++        grantCandyAppStores(pm, userId);
+ 
+         // Apply delayed state
+         pm.apply();
+     }
+ 
++    /**
++     * CandyOS: the app store that comes with CandyOS (Aurora Store) can install apps without
++     * first sending the user to Settings > Install unknown apps, as the Play Store can on
++     * Google's Android, and may show its download notifications. Only the preinstalled copy,
++     * and only while the user hasn't chosen otherwise: turning it off in Settings sticks.
++     */
++    private static final String[] CANDY_APP_STORES = { "com.aurora.store" };
++
++    private void grantCandyAppStores(PackageManagerWrapper pm, int userId) {
++        final android.app.AppOpsManager appOps =
++                mContext.getSystemService(android.app.AppOpsManager.class);
++        for (String name : CANDY_APP_STORES) {
++            final PackageInfo pkg = pm.getSystemPackageInfo(name);
++            if (pkg == null || !pkg.applicationInfo.isSystemApp()) continue;
++            grantRuntimePermissionsForSystemPackage(pm, userId, pkg, NOTIFICATION_PERMISSIONS);
++            try {
++                final int uid = UserHandle.getUid(userId,
++                        UserHandle.getAppId(pkg.applicationInfo.uid));
++                if (appOps.unsafeCheckOpRawNoThrow(
++                        android.app.AppOpsManager.OPSTR_REQUEST_INSTALL_PACKAGES, uid, name)
++                        == android.app.AppOpsManager.MODE_DEFAULT) {
++                    appOps.setMode(android.app.AppOpsManager.OPSTR_REQUEST_INSTALL_PACKAGES,
++                            uid, name, android.app.AppOpsManager.MODE_ALLOWED);
++                    Log.i(TAG, "CandyOS: " + name + " may install apps (user " + userId + ")");
++                }
++            } catch (RuntimeException e) {
++                Log.w(TAG, "CandyOS: couldn't let " + name + " install apps", e);
++            }
++        }
++    }
++
+     private void grantSignatureAppsNotificationPermissions(PackageManagerWrapper pm, int userId) {
+         Log.i(TAG, "Granting Notification permissions to platform signature apps for user "
+                 + userId);
+-- 
+2.43.0
+

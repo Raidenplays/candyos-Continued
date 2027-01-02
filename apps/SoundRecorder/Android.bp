@@ -1,3 +1,8 @@
+// CandyOS: CyanogenMod 11's SoundRecorder (cm-11.0 f7ac96a), merged onto the
+// Android 4.4 port below (CM11 = 4.4 + Cyanogen's changes: storage choice, quality and
+// format options, CM File Manager integration). Qualcomm-only formats (QCP/QCELP/EVRC,
+// WAV/LPCM) map to AMR and AAC (CafFormats); hidden StorageManager calls replaced.
+//
 // KitKat UI P16 Tier 1: the Android 4.4 SoundRecorder
 // (com.android.soundrecorder) ported from android-4.4.4_r1. Donor UI and
 // code verbatim; modernization limited to the hard-constraint layer:

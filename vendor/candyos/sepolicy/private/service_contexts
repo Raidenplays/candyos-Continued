@@ -1,0 +1,2 @@
+# CandyOS: CM11 theme engine binder service (ThemeManager.SERVICE_NAME)
+themes    u:object_r:candy_theme_service:s0

@@ -1,0 +1,32 @@
+From a7045abcdce43711593082775238b38d2258e17a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:20:54 -0400
+Subject: [PATCH] WindowManager: the phone's screen starts 10% bigger
+
+ro.candy.density_scale (percent, default 110) scales the built-in display's
+default density; Display size steps up and down from the new default.
+---
+ .../core/java/com/android/server/wm/DisplayContent.java    | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/services/core/java/com/android/server/wm/DisplayContent.java b/services/core/java/com/android/server/wm/DisplayContent.java
+index c55085d3e..9d740e31b 100644
+--- a/services/core/java/com/android/server/wm/DisplayContent.java
++++ b/services/core/java/com/android/server/wm/DisplayContent.java
+@@ -3229,6 +3229,13 @@ class DisplayContent extends RootDisplayArea implements WindowManagerPolicy.Disp
+         if (mMaxUiWidth > 0 && mInitialDisplayWidth > mMaxUiWidth) {
+             density = (int) ((density * mMaxUiWidth) / (float) mInitialDisplayWidth);
+         }
++        // CandyOS: KitKat-era screens were smaller and their UI read bigger, so the phone's
++        // own screen starts a step larger (10% by default, ro.candy.density_scale in
++        // percent). Display size in Settings still goes up and down from here.
++        if (mDisplayId == Display.DEFAULT_DISPLAY) {
++            final int pct = android.os.SystemProperties.getInt("ro.candy.density_scale", 110);
++            if (pct >= 80 && pct <= 150) density = density * pct / 100;
++        }
+         return density;
+     }
+ 
+-- 
+2.43.0
+

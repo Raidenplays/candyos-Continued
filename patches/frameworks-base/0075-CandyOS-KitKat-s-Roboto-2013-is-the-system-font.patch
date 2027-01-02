@@ -1,0 +1,108 @@
+From 1a17d44f27ae3631937fe79923fcb02ee2c53d23 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 05:03:45 -0400
+Subject: [PATCH] CandyOS: KitKat's Roboto (2013) is the system font
+
+Android 17 reads font_fallback.xml, generated from :Roboto, so sans-serif was
+the modern Roboto; the 2013 Roboto was only in the legacy fonts.xml. Generate
+sans-serif and sans-serif-condensed from the Roboto2013 files instead, so the
+status bar clock and everything else draw in 4.4's Roboto. The status bar's
+text style names sans-serif rather than Android 17's variable font.
+---
+ data/fonts/Android.bp                         | 23 +++++++++++++++-
+ .../fonts/candyos_roboto2013_font_config.json | 27 +++++++++++++++++++
+ packages/SystemUI/res/values/styles.xml       |  3 ++-
+ 3 files changed, 51 insertions(+), 2 deletions(-)
+ create mode 100644 data/fonts/candyos_roboto2013_font_config.json
+
+diff --git a/data/fonts/Android.bp b/data/fonts/Android.bp
+index 7ad19015f..8b5c1e4f3 100644
+--- a/data/fonts/Android.bp
++++ b/data/fonts/Android.bp
+@@ -187,6 +187,26 @@ filegroup {
+     ],
+ }
+ 
++// CandyOS: KitKat's Roboto (2013) as sans-serif, in place of :Roboto
++filegroup {
++    name: "CandyRoboto2013",
++    srcs: ["candyos_roboto2013_font_config.json"],
++    required: [
++        "Roboto2013-Thin.ttf",
++        "Roboto2013-ThinItalic.ttf",
++        "Roboto2013-Light.ttf",
++        "Roboto2013-LightItalic.ttf",
++        "Roboto2013-Regular.ttf",
++        "Roboto2013-Italic.ttf",
++        "Roboto2013-Bold.ttf",
++        "Roboto2013-BoldItalic.ttf",
++        "Roboto2013-Condensed-Regular.ttf",
++        "Roboto2013-Condensed-Italic.ttf",
++        "Roboto2013-Condensed-Bold.ttf",
++        "Roboto2013-Condensed-BoldItalic.ttf",
++    ],
++}
++
+ filegroup {
+     name: "DroidSansMono",
+     srcs: ["font_config.json"],
+@@ -207,7 +227,8 @@ genrule {
+         ":ComingSoon",
+         ":CutiveMono",
+         ":DancingScript",
+-        ":Roboto",
++        // CandyOS: KitKat's Roboto (2013) is sans-serif
++        ":CandyRoboto2013",
+         ":RobotoFlex",
+         ":SourceSansPro",
+         ":noto-fonts",
+diff --git a/data/fonts/candyos_roboto2013_font_config.json b/data/fonts/candyos_roboto2013_font_config.json
+new file mode 100644
+index 000000000..d656cb09a
+--- /dev/null
++++ b/data/fonts/candyos_roboto2013_font_config.json
+@@ -0,0 +1,27 @@
++// CandyOS: KitKat's Roboto (2013) is the system font, sans-serif and
++// sans-serif-condensed, in place of Android 17's Roboto. Names that aren't
++// defined here (Android 17's "variable-*" families) fall back to it too.
++[
++    {
++        "name": "sans-serif",
++        "fonts": [
++            { "file": "Roboto2013-Thin.ttf", "weight": "100", "style": "normal" },
++            { "file": "Roboto2013-ThinItalic.ttf", "weight": "100", "style": "italic" },
++            { "file": "Roboto2013-Light.ttf", "weight": "300", "style": "normal" },
++            { "file": "Roboto2013-LightItalic.ttf", "weight": "300", "style": "italic" },
++            { "file": "Roboto2013-Regular.ttf", "weight": "400", "style": "normal" },
++            { "file": "Roboto2013-Italic.ttf", "weight": "400", "style": "italic" },
++            { "file": "Roboto2013-Bold.ttf", "weight": "700", "style": "normal" },
++            { "file": "Roboto2013-BoldItalic.ttf", "weight": "700", "style": "italic" }
++        ]
++    },
++    {
++        "name": "sans-serif-condensed",
++        "fonts": [
++            { "file": "Roboto2013-Condensed-Regular.ttf", "weight": "400", "style": "normal" },
++            { "file": "Roboto2013-Condensed-Italic.ttf", "weight": "400", "style": "italic" },
++            { "file": "Roboto2013-Condensed-Bold.ttf", "weight": "700", "style": "normal" },
++            { "file": "Roboto2013-Condensed-BoldItalic.ttf", "weight": "700", "style": "italic" }
++        ]
++    }
++]
+diff --git a/packages/SystemUI/res/values/styles.xml b/packages/SystemUI/res/values/styles.xml
+index b96c3759b..24dc9cfbd 100644
+--- a/packages/SystemUI/res/values/styles.xml
++++ b/packages/SystemUI/res/values/styles.xml
+@@ -19,7 +19,8 @@
+ 
+     <style name="TextAppearance.StatusBar.Default" parent="@*android:style/TextAppearance.StatusBar.Icon">
+         <item name="android:textSize">@dimen/status_bar_clock_size</item>
+-        <item name="android:fontFamily">"variable-label-large-emphasized"</item>
++        <!-- CandyOS: Roboto (2013), as on KitKat, not Android 17's variable font -->
++        <item name="android:fontFamily">sans-serif</item>
+         <item name="android:textColor">@color/status_bar_clock_color</item>
+     </style>
+ 
+-- 
+2.43.0
+

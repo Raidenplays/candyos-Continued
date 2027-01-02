@@ -22,6 +22,8 @@ android_app {
     // Target 29 on purpose: vCard import and export use file paths.
     sdk_version: "current",
     min_sdk_version: "29",
+    // CandyOS: stays at 29, the last target where legacy storage works: vCard import finds
+    // files other apps saved in Downloads that way (ContactsCommon vcard/StoragePermission).
     target_sdk_version: "29",
 
     srcs: ["src/**/*.java"],

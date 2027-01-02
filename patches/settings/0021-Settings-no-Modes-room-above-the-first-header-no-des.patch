@@ -1,0 +1,136 @@
+From 10bc62d26f07711d840ff379019c5b5ff0d5ad35 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:18:38 -0400
+Subject: [PATCH] Settings: no Modes, room above the first header, no
+ description lines
+
+- Modes (Android's Do Not Disturb modes) off the homepage; CM11 had none.
+- A little space between the action bar and WIRELESS & NETWORKS.
+- The fixed description under a setting's title is cleared; current-value
+  summaries still show, as on KitKat.
+---
+ res/layout/candyos_header_category_first.xml  | 14 ++++++
+ res/xml/candyos_top_level_settings.xml        | 10 +---
+ .../settings/SettingsPreferenceFragment.java  |  1 +
+ .../settings/candyos/CandySummaries.java      | 48 +++++++++++++++++++
+ 4 files changed, 64 insertions(+), 9 deletions(-)
+ create mode 100644 res/layout/candyos_header_category_first.xml
+ create mode 100644 src/com/android/settings/candyos/CandySummaries.java
+
+diff --git a/res/layout/candyos_header_category_first.xml b/res/layout/candyos_header_category_first.xml
+new file mode 100644
+index 0000000..d4cc14c
+--- /dev/null
++++ b/res/layout/candyos_header_category_first.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2027 The CandyOS Project
++     Licensed under the Apache License, Version 2.0. -->
++<!-- The first homepage section header, with a little room under the action bar. -->
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:paddingTop="8dip">
++    <TextView
++        style="@*android:style/Widget.Holo.TextView.ListSeparator"
++        android:id="@android:id/title"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content" />
++</FrameLayout>
+diff --git a/res/xml/candyos_top_level_settings.xml b/res/xml/candyos_top_level_settings.xml
+index b7b0578..41f147f 100644
+--- a/res/xml/candyos_top_level_settings.xml
++++ b/res/xml/candyos_top_level_settings.xml
+@@ -31,7 +31,7 @@
+     <PreferenceCategory
+         android:key="candyos_wireless_section"
+         android:title="@string/candyos_cm11_header_wireless"
+-        android:layout="@layout/candyos_header_category">
++        android:layout="@layout/candyos_header_category_first">
+ 
+         <com.android.settings.candyos.CandyHeaderSwitchPreference
+             android:key="candyos_wifi"
+@@ -144,14 +144,6 @@
+             android:fragment="com.android.settings.notification.SoundSettings"
+             settings:highlightableMenuKey="@string/menu_key_sound" />
+ 
+-        <!-- Not on CM11: Android's Do Not Disturb modes, next to Sound. -->
+-        <Preference
+-            android:key="candyos_priority_modes"
+-            android:title="@string/zen_modes_list_title"
+-            android:icon="@drawable/cm11_ic_settings_priority_modes"
+-            android:layout="@layout/candyos_header_item"
+-            android:fragment="com.android.settings.notification.modes.ZenModesListFragment" />
+-
+         <Preference
+             android:key="candyos_display"
+             android:title="@string/candyos_cm11_display"
+diff --git a/src/com/android/settings/SettingsPreferenceFragment.java b/src/com/android/settings/SettingsPreferenceFragment.java
+index b3f1dd2..2621fba 100644
+--- a/src/com/android/settings/SettingsPreferenceFragment.java
++++ b/src/com/android/settings/SettingsPreferenceFragment.java
+@@ -371,6 +371,7 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
+             // Without ids generated, the RecyclerView won't animate changes to the preferences.
+             preferenceScreen.setShouldUseGeneratedIds(mAnimationAllowed);
+         }
++        com.android.settings.candyos.CandySummaries.strip(preferenceScreen);
+         super.setPreferenceScreen(preferenceScreen);
+         if (preferenceScreen != null) {
+             if (mHeader != null) {
+diff --git a/src/com/android/settings/candyos/CandySummaries.java b/src/com/android/settings/candyos/CandySummaries.java
+new file mode 100644
+index 0000000..2512c09
+--- /dev/null
++++ b/src/com/android/settings/candyos/CandySummaries.java
+@@ -0,0 +1,48 @@
++/*
++ * Copyright (C) 2027 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.settings.candyos;
++
++import androidx.preference.Preference;
++import androidx.preference.PreferenceGroup;
++import androidx.preference.TwoStatePreference;
++
++/**
++ * CandyOS: no description lines under setting titles. The fixed explanation a page's XML
++ * gives a setting is cleared when the page is built; a summary that shows the setting's
++ * current value (a list's "%s", a summary provider, or one the page's code sets later,
++ * such as the connected Wi-Fi network) still shows, as on KitKat.
++ */
++public final class CandySummaries {
++    private CandySummaries() {}
++
++    public static void strip(PreferenceGroup group) {
++        if (group == null) return;
++        for (int i = 0; i < group.getPreferenceCount(); i++) {
++            final Preference p = group.getPreference(i);
++            if (p instanceof PreferenceGroup) {
++                strip((PreferenceGroup) p);
++            }
++            if (p instanceof TwoStatePreference) {
++                ((TwoStatePreference) p).setSummaryOn(null);
++                ((TwoStatePreference) p).setSummaryOff(null);
++            }
++            if (p.getSummaryProvider() != null) continue;
++            final CharSequence s = p.getSummary();
++            if (s != null && s.toString().contains("%s")) continue;
++            if (s != null) p.setSummary(null);
++        }
++    }
++}
+-- 
+2.43.0
+

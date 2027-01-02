@@ -1,0 +1,30 @@
+From 267dcbb570899fa32fd89e1fbfcbe0eabbe7cdd4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 05:01:54 -0400
+Subject: [PATCH] File Manager gets all-files access by default
+
+CM11's File Manager asked for MANAGE_EXTERNAL_STORAGE but never got it, so
+opening a file in storage said it needed root. It's granted like Aurora's.
+---
+ .../server/pm/permission/DefaultPermissionGrantPolicy.java   | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+index dbfdc38d1..c6689d30f 100644
+--- a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
++++ b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+@@ -430,7 +430,10 @@ final class DefaultPermissionGrantPolicy {
+      * download notifications. Its app links and battery exemption are in its sysconfig. Only the preinstalled copy,
+      * and only while the user hasn't chosen otherwise: turning it off in Settings sticks.
+      */
+-    private static final String[] CANDY_APP_STORES = { "com.aurora.store" };
++    // CM11's File Manager is here too: it needs all-files access to open files at all
++    // (Android 11+), and installs the APKs you tap on.
++    private static final String[] CANDY_APP_STORES = {
++            "com.aurora.store", "com.cyanogenmod.filemanager" };
+ 
+     private void grantCandyAppStores(PackageManagerWrapper pm, int userId) {
+         final android.app.AppOpsManager appOps =
+-- 
+2.43.0
+

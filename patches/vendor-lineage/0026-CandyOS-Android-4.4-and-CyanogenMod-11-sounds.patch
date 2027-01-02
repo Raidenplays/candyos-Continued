@@ -1,0 +1,31 @@
+From c9b261b25c9afb36015281b1d79ce5f8160368e6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 05:13:43 -0400
+Subject: [PATCH] CandyOS: Android 4.4 and CyanogenMod 11 sounds
+
+vendor/candyos/audio/candyos_audio.mk replaces AudioPackage14: every 4.4
+ringtone, notification and alarm, 4.4's touch and system sounds, and CM11's own
+sounds.
+---
+ config/common_mobile.mk | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/config/common_mobile.mk b/config/common_mobile.mk
+index c17ca0e..b25a979 100644
+--- a/config/common_mobile.mk
++++ b/config/common_mobile.mk
+@@ -1,8 +1,9 @@
+ # Inherit common mobile Lineage stuff
+ $(call inherit-product, vendor/lineage/config/common.mk)
+ 
+-# Include AOSP audio files
+-$(call inherit-product-if-exists, frameworks/base/data/sounds/AudioPackage14.mk)
++# CandyOS: Android 4.4's and CyanogenMod 11's sounds (vendor/candyos/audio) in place of
++# AudioPackage14; listed first so 4.4's touch sounds win over any later copy.
++$(call inherit-product-if-exists, vendor/candyos/audio/candyos_audio.mk)
+ include vendor/lineage/config/aosp_audio.mk
+ 
+ # Include Lineage audio files
+-- 
+2.43.0
+

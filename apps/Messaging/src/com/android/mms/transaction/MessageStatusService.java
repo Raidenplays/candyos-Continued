@@ -49,6 +49,13 @@ public class MessageStatusService extends IntentService {
     }
 
     @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        // CandyOS: foreground at once if started as a foreground service
+        com.android.mms.util.ServiceStarter.onStartCommand(this, intent);
+        return super.onStartCommand(intent, flags, startId);
+    }
+
+    @Override
     protected void onHandleIntent(Intent intent) {
         // This method is called on a worker thread.
 

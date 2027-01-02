@@ -144,7 +144,7 @@ public class IconSelectionPreference extends DialogPreference implements
 
     @Override
     protected void showDialog(Bundle state) {
-        getContext().registerReceiver(mPackageChangeReceiver, PACKAGE_CHANGE_FILTER);
+        getContext().registerReceiver(mPackageChangeReceiver, PACKAGE_CHANGE_FILTER, android.content.Context.RECEIVER_EXPORTED);
         super.showDialog(state);
 
         AlertDialog d = (AlertDialog) getDialog();

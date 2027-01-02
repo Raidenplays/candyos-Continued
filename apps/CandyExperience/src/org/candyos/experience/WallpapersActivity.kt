@@ -31,6 +31,7 @@ class WallpapersActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.wallpapers_activity)
+        BelowActionBar.apply(this)
 
         wallpapers = resources.getStringArray(R.array.candyos_wallpapers).toList()
         val list = requireViewById<GridView>(android.R.id.list)

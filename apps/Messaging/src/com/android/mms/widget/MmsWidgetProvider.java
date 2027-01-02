@@ -95,14 +95,14 @@ public class MmsWidgetProvider extends AppWidgetProvider {
         // Open Mms's app conversation list when click on header
         final Intent convIntent = new Intent(context, ConversationList.class);
         clickIntent = PendingIntent.getActivity(
-                context, 0, convIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+                context, 0, convIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         remoteViews.setOnClickPendingIntent(R.id.widget_header, clickIntent);
 
         // On click intent for Compose
         final Intent composeIntent = new Intent(context, ComposeMessageActivity.class);
         composeIntent.setAction(Intent.ACTION_SENDTO);
         clickIntent = PendingIntent.getActivity(
-                context, 0, composeIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+                context, 0, composeIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         remoteViews.setOnClickPendingIntent(R.id.widget_compose, clickIntent);
 
         // On click intent for Conversation
@@ -110,9 +110,14 @@ public class MmsWidgetProvider extends AppWidgetProvider {
         taskStackBuilder.addParentStack(ComposeMessageActivity.class);
         Intent msgIntent = new Intent(Intent.ACTION_VIEW);
         msgIntent.setType("vnd.android-dir/mms-sms");
+        // CandyOS: a mutable PendingIntent must hold explicit intents when targeting
+        // Android 14 (the widget crashed on every update otherwise)
+        msgIntent.setPackage(context.getPackageName());
         taskStackBuilder.addNextIntent(msgIntent);
         remoteViews.setPendingIntentTemplate(R.id.conversation_list,
-                taskStackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT));
+                // a collection click template is filled in per row: must be mutable
+                taskStackBuilder.getPendingIntent(0,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
 
         AppWidgetManager.getInstance(context).updateAppWidget(appWidgetId, remoteViews);
     }

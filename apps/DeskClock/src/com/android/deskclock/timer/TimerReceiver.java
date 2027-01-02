@@ -27,6 +27,7 @@ import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.util.Log;
 
+import com.android.deskclock.CandyNotifications;
 import com.android.deskclock.DeskClock;
 import com.android.deskclock.R;
 import com.android.deskclock.TimerRingService;
@@ -99,11 +100,14 @@ public class TimerReceiver extends BroadcastReceiver {
 
             t.mState = TimerObj.STATE_TIMESUP;
             t.writeToSharedPref(prefs);
-            // Play ringtone by using TimerRingService service with a default alarm.
+            // Play ringtone by using TimerRingService service with the selected
+            // alarm.
             Log.d(TAG, "playing ringtone");
             Intent si = new Intent();
             si.setClass(context, TimerRingService.class);
-            context.startService(si);
+            si.putExtra(TimerRingService.RINGTONE, t.getRingtone().toString());
+            // CandyOS: the ringtone plays from a foreground service
+            CandyNotifications.startForegroundService(context, si);
 
             // Update the in-use notification
             if (getNextRunningTimer(mTimers, false, Utils.getTimeNow()) == null) {
@@ -216,10 +220,12 @@ public class TimerReceiver extends BroadcastReceiver {
         }
         AlarmManager mngr = (AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
         PendingIntent p = PendingIntent.getBroadcast(context,
-                0, intent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT);
+                0, intent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (t != null) {
             if (Utils.isKitKatOrLater()) {
-                mngr.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, nextTimesup, p);
+                // CandyOS: fires on time in Doze too
+                CandyNotifications.setExactAllowWhileIdle(context,
+                        AlarmManager.ELAPSED_REALTIME_WAKEUP, nextTimesup, p);
             } else {
                 mngr.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, nextTimesup, p);
             }
@@ -299,7 +305,7 @@ public class TimerReceiver extends BroadcastReceiver {
         activityIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         activityIntent.putExtra(DeskClock.SELECT_TAB_INTENT_EXTRA, DeskClock.TIMER_TAB_INDEX);
         PendingIntent pendingActivityIntent = PendingIntent.getActivity(context, 0, activityIntent,
-                PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         showCollapsedNotification(context, title, text, Notification.PRIORITY_HIGH,
                 pendingActivityIntent, IN_USE_NOTIFICATION_ID, false);
 
@@ -309,7 +315,7 @@ public class TimerReceiver extends BroadcastReceiver {
         Intent nextBroadcast = new Intent();
         nextBroadcast.setAction(Timers.NOTIF_IN_USE_SHOW);
         PendingIntent pendingNextBroadcast =
-                PendingIntent.getBroadcast(context, 0, nextBroadcast, 0);
+                PendingIntent.getBroadcast(context, 0, nextBroadcast, PendingIntent.FLAG_IMMUTABLE);
         AlarmManager alarmManager =
                 (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (Utils.isKitKatOrLater()) {
@@ -321,7 +327,8 @@ public class TimerReceiver extends BroadcastReceiver {
 
     private static void showCollapsedNotification(final Context context, String title, String text,
             int priority, PendingIntent pendingIntent, int notificationId, boolean showTicker) {
-        Notification.Builder builder = new Notification.Builder(context)
+        Notification.Builder builder = CandyNotifications.builder(context,
+                CandyNotifications.CHANNEL_RUNNING)
         .setAutoCancel(false)
         .setContentTitle(title)
         .setContentText(text)
@@ -348,15 +355,12 @@ public class TimerReceiver extends BroadcastReceiver {
             return null;
         }
 
-        long hundreds, seconds, minutes, hours;
+        long seconds, minutes, hours;
         seconds = timeLeft / 1000;
         minutes = seconds / 60;
         seconds = seconds - minutes * 60;
         hours = minutes / 60;
         minutes = minutes - hours * 60;
-        if (hours > 99) {
-            hours = 0;
-        }
 
         String hourSeq = (hours == 0) ? "" :
             ( (hours == 1) ? context.getString(R.string.hour) :
@@ -414,23 +418,25 @@ public class TimerReceiver extends BroadcastReceiver {
         PendingIntent contentIntent = PendingIntent.getActivity(context, timerObj.mTimerId,
                 new Intent(context, TimerAlertFullScreen.class).putExtra(
                         Timers.TIMER_INTENT_EXTRA, timerObj.mTimerId),
-                PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // Add one minute action button
         PendingIntent addOneMinuteAction = PendingIntent.getBroadcast(context, timerObj.mTimerId,
                 new Intent(Timers.NOTIF_TIMES_UP_PLUS_ONE)
                         .putExtra(Timers.TIMER_INTENT_EXTRA, timerObj.mTimerId),
-                PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // Add stop/done action button
         PendingIntent stopAction = PendingIntent.getBroadcast(context, timerObj.mTimerId,
                 new Intent(Timers.NOTIF_TIMES_UP_STOP)
                         .putExtra(Timers.TIMER_INTENT_EXTRA, timerObj.mTimerId),
-                PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // Notification creation
-        Notification notification = new Notification.Builder(context)
+        Notification notification = CandyNotifications.builder(context,
+                        CandyNotifications.CHANNEL_TIMER_TIMES_UP)
                 .setContentIntent(contentIntent)
+                .setCategory(Notification.CATEGORY_ALARM)
                 .addAction(R.drawable.ic_menu_add,
                         context.getResources().getString(R.string.timer_plus_1_min),
                         addOneMinuteAction)

@@ -1,0 +1,345 @@
+From 8aae502da4567cd8e5b27479c50e401005a0323e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 02:32:18 -0400
+Subject: [PATCH] KitKat app animations; recents opens and closes with its own
+ animation
+
+- Window animations (activity/task/wallpaper open and close) are Android 4.4's
+  from CM11: apps zoom up and fade in, instead of Material's.
+- Recents is its own task, and Android 17 ignores custom animations on task
+  switches unless the launch overrides them. KitKatRecentsImpl now starts it
+  with makeCustomTaskAnimation (SystemUI holds START_TASKS_FROM_RECENTS), so it
+  fades in over the screen; closing it fades it out (overridePendingTransition,
+  honoured because of the same flag) and an app opened from it zooms up.
+---
+ core/res/res/anim/activity_close_enter.xml    |  1 +
+ core/res/res/anim/activity_close_exit.xml     |  1 +
+ core/res/res/anim/activity_open_enter.xml     |  1 +
+ core/res/res/anim/activity_open_exit.xml      |  1 +
+ core/res/res/anim/task_close_enter.xml        |  1 +
+ core/res/res/anim/task_close_exit.xml         |  1 +
+ core/res/res/anim/task_open_enter.xml         |  1 +
+ core/res/res/anim/task_open_exit.xml          |  1 +
+ core/res/res/anim/wallpaper_close_enter.xml   |  1 +
+ core/res/res/anim/wallpaper_close_exit.xml    |  3 ++-
+ core/res/res/anim/wallpaper_enter.xml         |  1 +
+ core/res/res/anim/wallpaper_exit.xml          |  1 +
+ .../res/anim/wallpaper_intra_close_enter.xml  |  1 +
+ .../res/anim/wallpaper_intra_close_exit.xml   |  1 +
+ .../res/anim/wallpaper_intra_open_enter.xml   |  1 +
+ .../res/anim/wallpaper_intra_open_exit.xml    |  1 +
+ core/res/res/anim/wallpaper_open_enter.xml    |  1 +
+ core/res/res/anim/wallpaper_open_exit.xml     |  1 +
+ .../res/anim/kitkat_recents_launch_enter.xml  | 14 +++++++++++
+ .../recents/KitKatRecentsActivity.java        | 23 +++++++++++++++----
+ .../systemui/recents/KitKatRecentsImpl.java   | 10 +++++---
+ 21 files changed, 59 insertions(+), 8 deletions(-)
+ create mode 100644 packages/SystemUI/res/anim/kitkat_recents_launch_enter.xml
+
+diff --git a/core/res/res/anim/activity_close_enter.xml b/core/res/res/anim/activity_close_enter.xml
+index 84e4a19a2..667f13e72 100644
+--- a/core/res/res/anim/activity_close_enter.xml
++++ b/core/res/res/anim/activity_close_enter.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android" android:zAdjustment="normal">
+     <alpha android:fromAlpha="1.0" android:toAlpha="1.0"
+             android:fillEnabled="true" android:fillBefore="true" android:fillAfter="true"
+diff --git a/core/res/res/anim/activity_close_exit.xml b/core/res/res/anim/activity_close_exit.xml
+index 32f6d3845..f9392eb36 100644
+--- a/core/res/res/anim/activity_close_exit.xml
++++ b/core/res/res/anim/activity_close_exit.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:shareInterpolator="false" android:zAdjustment="top">
+     <alpha android:fromAlpha="1.0" android:toAlpha="0.0"
+diff --git a/core/res/res/anim/activity_open_enter.xml b/core/res/res/anim/activity_open_enter.xml
+index d553bdfc9..4cd35897e 100644
+--- a/core/res/res/anim/activity_open_enter.xml
++++ b/core/res/res/anim/activity_open_enter.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:shareInterpolator="false"
+         android:zAdjustment="top">
+diff --git a/core/res/res/anim/activity_open_exit.xml b/core/res/res/anim/activity_open_exit.xml
+index 2d105d185..064a87675 100644
+--- a/core/res/res/anim/activity_open_exit.xml
++++ b/core/res/res/anim/activity_open_exit.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:background="#ff000000" android:zAdjustment="normal">
+     <alpha android:fromAlpha="1.0" android:toAlpha="0.0"
+diff --git a/core/res/res/anim/task_close_enter.xml b/core/res/res/anim/task_close_enter.xml
+index 9a747a122..def64f161 100644
+--- a/core/res/res/anim/task_close_enter.xml
++++ b/core/res/res/anim/task_close_enter.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:background="#ff000000" android:shareInterpolator="false" android:zAdjustment="top">
+ 
+diff --git a/core/res/res/anim/task_close_exit.xml b/core/res/res/anim/task_close_exit.xml
+index 35b1aa378..3a76a496e 100644
+--- a/core/res/res/anim/task_close_exit.xml
++++ b/core/res/res/anim/task_close_exit.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:background="#ff000000" android:shareInterpolator="false" android:zAdjustment="normal">
+ 
+diff --git a/core/res/res/anim/task_open_enter.xml b/core/res/res/anim/task_open_enter.xml
+index 5e4ae1874..4fbbb1b36 100644
+--- a/core/res/res/anim/task_open_enter.xml
++++ b/core/res/res/anim/task_open_enter.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:background="#ff000000" android:shareInterpolator="false" android:zAdjustment="top">
+ 
+diff --git a/core/res/res/anim/task_open_exit.xml b/core/res/res/anim/task_open_exit.xml
+index 0ba35d72f..89b257442 100644
+--- a/core/res/res/anim/task_open_exit.xml
++++ b/core/res/res/anim/task_open_exit.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:background="#ff000000" android:shareInterpolator="false" android:zAdjustment="normal">
+ 
+diff --git a/core/res/res/anim/wallpaper_close_enter.xml b/core/res/res/anim/wallpaper_close_enter.xml
+index 981923ac4..b3623b343 100644
+--- a/core/res/res/anim/wallpaper_close_enter.xml
++++ b/core/res/res/anim/wallpaper_close_enter.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:shareInterpolator="false" android:zAdjustment="top">
+     <scale android:fromXScale=".2" android:toXScale="1.0"
+diff --git a/core/res/res/anim/wallpaper_close_exit.xml b/core/res/res/anim/wallpaper_close_exit.xml
+index 1b5fd06d5..c5ea692eb 100644
+--- a/core/res/res/anim/wallpaper_close_exit.xml
++++ b/core/res/res/anim/wallpaper_close_exit.xml
+@@ -17,8 +17,9 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:detachWallpaper="true" android:shareInterpolator="false" android:zAdjustment="normal">
+-    <alpha android:fromAlpha="1.0" android:toAlpha="0.0"
++    <alpha android:fromAlpha="1.0" android:toAlpha="1.0"
+             android:duration="300" />
+ </set>
+\ No newline at end of file
+diff --git a/core/res/res/anim/wallpaper_enter.xml b/core/res/res/anim/wallpaper_enter.xml
+index eb826b8e0..4cf594be0 100644
+--- a/core/res/res/anim/wallpaper_enter.xml
++++ b/core/res/res/anim/wallpaper_enter.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:interpolator="@interpolator/decelerate_quad">
+     <!-- Having trouble avoiding this when switching users, so simple fade for now
+diff --git a/core/res/res/anim/wallpaper_exit.xml b/core/res/res/anim/wallpaper_exit.xml
+index d675afbe4..5140ed763 100644
+--- a/core/res/res/anim/wallpaper_exit.xml
++++ b/core/res/res/anim/wallpaper_exit.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:interpolator="@interpolator/accelerate_quad">
+     <!-- Having trouble avoiding this when switching users, so simple fade for now
+diff --git a/core/res/res/anim/wallpaper_intra_close_enter.xml b/core/res/res/anim/wallpaper_intra_close_enter.xml
+index caeb82055..0f8baef9e 100644
+--- a/core/res/res/anim/wallpaper_intra_close_enter.xml
++++ b/core/res/res/anim/wallpaper_intra_close_enter.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:detachWallpaper="true" android:shareInterpolator="false"
+         android:zAdjustment="normal">
+diff --git a/core/res/res/anim/wallpaper_intra_close_exit.xml b/core/res/res/anim/wallpaper_intra_close_exit.xml
+index c61587e2f..c65d4128a 100644
+--- a/core/res/res/anim/wallpaper_intra_close_exit.xml
++++ b/core/res/res/anim/wallpaper_intra_close_exit.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:detachWallpaper="true" android:shareInterpolator="false"
+         android:zAdjustment="top">
+diff --git a/core/res/res/anim/wallpaper_intra_open_enter.xml b/core/res/res/anim/wallpaper_intra_open_enter.xml
+index 939e240f1..7bc1ff43a 100644
+--- a/core/res/res/anim/wallpaper_intra_open_enter.xml
++++ b/core/res/res/anim/wallpaper_intra_open_enter.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:detachWallpaper="true" android:shareInterpolator="false"
+         android:zAdjustment="top">
+diff --git a/core/res/res/anim/wallpaper_intra_open_exit.xml b/core/res/res/anim/wallpaper_intra_open_exit.xml
+index 6edd83a4c..da7fef19c 100644
+--- a/core/res/res/anim/wallpaper_intra_open_exit.xml
++++ b/core/res/res/anim/wallpaper_intra_open_exit.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:detachWallpaper="true" android:shareInterpolator="false"
+         android:zAdjustment="normal">
+diff --git a/core/res/res/anim/wallpaper_open_enter.xml b/core/res/res/anim/wallpaper_open_enter.xml
+index 12a1bdfc2..d68ca44e0 100644
+--- a/core/res/res/anim/wallpaper_open_enter.xml
++++ b/core/res/res/anim/wallpaper_open_enter.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:detachWallpaper="true" android:shareInterpolator="false" android:zAdjustment="normal">
+     <alpha android:fromAlpha="1.0" android:toAlpha="1.0"
+diff --git a/core/res/res/anim/wallpaper_open_exit.xml b/core/res/res/anim/wallpaper_open_exit.xml
+index b0f97d166..eba49047f 100644
+--- a/core/res/res/anim/wallpaper_open_exit.xml
++++ b/core/res/res/anim/wallpaper_open_exit.xml
+@@ -17,6 +17,7 @@
+ */
+ -->
+ 
++<!-- CandyOS: Android 4.4 (CM11) window animation, replacing the Material one -->
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:shareInterpolator="false" android:zAdjustment="top">
+         <alpha android:fromAlpha="1.0" android:toAlpha="0.0"
+diff --git a/packages/SystemUI/res/anim/kitkat_recents_launch_enter.xml b/packages/SystemUI/res/anim/kitkat_recents_launch_enter.xml
+new file mode 100644
+index 000000000..073eca9ef
+--- /dev/null
++++ b/packages/SystemUI/res/anim/kitkat_recents_launch_enter.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: an app opened from recents zooms up and fades in, as on 4.4 -->
++<set xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shareInterpolator="false"
++    android:zAdjustment="top">
++    <alpha android:fromAlpha="0.0" android:toAlpha="1.0"
++        android:interpolator="@android:interpolator/decelerate_cubic"
++        android:duration="250" />
++    <scale android:fromXScale="0.8" android:toXScale="1.0"
++        android:fromYScale="0.8" android:toYScale="1.0"
++        android:pivotX="50%p" android:pivotY="50%p"
++        android:interpolator="@android:interpolator/decelerate_cubic"
++        android:duration="250" />
++</set>
+diff --git a/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsActivity.java b/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsActivity.java
+index efc17770f..c1e32174e 100644
+--- a/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsActivity.java
++++ b/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsActivity.java
+@@ -106,8 +106,6 @@ public class KitKatRecentsActivity extends Activity {
+     @Override
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+-        // fade out when closed without switching apps (back, home, recents button)
+-        overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, R.anim.kitkat_recents_exit);
+         buildUi();
+         ArrayList<ActivityManager.RecentTaskInfo> tasks =
+                 getIntent().getParcelableArrayListExtra(EXTRA_RECENT_TASKS);
+@@ -394,9 +392,26 @@ public class KitKatRecentsActivity extends Activity {
+         }
+     }
+ 
++    // Set while switching to an app, whose own launch animation covers recents closing.
++    private boolean mLaunching;
++
++    @Override
++    public void finish() {
++        super.finish();
++        // Fade out when closed without switching apps (back, home, recents button). Recents
++        // was started overriding task transitions, so this replaces the task-close animation.
++        if (!mLaunching) {
++            overridePendingTransition(0, R.anim.kitkat_recents_exit);
++        }
++    }
++
+     private void launchTask(ActivityManager.RecentTaskInfo task) {
+-        ActivityManagerWrapper.getInstance()
+-                .startActivityFromRecents(task.taskId, null /* options */);
++        // 4.4: the app zooms up out of recents, not the modern app-launch animation.
++        mLaunching = true;
++        android.app.ActivityOptions opts = android.app.ActivityOptions.makeCustomTaskAnimation(
++                this, R.anim.kitkat_recents_launch_enter, R.anim.kitkat_recents_exit,
++                null /* handler */, null /* started */, null /* finished */);
++        ActivityManagerWrapper.getInstance().startActivityFromRecents(task.taskId, opts);
+         finish();
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsImpl.java b/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsImpl.java
+index 8bc1aa20b..0fd1e2e06 100644
+--- a/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/recents/KitKatRecentsImpl.java
+@@ -129,9 +129,13 @@ public class KitKatRecentsImpl implements RecentsImplementation {
+                 .putParcelableArrayListExtra(
+                         KitKatRecentsActivity.EXTRA_RECENT_TASKS, tasks);
+         // CandyOS: recents fades in over the current screen, as on 4.4, rather than
+-        // opening with the app-launch animation
+-        android.os.Bundle opts = android.app.ActivityOptions.makeCustomAnimation(mContext,
+-                R.anim.kitkat_recents_enter, R.anim.kitkat_recents_stay).toBundle();
++        // opening with the app-launch animation. Recents is its own task, and Android 17
++        // ignores custom animations on task switches unless the launch is marked as
++        // overriding them (SystemUI holds START_TASKS_FROM_RECENTS for that). The flag
++        // also lets recents use its own close animation (see KitKatRecentsActivity#finish).
++        android.os.Bundle opts = android.app.ActivityOptions.makeCustomTaskAnimation(mContext,
++                R.anim.kitkat_recents_enter, R.anim.kitkat_recents_stay,
++                null /* handler */, null /* started */, null /* finished */).toBundle();
+         mContext.startActivityAsUser(intent, opts, UserHandle.CURRENT);
+     }
+ }
+\ No newline at end of file
+-- 
+2.43.0
+

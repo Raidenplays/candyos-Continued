@@ -7,6 +7,9 @@ android_app {
     name: "CandyNotes",
     product_specific: true,
     sdk_version: "current",
+    // Built for Android 14: from Android 15 every app is forced to draw edge to edge,
+    // which put the content under Holo's action bar (the title box sat on top of it).
+    target_sdk_version: "34",
     srcs: ["src/**/*.kt"],
     resource_dirs: ["res"],
 }

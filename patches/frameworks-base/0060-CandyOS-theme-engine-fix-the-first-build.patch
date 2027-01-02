@@ -1,0 +1,85 @@
+From 29d05389784a3851f3160b1e9c8f494a663796a5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:21:24 -0400
+Subject: [PATCH] CandyOS theme engine: fix the first build
+
+- ThemeManager and the theme AIDL interfaces used CM11's {@hide}, which the
+  API checker no longer recognises: plain @hide, so they stay out of the API.
+- ThemeFonts: Android 17's NamedFamilyList takes the fallback name too.
+---
+ core/java/android/content/res/IThemeChangeListener.aidl        | 2 +-
+ core/java/android/content/res/IThemeProcessingListener.aidl    | 2 +-
+ core/java/android/content/res/IThemeService.aidl               | 2 +-
+ core/java/android/content/res/ThemeManager.java                | 2 +-
+ .../java/com/android/server/graphics/fonts/ThemeFonts.java     | 3 ++-
+ 5 files changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/core/java/android/content/res/IThemeChangeListener.aidl b/core/java/android/content/res/IThemeChangeListener.aidl
+index a2e2abd6d..e6695cfc4 100644
+--- a/core/java/android/content/res/IThemeChangeListener.aidl
++++ b/core/java/android/content/res/IThemeChangeListener.aidl
+@@ -15,7 +15,7 @@
+  */
+ package android.content.res;
+ 
+-/** {@hide} */
++/** @hide */
+ oneway interface IThemeChangeListener {
+     void onProgress(int progress);
+     void onFinish(boolean isSuccess);
+diff --git a/core/java/android/content/res/IThemeProcessingListener.aidl b/core/java/android/content/res/IThemeProcessingListener.aidl
+index 2e1c16e53..25b5b01bc 100644
+--- a/core/java/android/content/res/IThemeProcessingListener.aidl
++++ b/core/java/android/content/res/IThemeProcessingListener.aidl
+@@ -15,7 +15,7 @@
+  */
+ package android.content.res;
+ 
+-/** {@hide} */
++/** @hide */
+ oneway interface IThemeProcessingListener {
+     void onFinishedProcessing(String pkgName);
+ }
+diff --git a/core/java/android/content/res/IThemeService.aidl b/core/java/android/content/res/IThemeService.aidl
+index e8bb5c432..be7588625 100644
+--- a/core/java/android/content/res/IThemeService.aidl
++++ b/core/java/android/content/res/IThemeService.aidl
+@@ -21,7 +21,7 @@ import android.graphics.Bitmap;
+ 
+ import java.util.Map;
+ 
+-/** {@hide} */
++/** @hide */
+ interface IThemeService {
+     void requestThemeChangeUpdates(in IThemeChangeListener listener);
+     void removeUpdates(in IThemeChangeListener listener);
+diff --git a/core/java/android/content/res/ThemeManager.java b/core/java/android/content/res/ThemeManager.java
+index 37f687d68..2fe69e420 100644
+--- a/core/java/android/content/res/ThemeManager.java
++++ b/core/java/android/content/res/ThemeManager.java
+@@ -31,7 +31,7 @@ import java.util.Map;
+ import java.util.Set;
+ 
+ /**
+- * {@hide}
++ * @hide
+  */
+ public class ThemeManager {
+     private static final String TAG = ThemeManager.class.getName();
+diff --git a/services/core/java/com/android/server/graphics/fonts/ThemeFonts.java b/services/core/java/com/android/server/graphics/fonts/ThemeFonts.java
+index 2a4fbd957..fd9ca79a4 100644
+--- a/services/core/java/com/android/server/graphics/fonts/ThemeFonts.java
++++ b/services/core/java/com/android/server/graphics/fonts/ThemeFonts.java
+@@ -71,7 +71,8 @@ final class ThemeFonts {
+                     families.add(new FontConfig.FontFamily(fonts, family.getLocaleList(),
+                             family.getVariant(), family.getPriority()));
+                 }
+-                named.add(new FontConfig.NamedFamilyList(families, list.getName()));
++                named.add(new FontConfig.NamedFamilyList(families, list.getName(),
++                        list.getFallback()));
+             }
+             if (!changed) return config;
+             Slog.i(TAG, "Using the theme's fonts for " + FAMILY);
+-- 
+2.43.0
+

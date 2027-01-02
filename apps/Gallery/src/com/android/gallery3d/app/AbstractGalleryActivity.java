@@ -191,7 +191,7 @@ public class AbstractGalleryActivity extends Activity implements GalleryContext 
                 builder.setIcon(android.R.drawable.ic_dialog_alert);
             }
             mAlertDialog = builder.show();
-            registerReceiver(mMountReceiver, mMountFilter);
+            registerReceiver(mMountReceiver, mMountFilter, android.content.Context.RECEIVER_EXPORTED);
         }
         mPanoramaViewHelper.onStart();
     }

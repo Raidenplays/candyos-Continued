@@ -1,0 +1,239 @@
+From 83bbd0124d1f52675407a94b96953510064c7ad7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:18:37 -0400
+Subject: [PATCH] SystemUI: KitKat brightness dialog
+
+The brightness tile (and anything asking for SHOW_BRIGHTNESS_DIALOG) opens
+4.4's dialog: sun icon, Holo slider and an AUTO checkbox at the top of the
+screen, in place of Android's Material slider.
+---
+ packages/SystemUI/AndroidManifest.xml         |  12 ++
+ .../SystemUI/res/values/candy_brightness.xml  |   6 +
+ .../candyshade/KitKatBrightnessDialog.java    | 165 ++++++++++++++++++
+ .../candyshade/tiles/BrightnessTile.java      |   2 +-
+ 4 files changed, 184 insertions(+), 1 deletion(-)
+ create mode 100644 packages/SystemUI/res/values/candy_brightness.xml
+ create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/KitKatBrightnessDialog.java
+
+diff --git a/packages/SystemUI/AndroidManifest.xml b/packages/SystemUI/AndroidManifest.xml
+index f59bceaf2..32f343d71 100644
+--- a/packages/SystemUI/AndroidManifest.xml
++++ b/packages/SystemUI/AndroidManifest.xml
+@@ -985,6 +985,18 @@
+             android:excludeFromRecents="true"
+             android:exported="true"
+             android:showForAllUsers="true">
++        </activity>
++
++        <!-- CandyOS: KitKat's brightness dialog answers SHOW_BRIGHTNESS_DIALOG. -->
++        <activity
++            android:name=".candyshade.KitKatBrightnessDialog"
++            android:label="@string/quick_settings_brightness_dialog_title"
++            android:theme="@android:style/Theme.Holo.Dialog"
++            android:finishOnCloseSystemDialogs="true"
++            android:launchMode="singleInstance"
++            android:excludeFromRecents="true"
++            android:exported="true"
++            android:showForAllUsers="true">
+             <intent-filter>
+                 <action android:name="com.android.intent.action.SHOW_BRIGHTNESS_DIALOG" />
+                 <category android:name="android.intent.category.DEFAULT" />
+diff --git a/packages/SystemUI/res/values/candy_brightness.xml b/packages/SystemUI/res/values/candy_brightness.xml
+new file mode 100644
+index 000000000..d9575d07c
+--- /dev/null
++++ b/packages/SystemUI/res/values/candy_brightness.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2027 The CandyOS Project. Licensed under the Apache License, Version 2.0. -->
++<resources>
++    <!-- KitKat brightness dialog: the automatic brightness checkbox. -->
++    <string name="candy_brightness_auto">Auto</string>
++</resources>
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/KitKatBrightnessDialog.java b/packages/SystemUI/src/com/android/systemui/candyshade/KitKatBrightnessDialog.java
+new file mode 100644
+index 000000000..88e408e88
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/KitKatBrightnessDialog.java
+@@ -0,0 +1,165 @@
++/*
++ * Copyright (C) 2027 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.systemui.candyshade;
++
++import android.app.Activity;
++import android.hardware.display.BrightnessInfo;
++import android.hardware.display.DisplayManager;
++import android.os.Bundle;
++import android.provider.Settings;
++import android.util.TypedValue;
++import android.view.Display;
++import android.view.Gravity;
++import android.view.ViewGroup;
++import android.view.Window;
++import android.view.WindowManager;
++import android.widget.CheckBox;
++import android.widget.ImageView;
++import android.widget.LinearLayout;
++import android.widget.SeekBar;
++
++import com.android.settingslib.display.BrightnessUtils;
++import com.android.systemui.res.R;
++
++/**
++ * KitKat's brightness dialog (4.4 quick_settings_brightness_dialog): the sun icon, a Holo
++ * slider and an AUTO checkbox in a Holo dialog at the top of the screen. It answers
++ * com.android.intent.action.SHOW_BRIGHTNESS_DIALOG in place of Android's Material one.
++ */
++public class KitKatBrightnessDialog extends Activity {
++    private static final int GAMMA_MAX = BrightnessUtils.GAMMA_SPACE_MAX;
++
++    private DisplayManager mDisplayManager;
++    private int mDisplayId;
++    private SeekBar mSlider;
++    private CheckBox mAuto;
++    private ImageView mIcon;
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        requestWindowFeature(Window.FEATURE_NO_TITLE);
++        mDisplayManager = getSystemService(DisplayManager.class);
++        mDisplayId = getDisplayId();
++
++        final int pad = dp(16);
++        final LinearLayout row = new LinearLayout(this);
++        row.setOrientation(LinearLayout.HORIZONTAL);
++        row.setGravity(Gravity.CENTER_VERTICAL);
++        row.setPadding(pad, pad, pad, pad);
++
++        mIcon = new ImageView(this);
++        row.addView(mIcon, new LinearLayout.LayoutParams(dp(48), dp(48)));
++
++        mSlider = new SeekBar(this);
++        mSlider.setMax(GAMMA_MAX);
++        final LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0,
++                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
++        sp.setMarginStart(dp(8));
++        row.addView(mSlider, sp);
++
++        mAuto = new CheckBox(this);
++        mAuto.setText(R.string.candy_brightness_auto);
++        mAuto.setAllCaps(true);
++        row.addView(mAuto, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
++                ViewGroup.LayoutParams.WRAP_CONTENT));
++
++        setContentView(row);
++        final Window w = getWindow();
++        w.setGravity(Gravity.TOP);
++        w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
++        w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
++
++        mAuto.setChecked(Settings.System.getInt(getContentResolver(),
++                Settings.System.SCREEN_BRIGHTNESS_MODE, 0)
++                == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC);
++        mSlider.setProgress(currentGamma());
++        updateIcon();
++
++        mSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
++            @Override
++            public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
++                if (!fromUser) return;
++                final BrightnessInfo info = info();
++                if (info == null) return;
++                final float value = BrightnessUtils.convertGammaToLinearFloat(progress,
++                        info.brightnessMinimum, info.brightnessMaximum);
++                if (mAuto.isChecked()) {
++                    // KitKat: with AUTO on the slider nudges the automatic level
++                    Settings.System.putFloat(getContentResolver(),
++                            Settings.System.SCREEN_AUTO_BRIGHTNESS_ADJ,
++                            progress * 2f / GAMMA_MAX - 1f);
++                } else {
++                    mDisplayManager.setTemporaryBrightness(mDisplayId, value);
++                }
++            }
++
++            @Override
++            public void onStartTrackingTouch(SeekBar s) {}
++
++            @Override
++            public void onStopTrackingTouch(SeekBar s) {
++                if (mAuto.isChecked()) return;
++                final BrightnessInfo info = info();
++                if (info == null) return;
++                mDisplayManager.setBrightness(mDisplayId,
++                        BrightnessUtils.convertGammaToLinearFloat(s.getProgress(),
++                                info.brightnessMinimum, info.brightnessMaximum));
++            }
++        });
++        mAuto.setOnCheckedChangeListener((b, checked) -> {
++            Settings.System.putInt(getContentResolver(),
++                    Settings.System.SCREEN_BRIGHTNESS_MODE, checked
++                            ? Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC
++                            : Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
++            mSlider.setProgress(currentGamma());
++            updateIcon();
++        });
++    }
++
++    private void updateIcon() {
++        mIcon.setImageResource(mAuto.isChecked() ? R.drawable.cm11_ic_qs_brightness_auto_on
++                : R.drawable.cm11_ic_qs_brightness_auto_off);
++    }
++
++    private BrightnessInfo info() {
++        final Display d = mDisplayManager.getDisplay(mDisplayId);
++        return d != null ? d.getBrightnessInfo() : null;
++    }
++
++    private int currentGamma() {
++        if (mAuto.isChecked()) {
++            final float adj = Settings.System.getFloat(getContentResolver(),
++                    Settings.System.SCREEN_AUTO_BRIGHTNESS_ADJ, 0f);
++            return Math.round((adj + 1f) / 2f * GAMMA_MAX);
++        }
++        final BrightnessInfo info = info();
++        if (info == null) return GAMMA_MAX / 2;
++        return BrightnessUtils.convertLinearToGammaFloat(info.brightness,
++                info.brightnessMinimum, info.brightnessMaximum);
++    }
++
++    private int dp(int v) {
++        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
++                getResources().getDisplayMetrics()));
++    }
++
++    @Override
++    protected void onStop() {
++        super.onStop();
++        finish();
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/tiles/BrightnessTile.java b/packages/SystemUI/src/com/android/systemui/candyshade/tiles/BrightnessTile.java
+index cad018979..b2ea04461 100644
+--- a/packages/SystemUI/src/com/android/systemui/candyshade/tiles/BrightnessTile.java
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/tiles/BrightnessTile.java
+@@ -36,7 +36,7 @@ public class BrightnessTile extends QuickSettingsTile {
+             @Override
+             public void onClick(View v) {
+                 qsc.mBar.collapseAllPanels(true);
+-                // CandyOS: SystemUI's brightness dialog
++                // CandyOS: KitKat brightness dialog (candyshade.KitKatBrightnessDialog)
+                 Intent intent = new Intent(QSUtils.ACTION_SHOW_BRIGHTNESS_DIALOG);
+                 intent.setPackage(mContext.getPackageName());
+                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+-- 
+2.43.0
+

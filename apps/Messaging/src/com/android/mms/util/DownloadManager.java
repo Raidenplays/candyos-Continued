@@ -115,7 +115,7 @@ public class DownloadManager {
 
         context.registerReceiver(
                 mRoamingStateListener,
-                new IntentFilter(TelephonyCompat.ACTION_SERVICE_STATE_CHANGED));
+                new IntentFilter(TelephonyCompat.ACTION_SERVICE_STATE_CHANGED), Context.RECEIVER_EXPORTED);
 
         mAutoDownload = getAutoDownloadState(mPreferences);
         if (LOCAL_LOGV) {

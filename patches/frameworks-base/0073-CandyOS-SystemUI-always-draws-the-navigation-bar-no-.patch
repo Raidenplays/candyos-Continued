@@ -1,0 +1,44 @@
+From 2b5350ff98d0a40eb93bb7b06fa3363273e4ac1d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 01:14:28 -0400
+Subject: [PATCH] CandyOS: SystemUI always draws the navigation bar (no
+ taskbar)
+
+Android 17 enables enable_taskbar_on_phones: SystemUI hands the phone's nav bar
+to Launcher3 Quickstep's taskbar and draws none itself. CandyOS ships CM11's
+Trebuchet, which has no taskbar, so the FP4 had no nav bar at all (build #29:
+TaskbarDelegate initialized, no NavigationBar window). supportsTaskbar() is now
+false on every device, so SystemUI draws KitKat's navigation bar on phones and
+tablets alike.
+---
+ .../navigationbar/NavigationBarControllerImpl.java       | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java b/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
+index 3cb8771cf..73973e0fc 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
+@@ -287,11 +287,20 @@ public class NavigationBarControllerImpl implements
+         return taskbarEnabled;
+     }
+ 
++    private static final boolean CANDYOS_SYSTEMUI_NAVBAR = true;
++
+     @VisibleForTesting
+     boolean supportsTaskbar() {
+         // Enable for tablets, unfolded state on a foldable device, (non handheld AND flag is set),
+         // or handheld when enableTaskbarOnPhones() returns true.
+         boolean foldedOrPhone = !mIsPhone || enableTaskbarOnPhones();
++        if (CANDYOS_SYSTEMUI_NAVBAR) {
++            // CandyOS: the taskbar (and, with enable_taskbar_on_phones, the phone's nav bar)
++            // is drawn by Launcher3 Quickstep. CandyOS ships CM11's Trebuchet, which has no
++            // taskbar, so SystemUI must draw KitKat's navigation bar itself on every device,
++            // or there is no nav bar at all (FP4, build #29).
++            return false;
++        }
+         return mIsLargeScreen || foldedOrPhone;
+     }
+ 
+-- 
+2.43.0
+

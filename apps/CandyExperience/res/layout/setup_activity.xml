@@ -22,8 +22,9 @@
         android:inAnimation="@android:anim/fade_in"
         android:outAnimation="@android:anim/fade_out">
 
-        <!-- Welcome: KitKat's welcome screen - a big light "Welcome", the language
-             picker under it, and the round blue start button. -->
+        <!-- Welcome: KitKat's welcome screen - a big light "Welcome" and the language
+             picker under it; Start is the Holo button bar's (the old round button is
+             kept, hidden, for its click handler). -->
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
@@ -62,6 +63,7 @@
 
             <ImageButton
                 android:id="@+id/start"
+                android:visibility="gone"
                 android:layout_width="@dimen/setup_start_size"
                 android:layout_height="@dimen/setup_start_size"
                 android:layout_alignParentEnd="true"
@@ -127,16 +129,105 @@
                     android:layout_marginTop="8dip"
                     android:background="@color/setup_divider" />
 
-                <Button
-                    android:id="@+id/pick_wifi"
-                    style="?android:attr/borderlessButtonStyle"
+                <LinearLayout
+                    android:id="@+id/wifi_rows"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="?android:attr/listPreferredItemHeight"
-                    android:gravity="start|center_vertical"
-                    android:textAllCaps="false"
-                    android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:text="@string/setup_network_pick" />
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- About you: 4.4's "This phone belongs to..." page. The name and photo fill
+             the owner profile ("Me" in Contacts) and the user's name and picture. -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/SetupTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:tag="setup_header"
+                    android:text="@string/setup_owner_title" />
+
+                <View style="@style/SetupDivider" />
+
+                <TextView
+                    style="@style/SetupBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/setup_owner_body" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/setup_item_margin"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/owner_photo"
+                        android:layout_width="96dip"
+                        android:layout_height="96dip"
+                        android:background="@android:drawable/list_selector_background"
+                        android:contentDescription="@string/setup_owner_photo"
+                        android:scaleType="centerCrop"
+                        android:src="@android:drawable/ic_menu_camera" />
+
+                    <LinearLayout
+                        android:layout_width="0dip"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dip"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <EditText
+                            android:id="@+id/owner_first_name"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/setup_owner_first_name"
+                            android:inputType="textPersonName|textCapWords"
+                            android:singleLine="true" />
+
+                        <EditText
+                            android:id="@+id/owner_last_name"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/setup_owner_last_name"
+                            android:inputType="textPersonName|textCapWords"
+                            android:singleLine="true" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    style="?android:attr/buttonBarStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/setup_item_margin"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/owner_take_photo"
+                        style="?android:attr/buttonBarButtonStyle"
+                        android:layout_width="0dip"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/setup_owner_take_photo" />
+
+                    <Button
+                        android:id="@+id/owner_choose_photo"
+                        style="?android:attr/buttonBarButtonStyle"
+                        android:layout_width="0dip"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/setup_owner_choose_photo" />
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
 
@@ -205,6 +296,41 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dip"
                     android:textColor="@color/setup_text_dim" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Launcher: every installed home app, one Holo radio row each -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/SetupTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:tag="setup_header"
+                    android:text="@string/setup_launcher_title" />
+
+                <View style="@style/SetupDivider" />
+
+                <TextView
+                    style="@style/SetupBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/setup_launcher_body" />
+
+                <RadioGroup
+                    android:id="@+id/launcher_rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/setup_item_margin"
+                    android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
 

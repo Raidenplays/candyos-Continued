@@ -1,0 +1,121 @@
+From c42bc3c22823c614215e134a50292ee692bd3758 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:04:09 -0400
+Subject: [PATCH] CandyOS: PIE controls in Buttons
+
+Switch, position (left/right/bottom) and "Hide navigation bar" for
+SystemUI's PIE controls, in the navigation bar section.
+---
+ res/values/candyos_strings.xml                | 17 +++++++++++++
+ res/xml/button_settings.xml                   | 20 +++++++++++++++
+ .../lineageparts/input/ButtonSettings.java    | 25 +++++++++++++++++++
+ 3 files changed, 62 insertions(+)
+
+diff --git a/res/values/candyos_strings.xml b/res/values/candyos_strings.xml
+index 59e3f06..b2ee959 100644
+--- a/res/values/candyos_strings.xml
++++ b/res/values/candyos_strings.xml
+@@ -4,4 +4,21 @@
+     <!-- KitKat UI Project (CM11 nav bar editor): CyanogenMod 11's wording. -->
+     <string name="candyos_navbar_layout_title">Buttons and layout</string>
+     <string name="candyos_navbar_layout_summary">Rearrange the navigation bar buttons</string>
++
++    <!-- PIE controls -->
++    <string name="candy_pie_title">PIE controls</string>
++    <string name="candy_pie_summary">Swipe in from the screen edge for Back, Home, Recents, Menu and Search</string>
++    <string name="candy_pie_edge_title">PIE position</string>
++    <string name="candy_pie_hide_nav_title">Hide navigation bar</string>
++    <string name="candy_pie_hide_nav_summary">Use PIE instead of the navigation bar</string>
++    <string-array name="candy_pie_edge_entries">
++        <item>Left</item>
++        <item>Right</item>
++        <item>Bottom</item>
++    </string-array>
++    <string-array name="candy_pie_edge_values" translatable="false">
++        <item>0</item>
++        <item>1</item>
++        <item>2</item>
++    </string-array>
+ </resources>
+diff --git a/res/xml/button_settings.xml b/res/xml/button_settings.xml
+index a52e14f..300d0b2 100644
+--- a/res/xml/button_settings.xml
++++ b/res/xml/button_settings.xml
+@@ -43,6 +43,26 @@
+             <intent android:action="org.candyos.settings.NAVBAR_EDITOR" />
+         </Preference>
+ 
++        <!-- CandyOS: CM11's PIE controls (SystemUI candypie) -->
++        <SwitchPreferenceCompat
++            android:key="candy_pie"
++            android:title="@string/candy_pie_title"
++            android:summary="@string/candy_pie_summary" />
++
++        <ListPreference
++            android:key="candy_pie_edge"
++            android:title="@string/candy_pie_edge_title"
++            android:entries="@array/candy_pie_edge_entries"
++            android:entryValues="@array/candy_pie_edge_values"
++            android:summary="%s"
++            android:dependency="candy_pie" />
++
++        <SwitchPreferenceCompat
++            android:key="candy_pie_hide_nav"
++            android:title="@string/candy_pie_hide_nav_title"
++            android:summary="@string/candy_pie_hide_nav_summary"
++            android:dependency="candy_pie" />
++
+         <SwitchPreferenceCompat
+                 android:key="enable_taskbar"
+                 android:title="@string/navigation_bar_enable_taskbar_title" />
+diff --git a/src/org/lineageos/lineageparts/input/ButtonSettings.java b/src/org/lineageos/lineageparts/input/ButtonSettings.java
+index 47b6daf..89d162f 100644
+--- a/src/org/lineageos/lineageparts/input/ButtonSettings.java
++++ b/src/org/lineageos/lineageparts/input/ButtonSettings.java
+@@ -147,6 +147,7 @@ public class ButtonSettings extends SettingsPreferenceFragment
+         mHardware = LineageHardwareManager.getInstance(getActivity());
+ 
+         addPreferencesFromResource(R.xml.button_settings);
++        setUpCandyPie();
+ 
+         final Resources res = getResources();
+         final ContentResolver resolver = requireActivity().getContentResolver();
+@@ -583,6 +584,13 @@ public class ButtonSettings extends SettingsPreferenceFragment
+ 
+     @Override
+     public boolean onPreferenceChange(Preference preference, Object newValue) {
++        if (preference.getKey() != null && preference.getKey().startsWith("candy_pie")) {
++            int value = newValue instanceof Boolean ? ((Boolean) newValue ? 1 : 0)
++                    : Integer.parseInt(newValue.toString());
++            android.provider.Settings.Secure.putInt(getContentResolver(),
++                    preference.getKey(), value);
++            return true;
++        }
+         if (preference == mBackLongPressAction ||
+                 preference == mNavigationBackLongPressAction) {
+             handleListChange((ListPreference) preference, newValue,
+@@ -959,4 +967,21 @@ public class ButtonSettings extends SettingsPreferenceFragment
+             return result;
+         }
+     };
++
++    /** CandyOS: PIE controls (SystemUI's candypie reads these from Settings.Secure). */
++    private void setUpCandyPie() {
++        android.content.ContentResolver cr = getContentResolver();
++        for (String key : new String[] {"candy_pie", "candy_pie_hide_nav"}) {
++            androidx.preference.TwoStatePreference p = findPreference(key);
++            if (p == null) continue;
++            p.setChecked(android.provider.Settings.Secure.getInt(cr, key, 0) != 0);
++            p.setOnPreferenceChangeListener(this);
++        }
++        ListPreference edge = findPreference("candy_pie_edge");
++        if (edge != null) {
++            edge.setValue(Integer.toString(
++                    android.provider.Settings.Secure.getInt(cr, "candy_pie_edge", 2)));
++            edge.setOnPreferenceChangeListener(this);
++        }
++    }
+ }
+-- 
+2.43.0
+

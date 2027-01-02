@@ -227,7 +227,12 @@ public final class GalleryActivity extends AbstractGalleryActivity implements On
                 Path albumPath = dm.getDefaultSetOf(itemPath);
 
                 data.putString(PhotoPage.KEY_MEDIA_ITEM_PATH, itemPath.toString());
-                data.putBoolean(PhotoPage.KEY_READONLY, true);
+                // CandyOS: a photo opened from another app (the camera's thumbnail, the
+                // screenshot notification, a file manager) was always read-only, which hid
+                // Edit and Crop. When it is one of the phone's own pictures (a MediaStore
+                // item, /local/...), it can be edited like one opened in the Gallery.
+                boolean ownPicture = itemPath != null && itemPath.toString().startsWith("/local/");
+                data.putBoolean(PhotoPage.KEY_READONLY, !ownPicture);
 
                 // TODO: Make the parameter "SingleItemOnly" public so other
                 //       activities can reference it.

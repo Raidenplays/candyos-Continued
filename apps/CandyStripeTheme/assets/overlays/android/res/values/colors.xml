@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Candy Stripe: candyos.net's pink, gold and mint in place of 4.4's Holo accents. -->
+<resources>
+    <color name="holo_blue_light">#fff06ea9</color>
+    <color name="holo_blue_bright">#ffe83e8c</color>
+    <color name="holo_blue_dark">#ffc2246e</color>
+    <color name="holo_orange_light">#fff5b82e</color>
+    <color name="holo_orange_dark">#ffd99a12</color>
+    <color name="holo_green_light">#ff3ec9a7</color>
+    <color name="holo_green_dark">#ff2a9d80</color>
+    <color name="highlighted_text_holo_dark">#66e83e8c</color>
+    <color name="highlighted_text_holo_light">#66e83e8c</color>
+</resources>

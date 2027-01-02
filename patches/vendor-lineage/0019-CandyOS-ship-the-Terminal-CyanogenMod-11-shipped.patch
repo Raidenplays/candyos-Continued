@@ -1,0 +1,25 @@
+From b8bd471ef031a0f4c270a02e0e1dce4169994072 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 15:16:25 -0400
+Subject: [PATCH] CandyOS: ship the Terminal CyanogenMod 11 shipped
+
+---
+ config/common.mk | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index ea042da..27dd109 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -347,3 +347,8 @@ PRODUCT_PACKAGES += \
+ WITH_GMS := true
+ 
+ -include vendor/lineage/config/partner_gms.mk
++
++# CandyOS: Android Terminal Emulator, the Terminal CyanogenMod 11 shipped
++# (apps/Terminal, vendored into packages/apps/Terminal).
++PRODUCT_PACKAGES += \
++    Terminal
+-- 
+2.43.0
+

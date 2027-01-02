@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body class="{{class}}">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="logo"><span class="swirl"></span></span><span class="word"><span class="c">candy</span>os</span><span class="sub">{{sub}}</span></a>
+    <input type="checkbox" id="menu" class="menu-toggle">
+    <label for="menu" class="menu-button" aria-label="Menu"><span></span><span></span><span></span></label>
+    <nav>
+      <a href="/report">Bug reports</a>
+      <a href="/get">Download</a>
+      <a href="/blog">Blog</a>
+      <a href="https://github.com/Raidenplays/candyos-Continued">Code</a>
+      <a href="/install">Install</a>
+      <a href="/guides">Guides</a>
+      <a href="/themes">Themes</a>
+    </nav>
+  </div>
+  <a class="getbar" href="/get"><span class="chev"></span>Get CandyOS</a>
+</header>
+<main>
+{{body}}
+</main>
+<footer>
+  <div class="wrap cols">
+    <div><h4>Navigation</h4><a href="/">About</a><a href="/get">Download</a><a href="/blog">Blog</a><a href="/report">Bug reports</a></div>
+    <div><h4>Community</h4><a href="https://github.com/Raidenplays/candyos-Continued">GitHub</a><a href="https://github.com/Raidenplays/candyos-Continued/issues">Issues</a><a href="/maintain">Maintain a device</a><a href="/themes">Themes</a></div>
+    <div class="built"><h4>Built on</h4><p>LineageOS 24 &middot; Android 17</p>
+    <p class="fine">CandyOS is a community project. Not affiliated with Google, LineageOS or Cyanogen.</p></div>
+  </div>
+</footer>
+<script>
+// Dates arrive in UTC; show them in the visitor's own time zone (e.g. 11:44 PM AST).
+document.querySelectorAll('time.local').forEach(function (t) {
+  var d = new Date(+t.dataset.ts * 1000);
+  var day = d.toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'});
+  var hm = d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit', timeZoneName: 'short'});
+  t.innerHTML = day + '<br>' + hm;
+  t.title = d.toUTCString();
+});
+</script>
+</body>
+</html>

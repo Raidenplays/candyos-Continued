@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: a KitKat-style launcher icon for com.android.vending (scripts/candyos-gen-microg-icons.py). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.candyos.overlay.icon.vending">
+    <overlay android:targetPackage="com.android.vending" android:isStatic="true" android:priority="100" />
+    <application android:hasCode="false" />
+</manifest>
