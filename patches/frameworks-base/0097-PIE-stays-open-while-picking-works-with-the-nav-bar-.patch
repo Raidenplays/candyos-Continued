@@ -1,0 +1,107 @@
+From c12fe2987bb9a65c9ab620bea390373104485b1f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 05:08:02 -0400
+Subject: [PATCH] PIE: stays open while picking, works with the nav bar hidden
+
+- The pie no longer shrinks shut when the finger moves sideways to the end
+  slices; a finger just past the edge line still picks the end slice.
+- Like CM11, PIE works with the navigation bar hidden, its 10dp trigger on the
+  very edge. With the nav bar showing there's no trigger strip above it (it
+  swallowed taps meant for apps).
+---
+ .../android/systemui/candypie/PieHost.java    | 22 +++++++++++--------
+ .../android/systemui/candypie/PieView.java    |  3 +++
+ 2 files changed, 16 insertions(+), 9 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java b/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
+index 0798fad2d..448f15cf2 100644
+--- a/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
+@@ -110,7 +110,9 @@ public class PieHost implements CoreStartable {
+     }
+ 
+     private void apply() {
+-        boolean on = setting(KEY_ENABLED, 0) != 0;
++        // CandyOS: like CM11, PIE works with the navigation bar hidden. With it showing, a
++        // trigger strip above it only swallowed taps meant for apps, so there's none.
++        boolean on = setting(KEY_ENABLED, 0) != 0 && setting(KEY_HIDE_NAV, 0) != 0;
+         mEdge = setting(KEY_EDGE, PieView.EDGE_BOTTOM);
+         if (on && !mAdded) {
+             Drawable[] icons = {
+@@ -131,7 +133,7 @@ public class PieHost implements CoreStartable {
+             mWindowManager.removeViewImmediate(mView);
+             mAdded = false;
+         }
+-        setNavHidden(on && setting(KEY_HIDE_NAV, 0) != 0);
++        setNavHidden(on);
+     }
+ 
+     private void setNavHidden(boolean hide) {
+@@ -169,7 +171,7 @@ public class PieHost implements CoreStartable {
+ 
+     /** The idle strip: 14dp along the chosen edge (its middle 60%). */
+     private WindowManager.LayoutParams stripParams() {
+-        int thin = (int) (14 * mContext.getResources().getDisplayMetrics().density);
++        int thin = (int) (10 * mContext.getResources().getDisplayMetrics().density);
+         boolean bottom = mEdge == PieView.EDGE_BOTTOM;
+         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                 bottom ? 0 : thin, bottom ? thin : 0,
+@@ -184,11 +186,7 @@ public class PieHost implements CoreStartable {
+         if (bottom) {
+             lp.width = (int) (w * 0.6f);
+             lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+-            // with the navigation bar showing, sit just above it so its buttons still work
+-            if (!mNavHidden && !(setting(KEY_ENABLED, 0) != 0 && setting(KEY_HIDE_NAV, 0) != 0)) {
+-                lp.y = mContext.getResources().getDimensionPixelSize(
+-                        com.android.internal.R.dimen.navigation_bar_height);
+-            }
++            // on the very edge, where the (hidden) navigation bar was
+         } else {
+             lp.height = (int) (h * 0.6f);
+             lp.gravity = (mEdge == PieView.EDGE_LEFT ? Gravity.LEFT : Gravity.RIGHT)
+@@ -201,6 +199,8 @@ public class PieHost implements CoreStartable {
+         return lp;
+     }
+ 
++    private float mOpen;
++
+     private boolean onTouch(MotionEvent e) {
+         switch (e.getActionMasked()) {
+             case MotionEvent.ACTION_DOWN:
+@@ -208,6 +208,7 @@ public class PieHost implements CoreStartable {
+                 mDownY = e.getRawY();
+                 mActive = false;
+                 mIndex = -1;
++                mOpen = 0;
+                 return true;
+             case MotionEvent.ACTION_MOVE: {
+                 float travel = mEdge == PieView.EDGE_BOTTOM ? mDownY - e.getRawY()
+@@ -220,7 +221,10 @@ public class PieHost implements CoreStartable {
+                     mView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                 }
+                 if (mActive) {
+-                    mView.setProgress(travel / (60 * dp));
++                    // once open, the pie stays open: reaching for the side slices moves the
++                    // finger back towards the edge, which used to pull the pie shut
++                    mOpen = Math.max(mOpen, travel / (60 * dp));
++                    mView.setProgress(mOpen);
+                     int i = mView.track(e.getRawX(), e.getRawY());
+                     if (i != mIndex && i >= 0) {
+                         mView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+diff --git a/packages/SystemUI/src/com/android/systemui/candypie/PieView.java b/packages/SystemUI/src/com/android/systemui/candypie/PieView.java
+index f5647e0f4..aa08a64d9 100644
+--- a/packages/SystemUI/src/com/android/systemui/candypie/PieView.java
++++ b/packages/SystemUI/src/com/android/systemui/candypie/PieView.java
+@@ -98,6 +98,9 @@ final class PieView extends View {
+             double a = Math.toDegrees(Math.atan2(dy, dx)); // -180..180, 0 = right
+             double start = startAngle();
+             double rel = ((a - start) % 360 + 360) % 360;
++            // a finger that dips just past the edge line still picks the end slice
++            if (rel > 180 && rel < 210) rel = 180;
++            else if (rel >= 330) rel = 0;
+             if (rel <= 180) {
+                 index = (int) Math.min(mIcons.length - 1, rel / (180.0 / mIcons.length));
+             }
+-- 
+2.43.0
+
