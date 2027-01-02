@@ -146,6 +146,18 @@ def systemui():
     nine_patch(tile, (2, 9), (1, 9), os.path.join(d, "qs_tile_background.9.png"))
 
 
+def battery_colours():
+    """The battery meter (status bar and the Battery tile) in candy colours: mint while
+    charging, gold when low, raspberry when critical. CM11's colour names."""
+    d = fresh("overlays", "com.android.systemui", "res", "values")
+    with open(os.path.join(d, "colors.xml"), "w") as f:
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+                '    <color name="batterymeter_charge_color">#FF3EC9A7</color>\n'
+                '    <color name="batterymeter_low">#FFF5B82E</color>\n'
+                '    <color name="batterymeter_critical">#FFE8336F</color>\n'
+                '</resources>\n')
+
+
 def gummy(icon):
     """A quick-settings icon redrawn rounder and puffier, like a gummy sweet: every
     corner melted round and the strokes a touch plumper, in the icon's own colour (white
@@ -293,6 +305,7 @@ def main():
     n = holo_images(fb)
     background()
     systemui()
+    battery_colours()
     qs = qs_icons(fb) + settings_icons(settings)
     # the hand-drawn gummy icons replace the automatic ones they cover
     import subprocess

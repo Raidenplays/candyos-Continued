@@ -555,6 +555,8 @@ def qs_icons():
     add("usb_tether_off", lambda i: usb(i, "dim"), off=True)
     for lv in range(5):
         add(f"volume_{lv}", lambda i, lv=lv: volume(i, lv))
+    # CandyOS's own "Android panel" tile (its icon has CandyOS's name, not a CM11 one)
+    out["candyshade_ic_qs_system_panel"] = (system_panel, {})
     return out
 
 
@@ -667,6 +669,11 @@ def data_off(i):
     signal(i, 0)
     i.cut(lambda c: c.line([(3, 3), (21, 21)], 5))
     i.line([(4.5, 4.5), (19.5, 19.5)], 2.6, "pink")
+
+
+def system_panel(i):     # the "Android panel" tile: a 2x2 grid of candy tiles
+    for (x, y), col in zip(((4, 4), (13, 4), (4, 13), (13, 13)), ("on", "pink", "gold", "mint")):
+        i.rrect(x, y, x + 7, y + 7, 2.2, col)
 
 
 def padlock_small(i):

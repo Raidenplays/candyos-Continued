@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="batterymeter_charge_color">#FF3EC9A7</color>
+    <color name="batterymeter_low">#FFF5B82E</color>
+    <color name="batterymeter_critical">#FFE8336F</color>
+</resources>
