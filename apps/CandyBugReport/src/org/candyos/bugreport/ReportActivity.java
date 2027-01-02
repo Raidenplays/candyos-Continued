@@ -157,7 +157,11 @@ public class ReportActivity extends Activity {
                     | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
             e.setMinLines(3);
         } else {
-            e.setSingleLine(true);
+            // One paragraph (Enter moves on), but long hints and text wrap instead of
+            // being cut off at the edge.
+            e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+            e.setHorizontallyScrolling(false);
+            e.setMaxLines(4);
         }
         form.addView(e, lp(label == 0 ? dp(12) : 0));
         return e;
