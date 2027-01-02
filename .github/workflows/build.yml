@@ -107,9 +107,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-errors
-          # the logs only (results/ can hold a 1.5 GB package)
-          path: results/*.txt
+          # the error lines only (results/ can hold a 1.5 GB package, and a full
+          # log once came to 1.6 GB of Actions storage)
+          path: results/errors.txt
+          retention-days: 7
+      # Only builds that weren't published (test builds, the emulator) are kept here,
+      # for 3 days to download and sideload: a published build is already on its
+      # GitHub release, and Actions storage is 2 GB (one build is about 1.8 GB).
       - name: Upload build
+        if: success() && (inputs.target == 'emulator' || (!inputs.publish && inputs.publish_build == ''))
         uses: actions/upload-artifact@v4
         with:
           name: CandyOS-${{ inputs.target }}
@@ -117,7 +123,7 @@ jobs:
             results/*.zip
             results/*.img
           compression-level: 0
-          retention-days: 14
+          retention-days: 3
 
   stop-server:
     name: Stop the build server
