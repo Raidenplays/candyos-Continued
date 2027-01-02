@@ -23,7 +23,7 @@ to mint, yellows and oranges to gold, reds to raspberry, purples to plum), in
 ## Gummy icons
 
 The quick settings tiles and the Settings homepage use gummy icons: white, puffy and
-rounded with a soft shine, drawn from scratch by `scripts/candyos-gen-gummy-icons.py`
+rounded with a soft shine, with gold, mint and pink accents, drawn from scratch by `scripts/candyos-gen-gummy-icons.py`
 (the rest of CM11's quick settings and Settings icons get an automatic gummy rounding
 from `scripts/candyos-gen-theme-candystripe.py`, which runs the gummy script after).
 

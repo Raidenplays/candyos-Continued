@@ -22,6 +22,8 @@ OV = os.path.join(ROOT, "apps", "CandyStripeTheme", "assets", "overlays")
 WHITE = (255, 255, 255)
 DIM = (150, 140, 146)
 GOLD = (245, 184, 46)
+MINT = (62, 201, 167)
+PINK = (240, 110, 169)
 S = 4          # supersampling
 
 
@@ -91,11 +93,14 @@ class Icon:
         big = self.px * S
         out = Image.new("RGBA", (big, big), (0, 0, 0, 0))
         order = [("dim", dim, 0.55), ("on", DIM if off else on, 0.75 if off else 1.0),
-                 ("gold", GOLD, 1.0)]
+                 ("gold", DIM if off else GOLD, 0.75 if off else 1.0),
+                 ("mint", DIM if off else MINT, 0.75 if off else 1.0),
+                 ("pink", DIM if off else PINK, 0.75 if off else 1.0)]
         for name, col, op in order:
             if name not in self.layers:
                 continue
             out = Image.alpha_composite(out, gummy_layer(self.layers[name], col, op, off or name == "dim"))
+        # accents sit on the white: a thin dark line around them keeps them crisp
         return out.resize((self.px, self.px), Image.LANCZOS)
 
 
@@ -133,24 +138,31 @@ def wifi(i, level=4, layer="on", rest="dim"):
     for k, rad in enumerate((15.5, 11, 6.5)):
         lv = 4 - k
         i.arc(12, 20.5, rad, 225, 315, 3.2, layer if level >= lv else rest)
-    i.circle(12, 19.2, 2.3, layer if level >= 1 else rest)
+    i.circle(12, 19.2, 2.3, ("mint" if layer == "on" else layer) if level >= 1 else rest)
 
 
 def signal(i, level=4, layer="on", rest="dim"):
     for k in range(4):
         x = 5 + k * 4.5
         top = 18 - (k + 1) * 3.2
-        i.rrect(x - 1.5, top, x + 1.5, 19.5, 1.5, layer if level > k else rest)
+        lit = layer if level > k else rest
+        if lit == "on" and k == level - 1:
+            lit = "mint"
+        i.rrect(x - 1.5, top, x + 1.5, 19.5, 1.5, lit)
 
 
-def bluetooth(i, layer="on"):
+def bluetooth(i, layer="on", dots=False):
     i.line([(7.5, 8), (16, 15.5), (12, 19.5), (12, 4.5), (16, 8.5), (7.5, 16)], 2.6, layer)
+    if dots:
+        i.circle(4.5, 12, 1.5, "mint")
+        i.circle(19.5, 12, 1.5, "mint")
 
 
 def pin(i, layer="on"):
     i.circle(12, 9.5, 6.2, layer)
     i.poly([(6.6, 12), (17.4, 12), (12, 21)], layer)
     i.cut(lambda c: c.circle(12, 9.5, 2.3))
+    i.circle(12, 9.5, 2.0, "gold")
 
 
 def plane(i, layer="on"):
@@ -172,6 +184,7 @@ def gear(i, layer="on", cx=12, cy=12, r=6.0):
                 (cx + ca * r0 - px * w0, cy + sa * r0 - py * w0)], layer)
     i.circle(cx, cy, r + 0.3, layer)
     i.cut(lambda c: c.circle(cx, cy, r * 0.45))
+    i.circle(cx, cy, r * 0.3, "gold")
 
 
 def sun(i, layer="on", letter=True):
@@ -179,7 +192,7 @@ def sun(i, layer="on", letter=True):
         a = math.radians(k * 45 + 22.5)
         i.line([(12 + 6.5 * math.cos(a), 12 + 6.5 * math.sin(a)),
                 (12 + 9 * math.cos(a), 12 + 9 * math.sin(a))], 2.4, layer)
-    i.circle(12, 12, 5.6, layer)
+    i.circle(12, 12, 5.6, "gold")
     if letter:
         i.cut(lambda c: (c.line([(9.8, 14.6), (12, 9.2), (14.2, 14.6)], 1.5),
                          c.line([(10.6, 12.8), (13.4, 12.8)], 1.3)))
@@ -187,18 +200,18 @@ def sun(i, layer="on", letter=True):
 
 def clock(i, layer="on"):
     i.circle(12, 13, 7.3, layer, fill=False, w=2.8)
-    i.line([(12, 9.2), (12, 13), (14.8, 14.8)], 2.4, layer)
+    i.line([(12, 9.2), (12, 13), (14.8, 14.8)], 2.4, "gold" if layer == "on" else layer)
 
 
 def alarm(i, layer="on"):
     clock(i, layer)
-    i.arc(5.5, 6, 2.6, 180, 300, 2.4, layer)
-    i.arc(18.5, 6, 2.6, 240, 360, 2.4, layer)
+    i.arc(5.5, 6, 2.6, 180, 300, 2.4, "gold")
+    i.arc(18.5, 6, 2.6, 240, 360, 2.4, "gold")
 
 
 def torch(i, layer="on"):
     i.rrect(9, 11, 15, 21, 2.2, layer)
-    i.poly([(6, 4), (18, 4), (15.6, 11.5), (8.4, 11.5)], layer)
+    i.poly([(6, 4), (18, 4), (15.6, 11.5), (8.4, 11.5)], "gold" if layer == "on" else layer)
     i.cut(lambda c: c.circle(12, 15.5, 1.3))
 
 
@@ -210,13 +223,14 @@ def tag(i, layer="on"):     # NFC: a rounded chip with waves cut out of it
 
 def person(i, layer="on", cx=12, scale=1.0):
     i.circle(cx, 8.5, 3.8 * scale, layer)
-    i.rrect(cx - 6.5 * scale, 13.5, cx + 6.5 * scale, 20.5, 4 * scale, layer)
+    i.rrect(cx - 6.5 * scale, 13.5, cx + 6.5 * scale, 20.5, 4 * scale,
+            "mint" if layer == "on" else layer)
 
 
 def bell(i, layer="on"):
     i.rrect(6.5, 6, 17.5, 17, 5, layer)
     i.rrect(4.5, 14.5, 19.5, 17.5, 1.5, layer)
-    i.circle(12, 19.3, 1.8, layer)
+    i.circle(12, 19.3, 1.8, "gold")
     i.circle(12, 4.6, 1.4, layer)
 
 
@@ -227,35 +241,36 @@ def phone(i, layer="on"):
 
 def rotate(i, layer="on"):
     phone(i, layer)
-    i.arc(12, 12, 10, 190, 250, 2.2, layer)
-    i.arc(12, 12, 10, 10, 70, 2.2, layer)
+    i.arc(12, 12, 10, 190, 250, 2.2, "gold")
+    i.arc(12, 12, 10, 10, 70, 2.2, "gold")
 
 
 def padlock(i, layer="on", open_=False):
     i.rrect(5.5, 11, 18.5, 20.5, 2.8, layer)
+    sh = "gold" if layer == "on" else layer
     if open_:
-        i.arc(15.5, 8.5, 3.8, 180, 360, 2.6, layer)
-        i.line([(11.7, 8.5), (11.7, 11)], 2.6, layer)
+        i.arc(15.5, 8.5, 3.8, 180, 360, 2.6, sh)
+        i.line([(11.7, 8.5), (11.7, 11)], 2.6, sh)
     else:
-        i.arc(12, 9, 4.2, 180, 360, 2.6, layer)
-        i.line([(7.8, 9), (7.8, 11)], 2.6, layer)
-        i.line([(16.2, 9), (16.2, 11)], 2.6, layer)
+        i.arc(12, 9, 4.2, 180, 360, 2.6, sh)
+        i.line([(7.8, 9), (7.8, 11)], 2.6, sh)
+        i.line([(16.2, 9), (16.2, 11)], 2.6, sh)
     i.cut(lambda c: c.circle(12, 15.6, 1.4))
 
 
 def sync(i, layer="on"):
     i.arc(12, 12, 7, 200, 340, 2.8, layer)
     i.arc(12, 12, 7, 20, 160, 2.8, layer)
-    i.poly([(17.5, 7.5), (21, 11), (16, 12)], layer)
-    i.poly([(6.5, 16.5), (3, 13), (8, 12)], layer)
+    i.poly([(17.5, 7.5), (21, 11), (16, 12)], "gold")
+    i.poly([(6.5, 16.5), (3, 13), (8, 12)], "gold")
 
 
 def speaker(i, layer="on", waves=2):
     i.poly([(4, 9.5), (8, 9.5), (13, 5), (13, 19), (8, 14.5), (4, 14.5)], layer)
     if waves >= 1:
-        i.arc(13, 12, 3.6, 300, 420, 2.2, layer)
+        i.arc(13, 12, 3.6, 300, 420, 2.2, "mint")
     if waves >= 2:
-        i.arc(13, 12, 7, 305, 415, 2.2, layer)
+        i.arc(13, 12, 7, 305, 415, 2.2, "mint")
 
 
 def vibrate(i, layer="on"):
@@ -270,7 +285,7 @@ def slash(i):
 
 
 def moon(i, layer="on"):
-    i.circle(12, 12, 8, layer)
+    i.circle(12, 12, 8, "gold" if layer == "on" else layer)
     i.cut(lambda c: c.circle(16, 9, 7))
 
 
@@ -278,7 +293,7 @@ def camera(i, layer="on"):
     i.rrect(3.5, 7.5, 20.5, 19, 3, layer)
     i.rrect(8, 5, 16, 9, 1.5, layer)
     i.cut(lambda c: c.circle(12, 13.2, 3.8))
-    i.circle(12, 13.2, 2.0, layer)
+    i.circle(12, 13.2, 2.4, "mint")
 
 
 def bug(i, layer="on"):
@@ -290,7 +305,7 @@ def bug(i, layer="on"):
 
 
 def hotspot(i, layer="on"):
-    i.circle(12, 13, 2.2, layer)
+    i.circle(12, 13, 2.2, "mint")
     i.arc(12, 13, 5, 200, 340, 2.4, layer)
     i.arc(12, 13, 8.5, 205, 335, 2.4, layer)
     i.line([(12, 15), (12, 20)], 2.4, layer)
@@ -298,7 +313,7 @@ def hotspot(i, layer="on"):
 
 def timer(i, layer="on"):
     i.circle(12, 13, 7.3, layer, fill=False, w=2.8)
-    i.line([(12, 13), (12, 9)], 2.4, layer)
+    i.line([(12, 13), (12, 9)], 2.4, "gold")
     i.line([(9.5, 3.5), (14.5, 3.5)], 2.4, layer)
 
 
@@ -318,38 +333,40 @@ def house(i):
     i.poly([(3.5, 12), (12, 4), (20.5, 12)])
     i.rrect(6, 10.5, 18, 20, 2)
     i.cut(lambda c: c.rrect(10.3, 14, 13.7, 21, 1.5))
+    i.rrect(10.8, 14.5, 13.2, 20, 1.2, "gold")
 
 
 def battery(i):
     i.rrect(7, 5, 17, 21, 2.5, fill=False, w=2.4)
     i.rrect(10, 2.5, 14, 5.5, 1)
-    i.rrect(9.4, 11, 14.6, 18.6, 1.2)
+    i.rrect(9.4, 11, 14.6, 18.6, 1.2, "mint")
 
 
 def storage(i):
-    for y in (5, 10.5, 16):
-        i.rrect(4.5, y, 19.5, y + 4, 2)
+    for y, l in ((5, "on"), (10.5, "gold"), (16, "on")):
+        i.rrect(4.5, y, 19.5, y + 4, 2, l)
 
 
 def apps_grid(i):
-    for y in (6, 12, 18):
-        for x in (6, 12, 18):
-            i.circle(x, y, 2.2)
+    cols = ["on", "gold", "on", "mint", "on", "pink", "on", "gold", "mint"]
+    for k, (y, x) in enumerate([(y, x) for y in (6, 12, 18) for x in (6, 12, 18)]):
+        i.circle(x, y, 2.3, cols[k])
 
 
 def shield(i):
     i.poly([(12, 3), (19.5, 6), (19, 13), (12, 21), (5, 13), (4.5, 6)])
-    i.cut(lambda c: c.line([(8.6, 12), (11, 14.4), (15.6, 9.4)], 2.0))
+    i.cut(lambda c: c.line([(8.6, 12), (11, 14.4), (15.6, 9.4)], 2.6))
+    i.line([(8.6, 12), (11, 14.4), (15.6, 9.4)], 1.8, "mint")
 
 
 def eye(i):
     i.ellipse(2.5, 6, 21.5, 18)
     i.cut(lambda c: c.ellipse(5.5, 8.6, 18.5, 15.4))
-    i.circle(12, 12, 3.2)
+    i.circle(12, 12, 3.2, "mint")
 
 
 def key(i):
-    i.circle(8, 12, 4.5)
+    i.circle(8, 12, 4.5, "gold")
     i.cut(lambda c: c.circle(7, 12, 1.5))
     i.line([(12, 12), (20.5, 12)], 2.8)
     i.line([(17, 12), (17, 15.5)], 2.4)
@@ -359,13 +376,13 @@ def key(i):
 def globe(i):
     i.circle(12, 12, 8, fill=False, w=2.4)
     i.arc(12, 12, 8, 0, 0, 2.4)
-    i.line([(4.5, 12), (19.5, 12)], 2.0)
-    i.arc(18, 12, 8, 130, 230, 2.0)
-    i.arc(6, 12, 8, 310, 410, 2.0)
+    i.line([(4.5, 12), (19.5, 12)], 2.0, "mint")
+    i.arc(18, 12, 8, 130, 230, 2.0, "mint")
+    i.arc(6, 12, 8, 310, 410, 2.0, "mint")
 
 
 def access(i):
-    i.circle(12, 4.8, 2.2)
+    i.circle(12, 4.8, 2.2, "gold")
     i.line([(4.5, 8.5), (12, 9.8), (19.5, 8.5)], 2.6)
     i.line([(12, 9.8), (12, 14)], 2.8)
     i.line([(8.5, 20.5), (12, 14), (15.5, 20.5)], 2.6)
@@ -376,58 +393,66 @@ def cloud(i):
     i.circle(13, 10.5, 5.4)
     i.circle(17, 14.2, 3.8)
     i.rrect(5, 14, 19.5, 18.2, 2)
+    i.line([(12, 18.5), (12, 11.5)], 2.0, "mint")
+    i.line([(9.8, 13.6), (12, 11.4), (14.2, 13.6)], 2.0, "mint")
 
 
 def brackets(i):
     i.line([(9, 6), (4.5, 12), (9, 18)], 2.8)
-    i.line([(15, 6), (19.5, 12), (15, 18)], 2.8)
+    i.line([(15, 6), (19.5, 12), (15, 18)], 2.8, "mint")
 
 
 def info(i):
     i.circle(12, 12, 8.5, fill=False, w=2.6)
-    i.circle(12, 8, 1.6)
+    i.circle(12, 8, 1.8, "gold")
     i.line([(12, 11), (12, 16.5)], 2.8)
 
 
 def gauge(i):
     i.arc(12, 14, 8, 180, 360, 3)
-    i.line([(12, 14), (16.5, 9)], 2.6)
-    i.circle(12, 14, 2)
+    i.line([(12, 14), (16.5, 9)], 2.6, "gold")
+    i.circle(12, 14, 2, "gold")
 
 
 def two_people(i):
     person(i, "on", 8.5, 0.8)
-    person(i, "dim", 16, 0.8)
+    i.circle(16, 8.5, 3.0, "gold")
+    i.rrect(10.8, 13.5, 21.2, 20.5, 3.2, "gold")
 
 
 def nav_buttons(i):
     i.poly([(3.5, 12), (8.5, 8), (8.5, 16)])
-    i.rrect(10, 8.5, 14, 15.5, 1.5)
+    i.rrect(10, 8.5, 14, 15.5, 1.5, "gold")
     i.rrect(15.5, 8.5, 20.5, 15.5, 1.5, fill=False, w=2.0)
 
 
 def swipe(i):
     i.line([(5, 15), (17, 15)], 2.6)
     i.poly([(16, 11.5), (20.5, 15), (16, 18.5)])
-    i.circle(5.5, 9, 2.6)
+    i.circle(5.5, 9, 2.6, "gold")
 
 
 def card(i):
     i.rrect(3.5, 6, 20.5, 18, 2.5)
     i.cut(lambda c: c.rrect(3, 9, 21, 11, 0.1))
     i.cut(lambda c: c.rrect(6, 13.5, 11, 15.5, 0.5))
+    i.rrect(3.5, 9, 20.5, 11, 0.1, "gold")
 
 
 def palette(i):     # Themes
     i.ellipse(3, 4, 21, 20)
-    i.cut(lambda c: (c.circle(8, 10, 1.7), c.circle(12.5, 7.8, 1.7), c.circle(16.5, 10.5, 1.7),
+    i.cut(lambda c: (c.circle(8, 10, 2.1), c.circle(12.5, 7.8, 2.1), c.circle(16.5, 10.5, 2.1),
                      c.circle(14.5, 16.5, 2.6)))
+    i.circle(8, 10, 1.7, "pink")
+    i.circle(12.5, 7.8, 1.7, "gold")
+    i.circle(16.5, 10.5, 1.7, "mint")
 
 
 def display(i):
     i.rrect(4, 5, 20, 16, 2.5, fill=False, w=2.4)
-    i.line([(9, 19.5), (15, 19.5)], 2.4)
-    i.line([(12, 16), (12, 19.5)], 2.4)
+    i.line([(9, 19.5), (15, 19.5)], 2.4, "gold")
+    i.line([(12, 16), (12, 19.5)], 2.4, "gold")
+    i.circle(12, 10.5, 2.4, "mint")
 
 
 def calendar_clock(i):
@@ -456,7 +481,7 @@ def qs_icons():
     add("signal_no_signal", lambda i: signal(i, 0))
     add("airplane_on", plane)
     add("airplane_off", plane, off=True)
-    add("bluetooth_on", bluetooth)
+    add("bluetooth_on", lambda i: bluetooth(i, dots=True))
     add("bluetooth_not_connected", bluetooth)
     add("bluetooth_off", bluetooth, off=True)
     add("location_on", pin)
@@ -503,7 +528,7 @@ def padlock_small(i):
 def settings_icons():
     m = {
         "wireless": lambda i: wifi(i, 4),
-        "bluetooth2": bluetooth,
+        "bluetooth2": lambda i: bluetooth(i, dots=True),
         "mobilenetworks": lambda i: signal(i, 4),
         "data_usage": pie,
         "display": display,
