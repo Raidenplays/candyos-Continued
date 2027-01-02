@@ -1,0 +1,20 @@
+Candy Glow boot animation for CandyOS
+=====================================
+
+Free to use, modify, redistribute and rehost, for any purpose.
+
+To the extent possible under law, the CandyOS project has waived all copyright
+and related or neighboring rights to the Candy Pop theme (its artwork, icons,
+wallpapers, sounds, boot animation, overlay values and the script that generates
+them, scripts/candyos-gen-theme-candypop.py). This work is published under the
+Creative Commons CC0 1.0 Universal public domain dedication:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+You may copy, modify, distribute and perform the work, even for commercial
+purposes, all without asking permission. No attribution is required.
+
+Exception: the fonts in assets/fonts/ are DejaVu Sans, renamed after the Roboto
+styles they replace. They are not covered by CC0 and keep their own licence
+(Bitstream Vera Fonts licence, DejaVu changes in the public domain), which also
+allows free redistribution and modification; modified fonts must be renamed
+(they may not use the names "Bitstream" or "Vera"). See assets/FONTS-LICENSE.txt.

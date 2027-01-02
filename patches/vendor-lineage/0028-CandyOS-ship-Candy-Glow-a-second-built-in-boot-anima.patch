@@ -1,0 +1,24 @@
+From b4c840070deb7354eee258bf3ec30bcf8a529673 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 15:40:15 -0400
+Subject: [PATCH] CandyOS: ship Candy Glow, a second built-in boot animation
+
+---
+ config/common.mk | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/config/common.mk b/config/common.mk
+index f275076..f172c27 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -333,6 +333,7 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/candyos/sepolicy/private
+ # CandyOS: CyanogenMod 11's theme engine apps (packages/apps/ThemeChooser,
+ # packages/providers/ThemesProvider, vendored from the CandyOS repo)
+ PRODUCT_PACKAGES += \
++    CandyGlowBootAnim \
+     CandyPopTheme \
+     ThemeChooser \
+     ThemesProvider
+-- 
+2.43.0
+

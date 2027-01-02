@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Candy Glow: a built-in CandyOS boot animation, packaged as a CyanogenMod 11 theme
+     with only a boot animation (assets/bootanimation/bootanimation.zip), so Theme
+     Manager offers it under Boot animation. No code. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.candyos.bootanim.glow"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="29" />
+
+    <application
+        android:label="@string/theme_name"
+        android:hasCode="false">
+        <meta-data android:name="org.cyanogenmod.theme.name"
+            android:value="Candy Glow" />
+        <meta-data android:name="org.cyanogenmod.theme.author"
+            android:value="CandyOS" />
+    </application>
+</manifest>
