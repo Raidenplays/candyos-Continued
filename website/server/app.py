@@ -47,7 +47,7 @@ DEVICES = {
                       {"file": "vendor_boot.img", "partition": "vendor_boot"}],},
     "rav": {"name": "moto g8", "maker": "Motorola", "guide": "install-rav.md",
             "recovery": "recovery.img",
-            "maintainer": "ItsRaiden",
+            "maintainer": "None (test build)",
             "products": ["rav"],
             "flash": [{"file": "dtbo.img", "partition": "dtbo"},
                       {"file": "recovery.img", "partition": "recovery_a"},
