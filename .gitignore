@@ -15,3 +15,4 @@ apps/*/standalone/build/
 apps/*/standalone/.gradle/
 
 __pycache__/
+website/installer/node_modules/

@@ -33,16 +33,36 @@ FEED_URL = "https://raw.githubusercontent.com/" + REPO + "/ota/{device}.json"
 DEVICES = {
     "FP4": {"name": "Fairphone 4", "maker": "Fairphone", "guide": "install-fp4.md",
             "recovery": "recovery.img",
-            "maintainer": "ItsRaiden"},
+            "maintainer": "ItsRaiden",
+            "products": ["FP4"],
+            "flash": [{"file": "dtbo.img", "partition": "dtbo"},
+                      {"file": "recovery.img", "partition": "recovery"}],},
     "bluejay": {"name": "Pixel 6a", "maker": "Google", "guide": "install-bluejay.md",
                 "recovery": "vendor_boot.img",
-            "maintainer": "ItsRaiden"},
+            "maintainer": "ItsRaiden",
+            "products": ["bluejay"],
+            "flash": [{"file": "boot.img", "partition": "boot"},
+                      {"file": "dtbo.img", "partition": "dtbo"},
+                      {"file": "-", "partition": "reboot-bootloader"},
+                      {"file": "vendor_boot.img", "partition": "vendor_boot"}],},
     "rav": {"name": "moto g8", "maker": "Motorola", "guide": "install-rav.md",
             "recovery": "recovery.img",
-            "maintainer": "ItsRaiden"},
+            "maintainer": "ItsRaiden",
+            "products": ["rav"],
+            "flash": [{"file": "dtbo.img", "partition": "dtbo"},
+                      {"file": "recovery.img", "partition": "recovery_a"},
+                      {"file": "recovery.img", "partition": "recovery_b"}],
+            # First install from stock only: make both slots' firmware match
+            # (LineageOS's copy-partitions zip), or booting the other slot can brick it.
+            "preinstall": {"file_label": "copy-partitions-<date>-signed.zip",
+                           "after": "On the phone, tap Advanced > Reboot to recovery, "
+                                    "then carry on."},},
     "aston": {"name": "OnePlus 12R", "maker": "OnePlus", "guide": "install-aston.md",
               "recovery": "recovery.img",
-            "maintainer": "ItsRaiden"},
+            "maintainer": "ItsRaiden",
+            "products": ["aston"],
+            # Flashing follows LineageOS's OnePlus 12R guide; the installer does the sideload.
+            "flash": [],},
 }
 
 DATA = Path(os.environ.get("CANDYOS_DATA", "/data"))
@@ -474,6 +494,17 @@ def maintain():
     return page("Maintain a device", f'<div class="content guide">{body}</div>')
 
 
+@app.get("/install", response_class=HTMLResponse)
+def install():
+    """The web installer: flashes CandyOS Recovery and sideloads CandyOS over WebUSB."""
+    devices = {code: {"name": _full(d), "products": d.get("products", [code]),
+                      "flash": d.get("flash", []), "preinstall": d.get("preinstall")}
+               for code, d in DEVICES.items()}
+    # JSON inside <script>: keep "</" from ending the tag early.
+    data = json.dumps(devices).replace("</", "<\\/")
+    return page("Install CandyOS", (SITE / "install.html").read_text().replace("{{devices}}", data))
+
+
 @app.get("/guides", response_class=HTMLResponse)
 def guides():
     items = "".join(f'<li><a href="/guides/{code}">Install CandyOS on the {html.escape(_full(d))}</a>'
@@ -493,7 +524,9 @@ def guide(dev: str):
     d = DEVICES[code]
     md = _guide_md(d["guide"])
     top = (f'<p class="warn">Files for this phone are on the <a href="/get/{code}">downloads '
-           f'page</a>. Installing for the first time wipes the phone, so back up first.</p>')
+           f'page</a>. Installing for the first time wipes the phone, so back up first. '
+           f'Prefer clicking to typing commands? Use the <a href="/install?phone={code}">web '
+           f'installer</a>.</p>')
     body = render_md(md) if md else (
         f'<h1 class="thin">Installing on the {html.escape(_full(d))}</h1><p>The guide '
         f'couldn\'t be loaded right now. It\'s also on <a href="https://github.com/{REPO}/'
@@ -572,7 +605,7 @@ def downloads(dev: str = ""):
 </aside>
 <section class="builds">
   <p class="warn"><b>Installing for the first time wipes the phone.</b> Back up first and
-  follow the install guide. Already on CandyOS? Updates arrive in Settings &gt; System updates.</p>
+  follow the install guide, or use the <a href="/install">web installer</a>. Already on CandyOS? Updates arrive in Settings &gt; System updates.</p>
   <table class="grid"><tr><th>Device</th><th>Type</th><th>CandyOS Build</th>
   <th>CandyOS Recovery</th><th>Downloads</th><th>Date Added</th></tr>{"".join(rows)}</table>
 </section></div>'''

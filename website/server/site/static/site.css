@@ -187,3 +187,31 @@ pre { white-space:pre-wrap; word-break:break-word; background:#fff; padding:12px
 .guide pre code { background:none; padding:0; }
 .maintain-cta { margin-top:22px; font-size:13px; color:#777; line-height:1.6; }
 .maintain-cta a { color:var(--pink-d); font-weight:bold; }
+
+/* web installer */
+.installer { max-width:780px; }
+.istep { border:1px solid #e3e3e3; border-left:5px solid #ddd; padding:6px 18px 10px; margin:16px 0; opacity:.55; }
+.istep.active { opacity:1; border-left-color:var(--pink); background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+.istep.done { opacity:.85; border-left-color:var(--mint); }
+.istep h2 { font-size:19px; font-weight:normal; color:#333; }
+.istep .num { display:inline-block; width:26px; height:26px; line-height:26px; text-align:center; border-radius:50%; background:#ccc; color:#fff; font-size:14px; margin-right:6px; }
+.istep.active .num { background:var(--pink); }
+.istep.done .num { background:var(--mint); }
+.ibtn { background:var(--pink); color:#fff; border:0; padding:9px 18px; font-size:15px; cursor:pointer; border-radius:2px; }
+.ibtn.alt { background:#f5b82e; color:#333; }
+.ibtn:disabled { background:#bbb; cursor:default; }
+body.busy .ibtn { pointer-events:none; opacity:.6; }
+.filerow { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:8px 0; border-bottom:1px solid #eee; }
+.filerow .fname { font-family:monospace; min-width:230px; }
+.filerow .fstate { font-size:12px; color:#888; }
+.filerow .fstate.ok { color:#1e8e6e; }
+.filerow .fstate.bad { color:#c0392b; }
+.ibox { border:1px solid #e3e3e3; background:#fafafa; padding:10px 14px; margin:10px 0; }
+.ibox.bad { border-color:#e6a1a1; background:#fdf0f0; }
+#progress { margin:14px 0; }
+.plabel { font-size:13px; color:#555; margin-bottom:4px; }
+.ptrack { height:12px; background:#eee; border-radius:6px; overflow:hidden; }
+#progress-bar { height:100%; width:0; background:linear-gradient(90deg,var(--pink),#f5b82e); transition:width .2s; }
+#log { font-family:monospace; font-size:12px; background:#1e1e1e; color:#ddd; padding:10px 12px; max-height:220px; overflow-y:auto; border-radius:2px; }
+.logline.ok { color:#7be0b8; }
+.logline.err { color:#ff8a80; }

@@ -1,0 +1,88 @@
+<div class="content installer">
+<h1 class="thin">Install CandyOS</h1>
+<p>Put CandyOS on your phone from this page: it flashes CandyOS Recovery and installs CandyOS
+over USB, with nothing to install on your computer. Use <b>Chrome</b> or <b>Edge</b> on a
+computer (Firefox can't talk to USB devices).</p>
+
+<p class="warn"><b>Installing for the first time wipes the phone.</b> Back up first. Keep the
+<a id="guide-link" href="/guides">install guide</a> for your phone open too: it explains each
+step in more detail, and what to do if something goes wrong.</p>
+
+<div id="no-webusb" class="ibox bad" hidden>This browser can't use USB, so the installer can't
+work here. Open this page in Chrome or Edge on a computer.</div>
+
+<section class="istep" data-step="1">
+  <h2><span class="num">1</span> Your phone and files</h2>
+  <p><label>Phone: <select id="phone"></select></label></p>
+  <div id="phone-notes"></div>
+  <p>Download these from the <a id="get-link" href="/get">downloads page</a>, then choose each
+  one here. They stay on your computer; nothing is uploaded.</p>
+  <div id="files"></div>
+  <p><button id="files-next" class="ibtn">Next</button></p>
+</section>
+
+<section class="istep" data-step="2">
+  <h2><span class="num">2</span> Connect in fastboot mode</h2>
+  <ol>
+    <li>Unlock the phone's bootloader first if you haven't; the install guide shows how.
+      The installer doesn't do this step, because it erases the phone and works differently
+      on each phone.</li>
+    <li>Turn the phone off, then start it in <b>fastboot mode</b> (usually Volume Down + Power).</li>
+    <li>Plug it straight into the computer (no hubs) and click Connect. Pick the phone in the
+      browser's list.</li>
+  </ol>
+  <div id="unlock-help" class="ibox bad" hidden>The bootloader is locked. Follow the unlock
+  steps in the install guide, then connect again.</div>
+  <p><button id="fb-connect" class="ibtn">Connect</button></p>
+</section>
+
+<section class="istep" data-step="3">
+  <h2><span class="num">3</span> Flash CandyOS Recovery</h2>
+  <div id="manual-flash" class="ibox" hidden>For this phone, flash the recovery by following
+  its install guide (it needs steps the installer can't do yet safely), start CandyOS Recovery,
+  then carry on below.
+  <p><button id="skip-flash" class="ibtn">I'm in CandyOS Recovery</button></p></div>
+  <p>The installer checks the phone, flashes CandyOS Recovery and restarts into it.</p>
+  <p><button id="flash" class="ibtn">Flash CandyOS Recovery</button>
+  <button id="reconnect" class="ibtn" hidden>Connect again</button></p>
+</section>
+
+<section class="istep" data-step="4">
+  <h2><span class="num">4</span> Prepare the phone in CandyOS Recovery</h2>
+  <div id="preinstall" hidden>
+    <p><b>First install from the phone's own software only:</b> make both slots' firmware
+    match first. On the phone tap <b>Install</b>, then <b>Apply from ADB</b>, then:</p>
+    <p><button id="pre-sideload" class="ibtn alt">Send copy-partitions zip</button></p>
+  </div>
+  <p>On the phone, tap <b>Wipe</b>, then <b>Format data / factory reset</b>, and confirm. This
+  is needed the first time, coming from another OS.</p>
+  <p>Then tap <b>Install</b>, then <b>Apply from ADB</b>.</p>
+  <p><button id="wiped" class="ibtn">Done, the phone is waiting for ADB</button></p>
+</section>
+
+<section class="istep" data-step="5">
+  <h2><span class="num">5</span> Install CandyOS</h2>
+  <p>Click Install and pick the phone again in the browser's list (it shows up as a new device
+  after each restart; that's normal). Don't unplug it until it's finished.</p>
+  <p><button id="sideload" class="ibtn">Install CandyOS</button></p>
+</section>
+
+<section class="istep" data-step="6">
+  <h2><span class="num">6</span> Start CandyOS</h2>
+  <p>On the phone, go back, then tap <b>Reboot</b>, then <b>System</b>. The first start takes a
+  few minutes. Updates will arrive in Settings &gt; System updates from now on.</p>
+</section>
+
+<div id="progress" hidden>
+  <div class="plabel"><span id="progress-label"></span> <span id="progress-pct"></span></div>
+  <div class="ptrack"><div id="progress-bar"></div></div>
+</div>
+<h3>What's happening</h3>
+<div id="log"><div class="logline">Ready.</div></div>
+<p class="sub">If recovery ever offers "Try again / Factory data reset", choose Try again. The
+installer uses <a href="https://github.com/kdrag0n/fastboot.js">fastboot.js</a> and
+<a href="https://github.com/yume-chan/ya-webadb">WebADB</a>
+(<a href="/static/install/THIRD_PARTY.txt">licences</a>).</p>
+</div>
+<script>window.CANDYOS_DEVICES = {{devices}};</script>
+<script type="module" src="/static/install/installer.js"></script>
