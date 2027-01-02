@@ -497,6 +497,71 @@ def maintain():
     return page("Maintain a device", f'<div class="content guide">{body}</div>')
 
 
+# Themes anyone may share: open licences, original builds on F-Droid's archive, source linked.
+# Linking F-Droid's signed APKs (not rehosting) keeps each theme its author's release.
+FDROID = "https://f-droid.org/archive/"
+THEMES = [
+    {"name": "Great Freedom", "author": "CyanogenMod", "licence": "Apache 2.0",
+     "apk": "org.cyanogenmod.great.freedom_9.apk", "preview": "great-freedom.jpg",
+     "source": "https://github.com/elelinux/GreatFreedom",
+     "parts": "Style, icons, wallpapers, lock screen, fonts, sounds",
+     "note": "Its Lato font is under the SIL Open Font License."},
+    {"name": "Onze", "author": "xphnx", "licence": "GPL 3.0",
+     "apk": "org.tw.onze.cmtheme_37.apk", "preview": "onze.jpg",
+     "source": "https://gitlab.com/xphnx/onze_cm11_theme",
+     "parts": "Icons, wallpapers, lock screen, sounds"},
+    {"name": "ChocoUI (XDA colors)", "author": "EnricoD", "licence": "Apache 2.0",
+     "apk": "com.xda.theme.cyanogenmod_4.apk", "preview": "chocoui.jpg",
+     "source": "https://github.com/enricocid/ChocoUI---XDA-Colors",
+     "parts": "Style, wallpapers, lock screen"},
+    {"name": "JellyRevenge", "author": "EnricoD", "licence": "Apache 2.0",
+     "apk": "com.jelly.theme.revenge_11.apk", "preview": "jellyrevenge.jpg",
+     "source": "https://archive.softwareheritage.org/browse/origin/?origin_url="
+               "https://github.com/enricocid/JellyRevenge-CM11-theme",
+     "parts": "Style, wallpapers, lock screen, boot animation"},
+    {"name": "Fira", "author": "mmk2410", "licence": "MIT",
+     "apk": "org.mmk2410.cyngn.theme.fira_1.apk", "preview": None,
+     "source": "https://f-droid.org/packages/org.mmk2410.cyngn.theme.fira/",
+     "parts": "Font", "note": "Fira fonts are under the SIL Open Font License."},
+    {"name": "DejaVu Fonts", "author": "kmac", "licence": "BSD 3-Clause",
+     "apk": "kmac.dejavu_fonts_10.apk", "preview": None,
+     "source": "https://f-droid.org/packages/kmac.dejavu_fonts/",
+     "parts": "Font"},
+]
+
+
+@app.get("/themes", response_class=HTMLResponse)
+def themes():
+    """Free CM11 themes for the Theme Chooser's "Get more" button."""
+    e = html.escape
+    cards = []
+    for t in THEMES:
+        img = (f'<img class="theme-shot" src="/static/themes/{t["preview"]}" '
+               f'alt="{e(t["name"])} preview" loading="lazy">' if t["preview"]
+               else '<div class="theme-shot theme-font">Aa</div>')
+        note = f'<p class="theme-note">{e(t["note"])}</p>' if t.get("note") else ""
+        cards.append(
+            f'<div class="theme">{img}<div class="theme-info"><h2>{e(t["name"])}</h2>'
+            f'<p class="theme-by">by {e(t["author"])} &middot; {e(t["licence"])}</p>'
+            f'<p>{e(t["parts"])}</p>{note}'
+            f'<p><a class="btn" href="{FDROID}{e(t["apk"])}">Download</a> '
+            f'<a href="{e(t["source"])}">Source</a></p></div></div>')
+    body = (
+        '<div class="content"><h1 class="thin">Themes</h1>'
+        '<p>CandyOS runs CyanogenMod 11 themes as they are, no converting. These are free, '
+        'open-licence themes from their authors, downloaded from the F-Droid archive.</p>'
+        '<p><b>To install:</b> tap Download, open the file, and allow your browser to '
+        'install apps if asked. Then open <b>Themes</b> and pick it. You can mix parts, '
+        'like one theme\'s icons with another\'s wallpaper.</p>'
+        '<p class="theme-note">Any CM11 theme APK you have works the same way. Themes '
+        'made for later CyanogenMod versions partly apply.</p>'
+        f'<div class="themes">{"".join(cards)}</div>'
+        '<h2>Made a theme?</h2><p>If you\'ve made a CM11 theme under an open licence, '
+        f'<a href="https://github.com/{REPO}/issues">open an issue</a> and we\'ll add it.</p>'
+        '</div>')
+    return page("Themes", body)
+
+
 @app.get("/install", response_class=HTMLResponse)
 def install():
     """The web installer: flashes CandyOS Recovery and sideloads CandyOS over WebUSB."""
