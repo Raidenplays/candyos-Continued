@@ -1,0 +1,35 @@
+From bb862eae4feb1cf263a2934e5b29b6d6fa567717 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 05:14:30 -0400
+Subject: [PATCH] Active Display: double tap wakes instead of sleeping
+
+It went away on the second tap's press, so the lift landed on the lock screen,
+whose double-tap-to-sleep turned the screen off (and Active Display came back).
+It now goes away just after the second tap's finger lifts.
+---
+ .../android/systemui/candyactive/ActiveDisplayHost.java  | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candyactive/ActiveDisplayHost.java b/packages/SystemUI/src/com/android/systemui/candyactive/ActiveDisplayHost.java
+index e701876ad..e526cf2ba 100644
+--- a/packages/SystemUI/src/com/android/systemui/candyactive/ActiveDisplayHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candyactive/ActiveDisplayHost.java
+@@ -263,8 +263,13 @@ public class ActiveDisplayHost implements CoreStartable, ActiveDisplayView.Callb
+                 mGestures = new GestureDetector(mContext,
+                         new GestureDetector.SimpleOnGestureListener() {
+                             @Override
+-                            public boolean onDoubleTap(MotionEvent e) {
+-                                onWake();
++                            public boolean onDoubleTapEvent(MotionEvent e) {
++                                // wake once the second tap's finger lifts, and a moment after,
++                                // so none of it reaches the lock screen underneath (its own
++                                // double-tap-to-sleep put the phone straight back to sleep)
++                                if (e.getActionMasked() == MotionEvent.ACTION_UP) {
++                                    mHandler.postDelayed(ActiveDisplayHost.this::onWake, 120);
++                                }
+                                 return true;
+                             }
+ 
+-- 
+2.43.0
+
