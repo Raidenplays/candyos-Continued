@@ -23,3 +23,11 @@ runtime_resource_overlay {
     product_specific: true,
     sdk_version: "current",
 }
+
+runtime_resource_overlay {
+    name: "CandyIconOrganicMaps",
+    manifest: "CandyIconOrganicMaps/AndroidManifest.xml",
+    resource_dirs: ["CandyIconOrganicMaps/res"],
+    product_specific: true,
+    sdk_version: "current",
+}

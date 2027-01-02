@@ -1,0 +1,42 @@
+From 3693945744b2ab1ffa3944f7e229e5bd2c3f4987 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 04:59:21 -0400
+Subject: [PATCH] DocumentsUI: the launcher entry is 4.4's Downloads app
+
+Labelled Downloads and opening straight to the Downloads root, as in 4.4;
+CM11's File Manager is the file browser.
+---
+ res/values/strings.xml                                  | 3 ++-
+ src/com/android/documentsui/files/LauncherActivity.java | 2 ++
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index b02d7d0..cbe75ee 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -49,7 +49,8 @@
+     <string name="summary_consent_remind_later_button">Not now</string>
+ 
+     <!-- Title of the documents application [CHAR LIMIT=32] -->
+-    <string name="launcher_label">@string/files_label</string>
++    <!-- CandyOS: 4.4 had a Downloads app here; CM11's File Manager is the file browser -->
++    <string name="launcher_label">@string/downloads_label</string>
+ 
+     <!-- Action bar title prompting user to choose a location to open a document from [CHAR LIMIT=32] -->
+     <string name="title_open">Open from</string>
+diff --git a/src/com/android/documentsui/files/LauncherActivity.java b/src/com/android/documentsui/files/LauncherActivity.java
+index 855288e..f2439cb 100644
+--- a/src/com/android/documentsui/files/LauncherActivity.java
++++ b/src/com/android/documentsui/files/LauncherActivity.java
+@@ -99,6 +99,8 @@ public class LauncherActivity extends Activity {
+ 
+     private void startTask() {
+         Intent intent = createLaunchIntent(this);
++        // CandyOS: the launcher entry is 4.4's Downloads app, opening straight to Downloads
++        intent.setAction(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS);
+ 
+         intent.putExtra(TASK_LABEL_RES, getRes(R.string.launcher_label));
+         intent.putExtra(TASK_ICON_RES, getRes(R.drawable.launcher_icon));
+-- 
+2.43.0
+

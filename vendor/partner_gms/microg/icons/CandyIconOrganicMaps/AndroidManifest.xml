@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: a KitKat-style launcher icon for app.organicmaps (scripts/candyos-gen-microg-icons.py). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.candyos.overlay.icon.organicmaps">
+    <overlay android:targetPackage="app.organicmaps" android:isStatic="true" android:priority="100" />
+    <application android:hasCode="false" />
+</manifest>

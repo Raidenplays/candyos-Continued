@@ -25,4 +25,6 @@ LOCAL_REPLACE_PREBUILT_APK_INSTALLED := $(LOCAL_PATH)/$(LOCAL_SRC_FILES)
 # to declare the same set (same as Aurora Store).
 LOCAL_OPTIONAL_USES_LIBRARIES := androidx.window.extensions androidx.window.sidecar
 LOCAL_DEX_PREOPT := false
+# CandyOS: its KitKat-style launcher icon (vendor/partner_gms/microg/icons)
+LOCAL_REQUIRED_MODULES := CandyIconOrganicMaps
 include $(BUILD_PREBUILT)

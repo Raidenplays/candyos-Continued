@@ -7,6 +7,8 @@ no background shape. These are CandyOS's own drawings in that style (CC0), not G
   microG Services    a steel-blue cog with "µG" on its face
   microG Settings    the same cog with a white slider panel
   microG Companion   a shipping box in microG blue
+  Organic Maps       a folded paper map with Organic Maps' green leaf pin
+  Notes, Reminders   CandyOS's own apps: a yellow legal pad; a checklist card
 They go into vendor/partner_gms/microg/icons/<overlay>/res as PNGs per density, and each
 app's launcher icon is pointed at them by a static resource overlay.
 
@@ -151,6 +153,192 @@ def companion():
     return compose(parts, whole)
 
 
+def organic_maps():
+    # a map folded in three panels (4.4's object style), land and water on it, and Organic
+    # Maps' green pin with a leaf standing on it
+    panels = [
+        [(80, 150), (200, 118), (200, 410), (80, 442)],
+        [(200, 118), (312, 150), (312, 442), (200, 410)],
+        [(312, 150), (432, 118), (432, 410), (312, 442)],
+    ]
+    whole = Image.new("L", (S, S), 0)
+    parts = []
+    shades = [((0xe9, 0xf2, 0xe4), (0xcf, 0xe0, 0xc7)),
+              ((0xd6, 0xe6, 0xcf), (0xb8, 0xcf, 0xae)),
+              ((0xe9, 0xf2, 0xe4), (0xcf, 0xe0, 0xc7))]
+    for pts, (top, bottom) in zip(panels, shades):
+        m = poly_mask(pts)
+        whole.paste(255, (0, 0), m)
+        parts.append(shaded(m, top, bottom))
+    # water and a road, clipped to the map
+    art = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ad = ImageDraw.Draw(art)
+    ad.polygon([(80, 330), (170, 300), (260, 352), (350, 318), (432, 336), (432, 410),
+                (312, 442), (200, 410), (80, 442)], fill=(0x7e, 0xc3, 0xe6, 255))
+    ad.line([(80, 250), (200, 230), (312, 270), (432, 236)], fill=(0xff, 0xff, 0xff, 230),
+            width=14)
+    art.putalpha(Image.fromarray(__import__("numpy").minimum(
+        __import__("numpy").array(art.split()[3]), __import__("numpy").array(whole))))
+    parts.append(art)
+    # the pin
+    pin = Image.new("L", (S, S), 0)
+    pd = ImageDraw.Draw(pin)
+    pd.ellipse([196, 60, 316, 180], fill=255)
+    pd.polygon([(204, 150), (308, 150), (256, 266)], fill=255)
+    pin_sh = shadow(pin, offset=8, blur=10, alpha=120)
+    parts.append(pin_sh)
+    parts.append(shaded(pin, (0x3f, 0xc0, 0x5a), (0x1f, 0x8c, 0x3a)))
+    leaf = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(leaf)
+    ld.ellipse([222, 86, 290, 154], fill=(255, 255, 255, 255))
+    ld.pieslice([230, 94, 282, 146], 200, 20, fill=(0x3f, 0xc0, 0x5a, 255))
+    ld.line([(236, 140), (276, 100)], fill=(255, 255, 255, 255), width=6)
+    parts.append(leaf)
+    return compose(parts, whole)
+
+
+def _np():
+    return __import__("numpy")
+
+
+def _min_alpha(img, mask):
+    np = _np()
+    a = np.minimum(np.array(img.split()[3]), np.array(mask))
+    img.putalpha(Image.fromarray(a.astype("uint8")))
+    return img
+
+
+def gloss(mask, strength=70):
+    """4.4's top highlight: a soft white fade over the upper part of a shape."""
+    w, h = mask.size
+    g = Image.new("L", (w, h), 0)
+    bbox = mask.getbbox()
+    if not bbox:
+        return Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    x0, y0, x1, y1 = bbox
+    gd = ImageDraw.Draw(g)
+    span = max(1, (y1 - y0) // 2)
+    for y in range(y0, y0 + span):
+        gd.line([(x0, y), (x1, y)], fill=round(strength * (1 - (y - y0) / span)))
+    np = _np()
+    a = np.minimum(np.array(g), np.array(mask))
+    layer = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    layer.putalpha(Image.fromarray(a.astype("uint8")))
+    return layer
+
+
+def edge(mask, color, width=4):
+    """A fine darker outline, the crisp edge 4.4 icons have."""
+    outer = mask.filter(ImageFilter.MaxFilter(width * 2 + 1))
+    np = _np()
+    ring = np.clip(np.array(outer, dtype="int16") - np.array(mask, dtype="int16"), 0, 255)
+    layer = Image.new("RGBA", mask.size, color + (0,))
+    layer.putalpha(Image.fromarray(ring.astype("uint8")))
+    return layer
+
+
+def notes():
+    # a yellow legal pad seen from slightly above: three sheets stacked with their edges
+    # showing, a glossy red binding with a metal rim, blue rules and a lifted corner
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    top = [(118, 120), (394, 120), (418, 432), (94, 432)]      # front sheet, in perspective
+    pad_all = poly_mask([(118, 120), (394, 120), (424, 452), (88, 452)])
+    img.alpha_composite(shadow(pad_all, offset=14, blur=18, alpha=130))
+    # the stack below: thickness in two darker slices
+    for i, col in enumerate(((0xd4, 0xb0, 0x3c), (0xe6, 0xc6, 0x4c))):
+        off = (2 - i) * 7
+        m = poly_mask([(118, 120 + off), (394, 120 + off), (418 + off // 2, 432 + off),
+                       (94 - off // 2, 432 + off)])
+        img.alpha_composite(shaded(m, lerp(col, (255, 255, 255), 0.15), col))
+    front = poly_mask(top)
+    img.alpha_composite(shaded(front, (0xff, 0xf6, 0xb0), (0xf7, 0xdc, 0x68)))
+    # rules, narrowing with the perspective
+    rules = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rules)
+    for y in range(204, 420, 36):
+        t = (y - 120) / (432 - 120)
+        xl, xr = 118 - 24 * t + 20, 394 + 24 * t - 20
+        rd.line([(xl, y), (xr, y)], fill=(0x7f, 0xa9, 0xd1, 235), width=5)
+    rd.line([(166, 168), (161, 428)], fill=(0xe0, 0x5a, 0x5a, 210), width=4)
+    img.alpha_composite(_min_alpha(rules, front))
+    # lifted corner: cut it out, draw the underside of the fold and its little shadow
+    fold = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fold)
+    # the page underneath shows where the corner lifts
+    fd.polygon([(350, 433), (419, 433), (414, 376)], fill=(0xee, 0xd0, 0x5a, 255))
+    fd.polygon([(352, 431), (412, 378), (376, 392)], fill=(0, 0, 0, 50))
+    fd.polygon([(352, 431), (412, 378), (370, 384)], fill=(0xdd, 0xbf, 0x4a, 255))
+    fd.line([(352, 431), (412, 378)], fill=(0xff, 0xf3, 0xa8, 255), width=3)
+    img.alpha_composite(fold)
+    # binding: a glossy red band with a metal rim and stitching
+    bind = poly_mask([(108, 92), (404, 92), (408, 162), (104, 162)])
+    img.alpha_composite(shadow(bind, offset=5, blur=6, alpha=90))
+    img.alpha_composite(shaded(bind, (0xf0, 0x5a, 0x48), (0xa8, 0x22, 0x18)))
+    img.alpha_composite(gloss(bind, 90))
+    rim = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(rim).rectangle([104, 156, 408, 166], fill=(0xbd, 0xbd, 0xbd, 255))
+    ImageDraw.Draw(rim).line([(104, 157), (408, 157)], fill=(0xf2, 0xf2, 0xf2, 255), width=2)
+    img.alpha_composite(rim)
+    st = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(st)
+    for x in range(124, 392, 22):
+        sd.line([(x, 104), (x + 11, 104)], fill=(0xff, 0xc4, 0xbb, 200), width=3)
+    img.alpha_composite(st)
+    img.alpha_composite(edge(bind, (0x6e, 0x12, 0x0c), 2))
+    return img
+
+
+def reminders():
+    # a white task card standing slightly tilted, with a visible card thickness, a glossy
+    # blue header with rings, and bevelled check boxes (two ticked)
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    face = [(116, 108), (396, 108), (412, 424), (100, 424)]
+    body = poly_mask([(116, 108), (396, 108), (412, 446), (100, 446)])
+    img.alpha_composite(shadow(body, offset=14, blur=18, alpha=130))
+    thick = poly_mask([(100, 424), (412, 424), (412, 446), (100, 446)])
+    img.alpha_composite(shaded(thick, (0xb8, 0xb8, 0xb8), (0x8e, 0x8e, 0x8e)))
+    card = poly_mask(face)
+    img.alpha_composite(shaded(card, (0xff, 0xff, 0xff), (0xe2, 0xe2, 0xe2)))
+    img.alpha_composite(edge(card, (0xa0, 0xa0, 0xa0), 2))
+    head = poly_mask([(116, 108), (396, 108), (400, 180), (112, 180)])
+    img.alpha_composite(shaded(head, (0x5c, 0xc0, 0xf2), (0x1a, 0x7c, 0xbd)))
+    img.alpha_composite(gloss(head, 110))
+    img.alpha_composite(edge(head, (0x0f, 0x55, 0x85), 2))
+    rings = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(rings)
+    for x in (176, 256, 336):
+        gd.rounded_rectangle([x - 10, 86, x + 10, 128], 10, fill=(0x9e, 0x9e, 0x9e, 255))
+        gd.rounded_rectangle([x - 6, 88, x + 2, 124], 4, fill=(0xee, 0xee, 0xee, 255))
+    img.alpha_composite(rings)
+    rows = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rows)
+    for i, y in enumerate((236, 310, 384)):
+        t = (y - 108) / (424 - 108)
+        xl = 116 - 16 * t + 24
+        xr = 396 + 16 * t - 26
+        # bevelled box: dark rim, light inner, subtle inner shadow
+        rd.rounded_rectangle([xl, y - 24, xl + 48, y + 24], 8, fill=(0x7a, 0x7a, 0x7a, 255))
+        rd.rounded_rectangle([xl + 4, y - 20, xl + 44, y + 20], 6, fill=(0xfa, 0xfa, 0xfa, 255))
+        rd.line([(xl + 6, y - 17), (xl + 42, y - 17)], fill=(0xd0, 0xd0, 0xd0, 255), width=3)
+        rd.rounded_rectangle([xl + 68, y - 7, xr, y + 7], 7,
+                             fill=(0xbf, 0xbf, 0xbf, 255) if i < 2 else (0x9a, 0x9a, 0x9a, 255))
+        if i < 2:
+            rd.line([(xl + 8, y - 2), (xl + 22, y + 14), (xl + 56, y - 30)],
+                    fill=(0x1f, 0x7a, 0x28, 255), width=14, joint="curve")
+            rd.line([(xl + 8, y - 4), (xl + 22, y + 11), (xl + 55, y - 32)],
+                    fill=(0x4c, 0xc2, 0x55, 255), width=8, joint="curve")
+    img.alpha_composite(rows)
+    return img
+
+
+def app_icon(img, app):
+    for dens, px in DENSITIES.items():
+        d = os.path.join(ROOT, "apps", app, "res", "mipmap-" + dens)
+        os.makedirs(d, exist_ok=True)
+        img.resize((px, px), Image.LANCZOS).save(os.path.join(d, "ic_launcher.png"),
+                                                 optimize=True)
+
+
 def save(img, overlay, name):
     for dens, px in DENSITIES.items():
         d = os.path.join(OUT, overlay, "res", "drawable-" + dens)
@@ -163,8 +351,13 @@ def main():
     save(microg_cog(), "CandyIconGms", "candy_kitkat_icon")
     save(microg_cog(settings=True), "CandyIconGms", "candy_kitkat_icon_settings")
     save(companion(), "CandyIconVending", "candy_kitkat_icon")
-    sheet = Image.new("RGBA", (4 * 200, 200), (0x2b, 0x2b, 0x2b, 255))
-    for i, im in enumerate((aurora(), microg_cog(), microg_cog(True), companion())):
+    save(organic_maps(), "CandyIconOrganicMaps", "candy_kitkat_icon")
+    app_icon(notes(), "Notes")
+    app_icon(reminders(), "Reminders")
+    icons = (aurora(), microg_cog(), microg_cog(True), companion(), organic_maps(), notes(),
+             reminders())
+    sheet = Image.new("RGBA", (len(icons) * 200, 200), (0x2b, 0x2b, 0x2b, 255))
+    for i, im in enumerate(icons):
         sheet.alpha_composite(im.resize((192, 192), Image.LANCZOS), (i * 200 + 4, 4))
     sheet.save("/tmp/microg-icons.png")
     print("icons in", OUT)
