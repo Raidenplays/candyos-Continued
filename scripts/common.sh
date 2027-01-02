@@ -92,8 +92,6 @@ CANDYOS_VENDORED=(
     "Terminal          packages/apps/Terminal"
     # CM11's Email (IMAP/POP): a fresh slot.
     "Email             packages/apps/Email"
-    # Candy Extras (optional modules): a fresh slot.
-    "CandyExtras       packages/apps/CandyExtras"
     # CandyOS Bug Reporter (reports to the CandyOS website): a fresh slot.
     "CandyBugReport    packages/apps/CandyBugReport"
     # CandyOS-original apps (docs/apps.md): fresh slots with no stock

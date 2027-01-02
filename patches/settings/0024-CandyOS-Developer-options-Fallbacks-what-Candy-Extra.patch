@@ -1,0 +1,64 @@
+From 91e2bd3b4ba5b34e72e2b1d54a49e1bbe8699ab9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 15:13:46 -0400
+Subject: [PATCH] CandyOS: Developer options > Fallbacks (what Candy Extras
+ had)
+
+KitKat lock screen (on; off uses Android 17's), Android 17 power menu and
+Android 17 screenshot preview (off), over the same settings Candy Extras switched.
+---
+ res/values/candyos_fallbacks_strings.xml |  8 ++++++++
+ res/xml/development_settings.xml         | 22 ++++++++++++++++++++++
+ 2 files changed, 30 insertions(+)
+ create mode 100644 res/values/candyos_fallbacks_strings.xml
+
+diff --git a/res/values/candyos_fallbacks_strings.xml b/res/values/candyos_fallbacks_strings.xml
+new file mode 100644
+index 0000000..1f0847e
+--- /dev/null
++++ b/res/values/candyos_fallbacks_strings.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CandyOS: Developer options fallbacks to Android 17's own screens -->
++<resources>
++    <string name="candy_fallbacks_category">Fallbacks</string>
++    <string name="candy_fallback_lockscreen">KitKat lock screen</string>
++    <string name="candy_fallback_power_grid">Android 17 power menu</string>
++    <string name="candy_fallback_screenshot">Android 17 screenshot preview</string>
++</resources>
+diff --git a/res/xml/development_settings.xml b/res/xml/development_settings.xml
+index 9867b26..86aa943 100644
+--- a/res/xml/development_settings.xml
++++ b/res/xml/development_settings.xml
+@@ -137,6 +137,28 @@
+             android:entryValues="@array/grammatical_gender_values" />
+     </PreferenceCategory>
+ 
++    <!-- CandyOS: fallbacks to Android 17's own screens (these were Candy Extras) -->
++    <PreferenceCategory
++        android:key="candy_fallbacks_category"
++        android:title="@string/candy_fallbacks_category"
++        android:order="150">
++
++        <lineageos.preference.LineageSystemSettingSwitchPreference
++            android:key="candylock_enabled"
++            android:title="@string/candy_fallback_lockscreen"
++            android:defaultValue="true" />
++
++        <lineageos.preference.SecureSettingSwitchPreference
++            android:key="candy_extras_power_grid"
++            android:title="@string/candy_fallback_power_grid"
++            android:defaultValue="false" />
++
++        <lineageos.preference.SecureSettingSwitchPreference
++            android:key="candy_extras_screenshot_popup"
++            android:title="@string/candy_fallback_screenshot"
++            android:defaultValue="false" />
++    </PreferenceCategory>
++
+     <PreferenceCategory
+         android:key="debug_debugging_category"
+         android:title="@string/debug_debugging_category"
+-- 
+2.43.0
+
