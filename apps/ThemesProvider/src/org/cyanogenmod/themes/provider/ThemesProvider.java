@@ -155,6 +155,59 @@ public class ThemesProvider extends ContentProvider {
     }
 
     @Override
+    /**
+     * CandyOS: compiles a theme's styles, layouts and XML drawables for the system's theme
+     * service (ThemeOverlays), one resource overlay per app ({@link ThemeCompiler}). Only
+     * the system may ask. Returns the apps it compiled for; each APK is then read with
+     * {@link #openFile} at content://com.cyanogenmod.themes/candy_compiled/<theme>/<app>.
+     */
+    @Override
+    public android.os.Bundle call(String method, String arg, android.os.Bundle extras) {
+        if (!"candy_compile".equals(method)) return super.call(method, arg, extras);
+        if (android.os.Binder.getCallingUid() != android.os.Process.SYSTEM_UID) {
+            throw new SecurityException("only the system compiles themes");
+        }
+        final String[] targets = extras != null ? extras.getStringArray("targets") : null;
+        final java.util.ArrayList<String> done = new java.util.ArrayList<>();
+        if (arg != null && targets != null) {
+            final long token = android.os.Binder.clearCallingIdentity();
+            try {
+                final java.io.File root = new java.io.File(getContext().getCacheDir(),
+                        "candy_compile");
+                ThemeCompiler.deleteRecursive(new java.io.File(root,
+                        arg.replaceAll("[^A-Za-z0-9_.]", "_")));
+                for (String target : targets) {
+                    if (new ThemeCompiler(getContext(), arg, target, root).compile() != null) {
+                        done.add(target);
+                    }
+                }
+            } finally {
+                android.os.Binder.restoreCallingIdentity(token);
+            }
+        }
+        final android.os.Bundle out = new android.os.Bundle();
+        out.putStringArray("compiled", done.toArray(new String[0]));
+        return out;
+    }
+
+    @Override
+    public android.os.ParcelFileDescriptor openFile(Uri uri, String mode)
+            throws java.io.FileNotFoundException {
+        final java.util.List<String> seg = uri.getPathSegments();
+        if (seg.size() != 3 || !"candy_compiled".equals(seg.get(0))) {
+            return super.openFile(uri, mode);
+        }
+        if (android.os.Binder.getCallingUid() != android.os.Process.SYSTEM_UID
+                || !"r".equals(mode)) {
+            throw new SecurityException("only the system reads compiled themes");
+        }
+        final java.io.File f = ThemeCompiler.outputFor(new java.io.File(getContext().getCacheDir(),
+                "candy_compile"), seg.get(1), seg.get(2));
+        if (!f.isFile()) throw new java.io.FileNotFoundException(uri.toString());
+        return android.os.ParcelFileDescriptor.open(f,
+                android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+    }
+
     public boolean onCreate() {
         mDatabase = new ThemesOpenHelper(getContext());
 

@@ -88,7 +88,9 @@ public class ThemePackageHelper {
     private static void insertPackageInternal(Context context, PackageInfo pi,
             Map<String, Boolean> capabilities) {
         ThemeInfo info = ThemePackages.getThemeInfo(context.getPackageManager(), pi.packageName);
-        boolean isPresentableTheme = ThemePackageHelper.isPresentableTheme(capabilities);
+        // CandyOS: a T-Mobile-format theme is a whole theme even with only its style part
+        boolean isPresentableTheme = ThemePackageHelper.isPresentableTheme(capabilities)
+                || ThemePackages.isLegacyThemeApk(context.getPackageManager(), pi.packageName);
 
         ContentValues values = new ContentValues();
         values.put(ThemesColumns.PKG_NAME, pi.packageName);
@@ -149,7 +151,9 @@ public class ThemePackageHelper {
     private static void updatePackageInternal(Context context, PackageInfo pi,
             Map<String, Boolean> capabilities) {
         ThemeInfo info = ThemePackages.getThemeInfo(context.getPackageManager(), pi.packageName);
-        boolean isPresentableTheme = ThemePackageHelper.isPresentableTheme(capabilities);
+        // CandyOS: a T-Mobile-format theme is a whole theme even with only its style part
+        boolean isPresentableTheme = ThemePackageHelper.isPresentableTheme(capabilities)
+                || ThemePackages.isLegacyThemeApk(context.getPackageManager(), pi.packageName);
         ContentValues values = new ContentValues();
         values.put(ThemesColumns.PKG_NAME, pi.packageName);
         values.put(ThemesColumns.TITLE, info.name);
@@ -182,7 +186,9 @@ public class ThemePackageHelper {
         CharSequence labelName = pm.getApplicationLabel(pi.applicationInfo);
         if (labelName == null) labelName = context.getString(R.string.unknown_app_name);
 
-        boolean isPresentableTheme = ThemePackageHelper.isPresentableTheme(capabilities);
+        // CandyOS: a T-Mobile-format theme is a whole theme even with only its style part
+        boolean isPresentableTheme = ThemePackageHelper.isPresentableTheme(capabilities)
+                || ThemePackages.isLegacyThemeApk(context.getPackageManager(), pi.packageName);
         ContentValues values = new ContentValues();
         values.put(ThemesColumns.PKG_NAME, pi.packageName);
         values.put(ThemesColumns.TITLE, labelName.toString());
@@ -251,6 +257,11 @@ public class ThemePackageHelper {
             String folderName = entry.getValue();
             boolean hasComponent = hasThemeComponent(themeContext, folderName);
             implementMap.put(component, hasComponent);
+        }
+        // CandyOS: a T-Mobile-format (CM9/CM10) theme has no assets folders; its style comes
+        // from redirection lists (ThemeOverlays.LegacyThemes), so it offers the style part
+        if (ThemePackages.isLegacyThemeApk(context.getPackageManager(), pkgName)) {
+            implementMap.put(ThemesColumns.MODIFIES_OVERLAYS, true);
         }
         return implementMap;
     }

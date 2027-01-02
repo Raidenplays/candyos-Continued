@@ -13,7 +13,11 @@ android_app {
     optimize: {
         enabled: false,
     },
-    required: ["org.cyanogenmod.theme.xml"],
+    // aapt2 on the phone: compiles themes' styles, layouts and XML drawables (ThemeCompiler)
+    required: [
+        "org.cyanogenmod.theme.xml",
+        "aapt2",
+    ],
 }
 
 // The theme engine feature CyanogenMod theme APKs require (see the file).
