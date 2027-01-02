@@ -18,6 +18,7 @@ import os
 import sys
 import zipfile
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SIZE = 540
@@ -57,14 +58,28 @@ def disc_gradient(r):
     return Image.composite(Image.new("RGB", (d, d), GOLD), Image.new("RGB", (d, d), PINK), g)
 
 
+ARMS = 12                  # pink and gold arms, alternating (the old logo's swirl)
+TWIST = 2.2                # how far an arm curls from the centre to the edge (radians)
+
+
 def swirl(r, angle):
+    """The old CandyOS candy's swirl: curved pink and gold arms spiralling out from the
+    centre, with the pale glow at its heart and a little shading at the rim, turned by
+    `angle` degrees. The pattern repeats every 360/ARMS*2 degrees."""
     d = 2 * r * SS
-    img = Image.new("RGBA", (d, d), (0, 0, 0, 0))
-    dr = ImageDraw.Draw(img)
-    for i in range(8):
-        a0 = angle + i * 45 - 90
-        dr.pieslice([0, 0, d - 1, d - 1], a0, a0 + 45, fill=PINK if i % 2 == 0 else GOLD)
-    return img
+    yy, xx = np.mgrid[0:d, 0:d].astype(np.float32)
+    dx, dy = xx - d / 2 + 0.5, yy - d / 2 + 0.5
+    rad = np.sqrt(dx * dx + dy * dy) / (d / 2)
+    theta = np.arctan2(dy, dx) - np.radians(angle) + TWIST * rad
+    band = np.floor(theta / (2 * np.pi / ARMS)).astype(np.int64) % 2
+    rgb = np.where(band[..., None] == 0, np.array(PINK, np.float32), np.array(GOLD, np.float32))
+    centre = np.clip(1 - rad / 0.55, 0, 1)[..., None] ** 1.5      # pale glow in the middle
+    rgb = rgb + (np.array([255, 240, 215], np.float32) - rgb) * centre * 0.75
+    rim = np.clip((rad - 0.72) / 0.28, 0, 1)[..., None] ** 2      # darker towards the edge
+    rgb = rgb * (1 - 0.28 * rim)
+    alpha = np.clip((1 - rad) * d / 2, 0, 1) * 255                # antialiased circle
+    out = np.dstack([np.clip(rgb, 0, 255), alpha]).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
 
 
 def wordmark():
@@ -148,7 +163,7 @@ def frame(scale, angle, glow, word_alpha):
 
 def png(img):
     buf = io.BytesIO()
-    img.quantize(colors=200, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(
+    img.save(
         buf, "PNG", optimize=True)
     return buf.getvalue()
 
@@ -163,11 +178,12 @@ def main():
         glow = ease_out(clamp((t - 0.25) / 0.5)) * 0.75 + 0.25 * ease_out(clamp((t - 0.25) / 0.5))
         word = ease_out(clamp((t - 0.55) / 0.45))
         frames[f"part0/{i:03d}.png"] = png(frame(scale, angle, min(glow, 1.0), word))
-    # the swirl's pattern repeats every 90 degrees: a quarter turn per loop is seamless
+    # the swirl's pattern repeats every two arms: turning that far per loop is seamless
+    period = 720 / ARMS
     for i in range(LOOP):
         t = i / LOOP
         frames[f"part1/{i:03d}.png"] = png(
-            frame(1.0, 90 * t, 0.75 + 0.25 * math.cos(2 * math.pi * t), 1.0))
+            frame(1.0, period * t, 0.75 + 0.25 * math.cos(2 * math.pi * t), 1.0))
     desc = f"{SIZE} {SIZE} {FPS}\nc 1 0 part0\nc 0 0 part1\n"
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as z:
