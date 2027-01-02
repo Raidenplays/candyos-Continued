@@ -1,0 +1,29 @@
+From 8bae78fbdaf4e977d9ee9b9bbde5b7850ea15d41 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 10:26:13 -0400
+Subject: [PATCH] aapt2: no dist copy (the platform variant made host and
+ device clash in out/dist)
+
+---
+ tools/aapt2/Android.bp | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/tools/aapt2/Android.bp b/tools/aapt2/Android.bp
+index a13abaad0..ec02f6875 100644
+--- a/tools/aapt2/Android.bp
++++ b/tools/aapt2/Android.bp
+@@ -245,9 +245,8 @@ cc_binary {
+     use_version_lib: true,
+     static_libs: ["libaapt2"],
+     defaults: ["aapt2_defaults"],
+-    dist: {
+-        targets: ["aapt2_artifacts"],
+-    },
++    // CandyOS: no dist copy; with a platform variant as well, the host and device
++    // builds would both claim out/dist/aapt2 (only SDK builds use aapt2_artifacts).
+     min_sdk_version: "apex_inherit",
+     // CandyOS: also on the system, where the theme engine compiles CM11 themes' styles
+     apex_available: [
+-- 
+2.43.0
+
