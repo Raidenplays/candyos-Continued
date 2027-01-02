@@ -234,9 +234,12 @@ def show(rid: int):
     e = lambda v: html.escape(v or "")
     info = json.loads(x["info"] or "{}")
     facts = "".join(f"<tr><th>{e(k)}</th><td>{e(str(v))}</td></tr>" for k, v in
-                    [("Phone", f'{x["model"]} ({x["device"]})'), ("Build", x["build"]),
+                    [("Phone", f'{x["model"]} ({x["device"]})'), ("CandyOS build", x["build"]),
                      ("Android", x["android"]), ("Security patch", x["patch"]),
-                     ("Contact", x["contact"])] + sorted(info.items()))
+                     ("Contact", x["contact"])] +
+                    sorted((k, v) for k, v in info.items()
+                           if k not in ("Android", "Security patch", "CandyOS build"))
+                    if v not in (None, ""))
     shot = (f'<p><img class="shot" src="/admin/report/{rid}/screenshot"></p>'
             if x["screenshot"] else "")
     buttons = "".join(f'<form method="post" action="/admin/report/{rid}/status/{s}">'

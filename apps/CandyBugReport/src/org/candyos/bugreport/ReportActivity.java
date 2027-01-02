@@ -211,8 +211,13 @@ public class ReportActivity extends Activity {
         info.put("Manufacturer", Build.MANUFACTURER);
         info.put("Model", Build.MODEL);
         info.put("Codename", Build.DEVICE);
-        info.put("CandyOS build", SystemProperties.get("ro.lineage.display.version",
-                SystemProperties.get("ro.lineage.version", Build.DISPLAY)));
+        // "37" from 24.0-20270102-OFFICIAL-build37-FP4; the full version next to it
+        final String version = SystemProperties.get("ro.lineage.version", "");
+        final java.util.regex.Matcher m =
+                java.util.regex.Pattern.compile("-build(\\d+)").matcher(version);
+        info.put("CandyOS build", m.find() ? m.group(1) + " (" + version + ")"
+                : (version.isEmpty() ? Build.DISPLAY : version));
+        info.put("Android build", Build.DISPLAY);
         info.put("Build date", SystemProperties.get("ro.build.date", ""));
         info.put("Android", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
         info.put("Security patch", Build.VERSION.SECURITY_PATCH);
