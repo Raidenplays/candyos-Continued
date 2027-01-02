@@ -184,7 +184,9 @@ def main():
         t = i / LOOP
         frames[f"part1/{i:03d}.png"] = png(
             frame(1.0, period * t, 0.75 + 0.25 * math.cos(2 * math.pi * t), 1.0))
-    desc = f"{SIZE} {SIZE} {FPS}\nc 1 0 part0\nc 0 0 part1\n"
+    # "p" parts: every bootanimation since Android 4.x reads them (KitKat has no "c"),
+    # so the animation also plays on CyanogenMod 11 itself
+    desc = f"{SIZE} {SIZE} {FPS}\np 1 0 part0\np 0 0 part1\n"
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as z:
         z.writestr("desc.txt", desc)
