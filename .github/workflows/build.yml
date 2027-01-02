@@ -114,16 +114,38 @@ jobs:
       # Only builds that weren't published (test builds, the emulator) are kept here,
       # for 3 days to download and sideload: a published build is already on its
       # GitHub release, and Actions storage is 2 GB (one build is about 1.8 GB).
-      - name: Upload build
-        if: success() && (inputs.target == 'emulator' || (!inputs.publish && inputs.publish_build == ''))
+      # A test build (not published) goes on a GitHub pre-release to download and
+      # sideload: release files are free, while Actions storage is 2 GB for the
+      # whole account (one build is about 1.8 GB). It's kept out of the update feed
+      # and the website; the last two test builds per phone are kept.
+      - name: Upload test build
+        if: success() && inputs.target != 'emulator' && !inputs.publish && inputs.publish_build == ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dev="$(echo '${{ inputs.target }}' | tr '[:upper:]' '[:lower:]')"
+          tag="candyos-$dev-test-${{ github.run_number }}"
+          gh release create "$tag" results/*.zip results/*.img --repo "$GITHUB_REPOSITORY" \
+            --target "$(git rev-parse HEAD)" --prerelease --latest=false \
+            --title "CandyOS ${{ inputs.target }} TEST build ${{ github.run_number }} (not an update)" \
+            --notes "Test build for sideloading only. Phones aren't offered it as an update, and it isn't on candyos.net."
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' |
+            grep "^candyos-$dev-test-[0-9]*\$" | sort -t- -k4 -n -r | tail -n +3 |
+            while read -r old; do gh release delete "$old" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes; done
+          echo "Test build: https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
+
+      # The emulator's images are too big for a release file (2 GB each), so
+      # they stay an Actions artifact, for one day.
+      - name: Upload emulator build
+        if: success() && inputs.target == 'emulator'
         uses: actions/upload-artifact@v4
         with:
-          name: CandyOS-${{ inputs.target }}
+          name: CandyOS-emulator
           path: |
             results/*.zip
             results/*.img
           compression-level: 0
-          retention-days: 3
+          retention-days: 1
 
   stop-server:
     name: Stop the build server
