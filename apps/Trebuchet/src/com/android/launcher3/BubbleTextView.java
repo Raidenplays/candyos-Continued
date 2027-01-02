@@ -115,6 +115,33 @@ public class BubbleTextView extends TextView {
         setTag(info);
     }
 
+    /**
+     * CandyOS: with bigger display or font sizes a label like "DSP Manager" no longer fits
+     * its cell. Shrink the text (down to three quarters of the grid's size) before it gets
+     * cut off, so names stay readable.
+     */
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        final LauncherAppState app = LauncherAppState.getInstance();
+        final float full = app.getDynamicGrid().getDeviceProfile().iconTextSizePx;
+        final int avail = MeasureSpec.getSize(widthMeasureSpec) - getPaddingLeft()
+                - getPaddingRight();
+        final CharSequence text = getText();
+        if (avail > 0 && text != null && text.length() > 0) {
+            float size = full;
+            final android.graphics.Paint paint = new android.graphics.Paint(getPaint());
+            paint.setTextSize(size);
+            while (size > full * 0.75f && paint.measureText(text, 0, text.length()) > avail) {
+                size -= 0.5f;
+                paint.setTextSize(size);
+            }
+            if (getTextSize() != size) {
+                super.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+            }
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
     @Override
     protected boolean setFrame(int left, int top, int right, int bottom) {
         if (getLeft() != left || getRight() != right || getTop() != top || getBottom() != bottom) {
