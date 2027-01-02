@@ -18,7 +18,7 @@ on:
         type: string
         default: ""
       ref:
-        description: The branch to build (the nightly builds fp4-test, whatever branch calls it)
+        description: The branch to build (the nightly builds main)
         type: string
         default: ""
   workflow_dispatch:

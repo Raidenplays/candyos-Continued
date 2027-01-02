@@ -351,7 +351,7 @@ def download_stats(device):
 def _changelog_md():
     try:
         with urllib.request.urlopen("https://raw.githubusercontent.com/" + REPO +
-                                    "/fp4-test/docs/changelog.md", timeout=10) as resp:
+                                    "/main/docs/changelog.md", timeout=10) as resp:
             return resp.read().decode()
     except OSError:
         return ""
@@ -400,7 +400,7 @@ def _guide_md(name):
     if time.time() - at < 600 and text:
         return text
     try:
-        with urllib.request.urlopen(f"https://raw.githubusercontent.com/{REPO}/fp4-test/docs/"
+        with urllib.request.urlopen(f"https://raw.githubusercontent.com/{REPO}/main/docs/"
                                     f"{name}", timeout=10) as resp:
             text = resp.read().decode()
         _guide_cache[name] = (time.time(), text)
@@ -435,7 +435,7 @@ def _doc_url(name):
     for code, d in DEVICES.items():
         if d["guide"] == base:
             return f"/guides/{code}{anchor}"
-    return f"https://github.com/{REPO}/blob/fp4-test/docs/{name}"
+    return f"https://github.com/{REPO}/blob/main/docs/{name}"
 
 
 def render_md(md):
@@ -495,7 +495,7 @@ def maintain():
     body = render_md(md) if md else (
         '<h1 class="thin">Want to maintain a device?</h1><p>The guide couldn\'t be loaded '
         'right now. It\'s also on <a href="https://github.com/' + REPO +
-        '/blob/fp4-test/docs/maintaining.md">GitHub</a>.</p>')
+        '/blob/main/docs/maintaining.md">GitHub</a>.</p>')
     return page("Maintain a device", f'<div class="content guide">{body}</div>')
 
 
@@ -505,7 +505,7 @@ FDROID = "https://f-droid.org/archive/"
 THEMES = [
     {"name": "Candy Stripe", "author": "CandyOS", "licence": "CC0 (public domain)",
      "url": "/static/themes/CandyStripe.apk", "preview": "candy-stripe.jpg",
-     "source": "https://github.com/" + REPO + "/tree/fp4-test/apps/CandyStripeTheme",
+     "source": "https://github.com/" + REPO + "/tree/main/apps/CandyStripeTheme",
      "parts": "Style (candy pink, gold and mint for Holo's accents), notification shade, "
               "wallpapers, lock screen",
      "note": "CandyOS's own theme, in candyos.net's colours."},
@@ -609,7 +609,7 @@ def guide(dev: str):
     body = render_md(md) if md else (
         f'<h1 class="thin">Installing on the {html.escape(_full(d))}</h1><p>The guide '
         f'couldn\'t be loaded right now. It\'s also on <a href="https://github.com/{REPO}/'
-        f'blob/fp4-test/docs/{d["guide"]}">GitHub</a>.</p>')
+        f'blob/main/docs/{d["guide"]}">GitHub</a>.</p>')
     return page(f"Install on the {_full(d)}", f'<div class="content guide">{top}{body}</div>')
 
 

@@ -10,7 +10,7 @@ set -euo pipefail
 
 REPO="${CANDYOS_REPO:-Raidenplays/candyos-Continued}"
 DEVICES="FP4 rav bluejay aston"
-branch="${1:-fp4-test}"
+branch="${1:-main}"
 
 head="$(gh api "repos/$REPO/commits/$branch" --jq .sha)"
 picked=()

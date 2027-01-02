@@ -53,7 +53,7 @@ the `lineage-24.0` branch of each.
 ## Step 3: Fork and branch
 
 1. Fork [Raidenplays/candyos-Continued](https://github.com/Raidenplays/candyos-Continued).
-2. Create a branch from `fp4-test` (the branch official builds come from), named
+2. Create a branch from `main` (the branch every phone's builds come from), named
    after your phone, like `device-rav`.
 
 ## Step 4: Add your phone
@@ -101,7 +101,7 @@ If you can't build, skip this step. The first official build will be your test.
 
 ## Step 6: Open the pull request
 
-Open a pull request from your branch into `fp4-test`. Say:
+Open a pull request from your branch into `main`. Say:
 
 - which phone it is, and that you own it
 - whether you built and booted it yourself, and what you tested

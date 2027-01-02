@@ -6,7 +6,7 @@ name: Nightly
 # build server isn't even started, so it costs nothing.
 #
 # A scheduled workflow only runs from the repo's default branch, so this file
-# must be there too; it always builds BUILD_BRANCH, whichever branch it runs from.
+# is there; it always builds BUILD_BRANCH (main, where every phone builds from).
 # "Run workflow" starts the same check by hand (force: build even if unchanged).
 on:
   schedule:
@@ -19,7 +19,7 @@ on:
         default: false
 
 env:
-  BUILD_BRANCH: fp4-test
+  BUILD_BRANCH: main
 
 permissions:
   contents: write
@@ -57,5 +57,5 @@ jobs:
     with:
       target: ${{ matrix.target }}
       publish: true
-      ref: fp4-test
+      ref: main
     secrets: inherit
