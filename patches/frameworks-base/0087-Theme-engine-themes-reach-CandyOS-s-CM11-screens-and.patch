@@ -1,0 +1,341 @@
+From f20e595fea76e3899ef1db5609819bda32ad15bf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:15:08 -0400
+Subject: [PATCH] Theme engine: themes reach CandyOS's CM11 screens and
+ nine-patches
+
+- Theme resources are matched to the names CandyOS uses: the CM11 System UI and
+  lock screen resources carry cm11_ / cm11kg_ prefixes, and CM11's separate lock
+  screen app (com.android.keyguard) is part of System UI. Resources the target
+  app doesn't have are skipped.
+- Nine-patches are compiled on the phone (border marks -> npTc chunk, as aapt
+  does), so themed panel, notification, nav bar and button backgrounds apply;
+  most CM11 theme styling is nine-patches.
+---
+ .../com/android/server/NinePatchCompiler.java | 133 ++++++++++++++++++
+ .../com/android/server/ThemeOverlays.java     | 100 +++++++++++--
+ 2 files changed, 219 insertions(+), 14 deletions(-)
+ create mode 100644 services/core/java/com/android/server/NinePatchCompiler.java
+
+diff --git a/services/core/java/com/android/server/NinePatchCompiler.java b/services/core/java/com/android/server/NinePatchCompiler.java
+new file mode 100644
+index 000000000..5fa11e334
+--- /dev/null
++++ b/services/core/java/com/android/server/NinePatchCompiler.java
+@@ -0,0 +1,133 @@
++/*
++ * Copyright (C) 2027 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.server;
++
++import android.graphics.Bitmap;
++import android.graphics.BitmapFactory;
++
++import java.io.ByteArrayOutputStream;
++import java.io.IOException;
++import java.io.InputStream;
++import java.nio.ByteBuffer;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.zip.CRC32;
++
++/**
++ * Compiles a source nine-patch (a PNG with a 1px border of black marks, as CM11 themes ship
++ * them in assets/overlays) the way aapt does: the border becomes an npTc chunk and is cut
++ * off. Android's bitmap decoder turns a PNG with that chunk into a NinePatchDrawable.
++ */
++final class NinePatchCompiler {
++    private static final int BLACK = 0xFF000000;
++    private static final int NO_COLOR = 0x00000001;
++
++    private NinePatchCompiler() {}
++
++    static byte[] compile(InputStream in) throws IOException {
++        final BitmapFactory.Options opts = new BitmapFactory.Options();
++        opts.inScaled = false;
++        opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
++        final Bitmap src = BitmapFactory.decodeStream(in, null, opts);
++        if (src == null || src.getWidth() < 3 || src.getHeight() < 3) return null;
++        final int w = src.getWidth() - 2;
++        final int h = src.getHeight() - 2;
++
++        final int[] top = new int[w], left = new int[h], bottom = new int[w], right = new int[h];
++        for (int x = 0; x < w; x++) {
++            top[x] = src.getPixel(x + 1, 0);
++            bottom[x] = src.getPixel(x + 1, h + 1);
++        }
++        for (int y = 0; y < h; y++) {
++            left[y] = src.getPixel(0, y + 1);
++            right[y] = src.getPixel(w + 1, y + 1);
++        }
++        final List<Integer> xDivs = runs(top), yDivs = runs(left);
++        if (xDivs.isEmpty()) { xDivs.add(0); xDivs.add(w); }
++        if (yDivs.isEmpty()) { yDivs.add(0); yDivs.add(h); }
++        final List<Integer> xPad = runs(bottom), yPad = runs(right);
++        final int padL = xPad.isEmpty() ? xDivs.get(0) : xPad.get(0);
++        final int padR = xPad.isEmpty() ? w - xDivs.get(xDivs.size() - 1)
++                : w - xPad.get(xPad.size() - 1);
++        final int padT = yPad.isEmpty() ? yDivs.get(0) : yPad.get(0);
++        final int padB = yPad.isEmpty() ? h - yDivs.get(yDivs.size() - 1)
++                : h - yPad.get(yPad.size() - 1);
++
++        final int xRegions = regions(xDivs, w), yRegions = regions(yDivs, h);
++        final int numColors = xRegions * yRegions;
++        if (xDivs.size() > 127 || yDivs.size() > 127 || numColors > 127) return null;
++
++        final ByteBuffer chunk = ByteBuffer.allocate(32 + 4 * (xDivs.size() + yDivs.size()
++                + numColors));
++        chunk.put((byte) 0).put((byte) xDivs.size()).put((byte) yDivs.size())
++                .put((byte) numColors);
++        chunk.putInt(0).putInt(0); // div offsets: the decoder works them out
++        chunk.putInt(padL).putInt(padR).putInt(padT).putInt(padB);
++        chunk.putInt(0); // colour offset, likewise
++        for (int d : xDivs) chunk.putInt(d);
++        for (int d : yDivs) chunk.putInt(d);
++        for (int i = 0; i < numColors; i++) chunk.putInt(NO_COLOR);
++
++        final Bitmap inner = Bitmap.createBitmap(src, 1, 1, w, h);
++        final ByteArrayOutputStream png = new ByteArrayOutputStream();
++        inner.compress(Bitmap.CompressFormat.PNG, 100, png);
++        src.recycle();
++        inner.recycle();
++        return insertChunk(png.toByteArray(), "npTc", chunk.array());
++    }
++
++    /** Start/end pairs of the black runs in one border line. */
++    private static List<Integer> runs(int[] line) {
++        final List<Integer> out = new ArrayList<>();
++        boolean in = false;
++        for (int i = 0; i < line.length; i++) {
++            final boolean black = line[i] == BLACK;
++            if (black != in) {
++                out.add(i);
++                in = black;
++            }
++        }
++        if (in) out.add(line.length);
++        return out;
++    }
++
++    private static int regions(List<Integer> divs, int size) {
++        int n = 0, last = 0;
++        for (int i = 0; i < divs.size(); i += 2) {
++            if (divs.get(i) > last) n++;
++            n++;
++            last = divs.get(i + 1);
++        }
++        if (last < size) n++;
++        return n;
++    }
++
++    /** Puts a chunk right after IHDR (signature 8 bytes + IHDR 25 bytes). */
++    private static byte[] insertChunk(byte[] png, String type, byte[] data) {
++        final int at = 8 + 25;
++        final ByteBuffer out = ByteBuffer.allocate(png.length + 12 + data.length);
++        out.put(png, 0, at);
++        out.putInt(data.length);
++        final byte[] t = type.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
++        out.put(t).put(data);
++        final CRC32 crc = new CRC32();
++        crc.update(t);
++        crc.update(data);
++        out.putInt((int) crc.getValue());
++        out.put(png, at, png.length - at);
++        return out.array();
++    }
++}
+diff --git a/services/core/java/com/android/server/ThemeOverlays.java b/services/core/java/com/android/server/ThemeOverlays.java
+index 38cf50142..ece5be3ba 100644
+--- a/services/core/java/com/android/server/ThemeOverlays.java
++++ b/services/core/java/com/android/server/ThemeOverlays.java
+@@ -118,7 +118,7 @@ final class ThemeOverlays {
+                         if (fo != null) {
+                             tx.registerFabricatedOverlay(fo);
+                             tx.setEnabled(fo.getIdentifier(), true, userId);
+-                            targetsSeen.add(target);
++                            targetsSeen.add(realTarget(target));
+                         }
+                     }
+                 }
+@@ -178,16 +178,19 @@ final class ThemeOverlays {
+     }
+ 
+     /** One fabricated overlay: theme {@code themePkg}'s overlay files for {@code target}. */
+-    private static FabricatedOverlay build(Context context, String themePkg, String target) {
++    private static FabricatedOverlay build(Context context, String themePkg, String source) {
+         final AssetManager assets;
+         try {
+             assets = assetsOf(context, themePkg);
+         } catch (PackageManager.NameNotFoundException e) {
+             return null;
+         }
+-        final String base = OVERLAY_DIR + "/" + target + "/res";
++        final String target = realTarget(source);
++        final Names names = new Names(context, source, target);
++        if (!names.ok()) return null;
++        final String base = OVERLAY_DIR + "/" + source + "/res";
+         final FabricatedOverlay fo = new FabricatedOverlay(
+-                NAME_PREFIX + sanitize(target), target);
++                NAME_PREFIX + sanitize(source), target);
+         int count = 0;
+         try {
+             final String[] dirs = assets.list(base);
+@@ -197,12 +200,13 @@ final class ThemeOverlays {
+             for (String dir : dirs) {
+                 if (dir.startsWith("values")) {
+                     count += readValues(assets, base + "/" + dir, qualifiers(dir), target,
+-                            fo, colors);
++                            fo, colors, names);
+                 }
+             }
+             for (String dir : dirs) {
+                 if (dir.startsWith("drawable") || dir.startsWith("mipmap")) {
+-                    count += readDrawables(assets, base + "/" + dir, dir, themePkg, target, fo);
++                    count += readDrawables(assets, base + "/" + dir, dir, themePkg, target, fo,
++                            names);
+                 } else if (!dir.startsWith("values")) {
+                     Log.i(TAG, themePkg + " -> " + target + ": skipping res/" + dir
+                             + " (needs compiled resources)");
+@@ -216,6 +220,57 @@ final class ThemeOverlays {
+         return count > 0 ? fo : null;
+     }
+ 
++    /**
++     * CM11 themes style CM11's apps by package and resource name. Some of those live under
++     * other names on CandyOS: CM11's separate lock screen app (com.android.keyguard) is part
++     * of System UI, and the CM11 System UI and lock screen resources CandyOS ported carry a
++     * cm11_ / cm11kg_ prefix next to Android's own. This maps a theme's folder to the app
++     * that really has those screens.
++     */
++    private static final Map<String, String> PACKAGE_ALIASES = Map.of(
++            "com.android.keyguard", "com.android.systemui");
++
++    private static String realTarget(String source) {
++        final String alias = PACKAGE_ALIASES.get(source);
++        return alias != null ? alias : source;
++    }
++
++    /** Finds the name a theme resource has in the real target app, or null if it has none. */
++    private static final class Names {
++        private final Resources mRes;
++        private final String mTarget;
++        private final String[] mPrefixes;
++
++        Names(Context context, String source, String target) {
++            Resources res = null;
++            try {
++                res = context.getPackageManager().getResourcesForApplication(target);
++            } catch (PackageManager.NameNotFoundException e) {
++                Log.i(TAG, "theme styles " + source + ", which isn't installed");
++            }
++            mRes = res;
++            mTarget = target;
++            if ("com.android.keyguard".equals(source)) {
++                mPrefixes = new String[] { "cm11kg_", "" };
++            } else if ("com.android.systemui".equals(source)) {
++                mPrefixes = new String[] { "cm11_", "", "cm11kg_" };
++            } else {
++                mPrefixes = new String[] { "", "cm11_" };
++            }
++        }
++
++        boolean ok() {
++            return mRes != null;
++        }
++
++        String resolve(String type, String name) {
++            for (String prefix : mPrefixes) {
++                if (mRes.getIdentifier(prefix + name, type, mTarget) != 0) return prefix + name;
++            }
++            return null;
++        }
++    }
++
+     private static String qualifiers(String dir) {
+         final int dash = dir.indexOf('-');
+         return dash < 0 ? "" : dir.substring(dash + 1);
+@@ -226,7 +281,8 @@ final class ThemeOverlays {
+     }
+ 
+     private static int readValues(AssetManager assets, String dir, String config,
+-            String target, FabricatedOverlay fo, Map<String, String> colors) throws IOException {
++            String target, FabricatedOverlay fo, Map<String, String> colors, Names names)
++            throws IOException {
+         int count = 0;
+         final String[] files = assets.list(dir);
+         if (files == null) return 0;
+@@ -244,7 +300,10 @@ final class ThemeOverlays {
+                     if ("item".equals(type)) type = p.getAttributeValue(null, "type");
+                     if (type == null) continue;
+                     final String value = p.nextText().trim();
+-                    if (set(fo, target, type, name, value, config, colors)) count++;
++                    if ("color".equals(type)) colors.put(name, value);
++                    final String real = names.resolve(type, name);
++                    if (real == null) continue;
++                    if (set(fo, target, type, real, value, config, colors)) count++;
+                 }
+             } catch (Exception e) {
+                 Log.w(TAG, "Skipping " + dir + "/" + file, e);
+@@ -343,7 +402,8 @@ final class ThemeOverlays {
+     }
+ 
+     private static int readDrawables(AssetManager assets, String dir, String dirName,
+-            String themePkg, String target, FabricatedOverlay fo) throws IOException {
++            String themePkg, String target, FabricatedOverlay fo, Names names)
++            throws IOException {
+         int count = 0;
+         final String[] files = assets.list(dir);
+         if (files == null) return 0;
+@@ -352,20 +412,32 @@ final class ThemeOverlays {
+         final File outDir = new File(FILES_DIR, sanitize(themePkg) + "/" + sanitize(target)
+                 + "/" + dirName);
+         for (String file : files) {
+-            // plain PNGs only: nine-patches and XML drawables need compiling
+-            if (!file.endsWith(".png") || file.endsWith(".9.png")) {
+-                if (file.endsWith(".9.png") || file.endsWith(".xml")) {
++            // PNGs and nine-patches; XML drawables need compiling
++            if (!file.endsWith(".png")) {
++                if (file.endsWith(".xml")) {
+                     Log.i(TAG, "skipping " + dir + "/" + file + " (needs compiled resources)");
+                 }
+                 continue;
+             }
+-            final String name = file.substring(0, file.length() - ".png".length());
++            final boolean ninePatch = file.endsWith(".9.png");
++            final String name = names.resolve(type, file.substring(0,
++                    file.length() - (ninePatch ? ".9.png" : ".png").length()));
++            if (name == null) continue;
+             try {
+                 if (!outDir.isDirectory() && !outDir.mkdirs()) break;
+                 final File out = new File(outDir, file);
+                 try (InputStream in = assets.open(dir + "/" + file);
+                         FileOutputStream os = new FileOutputStream(out)) {
+-                    in.transferTo(os);
++                    if (ninePatch) {
++                        final byte[] compiled = NinePatchCompiler.compile(in);
++                        if (compiled == null) {
++                            Log.i(TAG, "skipping " + dir + "/" + file + " (bad nine-patch)");
++                            continue;
++                        }
++                        os.write(compiled);
++                    } else {
++                        in.transferTo(os);
++                    }
+                 }
+                 try (ParcelFileDescriptor pfd = ParcelFileDescriptor.open(out,
+                         ParcelFileDescriptor.MODE_READ_ONLY)) {
+-- 
+2.43.0
+

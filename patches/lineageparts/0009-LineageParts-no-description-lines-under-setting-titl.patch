@@ -1,0 +1,82 @@
+From c505b2633891deca315f5f7e857efe85900103a9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:18:48 -0400
+Subject: [PATCH] LineageParts: no description lines under setting titles
+ (CandyOS)
+
+Fixed descriptions from the page XML are cleared; current-value summaries stay.
+---
+ .../lineageparts/CandySummaries.java          | 48 +++++++++++++++++++
+ .../SettingsPreferenceFragment.java           |  1 +
+ 2 files changed, 49 insertions(+)
+ create mode 100644 src/org/lineageos/lineageparts/CandySummaries.java
+
+diff --git a/src/org/lineageos/lineageparts/CandySummaries.java b/src/org/lineageos/lineageparts/CandySummaries.java
+new file mode 100644
+index 0000000..7f86f2f
+--- /dev/null
++++ b/src/org/lineageos/lineageparts/CandySummaries.java
+@@ -0,0 +1,48 @@
++/*
++ * Copyright (C) 2027 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.lineageos.lineageparts;
++
++import androidx.preference.Preference;
++import androidx.preference.PreferenceGroup;
++import androidx.preference.TwoStatePreference;
++
++/**
++ * CandyOS: no description lines under setting titles. The fixed explanation a page's XML
++ * gives a setting is cleared when the page is built; a summary that shows the setting's
++ * current value (a list's "%s", a summary provider, or one the page's code sets later,
++ * such as the connected Wi-Fi network) still shows, as on KitKat.
++ */
++public final class CandySummaries {
++    private CandySummaries() {}
++
++    public static void strip(PreferenceGroup group) {
++        if (group == null) return;
++        for (int i = 0; i < group.getPreferenceCount(); i++) {
++            final Preference p = group.getPreference(i);
++            if (p instanceof PreferenceGroup) {
++                strip((PreferenceGroup) p);
++            }
++            if (p instanceof TwoStatePreference) {
++                ((TwoStatePreference) p).setSummaryOn(null);
++                ((TwoStatePreference) p).setSummaryOff(null);
++            }
++            if (p.getSummaryProvider() != null) continue;
++            final CharSequence s = p.getSummary();
++            if (s != null && s.toString().contains("%s")) continue;
++            if (s != null) p.setSummary(null);
++        }
++    }
++}
+diff --git a/src/org/lineageos/lineageparts/SettingsPreferenceFragment.java b/src/org/lineageos/lineageparts/SettingsPreferenceFragment.java
+index aa01ff2..b69eaa1 100644
+--- a/src/org/lineageos/lineageparts/SettingsPreferenceFragment.java
++++ b/src/org/lineageos/lineageparts/SettingsPreferenceFragment.java
+@@ -219,6 +219,7 @@ public abstract class SettingsPreferenceFragment extends ObservablePreferenceFra
+             // Without ids generated, the RecyclerView won't animate changes to the preferences.
+             preferenceScreen.setShouldUseGeneratedIds(false);
+         }
++        CandySummaries.strip(preferenceScreen);
+         super.setPreferenceScreen(preferenceScreen);
+         if (preferenceScreen != null) {
+             if (mHeader != null) {
+-- 
+2.43.0
+
