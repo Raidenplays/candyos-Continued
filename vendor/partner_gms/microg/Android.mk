@@ -54,7 +54,7 @@ LOCAL_PRIVILEGED_MODULE := true
 # microG UnifiedNlp takes the OS network-location-provider slot on
 # devices that ship a Qualcomm provider (no-op where none exists).
 LOCAL_OVERRIDES_PACKAGES := com.qualcomm.location
-LOCAL_REQUIRED_MODULES := privapp-permissions-com.google.android.gms.xml sysconfig-com.google.android.gms.xml
+LOCAL_REQUIRED_MODULES := privapp-permissions-com.google.android.gms.xml sysconfig-com.google.android.gms.xml CandyIconGms
 # Uses-library tags mirrored from the APK manifest (aapt2 dump badging):
 # com.android.location.provider required; the rest optional.
 LOCAL_USES_LIBRARIES := com.android.location.provider
@@ -74,7 +74,7 @@ LOCAL_MODULE_SUFFIX := $(COMMON_ANDROID_PACKAGE_SUFFIX)
 LOCAL_CERTIFICATE := PRESIGNED
 LOCAL_PRODUCT_MODULE := true
 LOCAL_PRIVILEGED_MODULE := true
-LOCAL_REQUIRED_MODULES := privapp-permissions-com.android.vending.xml
+LOCAL_REQUIRED_MODULES := privapp-permissions-com.android.vending.xml CandyIconVending
 LOCAL_OPTIONAL_USES_LIBRARIES := androidx.window.extensions androidx.window.sidecar
 LOCAL_DEX_PREOPT := false
 LOCAL_REPLACE_PREBUILT_APK_INSTALLED := $(LOCAL_PATH)/$(LOCAL_SRC_FILES)
@@ -92,7 +92,7 @@ include $(BUILD_PREBUILT)
 include $(CLEAR_VARS)
 LOCAL_MODULE := AuroraStore
 LOCAL_SRC_FILES := com.aurora.store.apk
-LOCAL_REQUIRED_MODULES := sysconfig-com.aurora.store.xml
+LOCAL_REQUIRED_MODULES := sysconfig-com.aurora.store.xml CandyIconAurora
 LOCAL_MODULE_CLASS := APPS
 LOCAL_MODULE_TAGS := optional
 LOCAL_MODULE_SUFFIX := $(COMMON_ANDROID_PACKAGE_SUFFIX)

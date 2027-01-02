@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CandyOS: a KitKat-style launcher icon for com.google.android.gms (scripts/candyos-gen-microg-icons.py). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.candyos.overlay.icon.gms">
+    <overlay android:targetPackage="com.google.android.gms" android:isStatic="true" android:priority="100" />
+    <application android:hasCode="false" />
+</manifest>

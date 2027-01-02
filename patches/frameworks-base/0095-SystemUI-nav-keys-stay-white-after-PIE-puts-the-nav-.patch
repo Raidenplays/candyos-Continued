@@ -1,0 +1,77 @@
+From 2e4a165ce63175b1d75c1eaca6d2a5dfed5aa403 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 04:57:05 -0400
+Subject: [PATCH] SystemUI: nav keys stay white after PIE puts the nav bar back
+
+- LightBarTransitionsController: every tint path ends in dispatchDark, which
+  now always applies white (restored state and animated tints weren't covered).
+- PieHost: after recreating the nav bar, the back, home and recents keys are
+  shown fully and their icons redrawn (it came back with only Menu visible).
+---
+ .../android/systemui/candypie/PieHost.java    | 19 +++++++++++++++++++
+ .../phone/LightBarTransitionsController.java  |  6 ++++--
+ 2 files changed, 23 insertions(+), 2 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java b/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
+index ab33ef790..0798fad2d 100644
+--- a/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
+@@ -142,12 +142,31 @@ public class PieHost implements CoreStartable {
+                 mNavBars.removeNavigationBar(Display.DEFAULT_DISPLAY);
+             } else {
+                 mNavBars.createNavigationBars(true, null);
++                // a nav bar put back this way can come up with its keys faded out or tinted:
++                // once it's laid out, show the keys fully and redraw their icons
++                mHandler.postDelayed(this::refreshNavBar, 300);
++                mHandler.postDelayed(this::refreshNavBar, 1200);
+             }
+         } catch (RuntimeException e) {
+             Log.e(TAG, "couldn't " + (hide ? "hide" : "restore") + " the navigation bar", e);
+         }
+     }
+ 
++    private void refreshNavBar() {
++        try {
++            final com.android.systemui.navigationbar.views.NavigationBarView v =
++                    mNavBars.getNavigationBarView(Display.DEFAULT_DISPLAY);
++            if (v == null) return;
++            v.getBackButton().setAlpha(1f);
++            v.getHomeButton().setAlpha(1f);
++            v.getRecentsButton().setAlpha(1f);
++            v.updateNavButtonIcons();
++            v.invalidate();
++        } catch (RuntimeException e) {
++            Log.w(TAG, "couldn't refresh the navigation bar", e);
++        }
++    }
++
+     /** The idle strip: 14dp along the chosen edge (its middle 60%). */
+     private WindowManager.LayoutParams stripParams() {
+         int thin = (int) (14 * mContext.getResources().getDisplayMetrics().density);
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/LightBarTransitionsController.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/LightBarTransitionsController.java
+index 207e89344..b12ba2081 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/LightBarTransitionsController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/LightBarTransitionsController.java
+@@ -20,7 +20,6 @@ import android.animation.ValueAnimator;
+ import android.content.Context;
+ import android.os.Bundle;
+ import android.os.Handler;
+-import android.util.MathUtils;
+ import android.util.TimeUtils;
+ 
+ import androidx.annotation.VisibleForTesting;
+@@ -309,7 +308,10 @@ public class LightBarTransitionsController implements Dumpable {
+     }
+ 
+     private void dispatchDark() {
+-        mApplier.applyDarkIntensity(MathUtils.lerp(mDarkIntensity, 0f, mDozeAmount));
++        // CandyOS: 4.4's nav bar icons are always white. Every way a tint arrives (restored
++        // state, animations, a nav bar that's been taken away and put back) ends here.
++        mDarkIntensity = 0f;
++        mApplier.applyDarkIntensity(0f);
+     }
+ 
+     public void onDozeAmountChanged(float linear, float eased) {
+-- 
+2.43.0
+

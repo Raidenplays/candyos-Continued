@@ -1,0 +1,25 @@
+// CandyOS: KitKat-style launcher icons for Aurora Store and microG, drawn by
+// scripts/candyos-gen-microg-icons.py (CC0). Static overlays, always on.
+runtime_resource_overlay {
+    name: "CandyIconAurora",
+    manifest: "CandyIconAurora/AndroidManifest.xml",
+    resource_dirs: ["CandyIconAurora/res"],
+    product_specific: true,
+    sdk_version: "current",
+}
+
+runtime_resource_overlay {
+    name: "CandyIconGms",
+    manifest: "CandyIconGms/AndroidManifest.xml",
+    resource_dirs: ["CandyIconGms/res"],
+    product_specific: true,
+    sdk_version: "current",
+}
+
+runtime_resource_overlay {
+    name: "CandyIconVending",
+    manifest: "CandyIconVending/AndroidManifest.xml",
+    resource_dirs: ["CandyIconVending/res"],
+    product_specific: true,
+    sdk_version: "current",
+}
