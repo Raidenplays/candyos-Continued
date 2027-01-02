@@ -158,6 +158,38 @@ if ! pgrep -f "($tree/\.repo/repo/main\.py|git .*$tree)" >/dev/null 2>&1; then
     done
 fi
 
+# Disk space (build #39, the first moto g8 build, ran out at 75%): a second phone needs
+# a whole second product folder. Before each phone build, drop what's safe to lose:
+# earlier builds' files in the results folder (they're on GitHub once published), other
+# phones' product folders (their compiled intermediates in out/soong are kept, so they
+# don't rebuild from scratch) and this phone's old packaging leftovers.
+free_gb() { df -BG --output=avail "$1" | tail -n 1 | tr -dc '0-9'; }
+echo "candyos: $(free_gb "$tree") GB free before cleaning"
+find "$results" -maxdepth 1 -type f \( -name '*.zip' -o -name '*.img' -o -name '*.txt' \
+    -o -name '*.log' \) -delete 2>/dev/null || true
+if [ "$phone" = 1 ] && [ -d "$tree/out/target/product" ]; then
+    for other in "$tree"/out/target/product/*/; do
+        name="$(basename "$other")"
+        [ "$name" = "$device" ] && continue
+        echo "candyos: removing out/target/product/$name (another phone's output)"
+        rm -rf "$other"
+    done
+    rm -rf "$tree/out/target/product/$device/obj/PACKAGING" \
+        "$tree/out/target/product/$device"/lineage-*.zip \
+        "$tree/out/target/product/$device"/*-ota-*.zip \
+        "$tree/out/target/product/$device"/*target_files*.zip 2>/dev/null || true
+fi
+rm -rf "$tree/out/dist" 2>/dev/null || true
+command -v ccache >/dev/null && ccache -M 50G >/dev/null 2>&1 || true
+have="$(free_gb "$tree")"
+echo "candyos: $have GB free for the build"
+# (before the sync, which needs room too)
+# a phone's first build needs roughly 150 GB, later ones much less
+if [ "${have:-0}" -lt 60 ]; then
+    df -h "$tree"
+    die "only ${have} GB free on the build server; a build needs at least 60 GB (first build of a phone ~150 GB)"
+fi
+
 "$CANDYOS_ROOT/scripts/candyos-sync.sh" "$tree" -j8 --no-tags --force-sync
 
 # A privileged app missing a privapp-permissions entry builds fine and then stops
