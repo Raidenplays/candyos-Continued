@@ -1,0 +1,32 @@
+From 4791b6bd9a22d2bfe165dde68ceb862f530c2731 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 05:09:40 -0400
+Subject: [PATCH] PIE replaces the navigation bar when on, as in CM11
+
+Turning PIE on hides the nav bar and puts the trigger on the edge where it was;
+there's no separate hide switch any more.
+---
+ .../src/com/android/systemui/candypie/PieHost.java         | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java b/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
+index 448f15cf2..8aab0dfa2 100644
+--- a/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
++++ b/packages/SystemUI/src/com/android/systemui/candypie/PieHost.java
+@@ -110,9 +110,10 @@ public class PieHost implements CoreStartable {
+     }
+ 
+     private void apply() {
+-        // CandyOS: like CM11, PIE works with the navigation bar hidden. With it showing, a
+-        // trigger strip above it only swallowed taps meant for apps, so there's none.
+-        boolean on = setting(KEY_ENABLED, 0) != 0 && setting(KEY_HIDE_NAV, 0) != 0;
++        // CandyOS: like CM11, PIE replaces the navigation bar: turning it on hides the bar
++        // and puts PIE's trigger on the edge where it was. (A trigger strip above a showing
++        // nav bar only swallowed taps meant for apps.)
++        boolean on = setting(KEY_ENABLED, 0) != 0;
+         mEdge = setting(KEY_EDGE, PieView.EDGE_BOTTOM);
+         if (on && !mAdded) {
+             Drawable[] icons = {
+-- 
+2.43.0
+
