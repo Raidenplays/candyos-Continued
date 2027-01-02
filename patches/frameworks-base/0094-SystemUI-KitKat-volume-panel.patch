@@ -1,0 +1,2643 @@
+From de83362729f47ab80af2cc799a966fd54ea9a26a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 04:49:36 -0400
+Subject: [PATCH] SystemUI: KitKat volume panel
+
+4.4's android.view.VolumePanel (volume_adjust.xml) in place of Android's
+Material volume dialog: Holo dialog frame 80dp from the top, the stream's icon
+and a Holo slider, a divider and the settings button (first tap opens ringer,
+media, alarm and notification sliders; the next opens Sound settings), icon tap
+toggles mute, gone three seconds after the last change. KitKat's stream icons
+and settings button from CM11 (cm-11.0 core/res). Hearing-safety and sound-dose
+warnings still use Android's own dialogs.
+---
+ .../cm11_dialog_full_holo_dark.9.png          | Bin 0 -> 1194 bytes
+ .../res/drawable-hdpi/cm11_ic_audio_alarm.png | Bin 0 -> 1252 bytes
+ .../cm11_ic_audio_alarm_mute.png              | Bin 0 -> 1376 bytes
+ .../res/drawable-hdpi/cm11_ic_audio_bt.png    | Bin 0 -> 1009 bytes
+ .../drawable-hdpi/cm11_ic_audio_bt_mute.png   | Bin 0 -> 1214 bytes
+ .../cm11_ic_audio_notification_am.png         | Bin 0 -> 1015 bytes
+ .../cm11_ic_audio_notification_mute_am.png    | Bin 0 -> 1249 bytes
+ .../drawable-hdpi/cm11_ic_audio_phone_am.png  | Bin 0 -> 943 bytes
+ .../cm11_ic_audio_ring_notif_am.png           | Bin 0 -> 1196 bytes
+ .../cm11_ic_audio_ring_notif_mute_am.png      | Bin 0 -> 1398 bytes
+ .../cm11_ic_audio_ring_notif_vibrate_am.png   | Bin 0 -> 1309 bytes
+ .../drawable-hdpi/cm11_ic_audio_vol_am.png    | Bin 0 -> 1226 bytes
+ .../cm11_ic_audio_vol_mute_am.png             | Bin 0 -> 1398 bytes
+ .../cm11_ic_sysbar_quicksettings.png          | Bin 0 -> 15306 bytes
+ .../res/drawable-mdpi/cm11_ic_audio_alarm.png | Bin 0 -> 847 bytes
+ .../cm11_ic_audio_alarm_mute.png              | Bin 0 -> 890 bytes
+ .../res/drawable-mdpi/cm11_ic_audio_bt.png    | Bin 0 -> 740 bytes
+ .../drawable-mdpi/cm11_ic_audio_bt_mute.png   | Bin 0 -> 845 bytes
+ .../cm11_ic_audio_notification_am.png         | Bin 0 -> 758 bytes
+ .../cm11_ic_audio_notification_mute_am.png    | Bin 0 -> 870 bytes
+ .../drawable-mdpi/cm11_ic_audio_phone_am.png  | Bin 0 -> 700 bytes
+ .../cm11_ic_audio_ring_notif_am.png           | Bin 0 -> 855 bytes
+ .../cm11_ic_audio_ring_notif_mute_am.png      | Bin 0 -> 918 bytes
+ .../cm11_ic_audio_ring_notif_vibrate_am.png   | Bin 0 -> 905 bytes
+ .../drawable-mdpi/cm11_ic_audio_vol_am.png    | Bin 0 -> 849 bytes
+ .../cm11_ic_audio_vol_mute_am.png             | Bin 0 -> 918 bytes
+ .../cm11_ic_sysbar_quicksettings.png          | Bin 0 -> 17248 bytes
+ .../cm11_dialog_full_holo_dark.9.png          | Bin 0 -> 1821 bytes
+ .../drawable-xhdpi/cm11_ic_audio_alarm.png    | Bin 0 -> 1729 bytes
+ .../cm11_ic_audio_alarm_mute.png              | Bin 0 -> 1954 bytes
+ .../res/drawable-xhdpi/cm11_ic_audio_bt.png   | Bin 0 -> 1281 bytes
+ .../drawable-xhdpi/cm11_ic_audio_bt_mute.png  | Bin 0 -> 1640 bytes
+ .../cm11_ic_audio_notification_am.png         | Bin 0 -> 1257 bytes
+ .../cm11_ic_audio_notification_mute_am.png    | Bin 0 -> 1680 bytes
+ .../drawable-xhdpi/cm11_ic_audio_phone_am.png | Bin 0 -> 1195 bytes
+ .../cm11_ic_audio_ring_notif_am.png           | Bin 0 -> 1581 bytes
+ .../cm11_ic_audio_ring_notif_mute_am.png      | Bin 0 -> 1949 bytes
+ .../cm11_ic_audio_ring_notif_vibrate_am.png   | Bin 0 -> 1840 bytes
+ .../drawable-xhdpi/cm11_ic_audio_vol_am.png   | Bin 0 -> 1684 bytes
+ .../cm11_ic_audio_vol_mute_am.png             | Bin 0 -> 1949 bytes
+ .../cm11_ic_sysbar_quicksettings.png          | Bin 0 -> 15345 bytes
+ .../cm11_dialog_full_holo_dark.9.png          | Bin 0 -> 2895 bytes
+ .../drawable-xxhdpi/cm11_ic_audio_alarm.png   | Bin 0 -> 1775 bytes
+ .../cm11_ic_audio_alarm_mute.png              | Bin 0 -> 2240 bytes
+ .../res/drawable-xxhdpi/cm11_ic_audio_bt.png  | Bin 0 -> 1242 bytes
+ .../drawable-xxhdpi/cm11_ic_audio_bt_mute.png | Bin 0 -> 1642 bytes
+ .../cm11_ic_audio_notification_am.png         | Bin 0 -> 1230 bytes
+ .../cm11_ic_audio_notification_mute_am.png    | Bin 0 -> 1772 bytes
+ .../cm11_ic_audio_phone_am.png                | Bin 0 -> 1353 bytes
+ .../cm11_ic_audio_ring_notif_am.png           | Bin 0 -> 1641 bytes
+ .../cm11_ic_audio_ring_notif_mute_am.png      | Bin 0 -> 2245 bytes
+ .../cm11_ic_audio_ring_notif_vibrate_am.png   | Bin 0 -> 2695 bytes
+ .../drawable-xxhdpi/cm11_ic_audio_vol_am.png  | Bin 0 -> 1690 bytes
+ .../cm11_ic_audio_vol_mute_am.png             | Bin 0 -> 2245 bytes
+ .../cm11_ic_sysbar_quicksettings.png          | Bin 0 -> 15568 bytes
+ .../SystemUI/res/values/candy_brightness.xml  |   2 +
+ .../candyshade/KitKatVolumeDialog.java        | 436 ++++++++++++++++++
+ .../systemui/volume/dagger/VolumeModule.java  |   4 +-
+ 58 files changed, 440 insertions(+), 2 deletions(-)
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_dialog_full_holo_dark.9.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_alarm.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_alarm_mute.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_bt.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_bt_mute.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_notification_am.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_notification_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_phone_am.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_ring_notif_am.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_ring_notif_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_ring_notif_vibrate_am.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_vol_am.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_vol_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-hdpi/cm11_ic_sysbar_quicksettings.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_alarm.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_alarm_mute.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_bt.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_bt_mute.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_notification_am.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_notification_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_phone_am.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_ring_notif_am.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_ring_notif_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_ring_notif_vibrate_am.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_vol_am.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_vol_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-mdpi/cm11_ic_sysbar_quicksettings.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_dialog_full_holo_dark.9.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_alarm.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_alarm_mute.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_bt.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_bt_mute.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_notification_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_notification_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_phone_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_ring_notif_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_ring_notif_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_ring_notif_vibrate_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_vol_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_vol_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xhdpi/cm11_ic_sysbar_quicksettings.png
+ create mode 100644 packages/SystemUI/res/drawable-xxhdpi/cm11_dialog_full_holo_dark.9.png
+ create mode 100755 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_alarm.png
+ create mode 100644 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_alarm_mute.png
+ create mode 100755 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_bt.png
+ create mode 100644 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_bt_mute.png
+ create mode 100755 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_notification_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_notification_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_phone_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_ring_notif_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_ring_notif_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_ring_notif_vibrate_am.png
+ create mode 100755 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_vol_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_vol_mute_am.png
+ create mode 100644 packages/SystemUI/res/drawable-xxhdpi/cm11_ic_sysbar_quicksettings.png
+ create mode 100644 packages/SystemUI/src/com/android/systemui/candyshade/KitKatVolumeDialog.java
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_dialog_full_holo_dark.9.png b/packages/SystemUI/res/drawable-hdpi/cm11_dialog_full_holo_dark.9.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2edc932ca7147e37867a85890a0a1254bfa9c34f
+GIT binary patch
+literal 1194
+zcmV;b1XcTqP)<h;3K|Lk000e1NJLTq005Ez002G+1^@s6z@<VP000DWNkl<ZcmeI5
+z4QkX-6ouc-WM&jmyM*%BJxG_~2E=U$sGE>K5jWs2bO)uIXemfL<2cFW`l7FJIXvQ>
+zPN3=Q`QVUregp60<Ta%)qN?E#L_`C5@TjVU12|YDLV}1^fshfPNQ5F0ibM*d4tGEz
+zp;(AU#u3Rcjled?G^8Wycurx=-E!4?3M47H{k&XcQlK>W817pihJ>n}5{WaE>0wGV
+z7!)ceQ~e)_B$Fz$4d!QjADIrCX`L=a(pGVcL76;rB!N_p2!wN`>CKH4(qU4>>|64u
+zHb)y(CbJaS2br*)CIf}S)`9H$z&;3-Z>8GNMkrBzbaeFW^z`(@VzGFws?T9|ACT<h
+z{`cU%<F&Bwe-HkQkGY@U^EkYpdC=z%Juf0Z+qV67et!P(=H_NSAfjL^i9;kSQGJ_}
+zlau#XS66SYudl;yx5EP^50I*=Ue4$9x5vlFa&~t14yGrj$v~t;?P#N!5oz9U*XwoP
+zM1LhJ1JZR}*lxEW@;c^&kq9pbNKU3oMAX|xDNmZFdC`AySrAq2^P(SP81otaLKT3@
+zGto9}wCt0<Fq8>px*g{<=5<ygaHjIik5c9-i%>dbkur~&xf{tK5InUlQVNC`iSX1W
+z5EKc?UO%eYNRLn?yjBPTc^WCesm;h#G6W<_Nv<5wNRnx#vLV<;;%_AXq`MBKLu&6N
+zdq^b5-`h%tfIvBk#M?+RAW``uk=cMuvTq{^1k5ZIf@2QZzmZTbV`sS#9B1&r|LZ>@
+znQf^M|CkGk<UveG@$5h5mD5Z@#4i#dZYa|D5Q;=75}`<hA`wE72t^_kiBKd>TS9b<
+zMp6?}Jo}G%<*-ikTT&$cF;`C`X$ronOCbdV<E%L^kZQ<ANN4s*$-tOHKrUY+X?`Il
+zQaHPm&O`?r3GRx6wq<2%+xAx=r7mx?8jvXAY$T8f+o)ZwRzK2OI;0@_^{&?I_4j^^
+zp_M=;=kmxPkQ$NNnC9~G@^jNP^W}2+N<<c6L_}o#_xfKq`uE{$M*7^*k6%?ckslWq
+z7hn1@HZpbSgGVGa3ATx>NYUJzxb)wrxc@cgX<C?RX%-)dffX$76QWQEP0BXrcg!Z{
+zSIjzQ1tOVd0!I?+X(Zc5@a45RHL7_{esQL$K#@8a%RU>E-{~=Er8_nfp3=;h&#Xk|
+zz!oX+f8$dUi6X(-WowcZ31m_Th~%4OH}EgK5wttIrcRiINE9jH83s>rDH|hK<C}CF
+zku)NafhrV`!b&s;iDtNP`@KWdh_K7b6a!MFR?17H5pN@jxd16C8$9jd5^*5XL>h^W
+z1R~+I1>31LaWoQ=nInM=ij9OTdzlyk?-8OfZa8hp31ub1IZ|FEM=Rwd+u_6-B9mD!
+zfGCbD#LASm`(2c*odzRal4n=&O>KBn8<5B+5=^*3Bn6u*kf^NNZ1FZ*7|l+!4Yl(C
+zP^gYK{(HPP{>ve%%3F~-;jKuqjS?dIPb3kviEG`^Hb1KJ2XP+mMhFJ5?f?J)07*qo
+IM6N<$f{lwLi~s-t
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_alarm.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_alarm.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..1b41de4f70cbbc877427a9d29b92e6e800429fb9
+GIT binary patch
+literal 1252
+zcmV<A1RMK_P)<h;3K|Lk000e1NJLTq001xm001xu1ONa4{R=S+00002VoOIv0RM-N
+z%)bBt010qNS#tmY3labT3lag+-G2N4000Sga6xAP001xm001xm&hCs?000BYNkl<Z
+zSi|j>TZola6vu!2`_7q+gO?nn%o0fhGgF&Tih0nigz17vMbhP|5`qfsA%ZS%K`&YK
+zP!EMzK}A6~6%5Qs!Z9iw35{NY(ISYM%w}@Z=A2&--~P@;&zbYtQxCJw)7g9N|9`Lb
+zt^HpMrfu4$Ep*;;N=FOAbliym2~a!NwGLn3?*!C#-Fz>h+TN+<{wcL=p&eM#1^x=&
+z=YBC2gK7LF1XAEGcCnl)Nro*2%<Pw#h+7?1_lPBf5g>Y$#dp<lpSEN$$<~VzB;rip
+zQFWi|#b9uOYaMXFwJtOjag94w-R10fst|k-XSr8B<r4<+a-Vd+r_JrO-}#)2#NZZx
+zR|mbg0EG>LkJM2I#EQ@Qhg!4hFMjJmk2$I8pT6K+vEN~JuQTG=E(EFgj5^^4aiL$S
+zdf3NYYLA$BflJ-u0ab@wA+B~reX(l{(P6cJtB;6_Jffa-t34uCyv5#l&%}ovQIES)
+z+^p(NVmft-g1AflSgbgx4!cH7>=Bo#8^y9EQ*pUJs7Jj-d|ln2rMNReDy~=0*e7mN
+zM_eVAV;L@29}-Jquq-a~xca7er6<+fri{TvT;gkP6IVH*J{T)LBfmMWl$zecCbee2
+zc%KhAYsv`fbyN~xR=+f4bzvjAr<w?|)eqDioj!2V3J)ZdnB+n>0^5-kAY?)_4=4j6
+zH0#b=!0pVXMwxTUw1pr5QMj&Q5o7EDs!bv`1E>Jn@P;q=nO^#US}>d?d1r}T$nUxs
+zIKppd#ajX9X0YZ#2gdmtxQe!N+D1(wCgT_q>fbB?7d4+U!%Kh>VD|YDge*C2jtsDZ
+z$?VJ2vt6a5bs{(c%m-?O2r~)n;1HLwldGwcSG&L*V1j}TAuGLg>aWhs-gaCM;v9FY
+zLta{MLfGR`_0BFb(L@l$UPskiBMeP_qU?5c$ociQbc6br3%We9CV~v;ZS}qU`Pka&
+zo>%u-iEsH;b$7vj770>ugR1LV-Yu~+<D*d!vCoM-LB$EOG<~QZc3uaHd%atn<DmL^
+zzE_+e5f^)0-Ro>IHLa@>hByRN{8T;Rbp<<e3q>m4=$QJw*T<N$!6k|RR(eqV$IXpW
+zI3I#sKS$J4zTxUPNo4U|>r0NSW8Ra)w<idlC;&*QvV>O{0BZcmAx5atOCL)~2<+!^
+z4wH78|B6JBrQ;4iaolD*<7aL%ZIp2*>porQ<L!L<Sxgx?!!Y0Q69q=!E^*cGl_Ir<
+zbDVUOT;!$#>6$njo=IIAYZ>8x$o#ZT+yBx21&L>DSFzjBf&c&j6m&&cbVG7wVRUJ4
+zZXi@?ZDjy5FEcMOG3P(7VE_OCC3HntbYx+4WjbSWWnpw>05UK!F)c7MEif`vF*rIi
+zG&(XeEigDbFfb1nF<Srt03~!qSaf7zbY(hiZ)9m^c>ppnF)=MLGA%GNR53U@Gcr0d
+zI4v+ZIxsNTB&O~F0010xMObuGZ)S9NVRB^vL1b@YWgtdra%FdKa%*!SLsK<zwc|Db
+O0000<MNUMnLSTaLYbrVb
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_alarm_mute.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_alarm_mute.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..45ed7b603a419247ec2252227c1bcf6b7fb65a6b
+GIT binary patch
+literal 1376
+zcmV-m1)utfP)<h;3K|Lk000e1NJLTq001xm001xu1ONa4{R=S+00002VoOIv0RM-N
+z%)bBt010qNS#tmY3labT3lag+-G2N4000Sga6xAP001xm001xm&hCs?000C;Nkl<Z
+zSi|ktOK99x6vy$;|Noy!r%Cg$&$LM&wp6r>id9OhRV-4$;sa@sf-ZESxD$2ZN(2`!
+ziVqOPg&-<ov8cGPf})F}C{!0+Nb3u=u~t(pO%u&?W{!)QNivhkn4O!P+5G?a-246A
+zd(OS*e}_d|v_(ticSXyNu|Ukco~ZewS=X3Nh-r7s1tu-vmBI52j7EIrX-?0y#oQC2
+z#~xddgb+#fSL1ASgXKttynI94nhVUDS>h^ttg~TyQq%OR_3L-Dt;*UR^-MEfZeD!B
+z4!!up57p*^j>sfR{xL4_tyJO{mwDG-eC~ajQVW4u_+3_*@}ut+E!Ag@9yzH**_083
+zes#eK6Z(8;J3jC^$}N%{GqSs_GU=qVGFxociE-m5(59duHRgmt+a1%7*F30LNp;e4
+z1&OfDDn%!qwbTy1!g&M!G^#9-Xt&ZvLk8{jwpBRn37y6iwXzUNh}Cgd+#OejSQ>ld
+zVC;|0k%kbt*bvJ?^;sN@k%)+RJVbxo8S5*AR=X&$RnDMqWv;ctkT3isr0B5IN@Q}1
+z9(KesMfZD7qR$dr<QlhXy+DFK>y-S6tMvNY2}4qq&Do};j6~6sUY2voU0%0FIAz>w
+zYa8=AHwPnr7S8LkQOPO8lIfih@;XrVyhm})L0`Js<&L}PJ0<5el&Ly_B!XdIOR-+N
+za|Y@Lbh_k>%$pA3v;$5{6|~vpV&%LvmXx{>MI}s$vP`d%frbSS`%LO1hwznsPRlF%
+z#iTWsRPq#BC%HD?E*-||794UeSmC%^@R5CflbOO_{#MXEGsAfW5=qV7E^ov{T`-Hb
+z`P2@)<#xl;YEdW|(q>tW&}tXWSewjP1AdQBY{d)iRh~|Lf=Ox9qSHbkoAs$lWQy)|
+z%vwC*F`4?B6Xvz~1SXUes`ymN1K!bP%0muYZ@KbJ2}fSk*U<kK7**6EL#pI)ugV*7
+z$SXG5?HZlcZ(W7aZOZ7v1p*^Rby|&*=RAww-Qhi%K?Az&vP@KS+O5-si_JsTd<BU~
+z7mXQ~dc$KlW1r)4O2(b=gC5seQe8#AB`z4ZP^;F|%c4Cx<5)yQoQ(cz{j7PfjC<my
+z5TZNw$KA1RZXKN;FGLoiFTRY3h)<)Z+G3W(=GYV>AA90pTwn7n6rT%mMVyL=h$B%5
+zkyXC-brK?ropB)cM|Z7dVFFo*opClIB3=y96DwzdXN0=q#yAjn)WXvopEL?cmEG#7
+zZanQNtK6Vyz<^7$j$W63n=Cczq;s`HnJhpcQ*xURQSykFBsy)gR^GT_mrSBfw=M-!
+z27P0=6@IQjs%(o-^tsPbIVFK!8?022m!fRSgbU92L$t;>X^&LdE?qvBQ#5_4Rj^!p
+z^=;IU(OJHQ->$2@LnRk8z3MQHH}4kz0h$V^214EKy|M2C;LStS%DHHZ_P^M_eku0$
+zy)@1T0000LbVXQnLvm$dbZKvHAXI5>WdJxYF)=SOF~LA1F8}}lC3HntbYx+4WjbSW
+zWnpw>05UK!F)c7SEio}vF*Z6dF*-FcEigAaFfg2W{0#sA03~!qSaf7zbY(hiZ)9m^
+zc>ppnF)=MLI4v<TR53O>FflqZGA%GSIxsMBe_Vk80010xMObuGZ)S9NVRB^vL1b@Y
+iWgtdra%FdKa%*!SLsK<zwc|Db0000<MNUMnLSTZ4O?H+5
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_bt.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_bt.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..597c384cb7af91d1fb4e3dd1237948332ff6423d
+GIT binary patch
+literal 1009
+zcmeAS@N?(olHy`uVBq!ia0y~yU@!n-4i*LmhQHi~JPZsBOiAAEE)4(M`_JrWU|`@Z
+z@Q5sCVBi)4Va7{$>;8ZQ%L*LRVR{+Pz3T~QU|_oD>Eaj?aro_Y#|)8hiR1P8X<eOH
+z+^(z;SU4+gyU4-G?k64jgIN4+E4~E1Iw-fQ(M++)OOf&5WOi5nldi5UPEB3M=ebN+
+z@K$xYkYUBgfM}E5pI;}YO*ehF?z7n<j=y5l5})n;|Ni&A-~00K9r*ukqi%?F+Mg+x
+zCau_*sQYHGYrrYBh?tQ6MM*4b2PAe+G|}r?<voQd`A*UVH^b#xN@@K6o@Ku?a*`8v
+z<xyb%W_+Hb_f>~P!-4%*9tjvWD0SKJ2{Lmy9OL?bL}3?$PTj!-<FB(PbkAYTI<t8-
+zm(oj}`=2cKga%7noL60N?ERH{y)QU8SU66YnI*Lws?T69GxYCe^L!C_Ggiq!!C9xE
+zcLUo*<`1&r4TA4B_1{r3YAUL%OVoGYaq#&Q*<*VdQaa8anJsZ-?Y+RS^WtZ839s_&
+zyuD}btN3?Q<NkebVkw+#9$NcAuF&gh;r1UcSKaG0mt}uilf=@|dGJbP=>L+*k5}pa
+z*wK^iJ^xd_f>5*ZD!VVcqQa$L&0#+J=!@$8HV(B%k*3=>wC&tKYnuPBsrAegyY5e)
+z_xx4Y;-oNNyKOgFU*)7vQ+#!?xcbNc;@d(mSN)nDxjA^PyPcuv^4n&S?{_SDb=Bzn
+zwW-br&zxSRXZa>GwEmNHc<zeJuRShry1+I^+dHd#^@VdC$Ja!M*T30+p=rm?9MSKx
+zW|>>NJO%rwR~N2X9~Stl)bDC#`w`wpOI8U#TJXcU(;}wlU0USy-<Af4xBod9sG>Q$
+z<oD&d4#$kAz5MC*nuB9O<8zq@s+OLgRaiu(e(uWjV>&I9GEwEpM27DD2e=wH9II~R
+zo|AEMxyh2>nOje5Z&v+U*0kqY$m|+7=A`~FbCZ6px%1@C@_ixVvTLU;iga}{USwtM
+z5%EOf^pem${kaieEq?x(d^cfEjm!c*o1V%2x0`!yo(gCiewupLMdtJBAKwe^xF=-n
+zUy&AS&onz(`KkSZ_8-gh|1+*GGkToMm><Z%z#vlM8d2h0l$uzQnV+W+l9`*zV5D!X
+zZ)o`3eqAC11A{6^J|(dv)hZdJD3!s;z|c_Fz)07?IK<G{%E-dX)KJ&J!pgv4nWph#
+z6b-rgDVb@NxHVia>6T|;V2}aX5S*V@Ql40p%HWuipOmWLmRXcqo?nz*tl%7MTDbMG
+R83O|YgQu&X%Q~loCIEu)xx4@X
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_bt_mute.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_bt_mute.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..298db927e52c84567793823df0cd239ecb8e112c
+GIT binary patch
+literal 1214
+zcmZ9FYgE#A0ET}k35tqnGeasBZJC+;EghOeLCq*bQe0qaLHsEy6OctNGc+x0UYTiD
+zu8x<|a<#6r(*>2hjv?tvb7hENR~@vP=-k@j?Cit#;r;Ty&vV{mOh%lO1Kt4u;6z^+
+zlL!DHS%XFb0RF^4jsO4~-iEjs@bPGwS_uHK7p>!D0f2F}1~Kp~cg|Yw6H#~k>jKSG
+z@n!&Q>*z657F#u0y>ZWc*rWSUe@^ACo%4J-b)Ppy1ytfO73GPCbyR<<uW&VW<t`pg
+zzY&{m(s5kff<)$X75EZ7)-Hq)aq=7@(!?_|-FEW4%mIy!&uVIwM{Ax;X*9Q11$LF2
+z)bRD+G`~*Y@BhQBZkx0yRmVe;X5tj0zG-@6%7UrVs%iE^T#x*N^uk*~E&lR}hNcb%
+zp)%Q5`Sj$8<VqZ?`TNrvL17}JWLZ!ajC4lGu3y^Z4OB!u8pRB_QXJ)x{5W(uQ280)
+z(HCj^T;OAHbu%v1pFp6E>N0k<)GJT0*SgrguxD2<BNUK3#RdCI2gwD6$iCDM%7eMv
+zZP+T3%;jM(>TW@+Ch1I<cc0>J&YaJfDIhJPXhTn0P6tIN>mnbmo;<iEuTkObLu=`@
+zU=ZK57#*YA{G6e@gmTIq{&7Xa{<l2z>i_|FY)!njKl_Lr^A@%VTJl_glzY!MyMRd7
+zrEAz8&P*djsYhAzA%SSzV5ntIeo-Oc5YK)84!t;^@0pwjQC={%o!KN1H{DeIfMY);
+z>mrhh98^+-^Wp_HhS;uG56JB}$FDatnwM9sV7LWm3~?7dPR|}`DWP@yJ@UP`)X?{?
+zU#oX;!)piegOnLsCjFwn7K5?CNATTOV-t3kXj>cB4SmV%*@C-I&r7}idZ1d-u=^`1
+zLg_<I8?%2_k5M%III?_oQ*!U{UYpScBNyrPf$0&itq0y0?>kRquOGY7ZL4!5b#SIo
+znro*Q-qQZ$G-c#U-egg!_Y&t3bdH{K?844*@x+WB(Lk|Fu@3n%boRFioD#8O$15(D
+z!aKEuM4KIMz0n~o95RQb8yBS(4~5yWUiv<e`{#BL`Q@YRhq+4*aB|YNjBiZ$wkZ|6
+zo|TirOl`*Cl~~-h!}3cf`JG7n^tJ<pSXNkH_kOeZ@y}(+=<2Wu_uBE6wsPFnQ)R<g
+zwW$1xS@D29fb_9@8LgI-3f1m4Mm3?w<z7x_uFipIPx1U^IKEO}u|ED9CZd;QT18A%
+zx5w?N!?srF2f4<$iBf$^sK&PV9cpjN`uUq%GgvhjY|koZN}n{E!={ni!{&rpSDx_o
+ztOws2Ri?C5-S)A}!MozOmsrl*HJSpmn9r;F+CA&)36ve5dLHTJ3*q#lrilBNJI#ni
+za~$`rWIpZ9quQz(ec?ppM|5hJOmf?>Vtmca`H8>Wiw+@%Xjhf^@3#I90Qf{2%a%q<
+zV6Ie{xz~#&%zyzo2!etjs6C1p1OV`}0(`C%4&QF2U=U1#pg<Bi5Q11xXgDc2oJ0;J
+zeHKn4IYyzJ{v%{$@`Zxz{|iufaPU8Z=um1N0Dxe9NXisQWn2jisQgSG?6p=Xfn}MJ
+Z-C17INg?8!<DmcmK#yg_T&8Wy{~Lox3%dXS
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_notification_am.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_notification_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..00e8f8aec72845e04fb832a69019e2d67d926233
+GIT binary patch
+literal 1015
+zcmeAS@N?(olHy`uVBq!ia0y~yU@!n-4i*LmhQHi~JPZsBOiAAEE)4(M`_JrWU|`@Z
+z@Q5sCVBi)4Va7{$>;8ZQ%L*LRVR{+Pz3T~QU|_oA>Eaj?aro`D{oSJBBFF8^)8g(N
+zS5xRp3p6-#Oif^t(-y(Cmm<1i5BxuH=~8NRcf!Wr1qwHw^ams=I$nCYZV5+6ugcp;
+zc1rnmH9Bec_Edg;_SY!0rF_}U>hnAAzqfpTulii;)-|cR^Y^#>%sO7yxMJHhCihc6
+z1&X(rR`iJYKK2q8JRyGY%oPjHeJ8)y92XM|_`uJ;C*^`l<b*D>9UTWFc;Y^9e6N$^
+z_0U?r`mDk+w&Rk~vlg`Me{xyM<a;wSd!51h=kuyEeKtzf2)v)QYG>x@|3+<BVtn^T
+z-(Jrm|J&v4nXLa`cb4yY{5dOSZGF-nlh%%j74foWHvU(umGV{}c2jZwTDLVz^GC#<
+zm1)AAo>$$K>{hrXclqp%T$`il7A(^^$G1#FKfGA(*W7Hc-LhsUm-}a5*`~^tSJ1ep
+z`Hu>NdWQV(jyc?S7#<nScR11by7=>tr#(MkJM7bNWqet@F_=011><q61IiDSYID>z
+zUm3hBtZD0SY-$NE32%G+W!KE<lNshDEZ+K+dujKA1dGE}!ks^>+*l58dgkYKDY4=R
+zW4LC=a-|yy(~BnGW??mCm(f+5(9)A0^LEb^&g~0=l|S%!oDh3*#>3|Q!ZHyHS+g#e
+z&w8&HK0ms0ivRuQrWxjM4y}m3>e*1cuAudAmdP}k8&7!+j~ZRo=%|hNnX=_m{qDs#
+zrvBG|GhJKUE7te?uKOCNXRWNx+xaxkRO<Sr+VgsmzR@Dp!PbTa7hV+1-1+Oa*N0N~
+zz9akULjqHlm3}^X#z$A@igNiKiG%BJnS7kFe(R^=Uw8hz)vr@_`}|<Ho>XE=&8&RJ
+z&Yx4m{~WN~$8_)WwEaKk+V(ZfSY#6a^`TI=eJJOxvMaBvzMa|^+8geDmc>=+UfBKL
+zn`hjR-dlI%#1r8-XIVj;FY)@_o~&Z4`kyYGEcv-{j=sec_kS{1ryp3p!#X*ARjjv1
+zr<(k}|H6*Gg8!ud{NWI*-Z*V5Lk-K`xR3Kcyjl{*z`!6<;u=xnT$Gwvl9`{U5R#dj
+z%3!2#tZ!)e+<sjm0|SF9NIoU8B-JVzq$ria$iUE0*T6{Ez$nDf!phjh%E(C9z{1MF
+zfM47&8bw2HeoAIqCAtP9D<cbthU+TJ-Z3yR$bf7J&QB{TPb^Aha7@WhN>y;nEJ`iU
+cFUl@fa1J&t-1^vzfq{X+)78&qol`;+0A{7XYXATM
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_notification_mute_am.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_notification_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..697cc925493577cdb69518dea4cd5949590e0367
+GIT binary patch
+literal 1249
+zcmV<71Rnc|P)<h;3K|Lk000e1NJLTq001xm001xu1ONa4{R=S+00002VoOIv0RM-N
+z%)bBt010qNS#tmY3labT3lag+-G2N4000Sga6xAP001xm001xm&hCs?000BUNkl<Z
+zSi|ksONf<a7zgm*_nmWQw9HG6lMZTFDT*O<Axf<bq7V}yEL3b01+@rTM9{{K(9T7h
+zf+*S)C0N)+69N~JQfL<%DN0jPD=*_Dj+eQd`JNW@&3NXVZ!Xy?nE%<l=RN=Pf1dZb
+zy)P4(zy$vPNJjrTMrKBVQZ&*=F%Wfsy-JR{eWdxi!9+5Ke3CCprkbib7wvY@1=S&P
+zDl<*EFwPUy_#S96Pm4*)(tN*PrrTL3bfBc)OuHSmQ6k21f*S8<Sgch^zf1^$B>$9E
+zbvop{n|)##p7oY;Qmxf0kK%t=WU-Q}{@js@GODV`^k^2&TV|KJ*l!Q|#|TkPc<!)3
+zugE!}?2I#L)v78{@w;z5=rdFBxhGtbBz4tQaDqHIOD)hNsd1s?ydx-?qpIStcI&;X
+z3Gdk~k;<aZ=XAJo49d4zsHct_nm{v3+O>P$b`^<jHfu)K=xf@zC6p{FBIoQ>>Y&56
+zcpa&iz2sIal!}5;7otQA_&-%&LGL!@2EOu_H#{ekdB!^ySt`}$_?S6}fhf&3GRh8N
+zyC;RqHrQpE+w`iK?YOAVK~a)RrpXFABy*jLKG)mnVVt(!KKGcb7nx~F^+j52AW>-;
+zWdq!9ecF8LP8{=?pRClXHy<G7qP8tA(?*0Qr|fsT-R9vtYjk+X^jv;Kq=ma#f&2;k
+zthCoWd|`zyt4tqO3fXuKRCP&*f)r?S!~tvV(Si>=Vv+|;sgVz<F4gfENYF8~9}*Sq
+ze)P1DOqO`fMmM=%lj^YGq&gIgp0q(da8h@Eg``RjI_wp1OQp7W(R}wxh6doEPPdcP
+z59^Ue#bw7-^eYKpJ8qj-^QPLW;uc9=8E49lxjg7!EgCy{fb)wRwdwMWzrAmROpm90
+zsI1SQW)6#XrrBA)D!h|Nnx>iWRsF2j9*^RpwZ62-NvW1$?UZTO>45&B>$M@Jb;wyI
+z{n~u&Zk(`2yXEG%g33@qhE&BV-|8NaPsTP7gD0z6Vy8v;!D?qLH%sr(>w!e7q}y)}
+z%Lct4(?E^<eRgQWUXSax%5*(BA(2Q`UGaybu3QaGQA-yYNM%;rZi>VXn@qCGY3Ix^
+zIlq%HyQEX6Dx=F6#6Qvyo1!nWh<G!^tXLO|2OboWL>g%%`8SaauE&iihu9Pm)ri;{
+zVt%ZPd9_mY(*Hsn1ODF?=OW^T5DQ~<%nWtnu1R`Wh}OiW5S3UKH(Zs!HWVd!AZ=;>
+zm>sbIuiXHtB=6S$C_mcEZZy&aCQyri0H8FBi50|3cmMzZ6?8>dbVG7wVRUJ4ZXi@?
+zZDjyBFEKGMF)_hFBQF2|03~!qSaf7zbY(hYa%Ew3WdJfTF)=MLI4v<TR53O>FfuwY
+zI4v+YIxsK{KnD!~001R)MObuXVRU6WZEs|0W_bWIFflPLFgPtSF;p=&IxsOhGBPbN
+zH##sdaDQBZ0000SbVXQnQ*UN;cVTj606}DLVr3vkX>w(EZ*psMAVX6%akb+%00000
+LNkvXXu0mjf>FX=E
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_phone_am.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_phone_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a7d67ab5082b8cff32a6d2f78f0b0f4a370eca9
+GIT binary patch
+literal 943
+zcmeAS@N?(olHy`uVBq!ia0y~yU@!n-4i*LmhQHi~JPZsBOiAAEE)4(M`_JrWU|`@Z
+z@Q5sCVBi)4Va7{$>;8ZQ%L*LRVR{+Pz3T~QU|^c!>Eaj?aro_Y+YAv$k>mf3ch@x>
+z(|6erkki8A$kf#8s^uuc%`GbGnVu@H*qV@-nkaoVgwavR<zn1gogC$f8Xdj8D>~X(
+zoHtp2-hAWc-n~zncJ9=DpIf?l`+M{E|L^TH*Z#UTfA6f9d(J%jC&s;CPr6FrpB~qe
+z3cVfM50)}^vfbdlqyFjEQubLF;}kc?ZSh#VBj^aH9g{(;hsM;bBehLCPAE;7$avk`
+z#h9UcN7LcS%yK^tCPd^jBnlqZVdy(l^njP`a)VFe{L2n*r;8r=6|TSjSNaIU{w9;9
+zl{S*fg&e!*DeX@?ni0D4m`LdA*Non?CT9t#ug{IT=>7GQ;i<Eem5w#PTPtIe&XG84
+z)gt9ToTm;O`CE1xxX%0*=XzB8E60g~1MJ%rCb`{VZ*i4LUb$+?M7C&G-L~HjZhSV`
+zatQ+LKX@!`3KUiLKa|j8w&eS9XyMkq9iO@~6+%zXW-2OrAevb%%lcf+YhPCS?-}a_
+z{0(jh1-`vENg?NYVTjS(NBR#=G<xP}cWr3(d}bjVcx>xIW2vCIjF)rPUz)41j%nVU
+z>YQB9t)3pdh1@5YAL+IWa%v{2&u<7VdLY}}u|<1jR>#Kxf6EVZvlY8$FH9DloZl!N
+zTfTZhNs|P#jNTsc^_HjW?rrzAWk0il{i5%2-VTw%&Z7@j6#Uwq`>ZjYb%sXLJF!3x
+z(=#!uQ{#<4b2yi6$##%VYG`*XzJBrV;}bI-f96FWk$k4@vHSN;CFVfc?y5uO1+(Wj
+z9H02`L?r9JqAkZa2dhqXm3g9f-$~BK;PeHz*p=OjR`Goei_6%4?)99$>_~l+g|0Ur
+zEl7C8XxcG#;$)SjPJV97HveAH>>=u@q`&^riv17Wy`Ffs|N3lO%lLI|{{QXumlub(
+zbTPh7V_;wqDRGS`aV|<tEXmBzQwYh-O=U3BH`X^ad~Uxkk%56h6(paMSdwa$3{sTJ
+zU}RuusB2)MYiJl^Xli9>X=P-jYhZ3=V34;_{5Xn+-29Zxv`X9><ln5XW?*2D0of3o
+vpH@<ySd_}(n3A8As^FGclv<u&lwGXg9Bf*+^|2WP0|SGntDnm{r-UW|FED@1
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_ring_notif_am.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_ring_notif_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a89f45f5b970525710968f16d7a0b608473714ea
+GIT binary patch
+literal 1196
+zcmV;d1XKHoP)<h;3K|Lk000e1NJLTq001xm001xu1ONa4{R=S+00002VoOIv0RM-N
+z%)bBt010qNS#tmY3labT3lag+-G2N4000Sga6xAP001xm001xm&hCs?000A!Nkl<Z
+zSi|ktOQ=;<7zglg?|tsgTi75<3wwdlpoc+{WKmGlCV@gl&_Ku}GOI!K7>G`y2LuHY
+z6-^R?N-6>e*C2=*6%qznPI_P#h$$JV_nfnT4fZ<w>~qiYo_lV?{3hqI_WJ+7|MyyZ
+zMVzy9_FpX<^{3uiE6V7e^|7TAB=|ha=4aMl%cF=ggzD#n<kdcfu)=m5guKQYd@9qD
+z4X=%d&lJL4enQ9HiLP4Dg_}L=UaJ#$F#$<}&xOZzaT*6*A}WvwEnyqlN?&`ziU}xE
+zaB|@lbac_d?w*E3bdAkkv|ov%Hp`Mz<0xwQXOf4Nb?`_tOtsP*yyX-=a?$8a4O8U8
+zI&;+U)wknr>_f;*TPBkUYkh<LF7K@`te_BfVNTOJ_)<&A27)=IB`o(ozA)3z)WSKK
+zO_1{`b_%&dxW`_PStS%&!ZNdXZLEgm!6!omr8#`3B}@qqqjb_!GMScemBaK3dLe?A
+zuoLYDcv}~L+9>2Q;R3gL)n9m5kw`aT@Ax3)!Yw+DB$qht9amJF8%ozWfR|I|mN|r*
+zgnV2M!oC!w5+}Uj`nvu4gJeor?FiNj)53N<S4Cl59c`p;viDMI8&#f2riHE8m4b99
+zKJM#WD9xF#&`q7Xsux*<S~Fp#Ilr3`!U}D_I<H^MmE}VmMTngdkwq5WxHvXPL=n*(
+z%UShg#L;*=4#Z4EM4X5{@ok(v1M_^_Q;&<|t{YY1^^>)}#Sgq(xYjY0I+&HE!7yAB
+zP4H|{B=vFgXi9SjFQpzC&O@tz=qyr2V`zVnTCRg_gA@Zk=Zl)8Bf@l<AJI`Nl^zrW
+z-e$u2cGzmFab8S7Q3&guOa)u&*dqEJp%7jGpSgM|M`s1`Kuyra4v}=^!dho^&Ec5)
+z>RCGxMehXeBn^COrI4EvKCE+8;!PL!Lp2%2ljzpN<A_aWgtd*K*ww}lZmqI6NwO=S
+z?suv#+7btCwP)VBQLS!S3Pnq}!*8j#D=nj}jqgp(pGJ#SvC2Mlby7&mA%YH`pGd(x
+zio(;*)Nf3q{GY9+@g(@s=<PyS<MTA5x<lUo?8-&FyevSGB^?hrgfa!HRBGddb%U>G
+zOVyDJ%WX>}y>t5)w@=gsV{~M~j16`>>~DW~-KA%PpZNBWcIDO0CuU+g+VM}!yQnOg
+zV1T5EGTnlTFdBZzmoJ0+HGiD5|DF8{UT-Z0z2xg;0000LbVXQnLvm$dbZKvHAXI5>
+zWdJxYF)=SOF~LA1F8}}lC3HntbYx+4WjbSWWnpw>05UK!F)c7TEif@uF*Z6eIXW{o
+zEigAaFfhB?6rTV903~!qSaf7zbY(hiZ)9m^c>ppnF)=MLIV~_TR53O>F*rIiG%YYU
+zIxsM@+SW7x0010xMObuGZ)S9NVRB^vL1b@YWgtdra%FdKa%*!SLsK<zwc|Db0000<
+KMNUMnLSTZ+m=7ob
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_ring_notif_mute_am.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_ring_notif_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..d03badea78497894b626f35cb39005f2fc4d903f
+GIT binary patch
+literal 1398
+zcmV-+1&R8JP)<h;3K|Lk000e1NJLTq001xm001xu1ONa4{R=S+00002VoOIv0RM-N
+z%)bBt010qNS#tmY3labT3lag+-G2N4000Sga6xAP001xm001xm&hCs?000D9Nkl<Z
+zSi|ktTZmoN83*v++UGKplbK{@Oee-9UfMJ^O)nq{4HZfo4AdYZh%`^dfG?IlgtYXn
+z75XC5gi`v{hn5OnN}-5I^OCj!n?@8;F=!AKL!4a9Wim54lbLhbd-dV$9M5GYbAt9Q
+z-+tR`t^a?0|Mgwg;+EaA&ud|jNwITo5L-V&@A#5{0}#Yz{)g`I1X(|1abQoQQ5$6v
+z(=N1tLnnNe&+4%i3F3A5RlZ|Ps$|wb)w_0I)U?Z-HzXnJUY`skPsF#3xMtBs6&qSg
+z<m5$7Pk7Bsz9NgsO%b%k{;G}Y%C0!3X|iK1(ex89D!JR%z9YCXL0g`+?$s0o=PkHm
+zLLwpvQqTCkf>}Eql1SsA1Re5xLrEs6o5qZaq4wI}`4!IC<*1UZ7iA@h0=8JMAxJEm
+z$Gl(!(U2GX6em6CQ;!)NK%&_Ga(UL|@<fTMCKeT~##*oW5srDtDP@@r{X4v|2NBzp
+zbH@`^&@|<gjgHufzx$yxf=|qwY@JP9o}fJxBof@|4vpOHXc57z|Jd%RZ{vB7niWKg
+zE*rI`SEQaq%TuxJJ{1`%()NPP0*Y$B=ViC!p#2i}nDDmLC3hJ!)6LLB5L+B~+N7Qb
+zVXwapkNLAv{LBFb(U*<+*tDxsqb-!swWMFA+cc$8&5pkbQat4^Mm6kpK#<9tRy2XC
+zMjl-&9CBhrln5OKvmo<^vwq<ZO6EN7PZFyXF{5b=H4VdqWOAb1wTq~z?x^z)dKTyG
+z_NrjqPPgN#x)G!n4Y}!B6qQuHZq|$T;R8GU+t<-BWHlOU3i-~9H&u&r_$yu)9I^+;
+z{lG~(Y!Edx+X1|+t(0hG7aXz9KkUL`-#4Xb)B@HRR!7m0MoyCUk}XA$spp-yY|2sF
+z9QFWS_OLlYrT`XvWEvG^^C%cnGeE=1R0WiM=uJBu_BH(09;rl><k>UlEi)KbGL5p5
+z+R7dTTvk%_u6OKq$Q}5lebyV7<%&17x<SNd4VO?+Qq@x`l0Ni^)6P2KeLwb!wVIyx
+zYny!6>O4}CyeGGs&IKQt$Eaef9NxH8K*KSa{eFY0z5Z&eZGsXgDO}I-AVw#1%-b|v
+zX`zJW2y(B2)N_80i=J@AH*L{Suqr1A7CSc73W%b0=FRB|+Wu-9WQzXiNlbaz3HRHq
+ziD(22qt@ki5KS8KVXHNTuHAM^6h!O%&69Y?4kz-MiGs|CA}XS5@>6buO)B}cUyfdh
+z5~&A0f`573w1U*z)>tK#8MfN2ip+eM6cH!QxX4Ojno7LlfLHA{Es+Wqoyc#AWfK@z
+zy?(Rn@T2BbM|tmz%O#?yEU4x8&DJ4qcdweV^Zsj>DaSw4x}(j;e#oVwC};>mJLx0d
+zGww_3ChSmfu@k5bxMa!ePqfy=?l(XX9amK`WYSgV5N}XImzQWMYsdQa>-z=MEjb2x
+zy?g-=kk3u9@)PQo-Ln6${SOmSfjZjAHiZBH02OpaSad^jWnpw_Z*Cw|X>DZyI4?0V
+zFEKH}KqD^z001R)MObuXVRU6WV{&C-bY%cCFflPLFgYzUH&ih;Ix{yqH8(9VH##sd
+z8p>w<0000bbVXQnWMOn=I&E)cX=Zr<GB7bQEigGPGB;E)HaasmIx{&fFgH3dF#X4@
+zn*aa+9CSrkbW?9;ba!ELWdK2BZ(?O2Mrm?ocW-iQb09-gHF34$HUIzs07*qoM6N<$
+Ef`nCly8r+H
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_ring_notif_vibrate_am.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_ring_notif_vibrate_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..41991067dbcc32a5b46d5e169e8b6c2ca56d3467
+GIT binary patch
+literal 1309
+zcmV+&1>*XNP)<h;3K|Lk000e1NJLTq001xm001xu1ONa4{R=S+00002VoOIv0RM-N
+z%)bBt010qNS#tmY07w7;07w8v$!k6U00cToL_t(o!|m5wtXyRo2H<zi%x>Kh2vq__
+zjFdxzLKC1UhO#Bx2q6R%jDW^KxghmIDDf0ff{=hWO4J|-R~!_vlm;b+NPw7VHBHNz
+zM2bR!4UvLYCADO;nVH9n`DgaDd-kj;*Zk{ZR@QvS_dEW{`={nq<Nr2KB@5nbn3E)p
+z2@O%CH6qeTv-eRgV>L?Ff^%S!-ASs*l1yb!l18d@Cii4WyoiQod8@=Gf45S^=l#{|
+z?s8J0Y80ydR#27SrZ^A(u~HmmCpwt3(J7*uS2DTyhWM0=i;^X_;z|*B;5u8-#k)3G
+zC8~k96Dp|0Z*jSZ_1I=wd>R|Yw6FVTQ8MeNJ}jCO`7r?H3wX_uVujanzKADqoM?%|
+z-Qk@A*A8Et*bkMM_8h({;#O=DaUpINO_iofoZ@kGb+O5j<-c(Xiv2g@Po~5g%=x4^
+z$jf#(co6<xmQ^nDQt@M#we!ibxPnT2ALod81V0dQExuCV=|4T(5Aa?8ElPgngJN7+
+z6xO3mmq@&7xj4qG&3*fZ==w@lxJO$X*Y;4TtAR=!=!HQfevX*};6myi@~8Vf?(3!b
+zcm**fuE8Hni5c8m>SHuV!<6_AzC6~0p+Y;>zi_swY&PrY(F%q*R(jVTdp_00pds$U
+z{UR>KHT%Ldf@36%qlla04D5D-_>di5cEE6eM{=BryBG6vn4y=)kKrZ}H{-$@`zsj_
+z<1l$kT!!rq5ud<gi&;Np|5|*z2A;yu5GUK}5)lvJ)Un~M#4`Wzw_b@&&{0d!TH-9+
+zRs&D7z<7aZ)ijEstZt}Ow%P5YW5e4JtMI63IdlRKii(z4hxHSr=Yv=yK8J6Pt>e9L
+zJ<Kl8Yt^P_AI51<)pnx27;nM3i`hRgqv;uM`IxvGTY3i72RK$^Ltp$D``6)Wag3cf
+zuQpK!mi-2oh-QCA8AWxtU7oc>{H)Bq34+`d=c8-ZZI&C}koL9zC&lU+yyL`48^uyj
+zqoa#ATxF>Y?>^?sk%vY6uFSn9wVOqmPJ7BIZ|mY&=ajKB*y2=0>`CHcyyDQ_*P5de
+zl|N%n7aeWzYsU}GuKu=ni#XT|xI!G^$4;zOqalv7bx3$e2XFhKWrK)(z+dcin7Dp0
+z_in<2H3|mqFZDgM6p(1^;5AohX^3wXt3U4F_^deD+xU!V*407Z%GEX(Ke`Me@}xCB
+zVvntw;vW2R(0A{wZ4`TL3ej>^*?9V3wedf%;H=Un-m*%ZjW?~>pN8G{<7mGyH>9L(
+zu2gw%SG``uavOYOf`K!_k4miekWPWAty`@A8n#<z{w`5B4HogEm;Eyy(LozGh`1eJ
+zDy_YG4>z3!>tUScelPlwX%S1!n3BDpg=eyBY|@N$Q>Bqks-Y{bIw2EW5cg5iD5mz5
+z)ry$#25O#uKQ7_#pNY=@0hdy(mY_fu6951JC3HntbYx+4WjbSWWnpw>05UK!F)cAL
+zEiyP%F*Q0cHaasgEigAaFfc(;`VasB03~!qSaf7zbY(hiZ)9m^c>ppnF)=MMFfB4T
+zR53L=Ff%$eHZ3qWIxsNR?Y`jv000?uMObuGZ)S9NVRB^vL1b@YWgtmyVP|DhWnpA_
+Tami&o00000NkvXXu0mjf?SyCR
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_vol_am.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_vol_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ea269330dd5a1d5596b048b6996d008c87b1193
+GIT binary patch
+literal 1226
+zcmV;*1U37KP)<h;3K|Lk000e1NJLTq001xm001xu1ONa4{R=S+00002VoOIv0RM-N
+z%)bBt010qNS#tmY3labT3lag+-G2N4000Sga6xAP001xm001xm&hCs?000B8Nkl<Z
+zSi|ktO{f-S6bJC%%v^6Ta&Kf<R)&&6DP|BZ3R?6fgb`6KYFV`EW6>gu+O%%b$Hv;#
+zDu}>{z@iqFgjA3%B18MO!pbmBGrQ{h&cDUXeZB8{ulind>6yh0Gv_(~bDnd~bN<6w
+zIV=BHicyr(+)5Rw^+sMgidLpIGh<cGG(f4g#=VZ{c;5#~^{5c1G#@D=%d#s;H_7f?
+z7%B4qjko5dh`f_zDu=Tp$%B!xGY3#bo=kEi$$Pmp$)+Z%At$Ql>2$W|n*5XGSdvF0
+zpJi{xBgK$r|C;ai6xq_6KbEzTjY*b9$^pGjZcAtW09EAiB;E9q?8;<hLz0`CZ>?S#
+zc`3=d<8P;>Jh9&jm7c3TjZ(1F-}nKSp)l=liJiD}wwtB7q-c?9JYzzyZL_bzueikV
+zHmKBi!%??8N6$b34*_KQRvOn44_L2mj|g^y16V@8)q0|^+ZM~MG1PxU07dh8v3G5^
+z&2}&Jb;>@#eoQp#frq?iAwI;lC}$#!&5EGXb-#6bs^cNGejNn|aXxCLo-vPDZKJKW
+zV-=DaLCnrU4>zJ#tA}>)Sy!MElZe`wuGevWo930Rg%bi4qGJ^*rE<WPu4Nv_G5g#1
+z%T3}_ti|sRTdEq&!dz7}Zn3$J$_lsXm~u#k8~o@FY*$;Q@UP!oWPEVZ++})VS>!y#
+zVofz&j)VTNP$6my`xSSZ05fI3rbwcD;?Xc)fPMZ#VJ}u=A0}MvfLft2HJIYL0gl?s
+z9A{P!n@#DM5d7jzTd_iA2RfG6<JidoqA+C#dP8Me8}qa0vA}t1eCcl6a2-Cu1t#s$
+zJyir1wxU$FM_eNXHuwfTrTwT>y0}Nv#Va(uP|b{fsFMrn;bpg2?ud>R{q#lAmf*Q<
+zf~m2<N51k6uEGu!Cm{p<sZ?b=<0<l1JLsE%^F%~eCV6gpDz}Gw8QGNN`r(N%`><<n
+zwWGS?F@MYmc_~<g-=`fyrBFN9&HnU78`nvzs99HtG2eNrT~gpmG_zpOKy{T^Z;`hg
+zQVtC3*#JdzH9OT+dc`JHYh<NK%{2QSX>?l$ZpCKvVPkzxacOoX=_ToAZREwIp<aEx
+zBC;e8XJVejr9bxXO49Aqme2EZszKT^NL=Oz&_FylK)ha^lX#7#m?!b-7ojZ3)+9%A
+zI6ITv7a5zMrBi2OMSf~~;@eD)PJT~^zQ66`(dql?{eX<RbX2XOU#MQwt7qi*<E)&O
+z5#&EI)g_isZ{kb<000zpMObu0a%Ew3X>V>IRB3Hx05UH#FEKIaKdxZ_001R)MObuX
+zVRU6WV{&C-bY%cCFflPLFfuJLGgL7&IxsdmGd3+SI65#eo;Qnt0000bbVXQnWMOn=
+zI&E)cX=Zr<GB7bQEif`IFf&v!G&(RfIx{ydFgQ9eFrq4hivR!s9CSrkbW?9;ba!EL
+oWdK2BZ(?O2Mrm?ocW-iQb09-gHF34$HUIzs07*qoM6N<$f<c`vCjbBd
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_vol_mute_am.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_audio_vol_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4256385a87183ae07366932e43b0632762a8383a
+GIT binary patch
+literal 1398
+zcmV-+1&R8JP)<h;3K|Lk000e1NJLTq001xm001xu1ONa4{R=S+00002VoOIv0RM-N
+z%)bBt010qNS#tmY3labT3lag+-G2N4000Sga6xAP001xm001xm&hCs?000D9Nkl<Z
+zSi|ktTZmoN83*v++UGKplbK{@Oee-9UfMJ^O)nq{4HZfo4AdYZh%`^dfG?IlgtYXn
+z75XC5gi`v{hn5OnN}-5I^OCj!n?@8;F=!AKL!4a9Wim54lbLhbd-dV$9M5GYbAt9Q
+z-+tR`t^a?0|Mgwg;+EaA&ud|jNwITo5L-V&@A#5{0}#Yz{)g`I1X(|1abQoQQ5$6v
+z(=N1tLnnNe&+4%i3F3A5RlZ|Ps$|wb)w_0I)U?Z-HzXnJUY`skPsF#3xMtBs6&qSg
+z<m5$7Pk7Bsz9NgsO%b%k{;G}Y%C0!3X|iK1(ex89D!JR%z9YCXL0g`+?$s0o=PkHm
+zLLwpvQqTCkf>}Eql1SsA1Re5xLrEs6o5qZaq4wI}`4!IC<*1UZ7iA@h0=8JMAxJEm
+z$Gl(!(U2GX6em6CQ;!)NK%&_Ga(UL|@<fTMCKeT~##*oW5srDtDP@@r{X4v|2NBzp
+zbH@`^&@|<gjgHufzx$yxf=|qwY@JP9o}fJxBof@|4vpOHXc57z|Jd%RZ{vB7niWKg
+zE*rI`SEQaq%TuxJJ{1`%()NPP0*Y$B=ViC!p#2i}nDDmLC3hJ!)6LLB5L+B~+N7Qb
+zVXwapkNLAv{LBFb(U*<+*tDxsqb-!swWMFA+cc$8&5pkbQat4^Mm6kpK#<9tRy2XC
+zMjl-&9CBhrln5OKvmo<^vwq<ZO6EN7PZFyXF{5b=H4VdqWOAb1wTq~z?x^z)dKTyG
+z_NrjqPPgN#x)G!n4Y}!B6qQuHZq|$T;R8GU+t<-BWHlOU3i-~9H&u&r_$yu)9I^+;
+z{lG~(Y!Edx+X1|+t(0hG7aXz9KkUL`-#4Xb)B@HRR!7m0MoyCUk}XA$spp-yY|2sF
+z9QFWS_OLlYrT`XvWEvG^^C%cnGeE=1R0WiM=uJBu_BH(09;rl><k>UlEi)KbGL5p5
+z+R7dTTvk%_u6OKq$Q}5lebyV7<%&17x<SNd4VO?+Qq@x`l0Ni^)6P2KeLwb!wVIyx
+zYny!6>O4}CyeGGs&IKQt$Eaef9NxH8K*KSa{eFY0z5Z&eZGsXgDO}I-AVw#1%-b|v
+zX`zJW2y(B2)N_80i=J@AH*L{Suqr1A7CSc73W%b0=FRB|+Wu-9WQzXiNlbaz3HRHq
+ziD(22qt@ki5KS8KVXHNTuHAM^6h!O%&69Y?4kz-MiGs|CA}XS5@>6buO)B}cUyfdh
+z5~&A0f`573w1U*z)>tK#8MfN2ip+eM6cH!QxX4Ojno7LlfLHA{Es+Wqoyc#AWfK@z
+zy?(Rn@T2BbM|tmz%O#?yEU4x8&DJ4qcdweV^Zsj>DaSw4x}(j;e#oVwC};>mJLx0d
+zGww_3ChSmfu@k5bxMa!ePqfy=?l(XX9amK`WYSgV5N}XImzQWMYsdQa>-z=MEjb2x
+zy?g-=kk3u9@)PQo-Ln6${SOmSfjZjAHiZBH02OpaSad^jWnpw_Z*Cw|X>DZyI4?0V
+zFEKH}KqD^z001R)MObuXVRU6WV{&C-bY%cCFflPLFgPtSF;p=&IxsRiFgPtRH##sd
+z3_u4B0000bbVXQnWMOn=I&E)cX=Zr<GB7bQEigDOF)>szHaajdIx;dXFgH3dFmQid
+zfdBvi9CSrkbW?9;ba!ELWdK2BZ(?O2Mrm?ocW-iQb09-gHF34$HUIzs07*qoM6N<$
+Ef^1KEXaE2J
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-hdpi/cm11_ic_sysbar_quicksettings.png b/packages/SystemUI/res/drawable-hdpi/cm11_ic_sysbar_quicksettings.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..36e8b0f9ece2cbe0bb44bae4c17aa91805e96745
+GIT binary patch
+literal 15306
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_alarm.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_alarm.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..fab95aadf09bea1f96662c0b0486fa162bb090c3
+GIT binary patch
+literal 847
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`!j8!i<;h*8KqqmK8Xr!}Kz=|C%$Gfq}`y)5S5w<M`Vt))}IK0&V+ktKavw
+zX>>5QdUQF|m^d9c<YcfYK~P#${>K3hu|-oOSX@<-7H$+`m0ytXaIp~6EGLePEf*vN
+zb#vBCa?4#L78rQuuTI(f((iUTImTy;p3V9BZO+Vkwr6kl>z>m0wKFt`zM1zVo5|o~
+z%M%4t7KLR!KNnmusL}o1pu{-Qf%As5{$`d%I)>lN4UIaMUsX>^NmcLQzf#Pmto&Lq
+zvm)h<?bn_gPZvD)vwYd|{H+-Kl|*mOTWk#qalzX=#jnh_`#dSU<`w_fO*;bj&Yibr
+zx3kW>0RGPYtBT^CZ^e$9v0n{8_Acc2(H&+sLgK$}3Vz(T>m-Y1+WZKC>yc$4dtR5{
+zK3ZeSn>77=Z07u3@i~Sa`FFL%bUSZfy<1jsy3fi%jeC8q@-fdvb4v27nwu=1{Z_eK
+zYPCUWvR~DXK+%XZOwZC&iYDiUG0aqHlXBE!S8Fh0P>q^7opBFK7-L{a?+Pu$(k+bf
+zMwfIqscp7p-tuI=+$Zm4jY}O`Skf%cF`oN0dr3}rW4_77qM%c%uR2XqJ%h?usvn(H
+z5%N~VIoUzT;MJ5u*N<XHc>fhS94YVn|8}BVL&Td<|IVXZrnnaF6+fDs6<@SUQeo%e
+z2~{e&GZQ?jzbvTQ>nZ<4U}8n6>_+ukw<lTcSFOeVeQe-S==kfmdcMr}R{5*z<;0w8
+zmCa{$o(#!KHI9y8t9c;EKQq(h!YhWEf>E|}=1<wmSlXba<n=86l~%Y#aaevmgLeAX
+z=E*lEJ1{UXh?KZSlsFfqCYEI8=P86_=B6?j=^N`C8a}sQm&m}tpbC;tNi0dVN(L!P
+zWiT=@G}JXP(lsy&F|@EUHnB1?(lxNKGBDs5H;hKnkei>9nO2Fe!N|(U0;1u%%CdJ1
+z3=A?L8-nxGO3D+9QW+dm@{>{(+%k(&%kzt}ixr%MO$)a^He+C5VDNPHb6Mw<&;$T}
+CQA?2k
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_alarm_mute.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_alarm_mute.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..451e9321b0857d12b6c91507a9b9553e2b742893
+GIT binary patch
+literal 890
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`!j8!i<;h*8KqqmK8Xr!}Kz=|C%$Gfq^N`)5S5w<M`Vt))^sz0&V+?%P0FT
+z>YVVxtyi&-d7@}MOR#3=MLz)_C!VZC<r^GfN$Hu1${DGNnaW{{5_TmhFG>>DmR6m*
+zBBQ3QV)Oi?_uf2vw|JBA@*QU^%m4j9GxO*91NFbNxnC~58XN3)mG`QBDa+J=*>Vz$
+zNum;_EzdO>0)<378W^_;Dc-C)_O+nlu8#r36axVVF9&<~jMR?jGV%SVuN^S%F*?D-
+zU2?(yp3H_r>|&KijlX?tc>9InpjTC9Q?p3LDJ9pgBQ;5#4(ibnPZfo2lnhQLD|vnW
+z%KxZgGhb)>oQ)aXHxj#dINIc%?C-nvc7sILE1jg(>NYxkR!^T5O>loB{BhB*W3i8B
+zT;A5L7<+`_$&Z6fdqpbFxht_0r8H#Ud8FF@<E(;y#G14FW;qKSm-V;FDc&xbzq&Y2
+zNZlqalFj$w+j%AFkJ68ry<c6PYuZukcWb9xyt)d58AJS}wsn^d%Ur(mM8{BYLrad2
+zw?$O6nzZf#FQ)q^ZIWXi3Pq-fc5LifA-2%0SyX}jh|B}dYK!x{T}L>VO?9~Aa;kII
+zKEWGoGO6=yF5g)=zg9$(d%g4zFJtZN*9D9HB!Ay5+~|7e)e=`hb(!o-tzPn*9<hF1
+zTYWSq=;I#cq=S;5c|&&eDRqQj4S(kmruZ{y|MENY^Ai6?bKDDh{&v%g8L{hPSDy|{
+zm-T!y^-$=q#A!25$2^yN9+B3Oc<bjm{{_u{bsuMyZ+)!eD=>laTtRcHl2^)!%ihu(
+z&amGTHg7VY)hYPs*Ml!h*3`Nyvhul1(VEV)^^QqJ+d{QPo;U1s>lrF0d93XyeE61u
+zfkCvyHKN41C^fMpGe1uuBr`Xa!9w5AP~Xt-po6kL0|SF9NI^<sNvc&cNL4C>k%6J1
+zu7QQFp<#%jnU#T|m8pTQfw`4|!JLXeyeJxS^HVa@Dls(}89_7@)W<Y3Ffhn~YzWRz
+uD=AMbN@Z|N$xljEaLX)8Ezd8?E>>_3HZ9!x*o=XJfx*+&&t;ucLK6VtGibE{
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_bt.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_bt.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..282c643ddcf9f12e3e1b40e60f65edceb5c3d491
+GIT binary patch
+literal 740
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`!j8!i<;h*8KqqmK8Xr!}Kz=|C%$Gfr0U)r;B5V$MK_6_h*YbinyIWlV@UM
+z(&Xx}Mc8r876F$HK@&v$H+m@ESdp-NL4rWFZ>st~#w-)h#8m>EO=WB>8--YMbycQ@
+zJyfmMDdVZsf7dV0^1jUYyLIvNd;O6=?hCFm(<xu;%anAOu~67dM}eUy$#~H#uE3fn
+znTF!+?lZdA$9#6NU9^uq`%O~k<TaDSV^bI&JY#oY>$$F+wBKg!QC;r-mmil&U1aA-
+zeb3Eh#9-Fos%Lo2`rIbJJMTIhxp)qUgx}CO&-`tp({#bO%S#pb!X{jfZ|W&*KI}3t
+zNG_a#)z+$Hg}LgIm+~LGtD@(G?v4u%w^csIX6`ZbiK6`~^SOccE8}gioeIconYrWs
+z_gDU*_p3H+mEW%L?N{X6mEVuv)qSgzWFWj;=gJ|cy|*?ssq{bEvg^sFUuQx~7wIZ>
+z{BVgCo4@+`-WC5oO}X)<O5(^F)~`$FnjG`|IPKTn$Mw=r%9iyQA5N{Bq9!!sxiq_l
+zJGZjpyTT9|!T1&8Jaqx`TTFutBzT{_<hmXkBCpoHb&j)#?fmfi72l7n$tiekApSgL
+zul6(NQ^E;hdp9dvE}bhr=iWk_(#J343%Bn1cb#qGBD1v*BlD;HZ~no%Jgi)P*-~W{
+z1_lO^64!_l=c3falFa-(g^<kLR0bn`V|_!z=l1Io85kH;LGmeyC8<`)AVsMRMh1q4
+zx&}tN2F4+V##TlaR;Gr!1{PKZ2Fo;!7o%v%%}>cptHiD0dP%oD0|SE$$cEtjw370~
+rqErUQl>DSr1-Hzi)bjkI>|zDyVAH~_kIfhu7#KWV{an^LB{Ts5UW*^G
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_bt_mute.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_bt_mute.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..f734c1c630bb3fa0a067c31989df9a59c4cb5852
+GIT binary patch
+literal 845
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`!j8!i<;h*8KqqmK8Xr!}Kz=|C%$Gfq}`;)5S5w<M`33w%H+p0&Vk)->+l)
+zv{o%cV84K9kZMzBl7f_IQxc1*py6DOY15h(Oucclqj$;15Bwb(QQBfs1%e`*q9g@%
+zl^Ji|wGpc>H=mtiuhLpPyZXK5d+YaS=FDXNf7@v->+G8>E@v$^Tx^>qmBiJeWH%+_
+z)O}tNiH5%=$y2*J0(w`<J6XHG)Cpt|^xpE%o3Cg~!Hjh+N=Jp5Yn~_xTvyoeM`d+o
+zl!cS}B(?Jr>u)&v`?5YYY5mkcL&wNV-%_p8Q9QiD!DXS}J69gI!VBKtcHAsXUcZvN
+zuUj)))Qs_c>28V6X1`nNk914#IjdH*Ds1giJt}8aaoXI$OrW7X=DBeC$w^B4|A?#!
+ztlfB3IIdv3#iI=y{jZqki9XJHpWQBSM9h8eru%v3KZ9zss)awKavqs-{BC;x=2txv
+z53XRWV0G1zEAZQ^?&ezYnI*IENc=0_=H+*$zQ}T!SmEFKJSIe6+VVk*@HaEZjXZUs
+zv0t`G&n=q0ci#7&STXC8R##CAfsPZ!limM3P&qH5!eBpBHLZisB%)g(^B2?iou_4v
+zSMdJv6sb>d^sBmlDb}u&P30`l<vr<5m6x8Jy3}^VsZD21-=a&sh6U}J^Nf$#7*=*Y
+z);?=coAP7Nx0*FyoER&7xVQhDd&a3j=I@q|eQ!=hMu=90DlJ|T#%OuMPv!9Rs1K{O
+zI2w0+nG`XL|LX(o+czIA(ai5T`C+Tvp1#f-VOF(U&&Mxby>{XE()+!yx9#_Jw0!w;
+zs@ZV{1_sd**N775qSVBa%=|oskj&gv1`B;dLw!TTgAU623=9maAO$IjC8<`)AXTXh
+zMh1q4x&{`yhK3=AW>yA9Rt6Tj2If`<20RYzyeJxS^HVa@D$z9<S{WHZG!)dwG%_$S
+z$bf7J&QB{TPb^Aha7@WhN>y;nEJ`iUFUl@fa1J&t-1^vzfq{X+)78&qol`;+0Nu$>
+A`Tzg`
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_notification_am.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_notification_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b41ccd09cb15bb7262566356b8a3c01c9deeead1
+GIT binary patch
+literal 758
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`!j8!i<;h*8KqqmK8Xr!}Kz=|C%$Gfr0V1r;B5V$MLsQY_mlIC0gfO3*YQ@
+zGg#2ur6DFJCghWtD0T3X)&E2DCu+IQ`XlJcHSxw0{)h;Tl|dSd7VJ1R>F&(m5ohM!
+zy?J-{5|Ja@CEuN~OuyG(9REYU-u}=d?b+^*7b_(@D=SV+@>cP)zs14!%GE1k0XtU~
+z6My9~<#kNV_dZVh?%{bP=N4})&$LI=+^>}_{&qrlqsfhDGZ!Wcl!x?&_5FEe?jGhA
+zS}vrdu9&3wZslW_pKojPe;J?by}GyM6xWnT+pNr11=@a}W-hZVxMWS9`3cuXwXMQi
+zy;N7&eOUMPNytid-<7)gR<9XyHZe|lsdHiR{ex2uu+6^v($`+>fbD`=Ghaz%HwZgT
+z4G_M^b=rABzcCZ{MkD6`Mw$zBUmca%=d<Fdp45?0|I%|#o69Z*hi~@f2{KBNmpZ=u
+zM(XzBRgJZ6QxqpVPIi8n_$xSseckSN4!zg<t~htI%`8t6SpUPT_oUfzIra2wuNtRE
+z8*g@5B=EZ~<oMiMi+|mmKCP{?D!qsC_RV<ax{qzvG4A_5H(r<d(7fs8|4TD3-Dy{U
+zr9Qu_)wX(@xoP#(=e;5g$LDN3Dmi_H#qvnQMyu`ppYkf+y)7}%%#ORXZB9Z|cH&K;
+zy$%X%{q-}h?ia0Rc)eitw1s=mTxVcl5GiquC~+=IO)SaG&r=A=%uQu5(l^#OG<<Hq
+zE|GzOK@}vQl30>zl?+mp%3x$*XsByoq-$UlVrXGyY+_|(q-$VdWnjQBZWxWCAvZrI
+zGp!O`gOQby1w_Mjm1XZ37#L(gHU#IVm6RtIr7}3C<R_&nxMdclmgg5`7b`din-*?;
+SY{tOAz~JfX=d#Wzp$Pz~qBfZT
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_notification_mute_am.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_notification_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2567f7678f33d0ca05f0f916a108f2a9a4a50af8
+GIT binary patch
+literal 870
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`!j8!i<;h*8KqqmK8Xr!}Kz=|C%$Gfq}`()5S5w<M`Vvz8ztq66_!D@BF^+
+zoW<c28qOx`mb9L8$`N+W3}N9ssB-4e9qx&oO{>jZb-7};25(9|ZMQ^GL*s>Y#^eMQ
+z38lx^-Ap88-Jd_+`#sZe`_Ai?_XW$HzT7!#YxDf)|MUO<oUi2jfBbO&mDyeYj7y`|
+z37sv862GI>r8a$~%Ebdg@f8V2X83ZIoZb0wn##&Ig}3IiMSN+^-*|Y2-{PZ_W}n;n
+zZUz6Ix3;bCq?$6=gw<4Hy`98mrz&>;D?2k=?<d>TIM%PPtbHRKCcXUS`qFZ--p{k1
+z>n)QniE4gT^*9uETX&0&-c+|gPuHCH{dumg*eG<(w3KX{JNG(-jdmv1?|4%kY`5`x
+z^1S@eJI)gfvL<gTtvb0O@^syn+nnpGPMI;AZTDZlwxPEx)Z96(*>d-vgyrS3-xd{q
+zwldqMnC+YM<T+P-^(}F?J@1xG=iRkC?VwzfYbvjPOXg&|qf_+XPS!cuaw(~vpK0^6
+zr&`iFGs`Y$mcRMBw)TaWQ{KIt-?!EXEt%>(d!ls7<?wqS7oMK?b@Ozc>(|;2^#pnC
+zjqVV=#w|DX_sPQiAD6Y$cy_K<=1ja0DlTyGcJIgai%vE4zx}@2v;Ric!5I$g3XZ<t
+z>iu^X=gv!F^D7T(vfISnKNZw=``qpuzazHXvYfQx?3P%&q7%Ya5(hTjUbj1KXWo~(
+z^#T)HD~$Bqj{Kf@^qmC%M5S(>EAdf3*9!->RA?*pxyYSAlEKU|an{FOf=)a~=LtME
+ztl|H&@4_~AZQi*ncf8O0Eqvwc%ufdo{-5}Ry)EutLQra`4Fdy%Xo+h?iE~kEVo7Fx
+zo<c}wZYqO?zM-MMq2WOXWqk$)233%Pl*E!$t7MR>R0bmhLqlBy3tdCQ5JNL710yQ~
+z3ta<qD+2=_2X<Z*4Y~O#nQ4{i8Vs$Bj362c>SG!i7#L(gHU#IVm6RtIr7}3C<R_&n
+ixMdclmgg5`7b`din-*?;Y{tOAz~JfX=d#Wzp$PzduXt4e
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_phone_am.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_phone_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..beda721fdc3cc346d4043d480584744d701fd739
+GIT binary patch
+literal 700
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`!j8!i<;h*8KqqmK8Xr!}Kz=|C%$Gfq`+Mr;B5V$MLII470B$NF4n*`AJ#U
+zLOs5zd|bP<%3ijAWVYaZv?Q--ar0ya4li}~=}q?!ENpJ(;wxS8NGqyv#ie^{_U%hD
+zbt@)Yf4h56<@tZR^OgSdo}5|#=>FRO`=!_{s)AGm9}7Iytem;T^K#Z%<`-qYVw)%S
+zRtntxxkx0uhNb+-kqU>XpRVzR3qBsNYL|(1)Qo$`V0tf7<ncPCz>eawiw(6lxf>t*
+z-Z{Pf-geJPOD$vG=v4QtWV@Yr=AlFWqtJG~k3k|_Gmjq;`^dD%+%S{zv33UI^uJdg
+zOpC~1%$05a+OgtD?v=Wobs|gs;xyP5{#vd-sJ>cVptaL!;jG3NwGkg#Yc^<!O-Z^r
+z?fJBnW#+Zg*=43THeRdzD3Bx1Uc<5R9edXPyP=UE_j3QdvNuuw*17dJ4~pErS0cDx
+z_CaLzi5wTzbGKdAzWhI7Ti0)6M%zVux6F>!4sOr-eM4sAdAYz&?s+$y7ayDUba4Q$
+z`sUoF0@H0iTublQnLAB<vw-I$BiC0dsjGZ;ch)+Y85CA|%(MzxYH9n<y+`NxeJM@L
+z=-2udzfbgL$TnVLU|<j_ag8W(E=o--$;{7F2+7P%WiZk=);BbKZoe*(fq_94B%hL4
+zl4_L<Qk2SIWMF8hYha;kXc%H>YGr6?Wn`plU~Xk#khf9%IEsec{FKbJO57Uc->k1@
+zU|^5|*$|wcR#Ki=l*-_klAn~S;FejGTAp8&U98|7Y+AVWu^9sc1B0ilpUXO@geCyO
+C{TdMf
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_ring_notif_am.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_ring_notif_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ce4f52d36dc0bb1eebc5ab50fd4f88f5b2fdb4c
+GIT binary patch
+literal 855
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`!j8!i<;h*8KqqmK8Xr!}Kz=|C%$Gfq}`|)5S5w<M`F9ySrmUMUH>GZ}&Vc
+z%^^UTW22B^tAUx@?~o?5gDxB!1y#2F6Lvh<5y8?T(#6%tv1o~alU%}u{R*0kc{uh-
+z#kbBZe0HzcPVD&|>+ch*lV@L*`IcP!J^$_2Z;>aR^HZx9{Jt`=Eb-$(hPykK_}*Nu
+zx-wYlZN=d=p~mk*y>9K9arQ-+mzUS%z*#D#X*-P77Il=07hZP^6xsMJSbT4a@0G5l
+z9ZGyZ`Tjq;l=7QV{LZx>cOwIJ9ZN2+OXgSJqxq_Hlk&O8U0>_=FswNG^4?sr`bxKu
+z+J>nW*XFO&W#&0z$y2(mJKuH9?x&NMyU1*PJ9pzI*8?{-9lFn#r0;*quB`65XJO%%
+zU=!{YM<)MsTYWTl`H{M^d)KVgwCpRxdBiS9boc*~*`u!&$}h3vsBXAx%?m&Fx$GfH
+zm$$KnAHC(`DE>h5yNzC4`S~`D&kcTu*=yC}Ufw;H{jnqY+R@~B`_HSU$-H)qe&Ft2
+z6?)nHV(96vq;*G6?`_M^@lo`8AEW(v=hKej8waPe{q<3e`#N>`(S((K|JHcb^yS_u
+z@sJVl|G`>ck!x?i`reZ^Y1^dJg@W%B-JAVwc1>uubWt^{X^ibXmb&~;Pgrut``weG
+zdRH8&>{&K1Jl*=vb}@0Ll}9=EC!K%CVsL2MVeO_F&NAONimhF^(DseRKBb18Jy*0o
+zHm&FVZSb$K=$qyAryVMH^S60!nt8cWZ~s%Lcgy@XzmE!g?O}9Pz3Pe2`HF=1Gc;Z<
+z%KKk`x-#R9J@4<nhpXz>pI~5M5G`?yC~+=IO)SaG&r=A=%uQvm&^I*HH#9uxpsdfp
+zz@Q3Jkdj!EYLyI9mC9gbU}&goV5w_h7-DE<WoT(-Y^G~qZe?Jw`<BRj6b-rgDVb@N
+z=o&1nj7=aKHr={r!oa{F1F|7FKdq!Zu_%?nF(p4KRlzN@D78GlD7#p}IoPyt>tizp
+P1_lOCS3j3^P6<r_eS~bF
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_ring_notif_mute_am.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_ring_notif_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb17415d4aa3d089744c2c8b24156384bb122276
+GIT binary patch
+literal 918
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`!j8!i<;h*8KqqmK8Xr!}Kz=|C%$Gfq|*Y)5S5w<M`dHwjD8{5^N8ipScrh
+zWdHh~hlp5vZqEvVKaM6Hn*^trXh*$>>R8KhD}wEao6qv5go!~LHgRc0d4!n>Tsh?6
+z5^zvMOVdbCx@YFul)8864^y7Kdv|717=O&W^FQx>w|@Wg-sjkVpOt<8$sE18<D-Od
+zL#F(Xbq^H%J@xY16gZ2e*#4PFxT^p33&@oJp(|H>q|3Uk)9X;r<7v)IR<aa64*S-?
+z994HgX5VwZ9~U^YHI9D~<@tO!H8AfoEAPxnjjr>fKkqA-=+qKwk<hQdsAwB=P3+mz
+zX=|-t@xIR#E1r7n15<EO1ZQpT6RUTn$7<s~Z)<+1)AoMageiq5)>fU`Wu>+6!-CDz
+z*8F7HzhYJI>*;TmcHDQYHMQlm^}KFuS9aF$b>EMxsyi!hSBFoya3RFldP}U@%c`52
+zy6$VeSIxR%W`35vRJE4*$*OI0%I<jHuf9_0`*2ZZ&T3y}4Q<7fS7W{`EuXvLA?I`*
+ziym#GFCpJb7scE?zwhJ3>vKOXxqWA`uIJ*t{+Bt}iWa`Jw*Pge+po&+{+!p7rWvem
+z_sN%Xj9&Lpd-getXS(Zowr^hZI9g|C&#N75u1yC*b)~iTeVY)z_vOTgim&+IUi~Qj
+zYMqaOoKuRTT;JIfkADiR-Y6B>F*Sm3V%zl^8`<8El{#J;FQd0Ee5N_SDoib8;?B4m
+zdzNLd>pN?srg3`j6XEEvIop;j$##>y=~0|;O#Y}<3M+4p<$G59lQ9PAlHC8qZgr?I
+zJulmKJmiSCR@MJ)x}yEj7d}moOy`!{AiV3g$6rO8mzK*PmzDpn?XUL9Shd*At}J?n
+z@#^g0ebW>ATjr|n?OgEpx!V7Tf6E`sCuH5e`#|wgKLZ1UXo+h?iE~kEVo7Fxo<c}w
+zZYqO?zM-MMq2WOXWqk$)233%Pl*E!$t7MR>R0bmhLqlByOI;)L5JNL7V{<E0b6o>-
+zD+2?mQ)z!uH00)|WTsVOYB08hX!v`4&1?n+1{shI!TD(=<%vb942~)JNvR5MnMJAP
+d`9;~q3eLf%g<Bt+F)%PNc)I$ztaD0e0syeyjD!FH
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_ring_notif_vibrate_am.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_ring_notif_vibrate_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d99b7695a248805003024157f264b2d4f9f94b0
+GIT binary patch
+literal 905
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`)=E#%?FG?HCxCmU+53hIkxbdeyr_CRK#>L2&5YiAPcnNEk>gI>PSg>eBp3
+zm@V+2PN{LDW6gtO9tEl_oJtx(Gj|A-E^XmxRA}Ol$q3_eb5U~H6tIX{GF2gALoJV0
+za@w=vi&y8)dzTfvWP#Y%>wBNit3J0k^dxKC(GL^fN$=%QcA7lpKXZ)Rq_8d*@hXvq
+z4yQ=_m^nr#z4W}ME>*djG2!#ez$@Ra>~H9nMSkk_OkNZs$s4F1_fD<#M*HfX-xtOI
+z9rK*56{soY=o0d1LFC4(lf;kQwiDg{Q>NzWxBm|oifn)2`Ei}`qpDo<j-bR#JpT$0
+zu+6=p$hOqtRdgYLS?BpZicwlqZ#<~n|8PpD-)>(npB<4h<vun!=Z^id(OP=rnL(IO
+z$12YgUN&vANypwrO<!j(%lQ77+(jv|jRKF)S*gq`UKG9e{1elp<?~~e*w{C(+jhUH
+zSFiNi-@Ct7&&rwku_T$<YoqM>uEY1_z51u!*gY$<{_nJkyK8n_UB50eH*D^fqx#Kf
+z&N+)DZC-uU@OSosgND_|*<~LD{toEW+<fi3^;&Dy@{HR_yRD_4EpRWIds!~`#r`*j
+zzwfp4>QpK1eQ`SPd)VdrBXcU4%)5$q)M>8!FuncN$F+)8XVQE%&sJ{^JR<c#_e|xn
+zi2RD(XX1)t_N3igmL_d2_op#+&X<Jz3hs@*xB0>^NxoP6Ypwm6Q%tw1KStdv`H`*r
+zk-+6g9>?XCEfmO>-O%Iud_%%5wZi$^3i%(zWuLLOIMwQ;`L2lRw3yDr9?kgM>VCf?
+zWIp{~5&CLfPS4HNciBJ9z0sU~bmBQJ)4HfqTm7SHm;bF%y_>nVIBunIHygiHg-Fus
+zO#8~vHQ%S4ex=5~@6=HPk4Z~>CO%bJt8=~Gwf<(3$pHb6nNy`af-64D8#nL2F)>lR
+z?l1QOz9%n|Y6R9ZFfgc=xJHzuB$lLFB^RY8mZUNm85kPs8XD*tS%esxS{ayG85`;v
+zm|GbbI0pU_K+%w!pOTqYiLSxe%G3;^;p*Fc4;dI3BtbR==ckpFCl;kLIHu$$r7C#l
+dCZ?wbr6#6S7M@JCVPIfj@O1TaS?83{1ORC4iQfPK
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_vol_am.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_vol_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c32fdbc0d70c77c1c6f73545a32486934f7f1821
+GIT binary patch
+literal 849
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`!j8!i<;h*8KqqmK8Xr!}Kz=|C%$Gfq}`))5S5w<M`dFwi&^JBFF2$?^8J%
+zvDR%OkEF`q4J8+wLZ+|l^J{J5&~r-fUc7qO&M0wCJ<*F7*K#N+9o2Mp{G-v^yd*2b
+zLt|-YWqo`3{nPCF`Y)C}=Y7Ao`rP07{nh`TAF|h1tBX8%I;oLQDobMjx&ZMSiN*Fk
+z4vppWE1zX-IOyoKq40L=nhSfRCM^+F^j~<)_T=r}fUx(fxvv)9vpgVhOU0?<!2EaK
+zlip=|nfh|f<haAf7?AORQ}@;MTa(tEdeN@8Lt@PZ<-1(LTwbOTl`kedWR#P$ix=?i
+z@_WoEna5<;%y6+@Y{yyGTN1BA8r3S<A29dNe5k`!zU)_D$dnyU%}t-TownO>JoEW0
+zP1U$dkBqEuC~)0=9DQcf8A-L17X7YbjeM5VA6u?to^N?yx+vfK?1W`+4;hz8Jk|?X
+z&a1<yzk?-2gO6E)*=I{yqb1Mp6pamRQ%*9L78NphCS?kmY?pZPQm>)G+2Nw#&jVsf
+zbJR5B9vYwae_-)7kwHFla+!{ZT>BkHHH$;$(;8LpF|leDGT41+On(#9`D4>rX$4o_
+z4<A<qF)h<LzGUSD)<{X)=~pI&T-IE;DXb-^PnkO_GwQ@K@r%zHHl8ZKbb#~IfxuOI
+zuG}%n?f!Su`WSq+3u*4##I<FEPm<-aZI??LY+kSPf2_Lbv#|T~%uv&N&d;Y9Eq>l8
+zXth$;b9U6_*ZUfi+<2zUlMuTyMdhxCROaILS8~!@+GeTsmAc>9FY&roy!(ZU#6SK|
+z((6K;Rb@jNk25eZh?KZSlsFfqCYEI8=P86_=B6?j=^N`C8a}sQm&m}tpbC;tNi0dV
+zN(L!PWiT=@G}JXP(lsy+F*LC<Ftai?(>1WLGBB8D-razrAvZrIGp!O`gQ=CVIYh%E
+zt>$h91_l|B4Z-<oCFO}lsSJ)O`AMk?Zka`?<@rU~#R|^BriEJ{n=vpjFnGH9xvX<a
+GXaWGi+D<Y6
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_vol_mute_am.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_audio_vol_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..0dfc21ff7ce0129bbb7fbf435ebd0de4bd3c8cf2
+GIT binary patch
+literal 918
+zcmeAS@N?(olHy`uVBq!ia0y~yU{C;I4i*LmhMUEk>KPaqn3BBRT^Rni_n+C%z`(#+
+z;1OBOz`!j8!i<;h*8KqqmK8Xr!}Kz=|C%$Gfq|*Y)5S5w<M`dHwjD8{5^N8ipScrh
+zWdHh~hlp5vZqEvVKaM6Hn*^trXh*$>>R8KhD}wEao6qv5go!~LHgRc0d4!n>Tsh?6
+z5^zvMOVdbCx@YFul)8864^y7Kdv|717=O&W^FQx>w|@Wg-sjkVpOt<8$sE18<D-Od
+zL#F(Xbq^H%J@xY16gZ2e*#4PFxT^p33&@oJp(|H>q|3Uk)9X;r<7v)IR<aa64*S-?
+z994HgX5VwZ9~U^YHI9D~<@tO!H8AfoEAPxnjjr>fKkqA-=+qKwk<hQdsAwB=P3+mz
+zX=|-t@xIR#E1r7n15<EO1ZQpT6RUTn$7<s~Z)<+1)AoMageiq5)>fU`Wu>+6!-CDz
+z*8F7HzhYJI>*;TmcHDQYHMQlm^}KFuS9aF$b>EMxsyi!hSBFoya3RFldP}U@%c`52
+zy6$VeSIxR%W`35vRJE4*$*OI0%I<jHuf9_0`*2ZZ&T3y}4Q<7fS7W{`EuXvLA?I`*
+ziym#GFCpJb7scE?zwhJ3>vKOXxqWA`uIJ*t{+Bt}iWa`Jw*Pge+po&+{+!p7rWvem
+z_sN%Xj9&Lpd-getXS(Zowr^hZI9g|C&#N75u1yC*b)~iTeVY)z_vOTgim&+IUi~Qj
+zYMqaOoKuRTT;JIfkADiR-Y6B>F*Sm3V%zl^8`<8El{#J;FQd0Ee5N_SDoib8;?B4m
+zdzNLd>pN?srg3`j6XEEvIop;j$##>y=~0|;O#Y}<3M+4p<$G59lQ9PAlHC8qZgr?I
+zJulmKJmiSCR@MJ)x}yEj7d}moOy`!{AiV3g$6rO8mzK*PmzDpn?XUL9Shd*At}J?n
+z@#^g0ebW>ATjr|n?OgEpx!V7Tf6E`sCuH5e`#|wgKLZ1UXo+h?iE~kEVo7Fxo<c}w
+zZYqO?zM-MMq2WOXWqk$)233%Pl*E!$t7MR>R0bmhLqlBy3tdCQ5JNL710yQ~3ta<q
+zD+2=_2X<Z*4Y~O#nQ4{i8Vs$Bj362c>SG!i7#L(gHU#IVm6RtIr7}3C<R_&nxMdcl
+emgg5`7b`din-*?;Y{tOAz~JfX=d#Wzp$Pz(*oiR!
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-mdpi/cm11_ic_sysbar_quicksettings.png b/packages/SystemUI/res/drawable-mdpi/cm11_ic_sysbar_quicksettings.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..1bc17f271d589293729b67cdd277fbb5206e49eb
+GIT binary patch
+literal 17248
+zcmeHPS!^3c7@mrX($E4bh*PwSD+IKxcXsWK?UlW4h!YaPAtXjk9-vHi$H_L{qr02L
+zi8xbn2@qEi2#P=)QbD2!ka(boQ@{%nhk^*G2*f4IQ3MjL+NvsAuh-r<PTOe&Ri*hP
+z`(b9j@1OZ*=HGw);JdrKE??SoZW91tX=g{a2LQl$pOY2>0KRfwy#)ZU*y`wa066({
+z@3R0rzU6EHT0YkDeQsawDoHW*C{oP<94+Y<@Q_|pvXC;2U1k6eYDOmV=k~WFjHYHH
+z>%<()S*>_T>zJ@{??hK#nHW}5YGjSvlrBjn-O{m(n37&J9I2FvlyxP;k-TOu!jy-&
+z!<k5n7m(@8bu+D|jTtd2vI^wmOd=KKMLwS7FJ%PC$2b_{_!!Fz5==?F$W#!Kn;3>k
+z+iF4T$+lO**=ivZ8FF1q;<&M~vFKPVYTAPwpGu`TC~$(n+G>Gy#tj#hSi@QAiv&7Z
+z>?pQoxteJ(o-P_NN8C&#;svUrvM$}K1~QzAcZ#WVC1i1Y6mpG7s#4`xBX+SoHC5qo
+z5$o7+9gdIk4SCj(>6*@vIY-E9_nd)Cx|PdSV>g_yt~U(rxNW2Ep_xv8+`?QBcFYl5
+z!EK}1a91{3z2o-a+U_)*#7wCkTxcldYK1v;yq-Btz$I-Cn%Cpg%4f<)x};lDtBsLs
+z+IiC~%KmZf4)%g+ZDlTArx~g_=3J8I>POekOic)9k&9&k@^KdOED!S#N@7xq@v9*(
+zK^PM8N7iZNOjRq4&(h!}7?;F&SR*vDUIV*GMJ_rbmGIb*j;crn)7FtIYdRXloMjBA
+zxmsgrWc6f9t!B}*bEb-AK3zMoq2>^)d|IVW!*P+J;LfaE(ygebsgfunRTK+xb|BfD
+zV4)C?vq=F$RxC6t2^@=KQHhmJ%*~+BlFpjSh<D>E(yFFP1EPu%k5x9A6jLl}j;ri|
+zA{N+YB%&k|6IkKJKsrR9C4IH64Qd7|hQ@faCk@d+W>%;U&2de8Jk$~7v0l7!W^2$<
+z)XI6yLbijwTbqdl*EW3et4Nn`zl0PoBg%?*7qFV<X0+C(RYirS&ECKxbJ^Dq(dUja
+zHiV5sT_|6wJZf$c$1J#G$i^*$*l-VX&3(a{jC$oX=RG`%+UyR$eLj0&8l%`I*#!&P
+zNXIU=9l2neI#a!}jB7H;vWl95yzS*i4Yl$ZtKQmRt3w+9<60dwI=|BvOTknko=mV1
+zVxAR*IAl|5a)2!~Con=#5RoVZOFX*M#!E0J38^6U9+T7N-EBXxGK7pltjb)lsG#9^
+z+B9BhP8AXfm5pJXWCxn#1vXg_Vl2ifQB1*jN)T|czN6l>@bi*xnmqrka+pNo<(g{Z
+z33l(;WEB<L8cALW&9Z6}Q_iHv&zk3*Nsp}X@^2Eol$8QtW)&6`kF%?`O1+!)4`#df
+zkoM|?!xw4k@*7py@SspW(j?l0XV7OnCo1ad(bmfT<U;gD>gIgQWj{&-nOd~K`H;ck
+zUhkdJtGBV?mJ1>81!Y!SNUhx0=he-{k#b#}5Fmt*<Gt?+HQZfK?LRa%++9ztF|Rc=
+zR~9PK>Y76=@5R=C$Lh6^g5_pWjEU*;`);_op3$w9aIr6|>DX|*%0DJlIQ1P3iT!gC
+zLmd^OUnz%vb}4uGtv%Uxxhc(6e^3fI|1D}O`VT>a5P{l71Zo!%s9i*$b`gQvMFeUW
+z5vW~6pmq^~+C>Cv7ZIpkM4)yNf!aj`Y8MfxT|}UE5rNu81Zo!%s9i*$b`gQvMFeUW
+z5vW~6pmq^~+C>Cv7ZIpkM4)yNf!aj`Y8MfxT|}UE5rNu81Zo!%s9i*$b`gQvMFeUW
+z5e{irQ|&Jru%TumW05uTJ@>y8_5S%m>FCJ;FmWLOw{8Mp??C`=-3h=51mM>j0FWL7
+z;4Jf@^&hkYu;7%=Y)iiM_0%Id<2`uV?H{r3ro5P77H!RMd$-AWpx4@FBrn^&<LTV)
+zGyZzGZTiM<9=l-Vy{Ri!U7P%T=*Kt5Z+`tL{mv!Br`mfKP9D6u<)y7J^p8xnEt>*U
+z_qI+>Uy|ONTzt#Dn>V7(FN^1`-j#V^@{8-^Pi*-4xBP9--7(p^^2+^xOm5h@{jT-$
+zu9Y{gZEtDWeS&z=MT5(KI-v_}`F_bS(dW1E>%aY>IQi)!^R42unfw3V083j|op%17
+zXVxzJ>YRnqZsxT!f1Lj8%b(AA<HYOat>?b-$xUn9J5%p0dh-3^g6Z$~E!&YkdEJVu
+z?%VhG#GR{l#ddsn>L%v1-}^VRD=u9+`Qn4@!JTq)f8T+<+rQg&aN~jH;8A`_bn`X;
+SEc5;YqqD6myX~?YCjSM(@9Rwf
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_dialog_full_holo_dark.9.png b/packages/SystemUI/res/drawable-xhdpi/cm11_dialog_full_holo_dark.9.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3beaaf8bd3ec2d2a80f927ad689e6ab3e8a00982
+GIT binary patch
+literal 1821
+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
+LNkvXXu0mjfnlwTJ
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_alarm.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_alarm.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1f56a1d65093c327ba92e9083efc354e9f755ee
+GIT binary patch
+literal 1729
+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
+Vy$q=>Ge-N@<b*qI*Jwk$@*fdGBZL3|
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_alarm_mute.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_alarm_mute.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d7034f2f0ef7afec5504052765f1e96eb6d733d
+GIT binary patch
+literal 1954
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_bt.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_bt.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b8aa083ac1786880e5a99f31c37b9e1c7a59d534
+GIT binary patch
+literal 1281
+zcmeAS@N?(olHy`uVBq!ia0y~yU~m9o4i*Lm28M*4p$rTROiAAEE)4(M`_JrWU|`@Z
+z@Q5sCVBi)4Va7{$>;8ZQ%L*LRVR{)}eg2Waz`*>>)5S3)<KEjDwjD8{BFF!K-#hcH
+zj&yTZyv~k@j*ev>U03xwBRse^%jfYd5#ZL<5%Lv3;>5x&ICV!;$C3`gEf->)1yrJL
+zc62zUEMBl^(T-UxTW|WLrQh3a-(CLftWVnHv*&gjJI=U##(?MjpL74`6rZmQm%4SK
+z?OVNx%EJPoMGrPFViI}K#eP}3VRA{cTPxS<3(^icncMrkidaqF+|}?r!=$g+qU@mi
+zg=qrAd!x3Fb*u-J54a{YUQ~0^7dUDpv3jB8-sOfr<K~BKX*uO(y7aNsSpl<kP9LTE
+zLi86o6*4RrG_49>DA6$eORL|?HBsxFWMUYv^sLf0(toM`_IhS$$n`0G+1;0VS8mX2
+zu<YAZzwYA=-Cxn0f5j<BUG1^E{Nq?i1p5IQtIEo2ZXQp*Z2p!NIs3|mC3e?Zf{uo-
+zK6Ld;gK(A4_tUGlh&4Hj&b_$h-0C%L+cE>Ur*?8AlpTA^c+R*}LorG{QS^tyBA=ce
+z?eQN>8dTpM5o`@mm~_2t?u6^UzdWp`#whOp|03Q}F*D{mduRM1!9wGF2Ga$n4tLBb
+z+RfC#mBhZEx%7ebHna4U4w00@-$JV^dff$6Hx<UPiWPMHjbV^F@Z3k?k%RKAHC#zY
+ziXEK14l%kMnZvlJze3PwvFkeS7xx%8xpXXVoFZb;Gh<_6P1p5?7Pb#offFy*sB*aX
+zR7_gMSvw=so6CXe0Jmk9#q(UP6kUs{&woW9V4lDvu4DK&>O7C4+nZ-|EYF^KY<XHn
+zi7({m>s1Bv_78l&@jUfC;&Fd^@ak5hM^A0uKk(df;_*+-o9W*LA4vuUowlzCT5xP$
+z+V8LWjC}1C`_5YC#%?&2azS{(>DrdVhWWN1)Q`WpE#&>}E&sM}j;(k0N<7qk{a0&u
+z#Rb1Z$#)LMfBRkT!(!KQ>sEfx<gz<@n}s)CXYf-f+mOT&&t4aN>i*xnCn_7b{+udv
+zxnjn<xp!gK?gLDstEV{})^NIWXnNVF`Oo5xs9A|m;!5hf5@K<yDpi;7LBXAKlEVMB
+z^IVTizuCdJF-vQYlV-4@$bo)_no~P8FY!*edh)izT$T!j->M;8?~-QvOPv0_M|wfa
+zjE6Fsybm~LZ$2o(q~N?`_Sv;;ubEaTq<s#oRY~F9B5*6u$%?^F#mQ%5({jEu!h-F2
+zN4)i(S}}+T{<d0FUMq9@6<bAnY)Gz6dtY5_L+AtZX^m`}=lN8A@ijd2o592$t$ovN
+zO~?#2(XNt!&s|Sl%epNsSZ(etdjH(5BC<h>Q<I(T&A&-f5+z?O518D@zO~@4^Z~mE
+zE3+TPDNU>BP<PT<X#16?jQ`@V7k9hvJYgw_=V1uH@%KWT+F$nM51VB-I?TPwz`!6<
+z;u=xnT$Gwvl9`{U5R#dj%3!2#tZ!)e+<sjm0|SF9NIoU8B-JVzq$ria$iUE0*T7uY
+z$SB0n#LC#n%E(;Tz}(8fpd#*8Hj0Ma{FKbJO57SanUk(FFfhn~YzWRzD=AMbN@Z|N
+l$xljEaLX)8Ezd8?E>>_3HZ9!x*bG#(dAj<!taD0e0sz=@C2s%#
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_bt_mute.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_bt_mute.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..93a248178a35c477e76397e75b9ac02385f794b9
+GIT binary patch
+literal 1640
+zcmV-u2ABDXP)<h;3K|Lk000e1NJLTq002M$002M;1ONa40ARUQ00002VoOIv0RM-N
+z%)bBt010qNS#tmY3labT3lag+-G2N4000Sga6xAP002M$002M$>ht(u000F{Nkl<Z
+zXx{DE-HTmk702<<v-du8lA$qaCe52B+C*Bbtu4tktzH-}6q?%78jAHs3@C!s&?_;2
+zfENb5D5dxUg1t~d@?tUghA&{HXv1`{NqW%+nrZ^E1VSijlJm0n^5UE`NhasaoSc&&
+zLe?-d2lg}1`mWzv`+3$HZrLrnW&e*Bh%0`MW7)VM<J#x|wcg*3r^09e39CJTB>k@x
+zsNChAUike~n5&Z1`F*1SXt~Q)c~_CX774MCm$8aa+lOtD3+ZYVx}TGfY*0lSq``Oq
+zG;O$yFwb%<^}K)DJXnSC0FrbyLUg~7Db@Ydx2$x?=0U#3Re+??M}<OVor9j%P`bwl
+zRsAcaxB&o#h7Fii&h6TEr~S5QscYHgWoho|4Fm`^XSA)q3Zc+;uRmC?q3%6T`@Kxn
+ze~TdiLK1o<J?~NGeQ#J|g@z3>vqIbF{M>3yb^r0W8F~Nc8KMTdhe-Fti)$Yjnhras
+zCgcijUvS83Efe1Ih#5u4egDH^5rDY-A)+5bN1O|0TyV;(F8Z1S>KbYe`;6BW+JoH>
+z{}z16?Y#`lS0Rx(?{8*RzU?RKN_8*U;a&N{?uV&?B&;#*qF0^kMtrSMnTvSNvr452
+zzqHGxPVN`Jtrk}xEVoT*iHA&GQ-{$Fqq5Wi&uR%1_WH6*gI>Jr1xPMBq0qL(r>vQW
+zkV%ngS?PeC+G+}W?2&i0TKu*iMuDbd-cnb}JZPPex_5BRdrqlL`K=u;DV+C=y$aQ^
+zUCMApn7rYrTqW7&PL(9ooHygN`~B5JnwB{4D}JER9xnRf0YY-zQ3WcW^iiR3)<2xJ
+z-LHH?!-P|IdP!}ux}P805Z=2h!$$YXRSIu9sc_B{eqmBW-J70rtas)O-=__K8;0cH
+zUQ@~?%Qc+y4f{-Ls++Za6!+KRJ-Xdptd2+G{wPB1j)*cE5pgJ1g~-GBbHc&^9fZk9
+zA-*3G&1gl$fyhE+H_`o75P67+_;EzEql$<ZB8xnhcj0a(LI_cWSQYyt;!>2+j_-yL
+z_r+teriXB|qu&sJkBDYOM0_*EL~M;G<B51QR*a&;P;WtZ!$Rp}4tiKa&HEnpL$}%F
+zcC^)Ov#f7-JT5@jeNEf6mrZM`JL8LfXVSx#dBr7#wn@{LUOOX<3DDgr*YbIPafhY}
+zr|s}ZQ?^+tTy$7lp=G%T2h0eg0(9q_T<NP0TBc#bjO|{t!nEaDNY0wkmTQ^nHt2>`
+zAzRdaCMoUqqT969{mD+pWhQ+<OGXO0cg;$2EgRiCeEbUl%uRQd%J)34)KJ*xF(=hh
+zC9Y_+Lvq?tA!*p;<HILm0Ki=4sr!-dsD!%bd`Uyrx$oxDCU5(f0&RDjGUS!ew<nAq
+zT&ZTC$F)(|YmbaRLsn-9Uu%7L<?(^t<8T07_mwI8eOAMSWVaU-%D&qsm9?hjN;StF
+z8#V!h0g}ol2Rxvu?t*8$c)7*Cnjw<XT3fq{9e1p&$WS@x50I(c?Kd`Ss5|59eyyg}
+zH(N<qZ;MPd7k%{dGAcmADj(5McfwO<6&?5K+Ldinwn}sEuOs?Sto^K%d&MqwM?7hE
+z;CR(@p9#5R-RQ5w{oooX@iT=#JGsDgmsBQ&O73+hdgXCF_fg-qbEiN_Z?eB~VWbqX
+z&ZjlHGkfO9XzmB3Aa%Y=xs<8}Hw{TXy8Fd0qjHf=JJF9Qe#ZvXK)PbH1vX8i=YBW^
+z7P1=<{Q?RMg`OPo&Uo%e4L%Wf#Ks%ZijM>y^X`Ljq96Z1rDKXe7QmJ7$}PKPquPG~
+ziRnA|GytG!0000LbVXQnLvm$dbZKvHAXI5>WdJxYF)=SOF~LA1F8}}lC3HntbYx+4
+zWjbSWWnpw>05UK!F)c7SEio}vF*Z6dGCD9gEigAaFfa^22MquK03~!qSaf7zbY(hi
+zZ)9m^c>ppnF)=MLI4v<TR53O>FflqZGA%GSIxsMBe_Vk80010xMObuGZ)S9NVRB^v
+mL1b@YWgtdra%FdKa%*!SLsK<zwc|Db0000<MNUMnLSTYMp8+@k
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_notification_am.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_notification_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..15182b95280595cd05bb6ec7b0f363b69aeb09ce
+GIT binary patch
+literal 1257
+zcmeAS@N?(olHy`uVBq!ia0y~yU~m9o4i*Lm28M*4p$rTROiAAEE)4(M`_JrWU|`@Z
+z@Q5sCVBi)4Va7{$>;8ZQ%L*LRVR{)}eg2Waz`%UY)5S3)<KEjDyYpjQMcVi8EayEY
+z=4#-T5_eD`T4{nw*(H@$*Qt}vY2I13xT|GK*M3C}U#(Ln3pdQ3(xJg|a?->M1=lGK
+z4qi{1&gri$fA3zHUcUES?HlElH|~2(E30`n=e}in+PRtB!afEES%iH))VoXg#V9DK
+zwCvle6xs2=UYF&~T91aZMh~tO*@KRv{2J-UOOAi2t~nu-?>e3T$MpJ&d#aNjE?C7r
+zp-WG-<ACM9M_k=CN2HIp%=&XSxh}2QzQI93TI)dQv!e-0k3!9JZ#kY$lUe&N=Cbel
+zt{D<<RP%TqOYl5WeebTE+n+OgWu(lkqc>%~@4XUh&e!>Z^N}zAqM24tuJG--8EqT)
+zq43u3RdO@G&OCLe^t|nNzkm}qL0{Kh4m>RJEO_}{9g}sx&sjh2dB00M-EY#3l3OJz
+zT;C4WuRgHHP-%X*MXbXD=Z9hDoyuwdXWh~=S+5(;!?xd|%;=ZqmMhuHZ(AyQp4CcS
+z6%meLD_H8J^m*mypN4vFL8lZIUh7;?)1BxMx#FYp(z8sjBkGi=3TGG}E!8pAH()++
+zGf2{7;%gt#Ykgi!oCPzF3Y)ICce=omAm$Y;!=Y2O^G=XxW9XUuFHR{3Zc41yN;&cB
+z1B+9`Qa?}4mIIm$_ttkXq_9kL%8b>z&-@{6Y5HD~Ig9v2XGw{kUe&+uKqhlRi1z}g
+zV9~}`NqPlp|JEu;FI=g^%5*;4^NID6Sq>euyi~k6Iif?}P85lF%E-S%sD5hnjZIS=
+zI@{Tv@c7SI+3RG=^6lpoStpGp0rQ#;@JUZ)-}pE*^q(=4^qVJp{{$TIJ=!fd?b@N5
+zvfFQy_jkQ|xKO+}_ps1`D@UxQe$Q57GM`g=O?oLy-xX`MWsAQuJI?tWsMzXrS5#QI
+zaQlQq6Mvo9DR_HRo_Eo~^r(oBv-LW6gxr|0<w|;-#A3s@K@s0t_g&#nf8~5V=JUd%
+zvJbhZAAi;T_6>{8bN!{2df#HV|J7M1x7qM~?TnAhn>4oM-g<K`ZQG)c%=y;V5!O+m
+z+*a-8%8B#u+QmsSa(raVVZNlm8g=Kf^|lkzM#t*pk7@Yq6rOxx9mn5k+haRBr9VVo
+zTOrKxbL$_@_Y4;n9ZcT$F!$VNL+&LGv+aL&->*EhUZ&`c<bSSv$9~S`Sa<W~=lYU^
+z_t?&|-@W+aN$rK+aA`&b4sVayZ1+E#vYR}zdr{iV$vLU@+6Vc}SIQRz>I1&sPJaJ%
+zx?60xkyfLE*`Kq^Uax<#`S1i5p^tl_>om=d{d;1N#Nzk+V8{A9QCHrHTVD_Sbjr^9
+ztD>Zb)`XVpNp($}YBL!AG21u4oFr^ITaJN&L8QbrqQto<HL)Z!KTjbfGdGpNNZ(lB
+z(D1qax<m#B233%JN@7W>RWe9XDua=Mp`osUxvr5>h@pv<v5}RLxvqh^m4QJ;+^uXB
+z4Y~O#nQ4`{HE=Q~U1wlmkOA2coS#-wo>-L1;Fyx1l&avCS(I9yUzA;};2dmPxb?9a
+Ps0j0P^>bP0l+XkK)Wsli
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_notification_mute_am.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_notification_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c26b839bd5774a5f4fcc9fff4b62d5a45d2abaf4
+GIT binary patch
+literal 1680
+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
+aa%*!SLsK<zwc|Db0000<MNUMnLSTYm(Ic4v
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_phone_am.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_phone_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a04619b4faa3b335449178821576c9264cf9199
+GIT binary patch
+literal 1195
+zcmeAS@N?(olHy`uVBq!ia0y~yU~m9o4i*Lm28M*4p$rTROiAAEE)4(M`_JrWU|`@Z
+z@Q5sCVBi)4Va7{$>;8ZQ%L*LRVR{)}eg2Waz`#7g)5S3)<KEjDwjCki5^eX3-@Dxn
+z<lfBE%(8K!h7gNz&L78)1aXcP2}{Ecigam+{Sz@1;LY^ua!~3J<Mv!G*y14NDpJ4U
+z!h~Z<+}i`V0}I197oV@xIkz+Y-JdnVXLfcUtvSkbW^ehu?=|m#?)zL9E_KYH&9LXY
+zt-!;}^~?D#^T$n^;^}nE;+OrTK8KiGHSzaqrj2Xf%kG>r?ZuY5>s$-h@JUv!lT+le
+zOcLg2*x}jCb2uh|<Ada*=w*#+#s@TyoRAUV_~0~$Z2^OfZ`@|yiPKF3)%Tn@@l$ex
+zMNLFP)6yBUQaL_6;s|j0VI*9y^eIZSMWz0nH<!-U0+9pzg4%v@NF1?T;F)eAqaPt#
+z6e7&n9C1K6Ci>TEqdO@J*H8S#p_3w2CG<h0@0SdZ++HiiNogjQr-l9eE=gUzE_7H<
+zf<HU=K4V>YOnT@lo-b+>l*<yWIVv30ERNWOBpY*C|4CNcRrFy>vQB^PA~&XekL%@k
+z&5!>ra{r@X*49T=)e9YK4uxpAwkLO;7x)~szShjX!N~VjxTK}0TNv-#Ng)-*ldetq
+za?Y_WQF3xbj=)3B<gM~9qD*nG4;Ly&J!qfh-^j<sc35LO(~iTRy1o`aV7DsT(0SdY
+zu<=-~*!i`(rv;ZU;$bZ)Gqayi)6}uAV2bp`X`%-vUXr|2yI=o-PT<C4GHaeju3+;|
+zu}@OjaV+l#|Ej%34nh+T-P343oOtuDrVGp8w*NmS@(W9vM~T!mZIF}|JN-|LMfXSP
+z!##VBw*|O2r!6#6>~Wv`?EKNmAFpV%&-nR=*(8(cvdl3R&8SoJHgtF&@L7=1Sa|GF
+z-U-3mnoO?x*Hx#5e>R!HBbj7aAG#@k;rmUgb$tmtq|cxK^h>!+&2r!4`6fFgzBk1$
+ze`+44bmW?z_)G8a;!@1vE~?y%=d?#m`S)2>{72Vn#~Eefsg2faJQ5yit+a`}c(c^<
+z__-hQ77xo$K43Z3b>m=iRPo})9h*w}jePHYNM&N0*s^>>*M9BF8Ma&xd^UM@Wn~K;
+zue|5ZV()G`NouAUSN2Y!hAPg4M)#UoHIv?)I4t*%x8SYGtOMHHu9%$I7AWypfnRye
+z(ZrdIaUV*1`Bo|OcUv6Ty3MYjS^w8z{uk@D^^Nw{-e1vsYfb8`3#oq>YChfczRfe?
+zgXVwD&k2*<LRgY&mv^`byS1`B+?%EMyuQxd<&fa<{qA`yb6x%lUjb!`L>{?(#;OTj
+zp{YLtLKqkrL`qyEN}P*Q6H7Al^Atidb5j|N^o{im4WHYuOJrbRPzA}SB$lLFC4&^D
+zG8h>c8tNKY=o%V^7@ArcT3Q(y=^B_@85rbk6hDrlAvZrIGp!Q02KhJZs~H#=WI#3q
+v=ckpFCl;kLIHu$$r7E~(7NwTw7iAYKI0u^+ZhdS9Dug^;{an^LB{Ts5hF0y%
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_ring_notif_am.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_ring_notif_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..0df19342106cb6d15f0dfb25846acc619d72bb4e
+GIT binary patch
+literal 1581
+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
+W^aylJygyD_zX6)(9=L|W$ov~K#hnuX
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_ring_notif_mute_am.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_ring_notif_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..85acb93db2b532f2487d03a086e26f7200e499cf
+GIT binary patch
+literal 1949
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_ring_notif_vibrate_am.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_ring_notif_vibrate_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..122c7081c0ee9dde63de27dd7d3c35803de65a93
+GIT binary patch
+literal 1840
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_vol_am.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_vol_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e2e20e2252c4587d7090157d239531e64dd9baa
+GIT binary patch
+literal 1684
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_vol_mute_am.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_audio_vol_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..64a52150192ec5dcb7bdb5dbe65de53253b8db33
+GIT binary patch
+literal 1949
+zcmV;O2V(e%P)<h;3K|Lk000e1NJLTq002M$002M;1ONa40ARUQ00002VoOIv0RM-N
+z%)bBt010qNS#tmY3labT3lag+-G2N4000Sga6xAP002M$002M$>ht(u000JoNkl<Z
+zXx{DEYlxg@6$kL&^UgcBy(OEHgpFy77Hk@8il&7iR1j0VfHhP^s#Kxk2aB}WRuKFk
+z_^o2A#S5Z%#a8HtYP2m<ib6oVBx*73iqdM0$tJbgB<^l@=km_`_+j46PLi2*cPr?J
+zJ;M$&JI{O0|NPH+o^zhVhHS`&Y{>su!rC8+2x9-UF^B_H#qPRd{a{n+`f$hI+w%8I
+zO~eZ>COZE$26{@Px?NIHkol9wrONtNlE{Y{TOR{a>PFk;#pldXL0smbFkjMfg*|@J
+zi^XM<tjm9P+iFQmOGnF;dVd7s1>GG}9`Tf$#bK7#1fWOim0qVUk;uGY$+#_-!A#|L
+z_=$I@dfYDgU|VYd5HFY?^M)SzFPk>2<cjWsxNJVN*C97*2#%Q_rgc3G>{jn4m1stA
+zR@;_~GOQ%?HjleTOU;w^J0TR$tPen3_Ww#dv;|SgygAW1nGuy9z*NTpPr6D=#SgsS
+zS*0#Nua1Er8ns(qcw4ey3G+HqW5t>vbC<`|Wh%btBd&41&ae%?wh;8wPc(-hvm{Xu
+zB!b+1zN#cjecHXQ^+r354m%201)z`qo!W(>pwmmOhSYdWM7f83K^sjU_W;hBH)88B
+z-N{NuWAQ4?*X+88%G~+TU7Bf`m8<!lyJgCnZufO1!D$PEZ3d^nFaUATKdv>}m&rji
+zU;J{$VgIzv4}Dlu>XcjkSgM1zS<#kWlCC}ky>l-}1lwFK>+?To>J)2Ua?;hF^j=L>
+zFL;+{kQFOmk*T->;c^m&*McD0<a(vz`^aVJngzy^jy=BXO`58nb(_CQ)xFj^$1tm9
+z#H5ph%nSz*vCEWJ;dQ(uF2SORvbKE=+NPoApu5Z{>DX(#WBws(n=@u~%^@&mtERko
+zUCLgxNm-)pR?pa`t>!Ve7v`gLS|*CqVIFnqpfnr?AYf8rSjP|~P9t}xM~!ML`?5PU
+zl!~2lQf|aJm_tQ%khY-=1jf4u=)mA4o_AE+Cw<GPj<V0XTT9d_vSz`e!~|%eGI$@X
+z6oUFd@4J=#sK1Cl?;)9}<UXI12qx^aOT?n{f(aqe(o~X!H3A3&`^=Ku@BP)7Z}^l<
+zs^NVeQjv-#?X*K8h?;_mfLup)?F<-@cx8)z<AgDf`k0o~i~}B5vBw1FG*pTPY^hha
+zR*<z6qbN1+h*wN`%6l|a%(&Il>h{{99ms`V`xRHCbY%b+x49K({MuR9`<a_H)Ex0v
+zzmurj?z}e2P#oBG$$tj15`g}rCn`JXhy`!<ggshn4msdOsa)(8sVzp#7XT_)l<RKV
+zmi8bcE4AfIJpfVJ34hRbz}HM^s(Qi)EJ}5PSW&eIW~9XlSyjV%P*%0ns~oEX5WAgD
+z_fA#zg6HKv<eTa;RbO$hwxlReNssIW)4FwJ!X|BJiBttyuQ;tL1QBQDq98HtIk|g$
+zUsWdcpnJ59_c0U^WB=COtZcq$Sw_*&Fd#8k%7F!^)dbJ^v*-a|5|O&w{c_j2whus}
+zsksbA;z}jwED0DBw0gbNDsv!+rlnqTT;gG$kV!S&=~2OM*Lhh8F+#mC>%wIa)25s#
+zz)Z@EY*+(;h&jK~G2#&iG*z8;r=Kdj!A`B-fkP_D`flUoPB~TJnN-zwW~~6azh++J
+zJ8scdb=++ZtGmGtEs2_voY>XU?sxy9&s(Kh&LCbMgMm5FyW3{2cF--F%8q)s!^YfH
+zG$~OiiY+zya*BoSUo2DwTa=vZUf`_`Kw-Y)CWq|RP<7Zl9W`m6$zC!gMhlBIxprZA
+z8AA7Mv(2JYYrPi)9s3=0m6n<x*>6T7Q|Zh6QjdWVnS~*mri@uKJIv3)07{}go-(Da
+z;@j>przD#9Y~K^Xgl>td%PkJL{Kdd=C!8@iY(y~_KrT4p=O}y7N1YdRM8S+>%7v<q
+zF?EbfR$ySxFa35vPq`w1h*=+W*k|0YbWv4%&Rj7Y>KHd6*sN@B=pd@wkn}!YD#Ny6
+z_rCLX^Yo#Qf|h5!rI&3xylhhH>>$e#-J@#gh-feaMHUD1!iAAwScWibTDh2yZMVx7
+znKOeNynr$o+}{lk!LqTqe4FZn@S?w~$mLS6H{xG|7+9SQ2|@p1(tjQ74JiL;)V5+$
+zRB~K%1(sKoS39W8B^su?DY%Zg?|Ns&m#c~E1hCFo@ukD+_4>ad8?qrA@_!)z2FBB8
+zv7j=pA^-pY6?8>dbVG7wVRUJ4ZXi@?ZDjyBFEKGMF)_hFBQF2|03~!qSaf7zbY(hY
+za%Ew3WdJfTF)=MLI4v<TR53O>FfuwYI4v+YIxsK{KnD!~001R)MObuXVRU6WZEs|0
+zW_bWIFflPLFgPtSF;p=&IxsOhGBPbNH##sdaDQBZ0000SbVXQnQ*UN;cVTj606}DL
+jVr3vkX>w(EZ*psMAVX6%akb+%00000NkvXXu0mjf(T11Q
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xhdpi/cm11_ic_sysbar_quicksettings.png b/packages/SystemUI/res/drawable-xhdpi/cm11_ic_sysbar_quicksettings.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..823549166958669cfcb8df7386bc4eb92f914898
+GIT binary patch
+literal 15345
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_dialog_full_holo_dark.9.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_dialog_full_holo_dark.9.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..d088b5ab053bb5db4a44183d853ee39328596370
+GIT binary patch
+literal 2895
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_alarm.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_alarm.png
+new file mode 100755
+index 0000000000000000000000000000000000000000..c1c3d35514d48cc98704a842cd1c11d8c7369b32
+GIT binary patch
+literal 1775
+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
+MIFaxV9jKT819nFb6aWAK
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_alarm_mute.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_alarm_mute.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4bcee685021ad41a16648917cc44482a612c3711
+GIT binary patch
+literal 2240
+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
+NfD_KevD(2u<G;$rFJ1ru
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_bt.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_bt.png
+new file mode 100755
+index 0000000000000000000000000000000000000000..140edac614b593848bb1aff5ea1bbb840d6811a6
+GIT binary patch
+literal 1242
+zcmaipeK^y30KmU{vw2y~kc!=;xp6tOG$qnz<2K?vHluDeFI(uvuw^?|e%?kd?7<#Q
+zY3r1fQjwRtF4fMJ$#Wc6Cvk|PF08JkyTv{Jzvt<BKA(R+pW~4cUtz7*TLA#D95yQo
+z01&q##sUEF^rU<n001cs;_xsS3`U6&6$1b))7ZPE09fN!gbj=yGXntZWx=sBW`;Ok
+zmLf@Y;iViFgUu8l3Y9v&vnd_`;Jos=lKnDye1;e>M3MxtOGrwFST4ypD0N|SY3Z$#
+zz5pP%a99kU;`D6ogY+lf_Q90RkDs`8AR6-<@*5C?4qa|tgboDPq3Z?Rt(!n1xI2t^
+zB1=;$z@qJI6aDl$$u0~uXM1-w-Kb_U$|wVbSpQ(i`;!P0X`&O_y=Y@8^|_*O?(M@{
+ztX9U2Ss1#)=|zOV?l3%6twkP&L%pPAd!S?wapWSeJt&Z5d7I52AZYXV!yNa~!nzqi
+z9~<Na2j}q_c;H^8J_YF70%sH`Ax(V&B3(B)!m{r#S5~VFLE<jdd3-Yt%xKi5AWmJd
+zeV;@XpAgOxqy*Ksx70`b84-}A?7#w_cXRHC(NipbHa(vJ$?vxnRV^TGVWf7Fr25j>
+zS}FWmp@k)>&P*GA^13(uGIG1A>UQgFM?>OtztOE8R5(>!2my7Z6As=Xc~wv{6W7Nr
+zMxQ1}d5ug4w6wlWoBD=xeRuOm9JL%KFIyf%EdGpou9&^BjJ=az*X<8o(U9^@xZkJj
+zE5_F|oyGHO*Jjn|%&~s5jN^~`?>p6c-qnb{_7ggZ`qrsgi&Z%9$RJuYF!tC5a02~a
+z?kflXs+dV+f@M=)=`7{UKUseXu0S66fM=<k&Trdv?9{yzSNV77mOIfH)2%>7ny?j8
+z6%5-Y5OCv9*>Ak;JI_JM4+f78{cY+gdFh{&gW<elEIH=@<7io%F7uDV!N>)0=3W7D
+zQ<3jVdjC?F#Jj%r9`9n#8w#l%Eg1h`Gjl}bbGwvU$=_AILtjX(w=ivcBOcSvj9mRr
+zgz6pF<Vu&S*!(+P8)ghnngB-SIY>K!DETZgGy)hMd##rZSg0ni@=GQ=6uM=xI5G5U
+z&pe`oJm#oNKNWsCY!3GEq;!+3Z08Gg=&D-5_q3^FlV|<4N9qnyO0z7kK<@CsqIv7t
+zi_x9c{G&Mm@BG}ldd^mc-B8^t62AMXzM8M?mx(U?`Oq>>VHk0UqU?AU5>~8XlB<)k
+zSnFw4-{5@H7J`_GZ)>!}VV+%j5OwH7&&F|XHh#jV9{g&PQvy-(Bm;S)SNL0#<FvLh
+zxU<+JEhgH0z^?{4rDZE~(AS3A<7h)!ZG@PXEx)zN*WuR)&!h^u*(&|^%vH651nX;(
+z%&op=54cK2@o;(UVGI<+x9e<M#0NXb@BRCZ|I%|d+zLI>=;N#8G~4MtlrBE7VFP+I
+zUQboJ*uip5Ixd#TR>bp(o!kg?`9i3IJv!+xLp2W}oNZPKD+H(p46&OF)tGY4$ObE7
+zcNp}eDOZVXupxFcp<xs3Bb-;XdS;D2P)WZEc^c5JOC<xE#Ud2h<kp`_alfg%Uh=uV
+jzx+`m-Payw_+QLuX@aXUz%^zG0020_5v-=5xV--WmnjUa
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_bt_mute.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_bt_mute.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..97829b456fdaf89f3bc0c61d83dec8ecc1d01af5
+GIT binary patch
+literal 1642
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_notification_am.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_notification_am.png
+new file mode 100755
+index 0000000000000000000000000000000000000000..fb0e96e86813bcafbe78a12875db99a27086cee6
+GIT binary patch
+literal 1230
+zcmbu!|3A}t0KoD0XJIokTj$%2DBK|@4fEx2zMC?wj5uG8YzxJFneW5w5Ldb4POWT3
+zS~Gi$eE+(~Bso!6>3lsQ9-L#clrI;$NB_Y+9`|^>o<F^cNq*k@kzXPK0Q-Fi9;X2S
+z5uYKH003`pq}c%g6q4P1$Or@i!9-As007Dfgy3WVR4|`GFQ;;L003VwJcAhSNz_P2
+z3_ad}91}+cxT97_j~!e5P8<mU(Ea@V=`==KWD*s)Qs`%?23|2q)HHh1`D6okf1AYS
+zIXnOgCO#gn<n#(z#oNRQ7xlhr+PkS$gX4<)ePzfuWc5>dT(wYkm@5HZ%`Q@#N5b@O
+zAo2PPyL`l<UP(y)rtMw1YHsS=jo{X_4kwQQ^p^ZtCq(C}OF93)%@HNfM?>YpaF{lv
+zeP0ELH<@v~y}%`*=lpm*F^~_y+4waAL~aHNW#a6f)j?gUs?^s*vtJumXG9JdUM@<#
+z9FW3i(u5AqoOBM>(R@wAbS#XV$x^So(k~f|L%gI3GQiq+6I8eOHLFwNUY61oN^=!{
+z4-?GlGw;N>b0>b`uB5Sqeh||pCAJ@hHtlqdI9L}7i?+Ha0-+p-rbT6G`sk~atFR#W
+z52*rCDtFxUAt_m^TKH+(G|#HtZJ6f3fXE-9R2893!GmtR*nhHyq)7S$3tD~ku@WzZ
+z#?~5?bu_FxG51Ns^h4u;RqGE0uywUIc!F!w?Mo`w*_AG617n|s=e^qT9c@(OoDn@z
+z>54c8i;3>_sG?|7l@q)hCKW%5@4O!fWxdar>ptF#vrx;(>_9!%bK$nwN4>T!1ooJD
+zyB~kX4}HXwp$QY*mUcb}pUb`0b1`GO%Dj(LiInoz&qWDf760)4=tH&?K-pFn%ZNGw
+z*<QSzs52Q#&-Chz##Y=*W^Qdh?XpG_n|tBxsoV(B@hnmZmVzK1I@vx@r|R5NBifHk
+za)D-An_nE5HDndsb6wZHYBt0Z$#~#ozvf0u&&|S@wvBps-WLaIRSQ)pgvXqqp9qj@
+zt;Juw=q$w<wDdm1i9Z_j=dgLm^$_|v?N{#gZ+1<5BxbZO!M);%3zSjIa3iV-F|-k8
+zIpHfAu@L;uKHYnQkHQ&8Ei@|cMphIJ0bldD*g>;4S+gOhx+VF+!C{A;ppq9KXwqi;
+z1u}NxXma0?W$4PQ2XFamGEUKNjL};Q@+YQX4M+A(%sij3!NQ_zI-IT3A=dSWQ#vby
+zBPeRgS6f*qMo9l4)!RI!>D^j)A4aN$9?vi;zOq<eeP$c^Tp{Q1Vb5}oAN=wzOOlST
+zgj>pvH?+$g1ylWU3{mk><&h<go0ajq-=e)yRwMGH_I*v$RZGUlV%G_GrPHO4!lvu+
+zdlqB0K?g)ynoilTWx)tyd$+Uha(agGY}H)%fModZ#r!jv_!H7@O}E9uQMU_|OBmwX
+z(?MsE4ihu-3Dudhhwp8lyS5L1@wWb9TxM+#oT<3AQC=#ua4b#8TiCv|Y{>G@JEf!5
+j#jfO`?67X&+<$Bj+-+E`k1t$m0{{RYPd^W_TLk-Gh^r%V
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_notification_mute_am.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_notification_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3aa7b53fd4cc10b6f7dd9f4de6a33cd55260625c
+GIT binary patch
+literal 1772
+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
+Sa}_860JxCc92)Fs8UF{?J0a5m
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_phone_am.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_phone_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..1fd54a10eaa8787595354e36ea9e6f40abefde2f
+GIT binary patch
+literal 1353
+zcma)+Z8#Hn0Kor-Y!l|SdEGFgylgQKD%r*uw!%~{oUwVC*qV9Ebi;8=BbJBdB^~Zc
+z9Oo__(OL+*O45r(MUmb}T2It@xu@^<;XeGn{GQ+E-^l~C03Em)8~~t03G@pC0K|R+
+zx&;96LYn0X0MJM$Qs_`96e@r+MF0R8H!w0C0BwVBsEt28u?7Gz=KCM!lXxr!Kbez;
+zrYEPefTt@C=ZeGK@U?XX09bqr!Z`{2EC!DS2uw~K3r$Yuv9dV4lyo#H9Dl59)&l^I
+zMv5PSo?W+CH<d9(Mig%<6uHWLDcmUneO0{`5^g-$jt<f6+=+-LNZ}*8jdb)Sh^_Hj
+zj<U$b9ql5Fyj@VYWFdRL)kMWu(uPw!GuN2W!t`NH<SaydOl_ze#77BnE^_3ySg|&C
+z=)d)RVkz22B5+oi3hjiZ!cx(bluAYjJxiaWyOGg7VW-HI&4(=|4-sq=_xG3w1I7NM
+z38<8tOlc*MxJhcO<|f*PDfPN%^nH1wsM<OYAF*_RkOVJ}=WyZFdMs&5rv4!~PPz%A
+zN=8m_^LI5>{8{5PFlMC)=*z5c+GE$`az626N;{>Uu1)v6L`4iFC1}k&m6so~yQ>$J
+zR&Wq`P5_kLIMRLD#fLzW4)h8O_o}FVRVB+09J;m$!o->Yb-~?z@l=A2QoS2#v4Hp2
+zr3U||HmT4WjZN|{digp<68w%hM+}$8;2v44#GTZ8Mjtxj+DMtE@wJVPu@{i733@Zv
+zM028OjT(qYNv9Co((C<lPJJx8Y<@Xo)9C$+=Jvzx)lFRi1QPp(nY_b>cVx1A-}blv
+zs9{j$KI|5R!DdDfWui{hvLvdA%1la=z22+HPVyjlvE^GCp)M@ED%5YjP#e3e2Jf3^
+z?_^^v>^NEdJ-1*u%w5s5y>4=wQSZVN@;&^F<`0;dmCjF$MA{!PL<L^>AoXTMJFk*<
+z#U2U*UBFSpfsh0RV+R!xM-1ORhri22tr}0NgvG0FlIi`)G3UMXMr788KmGF8$?DA^
+z!)JnIOqNdev4-Bk?+$c+=*dse8JUEkjE--aK{emevC{XLZDrWqDkP7x$y0`9iatu;
+z8bn@}IOcfzsw3*O`LDFGXU{D#;)hxmPtt3ZsPg8wH1mdi$j6<p2(fp3<Uw-r97zkt
+z##;{^SM1%L`Sr{;1nPz4jjGT)v=H-qUPq(NS;6Ix7>z-#NIv2~uymzw!pZ)tvxLTK
+z5DQnasT`L1wRsrkI$w0%)8HLnV^Hhuj{Jp3%-gwxoM@AKBag%1(+eErpO-|_HeHIt
+zD<bL@{+O9p?%(x62s>qmJzWsLF8X;9)vssCpWcICFEPOSLQIRRPZejko?F(<xs*yD
+ziCo`Fll#J$h)!m<DxB;SeGy4cV?)SC#P8swsb2rd<th)WiZ`v64wl2NpVdpd)A&W7
+z@?P5W^19q6;0N0P5DgnoH?`fZ+_5#+F(&jfKs&{s8gcGFB(+=66BNgJl`N{)h}Qcp
+ziRMRdkp0r!c?aDb)$o|jA2+fT!%ABLHY^$LAcL`qem=IJbmBJ}2B~Gv;}kgPKWnSs
+zL-dTO?&Wmf`TWY-><lagX)?7DR>!@@e8|0i{~T<kh*5PlB4i`_R$i3+Ncq}%bR+Hy
+zPNp50zs?@avhu2b1@Z153s@VS)l$0>qWt*42&>4EBars#6Tl=p=Jk}?>h6r@rZ3|y
+oQ0`Z^$2szrng73rAx)%eU&;2;dc&G=D*ynX_|yE_iLnL$0@!Cs*Z=?k
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_ring_notif_am.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_ring_notif_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..699711c62c9908714bfebed31d6b59ccdb90c561
+GIT binary patch
+literal 1641
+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
+N_)uvct!|NmzX25{+0+04
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_ring_notif_mute_am.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_ring_notif_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..19d92ba609173a0c4d9dbefb659d1c71c2f0a51f
+GIT binary patch
+literal 2245
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_ring_notif_vibrate_am.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_ring_notif_vibrate_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..fdcfd56d20d2d4d0536e63cdc55b3e3f03feb41f
+GIT binary patch
+literal 2695
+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
+GlKgMGjb0M~
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_vol_am.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_vol_am.png
+new file mode 100755
+index 0000000000000000000000000000000000000000..15b63116b30bef07c8cd41561619d57ea3546e57
+GIT binary patch
+literal 1690
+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
+B|Dyl^
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_vol_mute_am.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_audio_vol_mute_am.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b8f41119a13dbaa17f31c5ab1343ee923da26218
+GIT binary patch
+literal 2245
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_sysbar_quicksettings.png b/packages/SystemUI/res/drawable-xxhdpi/cm11_ic_sysbar_quicksettings.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..9911e0d3b795db381c97b7209231d7d0c59fb9f0
+GIT binary patch
+literal 15568
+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
+bOB&en!<$@vYoJv9&vBKj+WE#)4ekF0Gyyby
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/SystemUI/res/values/candy_brightness.xml b/packages/SystemUI/res/values/candy_brightness.xml
+index d9575d07c..dc188f51e 100644
+--- a/packages/SystemUI/res/values/candy_brightness.xml
++++ b/packages/SystemUI/res/values/candy_brightness.xml
+@@ -3,4 +3,6 @@
+ <resources>
+     <!-- KitKat brightness dialog: the automatic brightness checkbox. -->
+     <string name="candy_brightness_auto">Auto</string>
++    <!-- KitKat volume panel: the settings button that opens every stream -->
++    <string name="cm11_volume_settings">Volume settings</string>
+ </resources>
+diff --git a/packages/SystemUI/src/com/android/systemui/candyshade/KitKatVolumeDialog.java b/packages/SystemUI/src/com/android/systemui/candyshade/KitKatVolumeDialog.java
+new file mode 100644
+index 000000000..62fdc491c
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/candyshade/KitKatVolumeDialog.java
+@@ -0,0 +1,436 @@
++/*
++ * Copyright (C) 2013 The Android Open Source Project
++ * Copyright (C) 2027 The CandyOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.systemui.candyshade;
++
++import android.app.Dialog;
++import android.content.Context;
++import android.content.Intent;
++import android.content.res.TypedArray;
++import android.graphics.Color;
++import android.graphics.drawable.ColorDrawable;
++import android.media.AudioManager;
++import android.os.Handler;
++import android.os.Looper;
++import android.provider.Settings;
++import android.util.SparseArray;
++import android.util.TypedValue;
++import android.view.ContextThemeWrapper;
++import android.view.Gravity;
++import android.view.MotionEvent;
++import android.view.View;
++import android.view.ViewGroup;
++import android.view.Window;
++import android.view.WindowManager;
++import android.widget.ImageView;
++import android.widget.LinearLayout;
++import android.widget.SeekBar;
++
++import com.android.systemui.plugins.VolumeDialog;
++import com.android.systemui.plugins.VolumeDialogController;
++import com.android.systemui.plugins.VolumeDialogController.State;
++import com.android.systemui.plugins.VolumeDialogController.StreamState;
++import com.android.systemui.res.R;
++import com.android.systemui.statusbar.phone.SystemUIDialog;
++import com.android.systemui.volume.CsdWarningDialogDelegate;
++import com.android.systemui.volume.SafetyWarningDialogDelegate;
++
++import java.util.Optional;
++
++import javax.inject.Inject;
++
++/**
++ * KitKat's volume panel (4.4 android.view.VolumePanel, volume_adjust.xml): a Holo dialog
++ * frame near the top of the screen with the stream's icon and a Holo slider, a divider and a
++ * settings button that opens up every stream (ringer, media, alarm, notifications). It goes
++ * away three seconds after the last change. Android's hearing-safety and sound-dose warnings
++ * still come from Android's own dialogs.
++ */
++public class KitKatVolumeDialog implements VolumeDialog, VolumeDialogController.Callbacks {
++    private static final int TIMEOUT_DELAY = 3000;
++    /** The streams the expanded panel shows, in 4.4's order. */
++    private static final int[] EXPANDED = {
++            AudioManager.STREAM_RING, AudioManager.STREAM_MUSIC,
++            AudioManager.STREAM_ALARM, AudioManager.STREAM_NOTIFICATION };
++
++    private final Context mContext;
++    private final VolumeDialogController mController;
++    private final AudioManager mAudio;
++    private final SafetyWarningDialogDelegate.Factory mSafetyFactory;
++    private final CsdWarningDialogDelegate.Factory mCsdFactory;
++    private final Handler mHandler = new Handler(Looper.getMainLooper());
++    private final Runnable mTimeout = this::dismiss;
++
++    private Dialog mDialog;
++    private LinearLayout mSliders;
++    private final SparseArray<Row> mRows = new SparseArray<>();
++    private State mState;
++    private boolean mExpanded;
++    private int mWindowType = WindowManager.LayoutParams.TYPE_VOLUME_OVERLAY;
++    private SystemUIDialog mSafetyDialog;
++    private SystemUIDialog mCsdDialog;
++
++    private static final class Row {
++        int stream;
++        View view;
++        ImageView icon;
++        SeekBar slider;
++        boolean tracking;
++    }
++
++    @Inject
++    public KitKatVolumeDialog(Context context, VolumeDialogController controller,
++            AudioManager audioManager, SafetyWarningDialogDelegate.Factory safetyFactory,
++            CsdWarningDialogDelegate.Factory csdFactory) {
++        mContext = new ContextThemeWrapper(context, android.R.style.Theme_Holo);
++        mController = controller;
++        mAudio = audioManager;
++        mSafetyFactory = safetyFactory;
++        mCsdFactory = csdFactory;
++    }
++
++    @Override
++    public void init(int windowType, Callback callback) {
++        mWindowType = windowType;
++        mController.addCallback(this, mHandler);
++        mController.getState();
++    }
++
++    @Override
++    public void destroy() {
++        mController.removeCallback(this);
++        mHandler.removeCallbacksAndMessages(null);
++        if (mDialog != null) mDialog.dismiss();
++        mDialog = null;
++    }
++
++    private int dp(float v) {
++        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
++                mContext.getResources().getDisplayMetrics()));
++    }
++
++    private void createDialog() {
++        mDialog = new Dialog(mContext) {
++            @Override
++            public boolean onTouchEvent(MotionEvent e) {
++                if (e.getAction() == MotionEvent.ACTION_OUTSIDE) {
++                    dismiss();
++                    return true;
++                }
++                return super.onTouchEvent(e);
++            }
++        };
++        final Window w = mDialog.getWindow();
++        w.requestFeature(Window.FEATURE_NO_TITLE);
++        w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
++        w.setType(mWindowType);
++        w.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
++        w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
++        w.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
++                | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
++                | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
++                | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
++        final WindowManager.LayoutParams lp = w.getAttributes();
++        lp.y = dp(80);      // 4.4's volume_panel_top
++        lp.setTitle("KitKatVolumePanel");
++        final int screen = mContext.getResources().getDisplayMetrics().widthPixels;
++        lp.width = Math.min(dp(480), screen - dp(16));
++        lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
++        w.setAttributes(lp);
++
++        final LinearLayout panel = new LinearLayout(mContext);
++        panel.setOrientation(LinearLayout.HORIZONTAL);
++        panel.setBackgroundResource(R.drawable.cm11_dialog_full_holo_dark);
++
++        mSliders = new LinearLayout(mContext);
++        mSliders.setOrientation(LinearLayout.VERTICAL);
++        panel.addView(mSliders, new LinearLayout.LayoutParams(0,
++                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
++
++        final ImageView divider = new ImageView(mContext);
++        final TypedArray a = mContext.obtainStyledAttributes(
++                new int[] { android.R.attr.dividerVertical,
++                        android.R.attr.selectableItemBackground });
++        divider.setImageDrawable(a.getDrawable(0));
++        divider.setScaleType(ImageView.ScaleType.FIT_XY);
++        final LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
++                ViewGroup.LayoutParams.WRAP_CONTENT, dp(32));
++        dlp.gravity = Gravity.TOP;
++        dlp.topMargin = dp(24);
++        dlp.bottomMargin = dp(24);
++        panel.addView(divider, dlp);
++
++        final ImageView expand = new ImageView(mContext);
++        expand.setImageResource(R.drawable.cm11_ic_sysbar_quicksettings);
++        expand.setBackground(a.getDrawable(1));
++        expand.setPadding(dp(16), dp(16), dp(16), dp(16));
++        expand.setContentDescription(mContext.getString(R.string.cm11_volume_settings));
++        a.recycle();
++        final LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(
++                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
++        elp.gravity = Gravity.TOP;
++        elp.topMargin = dp(8);
++        panel.addView(expand, elp);
++        expand.setOnClickListener(v -> {
++            // like 4.4: the first tap opens every stream, the next opens Sound settings
++            if (!mExpanded) {
++                mExpanded = true;
++                layoutRows();
++                rescheduleTimeout();
++            } else {
++                dismiss();
++                final Intent i = new Intent(Settings.ACTION_SOUND_SETTINGS)
++                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
++                                | Intent.FLAG_ACTIVITY_CLEAR_TOP);
++                mContext.startActivity(i);
++            }
++        });
++
++        mDialog.setContentView(panel);
++        mDialog.setCanceledOnTouchOutside(true);
++        mDialog.setOnDismissListener(d -> {
++            mHandler.removeCallbacks(mTimeout);
++            mExpanded = false;
++            mController.notifyVisible(false);
++        });
++    }
++
++    private Row row(int stream) {
++        Row r = mRows.get(stream);
++        if (r != null) return r;
++        r = new Row();
++        r.stream = stream;
++        final LinearLayout v = new LinearLayout(mContext);
++        v.setOrientation(LinearLayout.HORIZONTAL);
++        v.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
++        r.view = v;
++        r.icon = new ImageView(mContext);
++        r.icon.setPadding(dp(16), dp(16), dp(16), dp(16));
++        final TypedArray a = mContext.obtainStyledAttributes(
++                new int[] { android.R.attr.selectableItemBackground });
++        r.icon.setBackground(a.getDrawable(0));
++        a.recycle();
++        v.addView(r.icon, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
++                ViewGroup.LayoutParams.WRAP_CONTENT));
++        r.slider = new SeekBar(mContext);
++        r.slider.setPadding(dp(16), dp(16), dp(16), dp(16));
++        final LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0,
++                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
++        slp.setMarginEnd(dp(16));
++        v.addView(r.slider, slp);
++        final Row row = r;
++        r.slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
++            @Override
++            public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
++                if (!fromUser) return;
++                mController.setStreamVolume(row.stream, progress, false);
++                rescheduleTimeout();
++            }
++
++            @Override
++            public void onStartTrackingTouch(SeekBar s) {
++                row.tracking = true;
++                mController.setActiveStream(row.stream, false);
++                rescheduleTimeout();
++            }
++
++            @Override
++            public void onStopTrackingTouch(SeekBar s) {
++                row.tracking = false;
++                mController.setStreamVolume(row.stream, s.getProgress(), true);
++                rescheduleTimeout();
++            }
++        });
++        r.icon.setOnClickListener(v2 -> {
++            // 4.4: tapping the icon mutes or unmutes the stream
++            try {
++                mAudio.adjustStreamVolume(row.stream, AudioManager.ADJUST_TOGGLE_MUTE, 0);
++            } catch (SecurityException e) {
++                // some streams can't be muted here (do not disturb rules)
++            }
++            rescheduleTimeout();
++        });
++        mRows.put(stream, r);
++        return r;
++    }
++
++    private int activeStream() {
++        if (mState != null && mState.activeStream != State.NO_ACTIVE_STREAM
++                && mState.states.get(mState.activeStream) != null) {
++            return mState.activeStream;
++        }
++        return AudioManager.STREAM_MUSIC;
++    }
++
++    /** The active stream alone, or (expanded) it first and then the other streams. */
++    private void layoutRows() {
++        if (mSliders == null) return;
++        mSliders.removeAllViews();
++        final int active = activeStream();
++        addRow(active);
++        if (mExpanded) {
++            for (int s : EXPANDED) {
++                if (s == active || mState == null || mState.states.get(s) == null) continue;
++                addRow(s);
++            }
++        }
++        updateRows();
++    }
++
++    private void addRow(int stream) {
++        final Row r = row(stream);
++        if (r.view.getParent() != null) ((ViewGroup) r.view.getParent()).removeView(r.view);
++        final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
++                ViewGroup.LayoutParams.MATCH_PARENT, dp(80));
++        lp.topMargin = dp(8);
++        lp.bottomMargin = dp(8);
++        mSliders.addView(r.view, lp);
++    }
++
++    private void updateRows() {
++        if (mState == null) return;
++        for (int i = 0; i < mRows.size(); i++) {
++            final Row r = mRows.valueAt(i);
++            final StreamState ss = mState.states.get(r.stream);
++            if (ss == null) continue;
++            r.slider.setMin(ss.levelMin);
++            r.slider.setMax(ss.levelMax);
++            if (!r.tracking) r.slider.setProgress(ss.level);
++            final boolean muted = ss.muted || ss.level == ss.levelMin;
++            r.icon.setImageResource(icon(r.stream, muted, ss.routedToBluetooth));
++        }
++    }
++
++    private int icon(int stream, boolean muted, boolean bluetooth) {
++        switch (stream) {
++            case AudioManager.STREAM_RING:
++                if (mState != null
++                        && mState.ringerModeInternal == AudioManager.RINGER_MODE_VIBRATE) {
++                    return R.drawable.cm11_ic_audio_ring_notif_vibrate_am;
++                }
++                return muted ? R.drawable.cm11_ic_audio_ring_notif_mute_am
++                        : R.drawable.cm11_ic_audio_ring_notif_am;
++            case AudioManager.STREAM_ALARM:
++                return muted ? R.drawable.cm11_ic_audio_alarm_mute : R.drawable.cm11_ic_audio_alarm;
++            case AudioManager.STREAM_NOTIFICATION:
++                return muted ? R.drawable.cm11_ic_audio_notification_mute_am
++                        : R.drawable.cm11_ic_audio_notification_am;
++            case AudioManager.STREAM_VOICE_CALL:
++                return R.drawable.cm11_ic_audio_phone_am;
++            case AudioManager.STREAM_BLUETOOTH_SCO:
++                return R.drawable.cm11_ic_audio_bt;
++            default:
++                if (bluetooth) {
++                    return muted ? R.drawable.cm11_ic_audio_bt_mute : R.drawable.cm11_ic_audio_bt;
++                }
++                return muted ? R.drawable.cm11_ic_audio_vol_mute_am
++                        : R.drawable.cm11_ic_audio_vol_am;
++        }
++    }
++
++    private void rescheduleTimeout() {
++        mHandler.removeCallbacks(mTimeout);
++        mHandler.postDelayed(mTimeout, TIMEOUT_DELAY);
++        mController.userActivity();
++    }
++
++    private void show() {
++        if (mDialog == null) createDialog();
++        layoutRows();
++        if (!mDialog.isShowing()) {
++            mDialog.show();
++            mController.notifyVisible(true);
++        }
++        rescheduleTimeout();
++    }
++
++    private void dismiss() {
++        mHandler.removeCallbacks(mTimeout);
++        if (mDialog != null && mDialog.isShowing()) mDialog.dismiss();
++    }
++
++    // ---- VolumeDialogController.Callbacks ---------------------------------------------
++
++    @Override
++    public void onShowRequested(int reason, boolean keyguardLocked, int lockTaskModeState) {
++        show();
++    }
++
++    @Override
++    public void onDismissRequested(int reason) {
++        dismiss();
++    }
++
++    @Override
++    public void onStateChanged(State state) {
++        final int before = activeStream();
++        mState = state;
++        if (mDialog != null && mDialog.isShowing()) {
++            if (activeStream() != before && !mExpanded) layoutRows();
++            else updateRows();
++        }
++    }
++
++    @Override
++    public void onLayoutDirectionChanged(int layoutDirection) {}
++
++    @Override
++    public void onConfigurationChanged() {
++        dismiss();
++        mDialog = null;
++        mRows.clear();
++    }
++
++    @Override
++    public void onShowVibrateHint() {}
++
++    @Override
++    public void onShowSilentHint() {}
++
++    @Override
++    public void onScreenOff() {
++        dismiss();
++    }
++
++    @Override
++    public void onShowSafetyWarning(int flags) {
++        if (mSafetyDialog != null && mSafetyDialog.isShowing()) return;
++        mSafetyDialog = mSafetyFactory.create(() -> mSafetyDialog = null).createDialog();
++        mSafetyDialog.show();
++    }
++
++    @Override
++    public void onAccessibilityModeChanged(Boolean showA11yStream) {}
++
++    @Override
++    public void onCaptionComponentStateChanged(Boolean isComponentEnabled, Boolean fromTooltip) {}
++
++    @Override
++    public void onCaptionEnabledStateChanged(Boolean isEnabled, Boolean checkBeforeSwitch) {}
++
++    @Override
++    public void onShowCsdWarning(int csdWarning, int durationMs) {
++        if (mCsdDialog != null && mCsdDialog.isShowing()) return;
++        mCsdDialog = mCsdFactory.create(csdWarning, () -> mCsdDialog = null, Optional.empty())
++                .createDialog();
++        mCsdDialog.show();
++    }
++
++    @Override
++    public void onVolumeChangedFromKey() {
++        if (mDialog != null && mDialog.isShowing()) rescheduleTimeout();
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/volume/dagger/VolumeModule.java b/packages/SystemUI/src/com/android/systemui/volume/dagger/VolumeModule.java
+index ba01c7e4b..d2413b196 100644
+--- a/packages/SystemUI/src/com/android/systemui/volume/dagger/VolumeModule.java
++++ b/packages/SystemUI/src/com/android/systemui/volume/dagger/VolumeModule.java
+@@ -25,7 +25,6 @@ import com.android.systemui.volume.VolumeComponent;
+ import com.android.systemui.volume.VolumeDialogComponent;
+ import com.android.systemui.volume.VolumePanelDialogReceiver;
+ import com.android.systemui.volume.VolumeUI;
+-import com.android.systemui.volume.dialog.VolumeDialogPlugin;
+ import com.android.systemui.volume.dialog.dagger.VolumeDialogPluginComponent;
+ import com.android.systemui.volume.dialog.dagger.factory.VolumeDialogPluginComponentFactory;
+ import com.android.systemui.volume.panel.dagger.VolumePanelComponent;
+@@ -85,6 +84,7 @@ public interface VolumeModule {
+     VolumeDialogPluginComponentFactory bindVolumeDialogPluginComponentFactory(
+             VolumeDialogPluginComponent.Factory impl);
+ 
++    /** CandyOS: KitKat's volume panel in place of Android's Material volume dialog. */
+     @Binds
+-    VolumeDialog bindVolumeDialog(VolumeDialogPlugin impl);
++    VolumeDialog bindVolumeDialog(com.android.systemui.candyshade.KitKatVolumeDialog impl);
+ }
+-- 
+2.43.0
+
